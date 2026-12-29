@@ -1,0 +1,7 @@
+// node tests/browser.mjs --vorab=tests/ps5_attrappe.js --ablauf=tests/ps5_ablauf.mjs     Verbinden und spielen nur mit dem Controller
+export default async ({ js, klick, foto, warte }) => {
+  let gut = true; const ok = (n, x) => { console.log(x ? '  ok    ' : '  FEHLER', n); gut &&= !!x; }, taste = async (i, v, ruhe, ms = 90) => { await js(`TASTE(${i},${v})`); await warte(ms); await js(`TASTE(${i},${ruhe})`); await warte(250); };
+  const [x, y] = await js(`(()=>{const r=document.querySelector('#ps5').getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`); await klick(x, y); await warte(1200);
+  ok('Knopf verbindet', await js(`document.querySelector('#ps5').textContent==='PS5 controller connected'`)); ok('Spiel sieht vor Play nichts', await js(`navigator.getGamepads().length===0`)); await foto('ps5_1');
+  await taste(8, 0x28, 8, 400); ok('Kreuz startet', await js(`window.DRIN===true && document.querySelector('#start').inert`)); await warte(1800); await foto('ps5_2');
+  await taste(8, 0x28, 8); await warte(4000); await foto('ps5_3'); await js('TASTE(1,255)'); await warte(500); await foto('ps5_4'); await js('TASTE(1,0x83)'); await taste(8, 0x18, 8); await foto('ps5_5'); await warte(500); await taste(9, 0x20, 0); await warte(800); await foto('ps5_6'); for (let i = 0; i < 2; i++) await taste(8, 4, 8); await taste(8, 0x28, 8); await warte(700); for (let i = 0; i < 7; i++) await taste(8, 4, 8); await warte(300); await foto('ps5_7'); return gut; };

@@ -11,7 +11,7 @@
   document.addEventListener('visibilitychange', () => { for (const t of toene) if (document.hidden) { if (t.state === 'running') { t.still = true; t.suspend(); } } else if (t.still) { t.still = false; t.resume(); } });
   // Geht die Grafikkarte verloren (Treiber, Ruhezustand, wenig Speicher), sagt die Startseite, was hilft.
   addEventListener('webglcontextlost', e => { if (e.target !== $('canvas')) return; e.preventDefault(); e.stopImmediatePropagation(); $('start').classList.remove('weg'); $('start').inert = false; $('lade').hidden = false; stand('The graphics card lost the picture. Reloading helps.'); $('voll').hidden = true; const b = $('los'); b.firstElementChild.textContent = 'Reload'; b.hidden = false; b.onclick = () => location.reload(); b.focus(); }, true);
-  if (navigator.hid) { $('ps5').hidden = false; $('ps5').onclick = () => PS5(); }
+  $('ps5').onclick = () => PS5()
   const gl = document.createElement('canvas').getContext('webgl2'); if (!gl || typeof DecompressionStream === 'undefined') { stand('This browser is too old for Sumi: ' + (gl ? 'DecompressionStream' : 'WebGL 2') + ' is missing.'); return; } gl.getExtension('WEBGL_lose_context')?.loseContext();
 
   const summe = Object.values(window.PAKETE).reduce((a, b) => a + b, 0); let da = 0;
@@ -44,7 +44,11 @@
     await m.init('index'); zeit('wasm'); m.copyToFS('index.pck', pck); entpacken(daten, (n, d) => m.copyToFS('/' + n, d)); zeit('entpackt'); balken(.93); await new Promise(r => setTimeout(r, 50));
     await m.start({ args }); zeit('gestartet'); while (!window.LAEUFT) await new Promise(r => setTimeout(r, 50)); zeit('laeuft'); balken(1); $('lade').hidden = true;
     const los = $('los'), voll = $('voll'); los.hidden = false; voll.hidden = !document.fullscreenEnabled; los.focus();
-    los.onclick = voll.onclick = e => { $('start').classList.add('weg'); $('start').inert = true; $('canvas').focus(); if (e.currentTarget === voll) vollbild(true); window.DRIN = true; };
+    los.onclick = voll.onclick = e => { $('start').classList.add('weg'); $('start').inert = true; $('canvas').focus(); if (e.currentTarget === voll) vollbild(true); window.DRIN = true;
+      // Ein Controller gilt dem Browser nicht immer als Bedienung. Bleibt der Ton gesperrt, sagt die Seite, was hilft
+      setTimeout(() => { if (!toene.some(t => t.state === 'suspended')) return; SAGE('Click once or press a key to turn on the sound.', 9000); const an = () => { for (const t of toene) if (t.state === 'suspended') t.resume(); }; for (const n of ['pointerdown', 'keydown']) addEventListener(n, an, { capture: true, once: true }); }, 900); };
+    // Kreuz oder Options startet das Spiel. Erst loslassen lassen, falls die Taste beim Laden schon gedrueckt war
+    let frei = false; const lausche = () => { if (window.DRIN) return; const an = PADS().some(p => p && p.connected && p.mapping === 'standard' && (p.buttons[0]?.pressed || p.buttons[9]?.pressed)); if (!an) frei = true; else if (frei) return los.click(); requestAnimationFrame(lausche); }; lausche();
   };
   const start = () => lade().catch(e => { console.error(e); stand('Loading failed: ' + (e && e.message || e)); });
   if (finger) { stand(`${Math.round(summe / 1e6)} MB. Needs a controller or a keyboard.`); const b = $('los'); b.firstElementChild.textContent = 'Load anyway'; b.hidden = false; b.onclick = () => { b.firstElementChild.textContent = 'Play'; start(); }; } else start();

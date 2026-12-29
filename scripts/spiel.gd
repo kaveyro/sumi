@@ -165,9 +165,13 @@ func eingabe() -> Vector3:
 	var e := Input.get_vector("links", "rechts", "vor", "zurueck"); return Vector3(e.x, 0, e.y)
 
 # Womit wird gerade gespielt? Danach richten sich Zielen und Tastennamen
-var ps := false
+var ps := false; var geraetNr := -1
 func geraet(e: InputEvent) -> void:
-	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf((e as InputEventJoypadMotion).axis_value) > .3): stick = true; var n := Input.get_joy_name(e.device).to_lower(); ps = n.contains("ps3") or n.contains("ps4") or n.contains("ps5") or n.contains("dualshock") or n.contains("dualsense") or n.contains("playstation") or n.contains("sony")
+	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf((e as InputEventJoypadMotion).axis_value) > .3):
+		if stick and e.device == geraetNr: return
+		stick = true; geraetNr = e.device; var n := Input.get_joy_name(e.device).to_lower()
+		if OS.has_feature("web"): n = str(JavaScriptBridge.eval("PADS()[%d]?.id || ''" % e.device)).to_lower()      # Godot nennt im Browser jeden Controller gleich
+		ps = n.contains("054c") or n.contains("ps3") or n.contains("ps4") or n.contains("ps5") or n.contains("dualshock") or n.contains("dualsense") or n.contains("playstation") or n.contains("sony")
 	elif e is InputEventMouse or e is InputEventKey: stick = false
 func _unhandled_input(e: InputEvent) -> void:
 	if titelbild: anzeige.titelseite.ereignis(e); return
