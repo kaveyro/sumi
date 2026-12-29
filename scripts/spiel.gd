@@ -32,7 +32,8 @@ func _ready() -> void:
 	Finisher.bereite(); lauf = Lauf.new(); lauf.sp = self; add_child(lauf); anzeige = Anzeige.new(); anzeige.sp = self; add_child(anzeige)
 	if argumente.has("pergament"): RenderingServer.global_shader_parameter_set("farbe", 1.)
 	if pruefung: get_window().mode = Window.MODE_WINDOWED; get_window().size = Vector2i(int(argumente.get("breite", "1920")), int(argumente.get("hoehe", "1080"))); var p: Node = (load("res://tests/pruefung.gd") as GDScript).new(); p.set("sp", self); add_child(p)
-	else: Input.mouse_mode = Input.MOUSE_MODE_CONFINED
+	elif not OS.has_feature("web"): Input.mouse_mode = Input.MOUSE_MODE_CONFINED
+	if OS.has_feature("web"): JavaScriptBridge.eval("window.LAEUFT = true")
 	Einst.lade(self); if argumente.has("alt"): Bewegung.an = false
 	if pruefung and not argumente.has("titel"): neu()
 	else: zum_titel()
@@ -44,12 +45,20 @@ func _aufwaermen() -> void:
 	var s := Samurai.new(); s.sp = self; add_child(s); s.global_position = Vector3(1.5, 0, 0); s.todgeweiht = true; s.setze("da", 1.); var w_ := Waechter.new(); w_.sp = self; add_child(w_); w_.global_position = Vector3(-1.5, 0, 0); w_.todgeweiht = true; w_.setze("da", 1.); w_.linie(Vector3.ZERO, Vector3.RIGHT); s.vorschau = true; var sl := MeshInstance3D.new(); sl.mesh = w_.schatten.mesh; w_.add_child(sl); w_.tausche("samurai_waechter", "kopf_waechter2", "naginata_kurz")
 	for F: Array in Krieger.FIGUR + [["samurai_reiher", "kopf_reiher", "nodachi"]]: Modell.netz(F[0] + "+" + F[1], Modell.misch(F[0], F[1]), true); Modell.netz(F[2], Modell.lade(F[2]))
 	for n: String in ["pfeil", "feder", "torschild"]: Modell.netz(n, Modell.lade(n))
+	# Uebersetzt wird erst beim ersten Zeichnen: jeden Shader einmal klein vor die Kamera und unter die Abdeckung legen
+	var vp := Node3D.new(); var vk := Control.new(); vk.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(vp); c.add_child(vk); c.move_child(vk, 0); var pn := 0
+	for n in ResourceLoader.list_directory("res://shader"):
+		if not n.ends_with(".gdshader") or n == "papier.gdshader": continue
+		var pm := Bilder.stoff(n.get_basename()); pn += 1
+		if pm.shader.get_mode() == Shader.MODE_CANVAS_ITEM: var r := ColorRect.new(); r.material = pm; r.size = Vector2(8, 8); r.position.x = pn * 9.; r.mouse_filter = Control.MOUSE_FILTER_IGNORE; vk.add_child(r); continue
+		var pq := QuadMesh.new(); pq.size = Vector2.ONE * .2; pq.material = pm; var e := MeshInstance3D.new(); e.mesh = pq; e.position = Vector3(pn * .1 - 1.5, 1., 0); e.custom_aabb = AABB(Vector3(-20, -5, -20), Vector3(40, 10, 40)); vp.add_child(e)
+	var sq := MeshInstance3D.new(); var sm := QuadMesh.new(); sm.size = Vector2.ONE * .2; sm.material = Krieger.sehnenstoff(); sq.mesh = sm; sq.position = Vector3(1.8, 1., 0); vp.add_child(sq)
 	await get_tree().process_frame
 	lauf._tor(Lauf.KLINGE, 0.); schnitt.teile(s, Plane(Vector3.UP, 1.1), Vector3.RIGHT, 0., .4); ninja._geist(); Hieb.neu(self, ninja, Basis(), 1., -90, 90, 2., .8, .3); Hieb.neu(self, ninja, Basis(), 1., 0, 0, 1., .5, .3, 5.); zeichen(Vector3(0, 1, 0), 11); funke(Vector3(0, 1, 0), 1.); s.innen = 1.; s.siegel = 1; s.siegelT = 9.; druckwelle(Vector3(0, 1, 0), 2.); druckwelle(Vector3.ZERO, 2., GOLD, .5, true); s.stern.set_meta("t", 0.); s.strichH.set_meta("a", 1.); blut.spritz(Vector3(0, 1, 0), Vector3.RIGHT, 1.); anzeige.kombo_an(); kombo = 2; umkehr = .1; abgrund.probe(); anzeige.einbl.zeige(1, true, true); anzeige.wahl.auf(["laenge", "schritt", "platzen"] as Array[String])
 	for i in 14:
 		if i == 9: anzeige.einbl.schnitt()
 		await get_tree().process_frame
-	abgrund.zurueck(); w_.queue_free(); anzeige.einbl.leere(); anzeige.wahl.zu(); schnitt.leere(); blut.leere(); lauf._tore_weg(); kombo = 0; anzeige.kWeg = 0.; if titelbild: nach(.1, _titelblut)
+	vp.queue_free(); vk.queue_free(); abgrund.zurueck(); w_.queue_free(); anzeige.einbl.leere(); anzeige.wahl.zu(); schnitt.leere(); blut.leere(); lauf._tore_weg(); kombo = 0; anzeige.kWeg = 0.; if titelbild: nach(.1, _titelblut)
 	var t := create_tween().set_ignore_time_scale(); t.tween_property(d, "modulate:a", 0., .5); t.tween_callback(c.queue_free)
 
 func _notification(w: int) -> void:
@@ -61,6 +70,15 @@ func _fein() -> void:
 	if lageV != null: lageV.size = Vector2i((Vector2(get_window().size) * f).round())
 # Browser: dort gibt es kein Normalenbild fuer die Konturen. Eine zweite Kamera zeichnet Normalen und Kennung der festen Dinge, ohne Licht und Schatten
 var einfach := RenderingServer.get_current_rendering_method() == "gl_compatibility"; var guete := 1.; var lageV: SubViewport; var lageK := Camera3D.new()
+var _zeit := 0; var _lang := 0.; var _zahl := 0; var _vorher := 0.; var _ruhe := 0
+# Schafft der Rechner im Browser keine 45 Bilder, wird das Bild in Stufen groeber gerechnet. Bringt eine Stufe nichts (dann bremst der Prozessor), geht sie zurueck und es bleibt eine Weile dabei
+func _guete_messen() -> void:
+	var j := Time.get_ticks_usec(); var ms := (j - _zeit) / 1000.; _zeit = j; if ms > 250. or argumente.has("fein"): return
+	_lang += ms; _zahl += 1; if _lang < 1500. or _zahl < 8: return
+	var m := _lang / _zahl; _lang = 0.; _zahl = 0; _ruhe -= 1; var v := _vorher; _vorher = 0.
+	if argumente.has("guete"): printerr("Guete %.2f  %.1f ms" % [guete, m])
+	if v > 0. and m > v * .92: guete += .17; _ruhe = 40; _fein()
+	elif m > 22. and guete > .55 and _ruhe <= 0: _vorher = m; guete -= .17; _fein()
 func _lagebild(q: MeshInstance3D, l: DirectionalLight3D) -> void:
 	lageV = SubViewport.new(); lageV.render_target_update_mode = SubViewport.UPDATE_ALWAYS; lageV.positional_shadow_atlas_size = 0; lageV.msaa_3d = Viewport.MSAA_DISABLED; lageV.gui_disable_input = true; add_child(lageV)
 	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color.BLACK; e.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED; lageK.environment = e; lageK.cull_mask = 1 | 1 << 19; lageV.add_child(lageK); lageK.make_current(); lageK.near = kam.near; lageK.far = kam.far
@@ -421,6 +439,7 @@ func _spawne() -> void:
 	g.global_position = o; g.yaw = Ninja.winkel(ninja.global_position - o); gegner.append(g); blut.fleck(o, Vector2(1.7, 1.5), randi() % 4, randf() * TAU, .45, 0., false); blut.stoss(o + Vector3(0, .9, 0), Vector3.ZERO, 2.2, false, .5)
 
 func _process(dt: float) -> void:
+	if einfach and not pruefung: _guete_messen()
 	var echt := dt / maxf(Engine.time_scale, .001); zeit += dt; uhr += echt; angriffT -= dt
 	if not pruefung or true:
 		stopp -= echt; lahm -= echt; klang.titel = titelbild; klang.dumpf = 1. if lahm > .25 or vorbei else 0.; klang.boss = 0

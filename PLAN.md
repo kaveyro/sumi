@@ -1,6 +1,6 @@
 # Sumi: Gesamtplan
 
-Stand 28.12.2026. **Leitlinie seit heute, dein Wunsch: „im Prinzip ein Nine Sols top-down“, mit etwas Farbe.** Übernommen wird, wie es sich spielt und wie klar es aussieht. Figuren, Welt, Geschichte und Namen bleiben eigene. Alles Übrige ist Vorschlag, bis du es bestätigst. Was heute schon im Spiel ist, trägt den Vermerk **steht**.
+Stand 29.12.2026. **Leitlinie seit heute, dein Wunsch: „im Prinzip ein Nine Sols top-down“, mit etwas Farbe.** Übernommen wird, wie es sich spielt und wie klar es aussieht. Figuren, Welt, Geschichte und Namen bleiben eigene. Alles Übrige ist Vorschlag, bis du es bestätigst. Was heute schon im Spiel ist, trägt den Vermerk **steht**.
 
 ## 1. Worum es geht
 
@@ -29,9 +29,9 @@ Du bist **The Unfinished**, die letzte Figur, die der Maler begonnen hat. Unter 
 
 | | Heute (**steht**) | Ziel |
 |---|---|---|
-| Umfang | 8 Räume, 5 Schauplätze | 5 Gebiete mit je 6 bis 8 Räumen und Boss |
+| Umfang | 8 Räume, 6 Schauplätze, 2 Bosse | 5 Gebiete mit je 6 bis 8 Räumen und Boss |
 | Wege | 2 Tore zur Wahl, Rast, Oni-Räume mit 2 Gaben | dazu Händler, Duell, Rätselraum, Fluchraum, versteckte Räume |
-| Gaben | 19 in 5 Schulen | etwa 70, dazu Paar-Gaben aus zwei Schulen und eine Meister-Gabe je Schule |
+| Gaben | 24 in 5 Schulen, dazu 3 Siegelarten | etwa 70, dazu Paar-Gaben aus zwei Schulen und eine Meister-Gabe je Schule |
 | Zwischen den Läufen | Rekorde | der Zwischenort „The Studio“ |
 
 **The Studio:** die Werkstatt des Malers, eine einzelne, schöne Szene. Hier wählst du Waffen, sprichst mit den drei Figuren und siehst das große Rollbild, das sich mit jedem Sieg füllt.
@@ -44,7 +44,7 @@ Du bist **The Unfinished**, die letzte Figur, die der Maler begonnen hat. Unter 
 
 **Kommt dazu, in dieser Reihenfolge:**
 
-1. **Drei Siegel zur Wahl:** sofort sprengen, von Gegner zu Gegner springen, oder halten und stärker werden lassen.
+1. **Drei Siegel zur Wahl** (**stehen**, 29.12.2026): schneller sprengen, von Gegner zu Gegner springen, oder den Gegner festhalten.
 2. **Konter aus dem Dash** und ein aufgeladener Schlag, der inneren Schaden echt macht.
 3. **Fernwaffe**, die Tusche kostet, gegen Bogenschützen und fliegende Gegner.
 
@@ -64,9 +64,9 @@ Jeder stellt eine eigene Frage. Heute gibt es den Samurai in drei Gestalten (**s
 | Gegner | Frage an den Spieler | Gebiet |
 |---|---|---|
 | Samurai | Siehst du den Schlag kommen? | 1 |
-| Speerträger | Kommst du an der Spitze vorbei? | 1 |
-| Bogenschütze | Wen tötest du zuerst? | 1 |
-| Schildträger | Kannst du ihn umgehen oder brechen? | 1 |
+| Speerträger (**steht**) | Kommst du an der Spitze vorbei? | 1 |
+| Bogenschütze (**steht**) | Wen tötest du zuerst? | 1 |
+| Schildträger (**steht**) | Kannst du ihn umgehen oder brechen? | 1 |
 | Schwerer Oni | Hältst du dem Druck stand? | 1, Elite |
 | Ertrunkene | Achtest du auf den Boden? Sie steigen aus Pfützen. | 2 |
 | Mönch mit Glocke | Findest du den, der die anderen stärkt? | 2 |
@@ -83,6 +83,7 @@ Jeder stellt eine eigene Frage. Heute gibt es den Samurai in drei Gestalten (**s
 | Boss | Ort | Der Moment, den man verschickt |
 |---|---|---|
 | **The Gatekeeper**, Wächter mit Naginata (**steht**: drei Phasen, eigene Angriffe, zwei eigene Finisher. Es fehlen eigene Musik und Gespräch) | Burgtor | Er schneidet das Tor durch, und die Hälfte der Arena rutscht weg |
+| **The Heron**, Fächertänzerin zur Laufmitte (**steht**: zwei Phasen, eigene Musik) | Mondgarten | Die Maske zerspringt mitten im Duell, danach regnet es Federn |
 | **The Drowned Bell**, Oni mit Tempelglocke | überflutetes Dorf | Jeder Glockenschlag treibt Ringe durch das Wasser, über die man springen muss |
 | **The Pale Twin**, dein Ebenbild | Schneepass | Duell auf leerem Weiß. Es trägt die Gaben aus deinem vorigen Lauf |
 | **The Puppeteer** | Schattentheater | Das Bild kippt ins Negativ, weiß auf schwarz, und du kappst die Fäden |
@@ -148,7 +149,7 @@ Nicht geeignet, weil nur nicht kommerziell erlaubt: GVHMR (laut Suchtreffern), B
 
 - **Godot 4.8 und Blender bleiben.** Bild und Leistung geben keinen Grund zum Wechsel: Im Test braucht ein Bild auf der RTX 4080 bei 1080p rund 5 ms.
 - Ziel: 60 Bilder pro Sekunde auf einem Mittelklasse-PC, mit reduzierter Tusche auch auf dem Steam Deck. Auf beidem ist noch nichts gemessen.
-- Vor dem nächsten großen Umbau **Git einrichten**. Bisher gibt es keine Versionsgeschichte.
+- **Steht:** Git, GitHub, Windows-Paket und Browserfassung (Compatibility-Renderer, 38 MB). Auf schwächeren Rechnern ist noch nichts gemessen.
 - Automatische Testläufe wie heute, ergänzt um Messwerte je Raum und Gabe, damit die Schwierigkeit nicht geraten wird.
 - Speicherstände mit Versionsnummer, volle Tastenbelegung, Controller.
 
@@ -160,7 +161,7 @@ Jeder Schritt endet mit etwas, das du spielen kannst.
 |---|---|---|
 | 1 | **Animationsprobe**: Combo, Iai, Treffer, Tod mit echten Bewegungsdaten (**steht**) | du alt und neu im Film vergleichst und dich entscheidest |
 | 2 | **Schwertkampf**: Parade, Haltung und 8 Finisher (**stehen**), alle Bewegungen von Ninja und Samurai umgestellt | ein Duell gegen einen einzelnen Samurai spannend ist |
-| 3 | **Gebiet 1 in Endqualität**: Speer, Bogen, Schild, Oni, The Gatekeeper (**steht**), Musik (**steht**), Titelbild (**steht**) | ein Lauf durch Gebiet 1 aussieht wie das fertige Spiel. Daraus entsteht der erste Trailer |
+| 3 | **Gebiet 1 in Endqualität**: Speer, Bogen, Schild, Oni, The Heron, The Gatekeeper (**stehen**), Musik (**steht**), Titelbild (**steht**) | ein Lauf durch Gebiet 1 aussieht wie das fertige Spiel. Daraus entsteht der erste Trailer |
 | 4 | **Fremde spielen lassen** | 5 bis 10 Leute ohne Hilfe gespielt haben und die gröbsten Punkte behoben sind |
 | 5 | **Roguelite-Tiefe**: The Studio, zweite Waffe, Gaben auf etwa 45, Händler, Duellräume | zwei Läufe sich deutlich verschieden spielen |
 | 6 | **Gebiete 2 und 3** mit Bossen und dritter Waffe | |

@@ -1,0 +1,12 @@
+// Schneidet in eigenen Chrome-Fenstern alle Shaderprogramme mit und legt sie dedupliziert ab: web/quelle/shader.bin. Die Seite uebersetzt sie dann parallel, waehrend sie laedt.
+// Nach groesseren Aenderungen an Shadern oder Licht: bash web/bauen.sh Probe; node web/dienen.mjs web/zwischen/probe 8438 &; node web/shader.mjs
+import { execFile } from 'node:child_process'; import { readFileSync, writeFileSync } from 'node:fs'; import { gzipSync } from 'node:zlib';
+const D = 'pruefung,szene=durchlauf,bilder=99999,parade=.8,saat=2,ab=', laeufe = ['', D + 1, D + 5], S = 24;
+const eins = (a, i) => new Promise(r => execFile('node', ['tests/browser.mjs', `http://127.0.0.1:8438/index.html?ohneshader&args=${a}`, '--vorab=web/quelle/mitschnitt.js', `--sekunden=${S}`, `--nach=web/zwischen/programme${i}.json`, '--wert=PROGRAMME', '--gross=960x540', '--grenze=100'], (e, o) => { console.log(a || 'titel', '\n' + o.trim().slice(0, 900)); r(e ? 1 : 0); }));
+if (!process.argv.includes('--nur-packen') && (await Promise.all(laeufe.map(eins))).some(Boolean)) { console.log('UNVOLLSTAENDIG'); process.exit(1); }
+const zeilen = new Map(), P = new Map(), nr = z => { if (!zeilen.has(z)) zeilen.set(z, zeilen.size); return zeilen.get(z); };
+laeufe.forEach((a, i) => { let neu = 0; for (const x of JSON.parse(readFileSync(`web/zwischen/programme${i}.json`, 'utf8'))) { const k = JSON.stringify([x.q, x.a, x.t]); if (!P.has(k)) { neu++; P.set(k, { ms: x.ms, q: [...x.q].sort((a, b) => /gl_Position\s*=/.test(b) - /gl_Position\s*=/.test(a)).map(s => s.split('\n').map(nr)), a: x.a, t: x.t }); } } console.log(a || 'titel', '+', neu); });
+// Der Zwischenspeicher des Browsers fasst nur wenige Megabyte und wirft die aeltesten hinaus: nur teure Programme (--ab=ms), die teuersten zuletzt
+const AB = +(process.argv.find(a => a.startsWith('--ab='))?.slice(5) || 12), p = [...P.values()].filter(x => x.ms >= AB).sort((a, b) => a.ms - b.ms);
+const e = JSON.parse(readFileSync('web/zwischen/probe/index.js', 'utf8').match(/supportedExtensions=(\[[^\]]+\])/)[1]).filter(x => !/lose_context|debug/.test(x)).concat('OVR_multiview2'), b = gzipSync(JSON.stringify({ e, z: [...zeilen.keys()], p: p.map(({ q, a, t }) => ({ q, a, t })) }), { level: 9 });
+writeFileSync('web/quelle/shader.bin', b); console.log(`${p.length} von ${P.size} Programmen, einzeln ${(p.reduce((s, x) => s + x.ms, 0) / 1000).toFixed(1)} s, gepackt ${(b.length / 1024).toFixed(0)} KB`);

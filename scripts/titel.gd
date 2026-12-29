@@ -9,6 +9,7 @@ func _ready() -> void:
 	for c: Control in [tinte, text]: c.set_anchors_and_offsets_preset(PRESET_FULL_RECT); c.mouse_filter = MOUSE_FILTER_IGNORE
 	for c: Control in [saum, tinte, zug, text]: add_child(c)
 	tinte.draw.connect(_tinte); text.draw.connect(_male); eintraege = [["Begin", "Eight rooms, one road to the Keep", func() -> void: sp.beginne(false)], ["Practice the Heron", "Straight to the duel in the moonlit garden", func() -> void: sp.beginne(true, Lauf.MITTE)], ["Practice the Gatekeeper", "Straight to the last duel, with six gifts", func() -> void: sp.beginne(true)], ["Settings", "Sound, screen and motion", Callable()], ["Quit", "Leave the road", func() -> void: get_tree().quit()]]; if OS.has_feature("web"): eintraege.pop_back()
+	if sp.argumente.has("nurtitel"): eintraege.clear()      # Titelbild der Webseite und der README
 	for i in eintraege.size(): an.append(0.)
 func auf() -> void: offen = true; visible = true; t = 0.; weg = -1.; wahl = 0; an.fill(0.); maus = get_local_mouse_position()
 func zu() -> void: offen = false; visible = false

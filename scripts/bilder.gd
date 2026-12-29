@@ -7,14 +7,16 @@ static func hol(n: String) -> Texture2D:
 		i.generate_mipmaps(); _b[n] = ImageTexture.create_from_image(i)
 	return _b[n]
 static func stoff(shader: String, prio := 0, par := {}) -> ShaderMaterial:
-	var m := ShaderMaterial.new(); m.shader = load("res://shader/%s.gdshader" % shader); m.render_priority = prio
+	if not _shader.has(shader): _shader[shader] = load("res://shader/%s.gdshader" % shader)      # festhalten, sonst wird er nach dem letzten Benutzer weggeworfen und beim naechsten Mal neu uebersetzt
+	var m := ShaderMaterial.new(); m.shader = _shader[shader]; m.render_priority = prio
 	for k: String in par: m.set_shader_parameter(k, par[k])
 	return m
-static var _s := {}
-# Schriften der Manga-Seiten: "laut" fuer Titel und Namen, "wort" fuer Saetze
-static func schrift(n: String) -> SystemFont:
+static var _s := {}; static var _shader := {}
+# Schriften der Manga-Seiten: "laut" fuer Titel und Namen (Archivo Black, schmal gestellt mit werkzeug/schrift.py), "wort" fuer Saetze (Inter)
+static func schrift(n: String) -> Font:
 	if not _s.has(n):
-		var f := SystemFont.new(); f.font_names = PackedStringArray(["Impact", "Arial Black", "sans-serif"] if n == "laut" else ["Segoe UI", "Verdana", "sans-serif"]); f.font_weight = 900 if n == "laut" else 600; f.font_italic = n == "laut"; f.multichannel_signed_distance_field = false; _s[n] = f
+		var v := FontVariation.new(); v.base_font = load("res://schrift/sumi-schmal.ttf" if n == "laut" else "res://schrift/inter.woff2"); if n != "laut": v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 600}
+		_s[n] = v
 	return _s[n]
 # Schraeger Kasten, wie die Textkaesten im Manga
 static func kasten(c: CanvasItem, r: Rect2, farbe: Color, saum := 0., saumfarbe := Color.WHITE, neig := .22) -> void:

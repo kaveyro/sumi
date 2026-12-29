@@ -12,7 +12,7 @@ func _ready() -> void:
 	_buendel("lauf", LAUF); _buendel("boss", BOSS); _buendel("reiher", REIHER); for n: String in ["musik_luft", "wind", "musik_titel"]: _spieler(n, _schleife(n)); laut[n] = 0.
 	_spieler("ort", _schleife("ort_arena")); laut["ort"] = 0.; musik["musik_luft"].play(); musik["wind"].play()
 func _schleife(n: String) -> AudioStreamWAV: var w: AudioStreamWAV = (load("res://klang/%s.wav" % n) as AudioStreamWAV).duplicate(); w.loop_mode = AudioStreamWAV.LOOP_FORWARD; w.loop_end = int(w.get_length() * w.mix_rate); return w
-func _spieler(n: String, s: AudioStream) -> void: var a := AudioStreamPlayer.new(); a.stream = s; a.bus = "Musik" if n != "wind" and n != "ort" else "Effekte"; a.volume_db = -60. if not s is AudioStreamSynchronized else 0.; add_child(a); musik[n] = a
+func _spieler(n: String, s: AudioStream) -> void: var a := AudioStreamPlayer.new(); a.stream = s; a.playback_type = AudioServer.PLAYBACK_TYPE_STREAM; a.bus = "Musik" if n != "wind" and n != "ort" else "Effekte"; a.volume_db = -60. if not s is AudioStreamSynchronized else 0.; add_child(a); musik[n] = a
 # Schichten eines Stuecks laufen im selben Strom und bleiben auf den Schlag genau zusammen
 func _buendel(n: String, L: Array) -> void:
 	var y := AudioStreamSynchronized.new(); y.stream_count = L.size(); for i in L.size(): y.set_sync_stream(i, _schleife(L[i])); y.set_sync_stream_volume(i, -60.); laut[L[i]] = 0.

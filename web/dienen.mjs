@@ -1,0 +1,4 @@
+// Zeigt eine gebaute Seite auf diesem Rechner:  node web/dienen.mjs [ordner] [port]
+import { createServer } from 'node:http'; import { readFile } from 'node:fs/promises'; import { extname, join, normalize } from 'node:path';
+const W = process.argv[2] || 'web/seite', P = +process.argv[3] || 8437, T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.txt': 'text/plain; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2' };
+createServer(async (q, r) => { const n = normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^[\\/]+/, '') || 'index.html'; if (n.startsWith('..')) return r.writeHead(403).end(); try { const b = await readFile(join(W, n)); r.writeHead(200, { 'Content-Type': T[extname(n)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }).end(b); } catch { r.writeHead(404).end('not found'); } }).listen(P, '127.0.0.1', () => console.log('http://127.0.0.1:' + P));

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sumi</title>
+<meta name="description" content="A ninja, a brush of blood, eight gates. A top-down ink-and-blood action roguelite about deflecting blades, in your browser.">
+<meta property="og:title" content="Sumi">
+<meta property="og:description" content="A ninja, a brush of blood, eight gates. Deflect, seal, cut. In your browser.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="@ADRESSE@/title.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f1efea">
+$GODOT_HEAD_INCLUDE
+<style>
+@font-face { font-family: Archivo Black; src: url(archivo-black.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Inter; src: url(inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #f1efea; color: #080808; font: 500 1.05rem/1.45 Inter, system-ui, sans-serif; overflow: hidden; }
+#canvas { display: block; position: fixed; inset: 0; width: 100% !important; height: 100% !important; outline: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+#start { position: absolute; inset: 0; background: url(title.jpg) center / cover; overflow: auto; }
+#start.weg { visibility: hidden; opacity: 0; transition: opacity .45s, visibility 0s .45s; }
+#start > div { position: absolute; left: clamp(1.2rem, 7.8vw, 9.4rem); top: max(58.5vh, 33.4vw); right: 1.2rem; max-width: 40rem; display: grid; gap: .9rem; justify-items: start; padding-bottom: 1.2rem; }
+.kasten { background: #080808; color: #f5f4f1; box-shadow: 0 0 0 4px #f5f4f1; transform: skewX(-13deg); padding: .35rem 1.3rem; }
+.kasten > * { display: inline-block; transform: skewX(13deg); }
+h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+p { margin: 0; }
+#lade { min-width: min(24rem, 78vw); position: relative; overflow: hidden; }
+#lade::before { content: ""; position: absolute; inset: 0; background: #cc0408; transform-origin: 0 0; transform: scaleX(var(--w, 0)); transition: transform .25s; }
+#lade span { position: relative; font-variant-numeric: tabular-nums; }
+button { font: 400 1.75rem/1 "Archivo Black", Impact, sans-serif; text-transform: uppercase; border: 0; cursor: pointer; padding: .55rem 1.6rem .6rem; }
+button:hover, button:focus-visible { background: #cc0408; outline: none; } button:focus-visible { box-shadow: 0 0 0 4px #f5f4f1, 0 0 0 8px #080808; }
+button > span { transform: skewX(13deg) scaleX(.8) skewX(-8deg); transform-origin: 0 50%; }
+#knoepfe { display: flex; flex-wrap: wrap; gap: 1rem 1.6rem; } #voll { font-size: 1.15rem; }
+dl { margin: 0; padding: .7rem 1.1rem; background: #f5f4f1; box-shadow: 0 0 0 3px #080808; display: grid; grid-template-columns: repeat(2, auto 1fr); gap: .25rem .8rem; font-size: .95rem; } dt { font-weight: 750; } dd { margin: 0 1rem 0 0; }
+small { font-size: .92rem; background: #f5f4f1; padding: .15rem .6rem; } a, .link { color: inherit; font: inherit; text-transform: none; text-decoration: underline; text-underline-offset: .18em; background: none; padding: 0; } .link:hover, .link:focus-visible, a:focus-visible { background: #080808; color: #f5f4f1; box-shadow: none; outline: none; }
+#drehen { display: none; position: fixed; inset: 0; place-content: center; padding: 2rem; text-align: center; font-size: 1.4rem; background: #f1efea; }
+@media (max-aspect-ratio: 16/9) { #start { background-position: 0 0; } }
+@media (max-width: 46rem) { dl { grid-template-columns: auto 1fr; } #start { background-position: 22% 0; } #start > div { top: 42vh; } }
+@media (max-height: 52rem) { #start { background-position: 50% -6vh; background-size: max(100vw, 188.5vh) auto; } #start > div { top: max(52.5vh, calc(33.4vw - 6vh)); gap: .5rem; font-size: .92rem; padding-bottom: .5rem; } button { font-size: 1.35rem; padding: .4rem 1.2rem .45rem; } #voll { font-size: 1rem; } dl { font-size: .84rem; padding: .4rem .9rem; gap: .1rem .7rem; } small { font-size: .84rem; } }
+@media (orientation: portrait) and (pointer: coarse) { #start.weg ~ #drehen { display: grid; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Your browser does not support the canvas element.</canvas>
+<main id="start">
+  <h1>Sumi. A ninja, a brush of blood, eight gates</h1>
+  <div>
+    <p class="kasten" id="lade" role="status"><span id="stand">Loading</span></p>
+    <div id="knoepfe"><button id="los" class="kasten" hidden><span>Play</span></button><button id="voll" class="kasten" hidden><span>Play in fullscreen</span></button></div>
+    <dl><dt>WASD</dt><dd>move</dd><dt>Left mouse</dt><dd>strike, finish</dd><dt>Right mouse</dt><dd>guard, deflect</dd><dt>Space</dt><dd>dash</dd><dt>E</dt><dd>dash through and plant a seal</dd><dt>R</dt><dd>drink</dd></dl>
+    <small>Controller works too, and feels best. <button class="link" id="ps5" hidden>PS5 pad over Bluetooth not responding?</button></small>
+    <small>Blood, flashes and sound &nbsp;·&nbsp; <a href="https://github.com/kaveyro/sumi">Source and Windows version</a> &nbsp;·&nbsp; <a href="licenses.txt">Licences</a></small>
+  </div>
+</main>
+<div id="drehen">Turn your device sideways</div>
+<script src="entpacken.js"></script>
+<script src="ps5.js"></script>
+<script src="$GODOT_URL"></script>
+<script>const GODOT_CONFIG = $GODOT_CONFIG;</script>
+<script src="start.js"></script>
+</body>
+</html>

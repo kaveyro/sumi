@@ -143,9 +143,11 @@ func _setze_waffen() -> void:
 	schwert.transform = Transform3D(Basis(x, yy, z), l); var ha := zieh and t > .12; pfeilM.visible = ha and netz.visible; if ha: var px := z.cross(yy).normalized(); pfeilM.transform = Transform3D(Basis(px, z, px.cross(z)), r - z * .03)
 	var mitte := r if ha else schwert.transform * Vector3(0, .13, -.21); griff = r; klinge = z
 	for i in 2: var e := schwert.transform * Vector3(0, .97 if i == 0 else -.71, -.21); var d := mitte - e; var q := d.cross(z); q = q.normalized() if q.length() > .01 else Vector3.RIGHT; faden[i].transform = Transform3D(Basis(q, d, q.cross(d.normalized())), (e + mitte) * .5)
-func _sehne() -> void:
+static func sehnenstoff() -> StandardMaterial3D:
 	if _fs == null: _fs = StandardMaterial3D.new(); _fs.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; _fs.albedo_color = Color(.02, .02, .02)
-	for i in 2: var m := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(.011, 1., .011); b.material = _fs; m.mesh = b; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); faden.append(m)
+	return _fs
+func _sehne() -> void:
+	for i in 2: var m := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(.011, 1., .011); b.material = sehnenstoff(); m.mesh = b; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); faden.append(m)
 
 # ---- Anzeige: das Licht laeuft beim Speer nur ueber die Spitze, beim Bogen den Pfeil entlang
 func _klinge_von() -> Vector3:

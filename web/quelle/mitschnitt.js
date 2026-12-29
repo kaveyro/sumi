@@ -1,0 +1,6 @@
+// Nur fuer web/shader.mjs: schneidet mit, welche Shaderprogramme Godot baut und wie lange das dauert.
+(() => { const P = WebGL2RenderingContext.prototype, L = window.PROGRAMME = [], Q = new WeakMap(), A = new WeakMap(), alt = {}; for (const n of ['shaderSource', 'bindAttribLocation', 'transformFeedbackVaryings', 'linkProgram', 'getProgramParameter', 'attachShader']) alt[n] = P[n];
+  const e = p => { if (!A.has(p)) A.set(p, { s: [], a: [], t: null }); return A.get(p); };
+  P.shaderSource = function (s, q) { Q.set(s, q); return alt.shaderSource.call(this, s, q); }; P.attachShader = function (p, s) { e(p).s.push(s); return alt.attachShader.call(this, p, s); };
+  P.bindAttribLocation = function (p, i, n) { e(p).a.push([i, n]); return alt.bindAttribLocation.call(this, p, i, n); }; P.transformFeedbackVaryings = function (p, v, m) { e(p).t = [v, m]; return alt.transformFeedbackVaryings.call(this, p, v, m); };
+  P.linkProgram = function (p) { const t = performance.now(); alt.linkProgram.call(this, p); if (this.canvas.id !== 'canvas') return;      /* der Vorlauf der Seite zaehlt nicht mit */ alt.getProgramParameter.call(this, p, this.LINK_STATUS); const x = e(p); L.push({ q: x.s.map(s => Q.get(s)), a: x.a, t: x.t, ms: Math.round(performance.now() - t), um: Math.round(performance.now()) }); }; })();

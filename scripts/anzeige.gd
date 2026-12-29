@@ -1,5 +1,6 @@
 class_name Anzeige extends CanvasLayer
-var sp: Spiel; var blatt := Control.new(); var tusche: ShaderMaterial; var bl: ColorRect; var tropfen_: Array[ColorRect] = []; var nach := 1.; var kT := 9.; var kZahl := 0; var kWeg := 0.; var eT := -1.; var hinweis := 1.; var m := Menue.new(); var schrift := SystemFont.new(); var dreh := 0.; var wahl := Wahl.new(); var ende_ := Endseite.new(); var rahmen: Array[ColorRect] = []; var wisch := ColorRect.new(); var schilder := Control.new(); var titelseite := Titel.new(); var einbl := Einblendung.new()
+static var VERSTECKT := Input.MOUSE_MODE_HIDDEN if OS.has_feature("web") else Input.MOUSE_MODE_CONFINED_HIDDEN      # Browser koennen die Maus nicht im Fenster halten
+var sp: Spiel; var blatt := Control.new(); var tusche: ShaderMaterial; var bl: ColorRect; var tropfen_: Array[ColorRect] = []; var nach := 1.; var kT := 9.; var kZahl := 0; var kWeg := 0.; var eT := -1.; var hinweis := 1.; var m := Menue.new(); var schrift: Font; var dreh := 0.; var wahl := Wahl.new(); var ende_ := Endseite.new(); var rahmen: Array[ColorRect] = []; var wisch := ColorRect.new(); var schilder := Control.new(); var titelseite := Titel.new(); var einbl := Einblendung.new()
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS; schrift = Bilder.schrift("wort")
@@ -123,7 +124,7 @@ func _male() -> void:
 	if sp.lauf.stufe > 0: _weg(gr, schwarz, hell)
 	var kunst := sp.lauf.siegelart()      # welches Siegel er traegt, hinter den Tuschestrichen
 	if kunst != "": var o := Vector2(104. + 104. * sp.ninja.maxTinte, 116.); var nr: int = Lauf.GABEN[kunst][4]; blatt.draw_circle(o, 27., hell); blatt.draw_circle(o, 23., schwarz); _glyph(nr, o, 34., Color(.1, .85, .6))
-	if Input.mouse_mode == Input.MOUSE_MODE_CONFINED_HIDDEN and not sp.stick: var p := blatt.get_local_mouse_position(); _klecks(2, p, Vector2(64, 64), Color(schwarz, 1)); blatt.draw_circle(p, 3., hell)
+	if Input.mouse_mode == VERSTECKT and not sp.stick: var p := blatt.get_local_mouse_position(); _klecks(2, p, Vector2(64, 64), Color(schwarz, 1)); blatt.draw_circle(p, 3., hell)
 
 func _process(dt: float) -> void:
 	var e := dt / maxf(Engine.time_scale, .001); if not get_tree().paused: einbl.lauf(e); kT += e; bT += e; if eT >= 0: eT += e
@@ -143,7 +144,7 @@ func _process(dt: float) -> void:
 	else: za = 0.
 	zeilA = move_toward(zeilA, za, e * 7.); ende_.lauf(eT)
 	if get_tree().paused: sp.klang.dumpf = 1.
-	if not sp.pruefung: var soll := Input.MOUSE_MODE_VISIBLE if m.visible or sp.titelbild else Input.MOUSE_MODE_CONFINED_HIDDEN; if Input.mouse_mode != soll: Input.mouse_mode = soll
+	if not sp.pruefung: var soll := Input.MOUSE_MODE_VISIBLE if m.visible or sp.titelbild else VERSTECKT; if Input.mouse_mode != soll: Input.mouse_mode = soll
 	var still := 1. - clampf(sp.kamF * 1.6, 0., 1.) if sp.kamSoll > .5 else 1.; if eT > Endseite.AB: still = 0.
 	blatt.self_modulate.a = still; bl.visible = still > .4
 	for c in rahmen: c.visible = still > .4
@@ -159,12 +160,14 @@ func _menue_bau() -> void:
 	m.sp = sp; m.seiten = {"pause": [["Resume", func() -> void: menue(false)], ["New run", func() -> void: menue(false); sp.neu()], ["Settings", func() -> void: m.zeige("einst")], ["Title screen", func() -> void: menue(false); wische(sp.zum_titel)], ["Quit", func() -> void: get_tree().quit()]],
 		"einst": [["Music", rund.call("musik"), zahl_.call("musik"), regler.call("musik"), "Drums, flute and strings."], ["Effects", rund.call("effekte"), zahl_.call("effekte"), regler.call("effekte"), "Steel, steps and everything wet."], ["Screen shake", rund.call("wackeln"), zahl_.call("wackeln"), regler.call("wackeln"), "How hard the page shakes when a blow lands."],
 			["Flashes", schalter.call("blitze"), wort.call("blitze", "on", "off"), schalter.call("blitze"), "Inverted frames on heavy blows. Turn off if flicker bothers you."], ["Motion", schalter.call("bewegung"), wort.call("bewegung", "captured", "hand-made"), schalter.call("bewegung"), "Motion capture, or the poses drawn by hand."], ["Paper", schalter.call("pergament"), wort.call("pergament", "parchment", "white"), schalter.call("pergament"), "The sheet everything is drawn on."], ["Fullscreen", schalter.call("voll"), wort.call("voll", "on", "off"), schalter.call("voll"), "Fill the screen or play in a window."], ["Back", _zurueck, Callable(), Callable(), "Back to where you were."]]}
+	if OS.has_feature("web"): (m.seiten["pause"] as Array).pop_back()      # Quit gibt es im Browser nicht
 	var c := CanvasLayer.new(); c.layer = 5; add_child(c); c.add_child(m)
 func _zurueck() -> void:
 	if sp.titelbild: menue(false)
 	else: m.zeige("pause", 2)
 # Solange die Menueseite offen ist, verschwindet die uebrige Anzeige, damit das angehaltene Bild sauber ist
 func menue(auf: bool, blatt_ := "pause") -> void:
+	if auf: Einst.abgleich()
 	get_tree().paused = auf; visible = not auf and not sp.titelbild; titelseite.visible = not auf and titelseite.offen; m.visible = auf; if auf: m.auf(blatt_); sp.klang.spiel("zieh", Vector3.ZERO, -9.)
 func _input(e: InputEvent) -> void:
 	sp.geraet(e); if not m.visible: return

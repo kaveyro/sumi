@@ -3,5 +3,6 @@ bilder/
 bau/
 web/seite/
 web/zwischen/
+web/vorlagen/
 *.tmp
 __pycache__/
