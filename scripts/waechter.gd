@@ -11,7 +11,7 @@ const NAH_ := {"stoss": 6.8, "sprung": 9., "welle": 7.5, "linien": 11., "kreisel
 var abschnitt := 0; var letzte := -1; var szene := ""; var von := Vector3.ZERO; var ziel := Vector3.ZERO; var altT := -1.; var treff := 0; var linien: Array[Dictionary] = []; var wellen: Array[Dictionary] = []; var welleTrifft := false; var trocken := 0.; static var _lq: PlaneMesh; static var _fq: PlaneMesh; var schatten := MeshInstance3D.new()
 
 func _gestalt() -> void:
-	S_ = Posen.wae; rang = 2; helm = true; wer = 3; punkte = 3; punkteMax = 3; titel = "THE GATEKEEPER"; auf = false; griffweite = .5; dick = .7; spitze = 1.5; tempo_ = 4.4; fern = 4.4; blockMax = 2; ruhe = "ruhe"
+	S_ = Posen.wae; rang = 2; boss = true; helm = true; wer = 3; punkte = 3; punkteMax = 3; titel = "THE GATEKEEPER"; auf = false; griffweite = .5; dick = .7; spitze = 1.5; tempo_ = 4.4; fern = 4.4; blockMax = 2; ruhe = "ruhe"
 	lebenMax = LEBEN_[0]; leben = lebenMax; bau("samurai_waechter", "kopf_waechter", "naginata"); setze("saat", saat); setze("da", 0.); setze("akzent", ZIER); setze("glut", AUGEN); scale = Vector3.ONE * GROSS
 	Modell.netz("samurai_waechter+kopf_waechter2", Modell.misch("samurai_waechter", "kopf_waechter2"), true); for n: String in ["naginata_kurz", "naginata_rest"]: Modell.netz(n, Modell.lade(n))
 func _licht_bau() -> void:

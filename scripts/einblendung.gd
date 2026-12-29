@@ -1,8 +1,8 @@
 class_name Einblendung extends Control
 # Manga-Streifen beim Finisher. Gross (letzter Gegner im Raum): oben der Ninja, unten der Gegner. Sonst ein kleines Bild rechts, abwechselnd Gegner und Ninja.
 # Laeuft in echter Zeit neben dem Finisher her und haelt ihn nicht auf. Beim Schnitt geht das Bild des Gegners mit entzwei.
-const BILD := ["ninja", "oni", "ronin", "tengu", "waechter", "waechter2"]; const AUF := .07; const ZU := .1; const SCHNITT := .62; const SCHNITT_KLEIN := .42
-const AUGE := [Vector2(-10, 20), Vector2(20, 25), Vector2(20, 30), Vector2(20, 15), Vector2(20, 10), Vector2(20, 10)]      # so weit rueckt das Bild, damit die Augen im Streifen liegen
+const BILD := ["ninja", "oni", "ronin", "tengu", "waechter", "waechter2", "speer", "bogen", "schild", "reiher", "reiher2"]; const AUF := .07; const ZU := .1; const SCHNITT := .62; const SCHNITT_KLEIN := .42
+const AUGE := [Vector2(-10, 20), Vector2(20, 25), Vector2(20, 30), Vector2(20, 15), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10)]      # so weit rueckt das Bild, damit die Augen im Streifen liegen
 var S: Array[Dictionary] = []; var nr := 0
 
 func _ready() -> void:
@@ -12,7 +12,7 @@ func _ready() -> void:
 func sichtbar() -> bool: return S.any(func(s: Dictionary) -> bool: return s["c"].visible)
 func leere() -> void: for s in S: s["c"].visible = false; s["t"] = 9.
 
-# wer: 1 Oni, 2 Ronin, 3 Tengu, 4 und 5 Torwaechter mit und ohne Helm.  rechts: der Gegner steht im Bild rechts vom Ninja
+# wer: 1 Oni, 2 Ronin, 3 Tengu, 4 und 5 Torwaechter mit und ohne Helm, 6 Speer, 7 Bogen, 8 Schild, 9 und 10 The Heron mit ganzer und halber Maske.  rechts: der Gegner steht im Bild rechts vom Ninja
 func zeige(wer: int, gross: bool, rechts: bool) -> void:
 	leere(); var W := get_viewport_rect().size.x; var H := get_viewport_rect().size.y; var r := 1. if rechts else -1.
 	if gross: _an(0, 0, Vector2(W * .5, 112), Vector2(W * .5 + 120., 112), -.045 * r, 0., -r * W * .2, .57, 0., 1.15, r); _an(1, wer, Vector2(W * .5, H - 96), Vector2(W * .5 + 120., 104), -.045 * r, 0., r * W * .2, .53, .09, 1.6, r)

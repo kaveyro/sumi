@@ -23,6 +23,7 @@ func _tinte() -> void:
 	for d in 16: tinte.draw_texture_rect_region(z, Rect2(Vector2.from_angle(d * TAU / 16.) * 13. - Vector2(260, 260), Vector2(520, 520)), r, Color(SCHWARZ, a))
 	tinte.draw_texture_rect_region(z, Rect2(-260, -260, 520, 520), r, Color(HELL, a)); tinte.draw_set_transform(Vector2.ZERO)
 func _titel() -> Array:
+	if sp.uebung and sp.uebungRaum < Lauf.LAENGE: return ["THE HERON HAS FALLEN", "The garden is quiet again."] if sp.lauf.sieg else ["SHE STANDS ALONE", "Watch her feet. Deflect the feathers."]
 	if sp.uebung: return ["THE GATE IS OPEN", "You are ready for the road."] if sp.lauf.sieg else ["THE GATE HOLDS", "Watch the gold. Deflect the rest."]
 	return ["THE KEEP HAS FALLEN", "Eight rooms, one brush, no one left to write."] if sp.lauf.sieg else ["YOUR INK RAN DRY", "Fell in %s, room %d of %d." % [Lauf.RAEUME[sp.lauf.raum][1], sp.lauf.stufe, Lauf.LAENGE]]
 func _zeilen() -> Array: var z := int(sp.lauf.zeit); return [["Slain", str(sp.getoetet_n), "tote"], ["Best chain", str(sp.besteKombo), ""], ["Deflections", str(sp.ninja.paraden), ""], ["Finishers", str(sp.ninja.finisher), ""], ["Hits taken", str(sp.ninja.erlitten), ""], ["Time in battle", "%d:%02d" % [z / 60, z % 60], ""]]

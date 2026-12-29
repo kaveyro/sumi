@@ -75,6 +75,25 @@ def boss():
         for i in (4, 12): s.leg(metall(1230, .5, 9) + .5 * metall(2210, .5, 11), t * 16 + i, .22, .3)
         if t % 4 == 0: s.leg(ODAIKO(), t * 16, 1.3); s.leg(filt(R(int(1.6 * SR)), 2500, 9000) * np.exp(-T(1.6) * 2.6), t * 16, .3)
     s.aus("boss_3", 2.2, .22, 5500, .8)
+def reiher():      # The Heron: schwebende Koto ueber leichten Trommeln, in der zweiten Phase Streicher, Chor und Shamisen
+    BPM, N = 132, 16; W = [0, 0, 1, 1, -2, -2, -1, 0, 0, 0, 3, 3, 1, 1, -1, -1]; K = ["0.35.8.5.3.5.8.a", "0.35.7.6.5.3.2.1"]
+    um = lambda c, w: "." if c == "." else "edcba0123456789"[max(0, min(14, "edcba0123456789".index(c) + w))]
+    s = Stueck(BPM, N)
+    for t in range(N):
+        z = "".join(um(c, W[t]) for c in K[t % 2]); s.zeile(t, z, koto, .72, -.25); s.zeile(t, "." * 3 + z[:13], koto, .26, .55, 1); s.zeile(t, z[0] + "." * 7 + z[8] + "." * 7, lambda f: koto(f, 2.6), .6, 0, -2)
+        for i, g in ((0, 1.), (6, .55), (11, .7)): s.leg(ODAIKO(), t * 16 + i, .75 * g)
+        for i in (4, 12): s.leg(SHIME(), t * 16 + i, .5, .35)
+        for i in (2, 7, 10, 14, 15): s.leg(SHIME(), t * 16 + i, .2, -.35)
+        for i, l in ((0, 5.), (6, 4.), (11, 4.)): s.leg(bass(ton(W[t] - 10), l * s.s), t * 16 + i, .45)
+    A = [(0, 0, 8, 3), (0, 3, 7, 1), (1, 0, 5, 4), (2, 0, 6, 2), (2, 2, 9, 2), (3, 0, 8, 4), (4, 1, 6, 1), (4, 2, 5, 2), (5, 0, 3, 3), (5, 3, 4, 1), (6, 0, 4, 2), (6, 2, 7, 2), (7, 0, 5, 4)]; M = A + [(t + 8, v, n + (1 if t in (2, 3) else 0), l) for t, v, n, l in A]
+    s.melodie(M, floete, .3, .3); s.aus("reiher_1", 2.8, .3, 5500, .78)
+    s = Stueck(BPM, N); RF = ["0.00.0.0.00.3.1.", "0.00.0.5.4.3.1.0"]
+    for t in range(N):
+        s.zeile(t, "".join(um(c, W[t]) for c in RF[t % 2]), shami, .58, .3, -1)
+        for i in range(0, 16, 2): s.leg(TAIKO(), t * 16 + i, .55 if i % 8 == 0 else .3, -.4 if i % 4 else .4)
+        if t % 4 == 3: [s.leg(TAIKO(), t * 16 + i, .25 + .04 * i, 0) for i in range(8, 16)]
+        if t % 2 == 0: [s.leg(chor(ton(W[t] + q), 32 * s.s * 1.03, .3, True), t * 16, .26, p) for q, p in ((-5, 0.), (0, -.4), (3, .4))]
+    s.melodie(M, streich, .66, -.15); s.melodie(M, streich, .42, .4, -1); s.aus("reiher_2", 2.2, .24, 5200, .8)
 def titel():
     s = Stueck(66, 12); K = ["0.3.5...3.4.....", "2.3.5.7...6.5...", "1.3.6...4.3.....", "b.0.3...2.1.....", "0.3.5...7.5.....", "4.5.7.9...8.7...", "1.4.6...7.6.....", "b.1.3.6.....5...", "0.3.5.8...7.5...", "a.2.4...3.2.....", "b.0.3...1.b.....", "0..............."]
     for t, z in enumerate(K): s.zeile(t, z, lambda f: koto(f, 3.2), .75, -.3); s.zeile(t, z[0] + "." * 15, lambda f: koto(f, 4.), .8, -.1, -1)
@@ -101,4 +120,4 @@ def natur():
     rinnt = feld([(np.sin(TAU * (f * T(d) + f * 5 * T(d) ** 2)) * np.sin(np.pi * T(d) / d), Z.uniform(0, 16), Z.uniform(.05, .3), Z.uniform(-.2, .9)) for f, d in zip(Z.uniform(500, 1700, 420), Z.uniform(.015, .05, 420))], .25)
     tock = lambda: schlagk(420, .5, 13, .2, .5) + .6 * schlagk(655, .5, 20, .1, .2); schreib("ort_garten", rinnt * .8 + blaetter(.22) + feld([(tock(), 6., 1.6, .5), (tock(), 6.21, .4, .5), (vogel(3300), 1.7, .5, -.6), (vogel(3650, 1), 12.4, .4, -.4)], .4, 2.6), .34)
     knack = np.array([filt((Z.random(n) > .99975) * R(n) * 40 + (Z.random(n) > .998) * R(n) * 5, 700, 7000) for _ in (0, 1)]); schreib("ort_burg", knack * .5 + np.array([filt(R(n), 60, 420) * (.6 + .4 * well(7, c)) for c in (0, 2)]) * .5 + feld([(filt(ODAIKO(), 0, 300), a, 1.1, -.5) for a in (1., 1.9, 9., 9.9)], .5, 3.), .34); print("natur")
-for n in sys.argv[sys.argv.index("--") + 1:]: {"natur": natur, "kampf": kampf, "boss": boss, "titel": titel}[n]()
+for n in sys.argv[sys.argv.index("--") + 1:]: {"natur": natur, "kampf": kampf, "boss": boss, "reiher": reiher, "titel": titel}[n]()

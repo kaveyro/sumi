@@ -49,7 +49,7 @@ func _tinte() -> void:
 	for id: String in sp.lauf.gaben: _glyph(Lauf.GABEN[id][0], _gaben_ort(k) + Vector2(18, 0), 42., SCHWARZ); k += 1
 func _kasten_text(o: Vector2, s: String, g: int, f: Font, grund: Color, farbe: Color) -> float: var b := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; Bilder.kasten(text, Rect2(o + Vector2(-16, -g * 1.08), Vector2(b + 32, g * 1.45)), grund, 4., HELL if grund == SCHWARZ else SCHWARZ); text.draw_string(f, o, s, HORIZONTAL_ALIGNMENT_LEFT, -1, g, farbe); return b + 32.
 func _male() -> void:
-	var L := sp.lauf; var hoch := -500. * _ein(.05); var kopf := "SETTINGS" if seite_ == "einst" else ("PRACTICE  -  THE GATEKEEPER" if sp.uebung else ("ROOM %d OF %d" % [L.stufe, Lauf.LAENGE]) + "  -  " + (Lauf.RAEUME[L.raum][1] as String).to_upper()); _kasten_text(Vector2(790, 268 + hoch), kopf, 27, laut, SCHWARZ, HELL)
+	var L := sp.lauf; var hoch := -500. * _ein(.05); var kopf := "SETTINGS" if seite_ == "einst" else ("PRACTICE  -  " + ("THE GATEKEEPER" if sp.uebungRaum == Lauf.LAENGE else "THE HERON") if sp.uebung else ("ROOM %d OF %d" % [L.stufe, Lauf.LAENGE]) + "  -  " + (Lauf.RAEUME[L.raum][1] as String).to_upper()); _kasten_text(Vector2(790, 268 + hoch), kopf, 27, laut, SCHWARZ, HELL)
 	if seite_ != "einst": _kasten_text(Vector2(784, 314 + hoch), "%d slain     best chain %d     runs %d, won %d" % [sp.getoetet_n, sp.besteKombo, L.rekord["laeufe"], L.rekord["siege"]], 21, wort, HELL, SCHWARZ)
 	for i in knopf.size():
 		var a := an[i]; var o := Vector2(_x(i) + 1500. * _ein(.1 + i * .018), OBEN + i * ZEILE); var s: String = (eintraege[i][0] as String).to_upper(); var g := 40 if ZEILE > 60. else 36; var mi := ZEILE * .5 + g * .36

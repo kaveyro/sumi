@@ -4,7 +4,7 @@ var ninja: Ninja; var gegner: Array[Samurai] = []; var blut: Blut; var schnitt: 
 var zeit := 0.; var kombo := 0; var komboT := 0.; var besteKombo := 0; var getoetet_n := 0; var welle := 0; var pause := 0.; var zuSpawnen := 0; var spawnT := 0.; var vorbei := false; var vorbeiT := 0.
 var stopp := 0.; var lahm := 0.; var lahmF := 1.; var ruettel := 0.; var ruck := Vector3.ZERO; var zoom := 0.; var kamZiel := Vector3.ZERO; var umkehr := 0.; var gefahr := 0.
 var umkehrTon := Vector3.ONE; var blueten: ShaderMaterial; var zettel := MultiMeshInstance3D.new(); var schrittmass := 1.; var iai_opfer: Array[Samurai] = []; var spaeter: Array = []; var unsterblich := false; var frei_wellen := true; var stick := false; var angriffT := 0.; var zeichenpool: Array[MeshInstance3D] = []; var zi := 0; var pruefung := false; var nassF := {}; var warnpool: Array[MeshInstance3D] = []
-var arenaM := MeshInstance3D.new(); var laubM := MeshInstance3D.new(); var lauf: Lauf; var huelle: StaticBody3D; var sicheln: Array[Dictionary] = []; var weitblick := 0.; var uhr := 0.; var funken: Array[MeshInstance3D] = []; var fi := 0; var kamF := 0.; var kamSoll := 0.; var kamYaw := 0.; var kamMitte := Vector3.ZERO; var ruettelAlt := 0.; var titelbild := false; var titelK := 0.; var uebung := false; var argumente := {}; var verdeck: Array = []
+var arenaM := MeshInstance3D.new(); var laubM := MeshInstance3D.new(); var lauf: Lauf; var huelle: StaticBody3D; var sicheln: Array[Dictionary] = []; var weitblick := 0.; var uhr := 0.; var funken: Array[MeshInstance3D] = []; var fi := 0; var kamF := 0.; var kamSoll := 0.; var kamYaw := 0.; var kamMitte := Vector3.ZERO; var ruettelAlt := 0.; var titelbild := false; var titelK := 0.; var uebung := false; var uebungRaum := Lauf.LAENGE; var argumente := {}; var verdeck: Array = []
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_PAUSABLE
@@ -17,7 +17,7 @@ func _ready() -> void:
 	blut = Blut.new(); add_child(blut); schnitt = Schnitt.new(); schnitt.spiel = self; add_child(schnitt)
 	var st: ShaderMaterial = Koerper.material().duplicate(); st.set_shader_parameter("karte_an", 1.); st.set_shader_parameter("karte", blut.karte.get_texture()); var lb: ShaderMaterial = Koerper.material().duplicate(); lb.set_shader_parameter("wind", 1.)
 	arenaM.material_override = st; laubM.material_override = lb; add_child(arenaM); add_child(laubM)
-	for n: String in Lauf.RAEUME: Modell.netz(n, Modell.lade(n)); Modell.netz(Lauf.RAEUME[n][0], Modell.lade(Lauf.RAEUME[n][0]))
+	for n: String in Lauf.RAEUME: Modell.netz(Lauf.bau(n), Modell.lade(Lauf.bau(n))); Modell.netz(Lauf.RAEUME[n][0], Modell.lade(Lauf.RAEUME[n][0]))
 	verdeck = [st, lb]; for v: ShaderMaterial in verdeck: v.set_shader_parameter("zeichen", Bilder.hol("zeichen"))
 	kam.fov = 27.; kam.near = 2.; kam.far = 70.; add_child(kam); kam.make_current()
 	var q := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2.ONE; q.mesh = qm; q.extra_cull_margin = 16384.; blatt = Bilder.stoff("papier", -100, {"rausch": Bilder.hol("rausch"), "papier": Bilder.hol("papier")}); q.material_override = blatt; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; kam.add_child(q); q.position.z = -5
@@ -41,7 +41,10 @@ func _ready() -> void:
 # Alle Effekte einmal unter der Abdeckung zeichnen, damit im Kampf nichts nachgeladen wird
 func _aufwaermen() -> void:
 	var d := ColorRect.new(); d.color = Color(.93, .925, .91); d.mouse_filter = Control.MOUSE_FILTER_IGNORE; d.set_anchors_preset(Control.PRESET_FULL_RECT); var c := CanvasLayer.new(); c.layer = 20; c.add_child(d); add_child(c)
-	var s := Samurai.new(); s.sp = self; add_child(s); s.global_position = Vector3(1.5, 0, 0); s.todgeweiht = true; s.setze("da", 1.); var w_ := Waechter.new(); w_.sp = self; add_child(w_); w_.global_position = Vector3(-1.5, 0, 0); w_.todgeweiht = true; w_.setze("da", 1.); w_.linie(Vector3.ZERO, Vector3.RIGHT); s.vorschau = true; var sl := MeshInstance3D.new(); sl.mesh = w_.schatten.mesh; w_.add_child(sl); w_.tausche("samurai_waechter", "kopf_waechter2", "naginata_kurz"); await get_tree().process_frame
+	var s := Samurai.new(); s.sp = self; add_child(s); s.global_position = Vector3(1.5, 0, 0); s.todgeweiht = true; s.setze("da", 1.); var w_ := Waechter.new(); w_.sp = self; add_child(w_); w_.global_position = Vector3(-1.5, 0, 0); w_.todgeweiht = true; w_.setze("da", 1.); w_.linie(Vector3.ZERO, Vector3.RIGHT); s.vorschau = true; var sl := MeshInstance3D.new(); sl.mesh = w_.schatten.mesh; w_.add_child(sl); w_.tausche("samurai_waechter", "kopf_waechter2", "naginata_kurz")
+	for F: Array in Krieger.FIGUR + [["samurai_reiher", "kopf_reiher", "nodachi"]]: Modell.netz(F[0] + "+" + F[1], Modell.misch(F[0], F[1]), true); Modell.netz(F[2], Modell.lade(F[2]))
+	for n: String in ["pfeil", "feder", "torschild"]: Modell.netz(n, Modell.lade(n))
+	await get_tree().process_frame
 	lauf._tor(Lauf.KLINGE, 0.); schnitt.teile(s, Plane(Vector3.UP, 1.1), Vector3.RIGHT, 0., .4); ninja._geist(); Hieb.neu(self, ninja, Basis(), 1., -90, 90, 2., .8, .3); Hieb.neu(self, ninja, Basis(), 1., 0, 0, 1., .5, .3, 5.); zeichen(Vector3(0, 1, 0), 11); funke(Vector3(0, 1, 0), 1.); s.innen = 1.; s.siegel = 1; s.siegelT = 9.; druckwelle(Vector3(0, 1, 0), 2.); druckwelle(Vector3.ZERO, 2., GOLD, .5, true); s.stern.set_meta("t", 0.); s.strichH.set_meta("a", 1.); blut.spritz(Vector3(0, 1, 0), Vector3.RIGHT, 1.); anzeige.kombo_an(); kombo = 2; umkehr = .1; abgrund.probe(); anzeige.einbl.zeige(1, true, true); anzeige.wahl.auf(["laenge", "schritt", "platzen"] as Array[String])
 	for i in 14:
 		if i == 9: anzeige.einbl.schnitt()
@@ -75,16 +78,18 @@ func zum_titel() -> void:
 func _titelblut() -> void:
 	for i in 7: blut.fleck(ninja.position + Vector3(randf_range(-3.2, 1.), 0, randf_range(-.6, 1.6)), Vector2.ONE * randf_range(1.2, 2.4), randi() % 8, randf() * TAU, .7, randf() * .4)
 const TITELRAUM := "graeber"
-func beginne(ueb: bool) -> void: anzeige.wische(func() -> void: titelbild = false; uebung = ueb; anzeige.titelseite.zu(); anzeige.visible = true; blatt.set_shader_parameter("sonne", Vector3.ZERO); neu())
+func beginne(ueb: bool, wo := Lauf.LAENGE) -> void:
+	uebungRaum = wo
+	anzeige.wische(func() -> void: titelbild = false; uebung = ueb; anzeige.titelseite.zu(); anzeige.visible = true; blatt.set_shader_parameter("sonne", Vector3.ZERO); neu())
 func neu() -> void:
 	for g in gegner: if is_instance_valid(g): g.queue_free()
 	gegner.clear(); schnitt.leere(); blut.leere(); spaeter.clear(); iai_opfer.clear(); kombo = 0; besteKombo = 0; getoetet_n = 0; vorbei = false; gefahr = 0; stopp = 0; lahm = 0; ninja.neu_anfang(); anzeige.neu(); klang.ziel = 0.; lauf.neu()
 
 # Anderer Raum: Netze, Hindernisse, sauberes Blatt, Ninja am Eingang
 func raum(name: String) -> void:
-	klang.schauplatz(name)
+	klang.schauplatz(Lauf.bau(name)); schauplatz = name; var netz := Lauf.bau(name)
 	abgrund.zurueck(); blickT = 0.; blick = 0.; fernB = 0.; blut.boden = 1.
-	arenaM.mesh = Modell.netz(name, Modell.lade(name)); var ln: String = Lauf.RAEUME[name][0]; laubM.mesh = Modell.netz(ln, Modell.lade(ln)); kreise = (Modell.lade(name)["kopf"]["kreise"] as Array).filter(func(k: Array) -> bool: return Vector2(k[0], k[1]).length() - float(k[2]) < RAND + .6); _hindernisse(); _farben(name)
+	arenaM.mesh = Modell.netz(netz, Modell.lade(netz)); var ln: String = Lauf.RAEUME[name][0]; laubM.mesh = Modell.netz(ln, Modell.lade(ln)); kreise = (Modell.lade(netz)["kopf"]["kreise"] as Array).filter(func(k: Array) -> bool: return Vector2(k[0], k[1]).length() - float(k[2]) < RAND + .6); _hindernisse(); _farben(name)
 	schnitt.leere(); blut.leere(); spaeter.clear(); sicheln.clear(); nassF.clear(); welle = 0; zuSpawnen = 0; for m in zeichenpool: m.visible = false
 	ninja.position = halte(Vector3(0, 0, 5.6) if lauf.stufe > 1 else Vector3.ZERO, .5); ninja.yaw = 0.; ninja.v = Vector3.ZERO; ninja.schal.fuss = Vector3.INF; ninja.unverwundbar = 1.; kamZiel = ninja.position; weitblick = 0.
 # Farbklang je Schauplatz: Licht, Schatten, Laub, Leuchten der Linien im Boden
@@ -93,15 +98,17 @@ const FARBEN := {
 	"hain": [Vector3(.9, 1.02, .82), Vector3(.2, .6, .58), Vector3(.3, .74, .42), Vector3(0., 1., .3)],
 	"graeber": [Vector3(.84, .88, 1.08), Vector3(.36, .36, .78), Vector3(.52, .42, .92), Vector3(.08, .4, 1.)],
 	"garten": [Vector3(1.05, .91, .88), Vector3(.6, .42, .74), Vector3(1., .58, .74), Vector3(0., .95, .4)],
-	"burg": [Vector3(1.06, .86, .68), Vector3(.5, .32, .56), Vector3(.8, .36, .5), Vector3(1., .36, .03)]}
+	"burg": [Vector3(1.06, .86, .68), Vector3(.5, .32, .56), Vector3(.8, .36, .5), Vector3(1., .36, .03)],
+	"mond": [Vector3(.8, .84, 1.06), Vector3(.3, .3, .74), Vector3(.72, .56, 1.), Vector3(.62, .3, 1.)]}
+var schauplatz := "arena"
 # Licht der Lampen, Regen, schwebende Punkte: [Kennung im Shader, Feuer, Regen, Punktfarbe, Punktzahl, Auftrieb]
-const ORTE := {"arena": [1, Vector3(1., .45, .1), 0., Vector3(1., .5, .12), 16, .25], "hain": [2, Vector3(1., .52, .14), 0., Vector3(.55, 1., .12), 60, 0.], "graeber": [3, Vector3(.95, .5, .2), 1., Vector3(.12, .45, 1.), 26, .1], "garten": [4, Vector3(1., .42, .2), 0., Vector3(1., .42, .55), 22, .1], "burg": [5, Vector3(1., .36, .05), 0., Vector3(1., .3, .03), 70, 1.1]}
+const ORTE := {"arena": [1, Vector3(1., .45, .1), 0., Vector3(1., .5, .12), 16, .25], "hain": [2, Vector3(1., .52, .14), 0., Vector3(.55, 1., .12), 60, 0.], "graeber": [3, Vector3(.95, .5, .2), 1., Vector3(.12, .45, 1.), 26, .1], "garten": [4, Vector3(1., .42, .2), 0., Vector3(1., .42, .55), 22, .1], "burg": [5, Vector3(1., .36, .05), 0., Vector3(1., .3, .03), 70, 1.1], "mond": [4, Vector3(.7, .5, 1.), 0., Vector3(.8, .6, 1.), 60, .15]}
 var regen: MultiMeshInstance3D; var glimm: MultiMeshInstance3D
 func _schwarm(n: String, zahl: int, g: Vector2) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new(); var q := QuadMesh.new(); q.size = g; q.material = Bilder.stoff(n, 7); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = q; mm.instance_count = zahl; for i in zahl: mm.set_instance_transform(i, Transform3D())
 	var k := MultiMeshInstance3D.new(); k.multimesh = mm; k.custom_aabb = AABB(Vector3(-40, -5, -40), Vector3(80, 20, 80)); k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(k); return k
 func _farben(name: String) -> void:
-	var O: Array = ORTE[name]; var LI: Array = Modell.lade(name)["kopf"].get("lichter", []); var P := PackedVector4Array(); for l: Array in LI.slice(0, 16): P.append(Vector4(l[0], l[1], l[2], l[3]))
+	var O: Array = ORTE[name]; var LI: Array = Modell.lade(Lauf.bau(name))["kopf"].get("lichter", []); var P := PackedVector4Array(); for l: Array in LI.slice(0, 16): P.append(Vector4(l[0], l[1], l[2], l[3]))
 	var n_ := P.size(); P.resize(16); var rg: float = O[2] if not titelbild else 0.; for v: ShaderMaterial in verdeck: v.set_shader_parameter("lichter", P); v.set_shader_parameter("licht_n", n_); v.set_shader_parameter("feuer", O[1]); v.set_shader_parameter("ort", O[0]); v.set_shader_parameter("regen", rg)
 	regen.visible = rg > 0.; var gm := (glimm.multimesh.mesh as QuadMesh).material as ShaderMaterial; gm.set_shader_parameter("ton", O[3]); gm.set_shader_parameter("steig", O[5]); glimm.multimesh.visible_instance_count = O[4]
 	var F: Array = FARBEN[name]; for v: ShaderMaterial in verdeck: v.set_shader_parameter("licht_ton", F[0]); v.set_shader_parameter("schatten_ton", F[1]); v.set_shader_parameter("laub_ton", F[2]); v.set_shader_parameter("ader_ton", F[3])
@@ -168,10 +175,10 @@ func offener(n: Ninja) -> Samurai:
 		var d := g.global_position - n.global_position; d.y = 0; var l := d.length(); var w := acos(clampf(d.normalized().dot(r), -1, 1)); if l < 3.5 and (w < 1.5 or l < 1.9) and l + w < note: note = l + w; best = g
 	return best
 func block_klang(n: Ninja, g: Samurai) -> void:
-	var o := (n.global_position + g.global_position) * .5 + Vector3(0, 1.3, 0); funke(o, 1.1); klang.spiel("parade", o, -10., .72); klang.spiel("wumm", o, -9.); stopp = maxf(stopp, .05); ruettel = minf(ruettel + .3, .8); blut.stoss(o, Vector3.ZERO, .9, false, .2)
+	var o := n.global_position + (g.global_position - n.global_position).limit_length(1.8) * .5 + Vector3(0, 1.3, 0); funke(o, 1.1); klang.spiel("parade", o, -10., .72); klang.spiel("wumm", o, -9.); stopp = maxf(stopp, .05); ruettel = minf(ruettel + .3, .8); blut.stoss(o, Vector3.ZERO, .9, false, .2)
 func ninja_gebrochen() -> void: klang.spiel("bruch", ninja.global_position, -2., .8); stopp = .1; ruettel = 1.; gefahr = 1.; umkehr = .04; zeichen(ninja.global_position + Vector3(0, 2.5, 0), 25, .9, .8, false)
 func parade(n: Ninja, g: Samurai, kraft := 2.2) -> void:
-	var o := (n.global_position + g.global_position) * .5 + Vector3(0, 1.45 if g.art["kipp"] > 45. else 1.2, 0); var d := (g.global_position - n.global_position).normalized(); g.abgeprallt(d, kraft); druckwelle(n.global_position, 1.1, JADE, .28, true); var stark := g.haltung <= 0. or kraft > 3.; funke(o, 2. if stark else 1.6, JADE); blut.stoss(o, Vector3.ZERO, 1., false, .2); klang.spiel("parade", o, 1.)
+	var o := n.global_position + (g.global_position - n.global_position).limit_length(1.8) * .5 + Vector3(0, 1.45 if g.art["kipp"] > 45. else 1.2, 0); var d := (g.global_position - n.global_position).normalized(); g.abgeprallt(d, kraft); druckwelle(n.global_position, 1.1, JADE, .28, true); var stark := g.haltung <= 0. or kraft > 3.; funke(o, 2. if stark else 1.6, JADE); blut.stoss(o, Vector3.ZERO, 1., false, .2); klang.spiel("parade", o, 1.)
 	for i in 26: blut.tropfen(o, Blut.zufall() * 4.2 + Vector3.UP * 1.5 - d * 1.5, randf_range(.012, .035), false)
 	stopp = maxf(stopp, .12 if stark else .07); ruettel = minf(ruettel + (.45 if stark else .3), .9); ruck -= d * .3; zoom = maxf(zoom, .8 if stark else .45); if stark: lahm = maxf(lahm, .24); lahmF = .4
 	n.tinte = minf(n.tinte + (1. if kraft < 3. else 2.), n.maxTinte); anzeige.ladung(); treffer_gezaehlt(1); anzeige.gelernt("parade")
@@ -288,7 +295,11 @@ func siegelziel(n: Ninja, e: Vector3) -> Samurai:
 # Siegel geht hoch: innerer Schaden wird echt, dazu Schaden je Ladung
 func sprengen(g: Samurai) -> void:
 	var k := g.siegel; g.siegel = 0; if not is_instance_valid(g) or not g.lebt(): return
-	var o := g.global_position + Vector3(0, 1.15, 0); var d := (g.global_position - ninja.global_position); d.y = 0; d = d.normalized() if d.length() > .1 else Vector3.FORWARD; var s := (1.4 + 1.6 * k) + g.innen; g.innen = 0.
+	var o := g.global_position + Vector3(0, 1.15, 0); var d := (g.global_position - ninja.global_position); d.y = 0; d = d.normalized() if d.length() > .1 else Vector3.FORWARD; var kunst := lauf.siegelart(); var st := hat(kunst) - 1
+	var s: float = (1.4 + 1.6 * k) * {"": 1., "bersten": 1.3 + .25 * st, "bannen": 1. + .2 * st, "faden": (.85 if not g.geerbt else .65) + .15 * st}[kunst] + g.innen; g.innen = 0.; g.bann = 0.
+	if kunst == "bersten": druckwelle(g.global_position, 2.7 + .4 * st, JADE, .45, true); for x: Samurai in gegner.duplicate(): if x != g and is_instance_valid(x) and x.global_position.distance_to(g.global_position) < 2.7 + .4 * st: trifft(x, .7 * k * (1. + .3 * st), x.global_position - g.global_position, 1.3)
+	if kunst == "faden" and not g.geerbt: _faden(g, k, st)
+	g.geerbt = false
 	druckwelle(o, .95 + .15 * k, JADE, .36); druckwelle(g.global_position, 1.25 + .2 * k, JADE, .5, true); funke(o, 2.2, JADE); klang.spiel("wumm", o, 2.); klang.spiel("iai", o, -3., .75); klang.spiel("bruch", o, -5., .7)
 	stopp = maxf(stopp, .08 + .03 * k); ruettel = minf(ruettel + .4 + .15 * k, 1.); zoom = maxf(zoom, .8); umkehr = .035; umkehrTon = Vector3(.5, .86, .74); lahm = maxf(lahm, .16 + .06 * k); lahmF = .35; treffer_gezaehlt(k); for i in 3 + k: blut.spritz(o, (Blut.zufall() + Vector3.UP * .4).normalized(), .7)
 	blut.fleck(g.global_position, Vector2(3.2, 3.), 4 + randi() % 4, randf() * TAU, .5, 0., false)
@@ -297,6 +308,15 @@ func sprengen(g: Samurai) -> void:
 	if getoetet_n > tot: ninja.tinte = minf(ninja.tinte + hat("ernte"), ninja.maxTinte)
 	if hat("donner") > 0: for x: Samurai in gegner.duplicate(): if is_instance_valid(x) and x != g and x.global_position.distance_to(o) < 3.2: trifft(x, 1.1 * hat("donner"), x.global_position - o, 1.3)
 
+# Das verbundene Siegel springt weiter: ein Faden zum Naechsten, der dort noch einmal hochgeht. Steht keiner da, trifft es denselben ein zweites Mal
+func _faden(g: Samurai, k: int, st: int) -> void:
+	var L := gegner.filter(func(x: Samurai) -> bool: return is_instance_valid(x) and x != g and x.lebt() and x.siegel == 0 and x.zustand != Samurai.KOMMT and x.global_position.distance_to(g.global_position) < 7.5); L.sort_custom(func(a: Samurai, b: Samurai) -> bool: return a.global_position.distance_to(g.global_position) < b.global_position.distance_to(g.global_position)); var o := g.global_position
+	if L.is_empty():
+		var wer: WeakRef = weakref(g); nach(.42, func() -> void:
+			var h: Samurai = wer.get_ref(); if h != null and h.lebt() and h.siegel == 0: h.siegel = k; h.siegelT = .01; h.geerbt = true)
+		return
+	for x: Samurai in L.slice(0, 1 + st):
+		var d := x.global_position - o; d.y = 0.; var l := maxf(d.length(), .1); var h := Hieb.neu(self, ninja, Basis(Vector3.UP, Ninja.winkel(d)), 1.1, 0, 0, 1, .3, .5, l); h.wer = null; h.faerbe(JADE); h.global_position = o + Vector3(0, 1.1, 0); x.siegel = k; x.siegelT = .4; x.geerbt = true; zeichen(x.global_position + Vector3(0, 2.4, 0), 14, .5, .5, false).set_meta("an", x)
 # ---- Gaben
 func trifft(g: Samurai, schaden: float, d: Vector3, wucht := 1.) -> void:
 	if not is_instance_valid(g) or not g.lebt(): return
@@ -339,8 +359,14 @@ func iai_schnitt(n: Ninja, a: Vector3, b: Vector3, opfer: Samurai) -> void:
 	klang.spiel("sprung", b, 0., .8); klang.spiel("zieh", b, -2., 1.3); var d := b - a; var L := maxf(d.length(), .1); d /= L; var h := Hieb.neu(self, n, Basis(Vector3.UP, Ninja.winkel(d)), 1.05, 0, 0, 1, .4, .45, L + 1.); h.faerbe(JADE); h.global_position = a + Vector3(0, 1.05, 0) - d * .5
 	for g: Samurai in gegner.duplicate():
 		if not is_instance_valid(g) or not g.lebt(): continue
-		var r := g.global_position - a; r.y = 0; var u := clampf(r.dot(d), 0, L); if g == opfer or (r - d * u).length() < 1.1 * (1. + .4 * hat("weite")): g.siegel = n.ladung; g.siegelT = .55; zeichen(g.global_position + Vector3(0, 2.4, 0), 28, .55, .6, false).set_meta("an", g); funke(g.global_position + Vector3(0, 1.2, 0), 1.2, JADE)
+		var r := g.global_position - a; r.y = 0; var u := clampf(r.dot(d), 0, L); if g == opfer or (r - d * u).length() < 1.1 * (1. + .4 * hat("weite")): g.siegel = n.ladung; g.geerbt = false; g.siegelT = _zuender(g, n.ladung); zeichen(g.global_position + Vector3(0, 2.4, 0), 28, .55, .6, false).set_meta("an", g); funke(g.global_position + Vector3(0, 1.2, 0), 1.2, JADE)
 	ruettel = maxf(ruettel, .3)
+# Wie lange das Siegel brennt. Das Bannsiegel haelt den Gegner so lange fest
+func _zuender(g: Samurai, k: int) -> float:
+	match lauf.siegelart():
+		"bersten": return .42
+		"bannen": var d := (.95 if g.boss else 1.35) + .2 * k + .3 * (hat("bannen") - 1); g.banne(d); return d
+	return .55
 func knapp() -> void:
 	if lahm > .1: return
 	lahm = .4; lahmF = .25; zoom = .8; ninja.geladen = hat("stille") > 0; ninja.tinte = minf(ninja.tinte + .5, ninja.maxTinte); klang.spiel("ting", ninja.global_position, -2., .7)
@@ -354,7 +380,7 @@ func will_angreifen(g: Samurai) -> bool:
 	if n >= (1 if haerte() < 4.5 else 2): return false
 	angriffT = maxf(.35, .8 - haerte() * .06); return true
 func warnung(g: Samurai, d: float) -> void:
-	if g.gefaehrlich(): klang.spiel("bruch", g.global_position, -8., 1.5); klang.spiel("ting", g.global_position, -3., .6); var w := zeichen(g.global_position, 27, d + .1, 1.05 if g is Waechter else .9, false); w.set_meta("an", g); w.set_meta("y", 4.1 if g is Waechter else 2.75); w.set_instance_shader_parameter("innen", GOLD * 1.25); return      # 危: nicht blocken
+	if g.gefaehrlich(): klang.spiel("bruch", g.global_position, -8., 1.5); klang.spiel("ting", g.global_position, -3., .6); var w := zeichen(g.global_position, 27, d + .1, 1.05 if g.boss else .9, false); w.set_meta("an", g); w.set_meta("y", 4.1 if g is Waechter else (3.3 if g.boss else 2.75)); w.set_instance_shader_parameter("innen", GOLD * 1.25); return      # 危: nicht blocken
 	if g.kettenI > 0: return
 	klang.spiel("ting", g.global_position, -9.)
 
@@ -377,17 +403,19 @@ var naechsterRang := 0; var abgrund := Abgrund.new(); var blickO := Vector3.ZERO
 var fernB := 0.; var blickN := -51.; var blickW := 14.2
 func blicke(o: Vector3, dauer: float, neigung := -51., abstand := 14.2) -> void: blickO = o; blickT = dauer; blickN = neigung; blickW = abstand
 func _spawne() -> void:
-	var g: Samurai = Waechter.new() if naechsterRang == 2 else Samurai.new(); g.sp = self; g.rang = naechsterRang; naechsterRang = 0; var o := Vector3.ZERO
+	var wer: String = argumente.get("typ", ""); if wer == "" and naechsterRang == 0 and frei_wellen and lauf.folge != "": wer = lauf.folge[0]; lauf.folge = lauf.folge.substr(1)
+	var g: Samurai = Reiherin.new() if naechsterRang == 3 else (Waechter.new() if naechsterRang == 2 else (Krieger.new() if wer in ["S", "B", "D"] and naechsterRang == 0 else Samurai.new())); if naechsterRang == 0 and g is Krieger: (g as Krieger).typ = "SBD".find(wer)
+	g.sp = self; g.rang = naechsterRang; naechsterRang = 0; var o := Vector3.ZERO
 	for i in 24:
 		var w := randf() * TAU; o = halte(Vector3(cos(w), 0, sin(w)) * randf_range(4.5, 8.6), .8); if o.distance_to(ninja.global_position) > 4.2 and o.distance_to(ninja.global_position) < 9.: break
-	add_child(g); if g is Waechter: gegner.append(g); g.auftritt(); return
+	add_child(g); if g is Waechter or g is Reiherin: gegner.append(g); g.call("auftritt"); return
 	g.global_position = o; g.yaw = Ninja.winkel(ninja.global_position - o); gegner.append(g); blut.fleck(o, Vector2(1.7, 1.5), randi() % 4, randf() * TAU, .45, 0., false); blut.stoss(o + Vector3(0, .9, 0), Vector3.ZERO, 2.2, false, .5)
 
 func _process(dt: float) -> void:
 	var echt := dt / maxf(Engine.time_scale, .001); zeit += dt; uhr += echt; angriffT -= dt
 	if not pruefung or true:
 		stopp -= echt; lahm -= echt; klang.titel = titelbild; klang.dumpf = 1. if lahm > .25 or vorbei else 0.; klang.boss = 0
-		for g in gegner: if is_instance_valid(g) and g is Waechter and not vorbei: klang.boss = clampi(g.punkteMax + 1 - g.punkte, 1, 3)
+		for g in gegner: if is_instance_valid(g) and g.boss and not vorbei: klang.boss = clampi(g.punkteMax + 1 - g.punkte, 1, 3); klang.bossart = "boss" if g is Waechter else "reiher"
 		Engine.time_scale = .02 if stopp > 0 else (lahmF if lahm > 0 else (move_toward(maxf(Engine.time_scale, .2), 1., echt * 5.) if lahm > -.25 else 1.))
 	for i in range(spaeter.size() - 1, -1, -1):
 		spaeter[i][0] -= dt; if spaeter[i][0] <= 0: var f: Callable = spaeter[i][1]; spaeter.remove_at(i); f.call()
@@ -414,7 +442,7 @@ func _process(dt: float) -> void:
 	fernB = lerpf(fernB, clampf(absf(mi.z) + .5 * absf(mi.x) - 3.5, 0., 9.) * 1.1 * weiter, 1. - exp(-echt * 7.)); if n > 0: zi_ += (mi / n * (.34 + .18 * weiter)).limit_length(2.2 + 5. * weiter)      # im Duell beide im Bild halten
 	weitblick = lerpf(weitblick, 1. if lauf.phase == Lauf.TORE else 0., 1. - exp(-echt * 2.6)); if lauf.phase == Lauf.TORE: zi_ = Vector3(zi_.x * .45, 0, zi_.z * .45 - 3.9)      # bei offenen Toren den ganzen Hof zeigen
 	blickT -= echt; blick = move_toward(blick, 1. if blickT > 0. else 0., echt * 1.7); if blick > 0.: zi_ = zi_.lerp(blickO, blick * blick * (3. - 2. * blick))      # Auftritt und Szenen
-	weiter = lerpf(weiter, 1. if gegner.any(func(x: Variant) -> bool: return is_instance_valid(x) and x is Waechter) else 0., 1. - exp(-echt * 1.5))
+	weiter = lerpf(weiter, 1. if gegner.any(func(x: Variant) -> bool: return is_instance_valid(x) and x.boss) else 0., 1. - exp(-echt * 1.5))
 	kamZiel = kamZiel.lerp(Vector3(clampf(zi_.x, -6.8, 6.8), 0, clampf(zi_.z, -6. - 3. * blick, 7.)), 1. - exp(-echt * (14. if ninja.zustand == Ninja.IAI else 5.))); var s2 := ruettel * ruettel * .055 * float(Einst.w["wackeln"]); var rt := zeit * 1. + Time.get_ticks_msec() * .001; var b := Basis(Vector3.RIGHT, deg_to_rad(-51)); var ver := b.x * sin(rt * 71.) * s2 + b.y * sin(rt * 83. + 1.) * s2
 	var fz := ninja.zustand == Ninja.FINAL and ninja.t < float(ninja.fin["ende"]) - .1; kamF = move_toward(kamF, kamSoll if fz else 0., echt * (4.6 if fz else 2.4) * maxf(kamSoll, .3)); var kf := kamF * kamF * (3. - 2. * kamF) if kamSoll > .5 else kamF
 	var bs := blick * blick * (3. - 2. * blick); b = Basis(Vector3.UP, kamYaw * kf) * Basis(Vector3.RIGHT, deg_to_rad(lerpf(lerpf(-51., blickN, bs), -13., kf))); var mitte := kamZiel.lerp((kamMitte + Vector3(ninja.global_position.x, 0, ninja.global_position.z)) * .5, kf)
@@ -430,5 +458,5 @@ func _titelkamera(echt: float) -> void:
 	kam.global_transform = Transform3D(b, z + b.z * (float(K[3]) - .6 * smoothstep(0., 9., titelK))); var so := kam.unproject_position(ninja.position + Vector3(1.4, 2.3, -14)) / Vector2(get_window().get_visible_rect().size); blatt.set_shader_parameter("sonne", Vector3(so.x, so.y, .35 * smoothstep(0., 1.6, titelK)))
 # Letzte Phase des Torwaechters: das Licht kippt in die Glut
 func daemmerung() -> void:
-	var F: Array = FARBEN["burg"]; var Z := [Vector3(.96, .56, .42), Vector3(.3, .16, .38), Vector3(1., .34, .1), Vector3(1.6, .5, .03)]; var N_ := ["licht_ton", "schatten_ton", "laub_ton", "ader_ton"]
+	var F: Array = FARBEN[schauplatz]; var Z := [Vector3(.98, .74, .96), Vector3(.24, .12, .5), Vector3(.96, .5, .9), Vector3(1.2, .3, 1.3)] if schauplatz == "mond" else [Vector3(.96, .56, .42), Vector3(.3, .16, .38), Vector3(1., .34, .1), Vector3(1.6, .5, .03)]; var N_ := ["licht_ton", "schatten_ton", "laub_ton", "ader_ton"]
 	create_tween().tween_method(func(u: float) -> void: for v: ShaderMaterial in verdeck: for i in 4: v.set_shader_parameter(N_[i], (F[i] as Vector3).lerp(Z[i], u)), 0., 1., 1.2)

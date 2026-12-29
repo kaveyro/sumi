@@ -17,6 +17,7 @@ static func misch(a: PackedFloat32Array, b: PackedFloat32Array, t: float) -> Pac
 
 static var ninja := {}
 static var sam := {}
+static var speer := {}; static var bogen := {}; static var tor := {}; static var reiher := {}      # Krieger mit eigenen Waffen und The Heron
 static var wae := {}      # The Gatekeeper mit der Schwertlanze
 
 static func bereite() -> void:
@@ -82,7 +83,7 @@ static func bereite() -> void:
 	sam["prall"] = h(w, {"HY": -.1, "HZ": -.12, "HN": -22, "BN": -20, "HW": -18, "BW": -24, "KN": -14, "ZH": 0, "GW": -68, "GR": .42, "GH": .46, "KL": -122, "KS": 60, "LX": -.5, "LY": .14, "LZ": .1, "FRZ": -.3, "FLZ": .08})
 	sam["offen"] = h(w, {"HY": -.42, "HN": 22, "BN": 24, "KN": 30, "HR": 4, "HW": -8, "ZH": 0, "GW": -22, "GR": .44, "GH": -.42, "KL": -14, "KS": -50, "LX": -.22, "LY": -.46, "LZ": .22, "FRX": .16, "FRZ": .34, "FLX": -.15, "FLZ": -.3, "FLY": .03, "FLN": 62, "FLW": 12})
 
-	_waechter(w)
+	_waechter(w); _krieger(w)
 
 # Rechte Hand hinten an der Huefte, linke weit vorn am Schaft: die Schwingen gehen um den ganzen Koerper
 static func _waechter(w: PackedFloat32Array) -> void:
@@ -122,6 +123,37 @@ static func _waechter(w: PackedFloat32Array) -> void:
 	wae["block"] = h(r, {"HY": -.2, "HW": 4, "BW": 4, "GW": -30, "GR": .4, "GH": .1, "KL": 80, "KS": 20, "ZH": 1}); wae["block2"] = h(r, {"HY": -.2, "HW": 0, "BW": 0, "GW": -20, "GR": .46, "GH": -.06, "KL": 20, "KS": 78, "ZH": .4})
 	for k: String in ["prall", "weh0", "weh1", "weh2", "offen"]: wae[k] = h(sam[k], {"HY": sam[k][HY] - .02})
 	wae["offen"] = h(wae["offen"], {"GW": -34, "GR": .44, "GH": -.1, "KL": -10, "KS": 80})
+
+static func _krieger(w: PackedFloat32Array) -> void:
+	# Speer: Haltung des Torwaechters, kurze Stoesse statt weiter Schwingen
+	for k: String in ["ruhe", "ruhe1", "ruhe2", "lauf", "weh0", "weh1", "weh2", "prall", "offen", "block", "block2", "stiel"]: speer[k] = wae[k]
+	speer["ruhe"] = h(wae["ruhe"], {"GH": -.2, "KS": 6, "HY": -.17, "GW": -80, "KL": 4}); var s := h(wae["stoss"]["aus"], {"HY": -.2, "FRZ": -.42, "FLZ": .3, "GR": .4}); var s2 := h(wae["stoss"]["keys"][0][1], {"HY": -.26, "HZ": .2, "FRZ": .5, "FLZ": -.42, "ZH": .5})
+	speer["stech"] = {"aus": s, "keys": [[.06, s2, 1.5], [.18, h(s2, {"GR": .56}), .6], [.55, s, 1.]], "treffer": .08, "ende": .62, "w0": -8., "w1": 8., "kipp": 0., "radius": 2.7, "winkel": 19., "ausfall": 1.5}
+	speer["weit"] = (wae["weit"] as Dictionary).merged({"radius": 2.9}, true); speer["stoss"] = (wae["stoss"] as Dictionary).merged({"radius": 2.8, "ausfall": 4.4}, true)
+	# Bogen: links der Bogen, rechts die Sehne. Seitlich zum Ziel, der Kopf schaut hin
+	for k: String in ["weh0", "weh1", "weh2", "prall", "offen", "block", "block2"]: bogen[k] = h(sam[k], {"ZH": 0})
+	var r := h(w, {"ZH": 0, "HY": -.1, "HW": -36, "BW": -14, "HN": 4, "GW": -58, "GR": .36, "GH": -.34, "KL": -30, "KS": -40, "LX": -.34, "LY": -.28, "LZ": .26, "FLX": -.16, "FLZ": .28, "FLW": 0, "FRX": .18, "FRZ": -.26, "FRW": -60}); bogen["ruhe"] = r; bogen["ruhe1"] = r; bogen["ruhe2"] = r
+	bogen["lauf"] = h(r, {"HN": 18, "HW": 0, "BW": 0, "GW": -60, "GH": -.2, "LX": -.4, "LY": -.2, "LZ": .12, "FLX": -.12, "FRX": .12, "FLZ": 0, "FRZ": 0, "FRW": 0})
+	var a := h(r, {"HY": -.16, "HW": -62, "BW": -14, "HN": 0, "BN": -3, "KN": 2, "GW": -66, "GR": .26, "GH": .17, "KL": 0, "KS": 0, "LX": -.68, "LY": .16, "LZ": .17, "FLZ": .38, "FRZ": -.36})
+	bogen["pfeil"] = {"aus": a, "keys": [[.05, h(a, {"GW": -104, "GR": .5, "GH": .12, "BW": -22}), .6], [.5, r, 1.4]], "treffer": .02, "ende": .6, "w0": -4., "w1": 4., "kipp": 0., "radius": 9., "winkel": 4., "ausfall": 0.}
+	var u := h(a, {"BN": -16, "KN": -26, "HN": -8, "LX": -.44, "LY": .52, "LZ": .12, "GW": -80, "GR": .24, "GH": .04, "KS": 66, "HY": -.2}); bogen["regen"] = {"aus": u, "keys": [[.06, h(u, {"GH": -.14, "GR": .44}), .6], [.9, h(u, {"GH": -.2, "GR": .4}), 1.], [1.3, r, 1.]], "treffer": .1, "ende": 1.3, "w0": 0., "w1": 1., "kipp": 0., "radius": 1.3, "winkel": 181., "ausfall": 0.}
+	var k0 := h(r, {"HY": -.2, "HW": 34, "BW": 20, "LX": -.1, "LY": .1, "LZ": .34, "GH": -.2}); bogen["tritt"] = {"aus": k0, "keys": [[.07, h(k0, {"HW": -44, "BW": -30, "LX": -.6, "LY": .0, "LZ": .3, "HN": 14, "FLZ": .5}), 1.5], [.24, h(k0, {"HW": -50, "BW": -30, "LX": -.62, "LZ": .2, "HY": -.34}), .6], [.45, h(r, {"FLY": .3, "FRY": .34, "FLN": 30, "FRN": 30, "HN": 16}), .8], [.68, h(r, {"HY": -.34, "HN": 20}), 1.], [.85, r, 1.]], "treffer": .07, "ende": .85, "w0": 70., "w1": -80., "kipp": -6., "radius": 1.9, "winkel": 60., "hoehe": 1.2, "ausfall": .9}
+	# Torschild: die linke Seite vorn
+	for k: String in ["weh0", "weh1", "weh2", "prall", "offen", "lauf"]: tor[k] = h(sam[k], {"ZH": 0})
+	var g := h(w, {"ZH": 0, "HY": -.16, "HW": -24, "BW": -8, "HN": 8, "KN": 4, "GW": -84, "GR": .42, "GH": -.2, "KL": -20, "KS": 40, "LX": -.2, "LY": -.14, "LZ": .44, "FLX": -.2, "FLZ": .28, "FLW": 0, "FRX": .22, "FRZ": -.28, "FRW": -50}); tor["ruhe"] = g; tor["ruhe1"] = g; tor["ruhe2"] = g; tor["lauf"] = h(tor["lauf"], {"LX": -.2, "LY": -.14, "LZ": .44}); tor["block"] = h(g, {"HY": -.24, "HN": 14, "LY": .0, "LZ": .38}); tor["block2"] = h(tor["block"], {"HW": -34})
+	var b := h(g, {"HY": -.24, "HW": 16, "BW": 12, "HN": 4, "LX": -.24, "LY": -.1, "LZ": .24, "FLZ": .1}); var b2 := h(g, {"HY": -.24, "HZ": .22, "HW": -44, "BW": -26, "HN": 22, "LX": -.42, "LY": -.02, "LZ": .5, "FLZ": .56, "FRZ": -.4})
+	tor["rempel"] = {"aus": b, "keys": [[.06, b2, 1.5], [.22, b2, 1.], [.55, g, 1.]], "treffer": .07, "ende": .62, "w0": -46., "w1": 46., "kipp": 0., "radius": 1.8, "winkel": 48., "hoehe": 1.05, "ausfall": 1.7}
+	tor["ramme"] = {"aus": h(b, {"HY": -.4, "HN": 30, "HW": -20, "LZ": .3, "FRZ": -.56, "FLZ": .3, "KN": -10}), "keys": [[.1, h(b2, {"HN": 34, "HY": -.26, "KN": -14, "LX": -.3, "FLZ": 0, "FRZ": 0}), 1.2], [.85, h(b2, {"HN": 34, "HY": -.26, "KN": -14, "LX": -.3, "FLZ": 0, "FRZ": 0}), 1.], [1.05, h(b2, {"HN": 44, "BN": 20, "HY": -.34}), .7], [1.75, g, 1.4]], "treffer": .2, "ende": 1.75, "w0": -40., "w1": 40., "kipp": 0., "radius": 2.6, "winkel": 60., "ausfall": 4.}
+	# The Heron: steht auf einem Bein, das lange Schwert ruht hinter ihr
+	for k: String in ["weh0", "weh1", "weh2", "prall", "offen", "block", "block2", "hoch", "quer", "stich", "feger"]: reiher[k] = sam[k]
+	var st := h(w, {"HY": -.02, "HN": -2, "BN": -4, "KN": 6, "HW": -30, "BW": -12, "ZH": 0, "GW": -112, "GR": .5, "GH": -.06, "KL": -168, "KS": -14, "LX": -.36, "LY": .1, "LZ": .36, "FLX": -.05, "FLY": .34, "FLZ": .16, "FLN": 34, "FLW": 0, "FRX": .04, "FRZ": -.03, "FRW": -30})
+	reiher["steht"] = st; var rr := h(st, {"HY": -.1, "FLY": 0, "FLX": -.12, "FLZ": .34, "FLN": 0, "FRX": .12, "FRZ": -.24, "HN": 6, "GH": -.16, "LY": -.04}); reiher["ruhe"] = rr; reiher["ruhe1"] = rr; reiher["ruhe2"] = rr
+	reiher["lauf"] = h(sam["lauf"], {"ZH": 0, "GW": -124, "GR": .5, "GH": -.1, "KL": -172, "KS": 8, "LX": -.44, "LY": .02, "LZ": -.2, "HN": 26}); var fl := h(rr, {"HY": .0, "HN": -10, "BN": -14, "KN": -8, "HW": 0, "BW": 0, "ZH": 0, "GW": -88, "GR": .62, "GH": .34, "KL": -96, "KS": 26, "LX": -.66, "LY": .3, "LZ": .06, "FLX": -.06, "FRX": .06, "FLZ": .0, "FRZ": -.1, "FLN": 40, "FRN": 40}); reiher["fluegel"] = fl
+	reiher["zug"] = {"aus": h(ninja["iai0"], {"HY": -.42, "FRZ": .4, "FLZ": -.5}), "keys": [[.05, ninja["iai1"], 1.4], [.42, h(ninja["iai1"], {"HY": -.38}), 1.], [.8, rr, 1.2]], "treffer": .1, "ende": .85, "w0": -8., "w1": 8., "kipp": 4., "radius": 2., "winkel": 40., "ausfall": 6.4, "hoehe": 1.1}
+	var fe := h(rr, {"HY": -.16, "HW": 44, "BW": 34, "HN": 8, "LX": .1, "LY": .12, "LZ": .4, "GW": -100, "GH": .1}); reiher["federn"] = {"aus": fe, "keys": [[.08, h(fe, {"HW": -30, "BW": -30, "LX": -.6, "LY": .16, "LZ": .26, "HN": 16, "FLZ": .44}), 1.4], [.3, h(fe, {"HW": -36, "BW": -34, "LX": -.64, "LZ": .1}), .6], [.6, rr, 1.]], "treffer": .05, "ende": .62, "w0": -30., "w1": 30., "kipp": 0., "radius": 8., "winkel": 40., "ausfall": 0.}
+	reiher["hocke"] = h(rr, {"HY": -.48, "HN": 34, "HW": 0, "BW": 0, "KN": -10, "GW": -110, "GH": -.1, "LX": -.5, "LZ": -.3}); var sz := h(sam["hoch"]["keys"][1][1], {"HY": -.46, "HN": 38, "FRZ": .6, "FLZ": -.5, "ZH": 1}); reiher["taucht"] = h(rr, {"HY": .1, "HN": 62, "BN": 14, "KN": -30, "HW": 0, "BW": 0, "ZH": 1, "GW": 0, "GR": .5, "GH": -.3, "KL": 0, "KS": -60, "FLY": .5, "FRY": .5, "FLZ": -.5, "FRZ": -.44, "FLN": 70, "FRN": 70})
+	reiher["sturz"] = {"aus": rr, "keys": [[.04, sz, 1.2], [.7, sz, 1.], [1.05, rr, 1.]], "treffer": .02, "ende": 1.1, "w0": -125., "w1": 60., "kipp": 90., "radius": 2.5, "winkel": 181., "ausfall": 0.}
+	reiher["tanz"] = (wae["kreisel"] as Dictionary).merged({"radius": 2.6, "zieht": 4.2, "mehr": [.14, .44, .74], "treffer": .14}, true); reiher["sturm"] = {"aus": fl, "keys": [[2.7, fl, 1.], [2.9, reiher["hocke"], 1.], [3.8, rr, 1.4]], "treffer": .1, "ende": 3.8, "w0": 0., "w1": 1., "kipp": 0., "radius": 1.3, "winkel": 181., "ausfall": 0.}
 
 static func ablauf(start: PackedFloat32Array, keys: Array, t: float) -> PackedFloat32Array:
 	var a := start; var t0 := 0.

@@ -8,13 +8,14 @@ func _ready() -> void:
 	for z: TextureRect in [saum, zug]: z.texture = Bilder.hol("titel"); z.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; z.material = Bilder.stoff("schriftzug", 0, {"rausch": Bilder.hol("rausch"), "saum": 1. if z == saum else 0., "ton": Vector3(.955, .95, .94) if z == saum else Vector3(.02, .02, .02)}); z.mouse_filter = MOUSE_FILTER_IGNORE
 	for c: Control in [tinte, text]: c.set_anchors_and_offsets_preset(PRESET_FULL_RECT); c.mouse_filter = MOUSE_FILTER_IGNORE
 	for c: Control in [saum, tinte, zug, text]: add_child(c)
-	tinte.draw.connect(_tinte); text.draw.connect(_male); eintraege = [["Begin", "Eight rooms, one road to the Keep", func() -> void: sp.beginne(false)], ["Practice the Gatekeeper", "Straight to the last duel, with five gifts", func() -> void: sp.beginne(true)], ["Settings", "Sound, screen and motion", Callable()], ["Quit", "Leave the road", func() -> void: get_tree().quit()]]; for i in eintraege.size(): an.append(0.)
+	tinte.draw.connect(_tinte); text.draw.connect(_male); eintraege = [["Begin", "Eight rooms, one road to the Keep", func() -> void: sp.beginne(false)], ["Practice the Heron", "Straight to the duel in the moonlit garden", func() -> void: sp.beginne(true, Lauf.MITTE)], ["Practice the Gatekeeper", "Straight to the last duel, with six gifts", func() -> void: sp.beginne(true)], ["Settings", "Sound, screen and motion", Callable()], ["Quit", "Leave the road", func() -> void: get_tree().quit()]]; if OS.has_feature("web"): eintraege.pop_back()
+	for i in eintraege.size(): an.append(0.)
 func auf() -> void: offen = true; visible = true; t = 0.; weg = -1.; wahl = 0; an.fill(0.); maus = get_local_mouse_position()
 func zu() -> void: offen = false; visible = false
 func nimm(i: int) -> void:
 	if weg >= 0. or t < .5: return
 	wahl = i
-	if i == 2: sp.klang.spiel("zieh", Vector3.ZERO, -8.); sp.anzeige.menue(true, "einst"); return
+	if i == 3: sp.klang.spiel("zieh", Vector3.ZERO, -8.); sp.anzeige.menue(true, "einst"); return
 	weg = 0.; danach = eintraege[i][2]; sp.klang.spiel("iai", Vector3.ZERO, -2.); sp.klang.spiel("gong", Vector3.ZERO, -8.); danach.call()
 func _rueck(d: int) -> void: wahl = posmod(wahl + d, eintraege.size()); sp.klang.spiel("blink", Vector3.ZERO, -10.)
 func _feld(i: int) -> Rect2: return Rect2(LINKS - 30., _oben() + i * ZEILE, 700., ZEILE)

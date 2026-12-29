@@ -17,7 +17,10 @@ const KETTEN := [
 	[[["quer", .5], ["quer", .3], ["quer", .3], ["hoch", .56]], [["hoch", .78], ["quer", .34]], [["quer", .48], ["quer", .32]], [["stich", 1.]], [["quer", .5], ["stich", 1.]]]]
 var rang := 0      # 0 Samurai, 1 Hauptmann, 2 General
 var kette: Array = []; var kettenI := 0; var lebenMax := 5.; var punkte := 1; var serie := 0; var serieT := 0.; var blockN := 0; var blockMax := 3; var abgelenkt_ := false; var amEnde := false; var wild := 1.;
-# Haken fuer Bosse mit eigenen Angriffen, siehe waechter.gd
+# Haken fuer Bosse und Krieger mit eigenen Angriffen, siehe waechter.gd, krieger.gd und reiher.gd
+var satz := {}; var halt := 1.1; var wende := 1.; var sicht := 6.; var zaeh := .55; var boss := false; var bann := 0.; var geerbt := false
+func gerade() -> bool: return schlagart in ["stich", "stoss"]
+func _fein(q: PackedFloat32Array) -> PackedFloat32Array: return q
 var S_ := {}; var eigen := false; var auf := true; var direkt := false; var luft := 0.; var dick := .38; var dreh_ := 0.; var tempo_ := 4.6; var spitze := .72; var titel := "ONI CAPTAIN"; var punkteMax := 1; var zeigt := false
 func _aus_eigen(_dt: float, _ab: float, _r: Vector3) -> Vector3: return Vector3.ZERO
 func _schlag_eigen(_dt: float, _ab: float, _r: Vector3) -> Vector3: return Vector3.ZERO
@@ -42,6 +45,7 @@ func _process(dt: float) -> void:
 	haltungT -= dt; serieT -= dt; if serieT <= 0.: serie = 0
 	if haltungT <= 0. and zustand not in [PRALL, OFFEN, FINAL]: innen = maxf(0., innen - dt * (.35 + .9 * leben / lebenMax))      # wer verwundet ist, erholt sich langsamer
 	if siegel > 0: siegelT -= dt; if siegelT <= 0. and zustand != FINAL: sp.sprengen(self)
+	bann -= dt
 	_zeichen(dt)
 	if todgeweiht: return
 	match zustand:
@@ -57,7 +61,7 @@ func _process(dt: float) -> void:
 			else:
 				var quer := Vector3(-r.z, 0, r.x) * seit; soll = r * clampf((ab - fern) * 1.6, -1.7, 3.6) + quer * (1.05 if ab < fern + 1.2 else .3)
 				if randf() < dt * .25: seit = -seit
-				if warte <= 0 and ab < 6.: warte = .25; marke = sp.will_angreifen(self)
+				if warte <= 0 and ab < sicht: warte = .25; marke = sp.will_angreifen(self)
 			for g in sp.gegner:
 				if g != self and is_instance_valid(g): var d := global_position - g.global_position; d.y = 0; var l := d.length(); if l < 1.5 and l > .001: soll += d / l * (1.5 - l) * 3.2
 			soll = soll.limit_length(tempo_); if sp.hat("glatt") > 0 and sp.blut.nass(global_position): soll *= .65
@@ -65,9 +69,9 @@ func _process(dt: float) -> void:
 		AUS when eigen: soll = _aus_eigen(dt, ab, r); dreh = dreh_
 		SCHLAG when eigen: soll = _schlag_eigen(dt, ab, r); dreh = dreh_
 		AUS:
-			dreh = 6. if t < ausT * .8 else 0.; soll = r * (1.1 if kettenI == 0 else 2.6) if ab > 2.2 and t < ausT * .7 and schlagart != "stich" else Vector3.ZERO
-			if t > ausT: zustand = SCHLAG; ausfall = clampf(ab - 1.1, .25, weite()); t = 0; start = p.duplicate(); getan = false; abgelenkt_ = false; if schlagart == "stich": var h := Hieb.neu(sp, self, Basis(Vector3.UP, yaw), 1.1, 0, 0, 1, .4, .35, ausfall + 2.4); h.wer = null; h.global_position = global_position + Vector3(0, 1.1, 0); sp.klang.spiel("stich", global_position, -3.)
-			if zustand == SCHLAG and schlagart != "stich": sp.klang.spiel("hieb%d" % (randi() % 3), global_position, -9., .8); Hieb.neu(sp, self, Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, deg_to_rad(float(art["kipp"]))), float(art.get("hoehe", 1.15)), float(art["w0"]), float(art["w1"]), float(art["radius"]), .5, .26)
+			dreh = 6. if t < ausT * .8 else 0.; soll = r * (1.1 if kettenI == 0 else 2.6) if ab > 2.2 and t < ausT * .7 and not gerade() else Vector3.ZERO
+			if t > ausT: zustand = SCHLAG; ausfall = clampf(ab - halt, .25, weite()); t = 0; start = p.duplicate(); getan = false; abgelenkt_ = false; if gerade(): var h := Hieb.neu(sp, self, Basis(Vector3.UP, yaw), 1.1, 0, 0, 1, .4, .35, ausfall + float(art["radius"]) + .2); h.wer = null; h.global_position = global_position + Vector3(0, 1.1, 0); sp.klang.spiel("stich", global_position, -3.)
+			if zustand == SCHLAG and not gerade(): sp.klang.spiel("hieb%d" % (randi() % 3), global_position, -9., .8); Hieb.neu(sp, self, Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, deg_to_rad(float(art["kipp"]))), float(art.get("hoehe", 1.15)), float(art["w0"]), float(art["w1"]), float(art["radius"]), .5, .26)
 		SCHLAG:
 			dreh = 0; soll = Ninja.richt(yaw) * (ausfall / .1 if t < .1 else 0.)      # Ausfallschritt
 			if t > float(art["treffer"]) and not getan:
@@ -90,7 +94,7 @@ func _process(dt: float) -> void:
 		TOT: return
 	v = v.lerp(soll, 1. - exp(-dt * (9. if zustand not in [WEH, PRALL, BLOCK] else 5.))) if zustand not in [SCHLAG, EIGEN] and not direkt else soll
 	global_position = sp.halte(global_position + v * dt, dick) + Vector3(0, luft, 0)
-	if dreh > 0 and zustand != KOMMT: yaw = lerp_angle(yaw, Ninja.winkel(r), 1. - exp(-dt * dreh))
+	if dreh > 0 and zustand != KOMMT: yaw = lerp_angle(yaw, Ninja.winkel(r), 1. - exp(-dt * dreh * wende))
 	rotation.y = yaw; var te := v.length(); var ri := (Basis(Vector3.UP, -yaw) * v).normalized() if te > .05 else Vector3.ZERO; var echt := Bewegung.an; kreis = echt
 	var at := sin(sp.zeit * 2.1 + saat); var ru := Posen.h(S[ruhe], {"HY": S[ruhe][Posen.HY] + at * .02, "BN": S[ruhe][Posen.BN] + at * 2.8, "HX": sin(sp.zeit * .9 + saat) * .04, "HR": sin(sp.zeit * .9 + saat) * 3., "HW": S[ruhe][Posen.HW] + sin(sp.zeit * .6 + saat * 2.) * 7., "KS": S[ruhe][Posen.KS] + sin(sp.zeit * 1.4 + saat) * 5., "GH": S[ruhe][Posen.GH] + at * .02})
 	var renn := smoothstep(1.9, 3.3, te) * smoothstep(.4, .85, -ri.z) if echt else 0.
@@ -103,8 +107,8 @@ func _process(dt: float) -> void:
 		EIGEN: q = _pose_eigen()
 		AUS when eigen: q = _pose_eigen()
 		SCHLAG when eigen: q = _pose_eigen()
-		AUS: q = Posen.misch(start, art["aus"], 1. - (1. - clampf(t / (ausT * .7), 0, 1)) ** 3) if not echt or schlagart == "stich" else _tief(Bewegung.misch(start, Bewegung.sam("s_%s_aus" % _aufnahme(), t / ausT), smoothstep(0., .45, t / ausT)), t / ausT); if t > ausT * .7: q[Posen.HW] += sin(t * 90.) * 1.2; q[Posen.GH] += sin(t * 77.) * .006
-		SCHLAG: q = Posen.ablauf(start, art["keys"], t) if not echt or schlagart == "stich" else _tief(Bewegung.sam("s_" + _aufnahme(), t), 1. - smoothstep(.4, .75, t))
+		AUS: q = Posen.misch(start, art["aus"], 1. - (1. - clampf(t / (ausT * .7), 0, 1)) ** 3) if not echt or satz.has(schlagart) or schlagart == "stich" else _tief(Bewegung.misch(start, Bewegung.sam("s_%s_aus" % _aufnahme(), t / ausT), smoothstep(0., .45, t / ausT)), t / ausT); if t > ausT * .7: q[Posen.HW] += sin(t * 90.) * 1.2; q[Posen.GH] += sin(t * 77.) * .006
+		SCHLAG: q = Posen.ablauf(start, art["keys"], t) if not echt or satz.has(schlagart) or schlagart == "stich" else _tief(Bewegung.sam("s_" + _aufnahme(), t), 1. - smoothstep(.4, .75, t))
 		BLOCK: q = Posen.misch(start, S["block2" if blockN % 2 == 0 else "block"], 1. - (1. - clampf(t / .06, 0, 1)) ** 2)
 		WEH when echt and auf: q = Bewegung.misch(start, Bewegung.sam("s_weh%d" % weh, t, [1.25, 1.1, 2.4][weh]), smoothstep(0., .06, t))
 		PRALL when echt and auf: q = Bewegung.misch(start, Bewegung.sam("s_prall", t, 1.2), smoothstep(0., .06, t))
@@ -115,7 +119,7 @@ func _process(dt: float) -> void:
 		_: mische = maxf(0., mische - dt / .28); var mi := mische * mische * (3. - 2. * mische); q = ga if mische <= 0. else (Bewegung.misch(ga, start, mi) if echt else Posen.misch(ga, start, mi))
 	var hart := 2.5 if zustand == SCHLAG else (1.25 if zustand not in [WEH, PRALL, FINAL, BLOCK] else 1.9)
 	if echt: hart = 4.2 if zustand == SCHLAG else (3. if zustand in [WEH, PRALL, BLOCK] else (1.9 if zustand == FINAL else (2. if zustand == AUS else 1.25 + .5 * g_ + 1.4 * renn)))
-	folge(q, dt, hart, v, zustand in [NAH, KREIS] and te > .25); _zittern(); if te > .6 and int(phase * 2.) != fussp: fussp = int(phase * 2.); sp.schritt(self, fussp, .4)
+	folge(_fein(q), dt, hart, v, zustand in [NAH, KREIS] and te > .25); _zittern(); if te > .6 and int(phase * 2.) != fussp: fussp = int(phase * 2.); sp.schritt(self, fussp, .4)
 
 func _aufnahme() -> String: return "quer" if schlagart == "feger" else schlagart
 # Der Feger ist der seitliche Hieb, nur tief in den Knien und mit gesenkter Klinge
@@ -130,7 +134,7 @@ func _waehle_kette() -> void:
 func _hole_aus(schnell := 1.) -> void:
 	if kette.is_empty(): _waehle_kette()
 	zustand = AUS; t = 0; geblinkt = false; getan = false; angriffe += 1; start = p.duplicate(); mische = 0; schlagart = kette[kettenI][0]
-	art = (Posen.wae if eigen else Posen.sam)[schlagart]; if Bewegung.an and schlagart in ["hoch", "quer"]: art = art.merged(Bewegung.BOGEN["s_" + schlagart], true)
+	art = satz[schlagart] if satz.has(schlagart) else (Posen.wae if eigen else Posen.sam)[schlagart]; if Bewegung.an and not satz.has(schlagart) and schlagart in ["hoch", "quer"]: art = art.merged(Bewegung.BOGEN["s_" + schlagart], true)
 	ausT = float(kette[kettenI][1]) * randf_range(.95, 1.08) * maxf(.8, 1.06 - sp.haerte() * .028) * schnell * (.92 if wild < 1. else 1.); sp.warnung(self, ausT); stern.set_instance_shader_parameter("ton", Spiel.GOLD if gefaehrlich() else BLAU)
 # Mein Schlag kommt an: pariert, geblockt oder getroffen
 func _trifft(n: Ninja) -> void:
@@ -141,11 +145,11 @@ func _trifft(n: Ninja) -> void:
 
 # Wer nicht gerade angreift oder taumelt, hebt gegen Schlaege von vorn die Klinge
 func deckt(von: Vector3) -> bool:
-	if not (zustand in [NAH, KREIS, BLOCK] or (zustand == WEH and serie >= 2 + int(rang == 0))): return false
+	if bann > 0. or not (zustand in [NAH, KREIS, BLOCK] or (zustand == WEH and serie >= 2 + int(rang == 0))): return false
 	var r := von - global_position; r.y = 0; return Ninja.richt(yaw).dot(r.normalized()) > -.2
 # Geblockt kostet nur Haltung. Nach ein paar Schlaegen lenkt er ab und schlaegt sofort zurueck: true = Konter
 func blockt(schaden: float, d: Vector3, kontert := true) -> bool:
-	haltung -= .55 * schaden; haltungT = 1.6; start = p.duplicate(); zustand = BLOCK; t = 0; mische = 0; v = d * 2.6; ruckeln(d, .4); zitter = .08; marke = false; serie = 0; blockN += 1
+	haltung -= zaeh * schaden; haltungT = 1.6; start = p.duplicate(); zustand = BLOCK; t = 0; mische = 0; v = d * 2.6; ruckeln(d, .4); zitter = .08; marke = false; serie = 0; blockN += 1
 	if haltung <= 0.: brich(); return false
 	if not kontert or blockN < blockMax or sp.lauf.stufe == 1 and sp.welle < 2 and not helm: return false
 	blockN = 0; blockMax = randi_range(1, 3); _gegenschlag()
@@ -162,8 +166,13 @@ func treffer(schaden: float, richtung: Vector3, hiebdir: Vector3, ebene: Basis, 
 	if zustand == OFFEN: ruckeln(d, .5); return
 	if haltung <= 0.: brich(); v = richtung * 6.; ruckeln(d, .8); return
 	if zustand == AUS or (zustand == SCHLAG and not getan) or (rang > 0 and zustand == SCHLAG): ruckeln(d, .35); return      # ein begonnener Angriff laesst sich nicht unterbrechen
+	if bann > 0. and zustand == WEH: ruckeln(d, .8 * wucht); return      # gebannt bleibt gebannt
 	marke = false; start = p.duplicate(); zustand = WEH; t = 0; weh = randi() % 3; v = richtung * 6. * wucht; ruckeln(d, .8 * wucht); yaw = lerp_angle(yaw, Ninja.winkel(-richtung), .7); mische = 0
 
+# Das Bannsiegel haelt ihn fest: er erstarrt mitten in der Bewegung
+func banne(d: float) -> void:
+	if zustand not in [NAH, KREIS, AUS, SCHLAG, BLOCK, WEH] or luft > 0.: return
+	bann = d; marke = false; kette = []; kettenI = 0; eigen = false; direkt = false; start = p.duplicate(); start[Posen.DR] = 0.; zustand = WEH; t = -d; weh = 2; mische = 0; v = Vector3.ZERO
 # Klinge abgelenkt: die Haltung leidet, eine Kette laeuft trotzdem weiter. Erst nach dem letzten Schlag taumelt er
 func abgeprallt(d: Vector3, kraft: float) -> void:
 	haltung -= kraft; haltungT = 2.6; abgelenkt_ = true; ruckeln(d, .7); zitter = .14
@@ -185,13 +194,13 @@ const BLAU := Vector3(.03, .42, 1.)
 func _klinge_von() -> Vector3: return griff + klinge * .1
 func _klinge_bis() -> Vector3: return griff + klinge * (spitze * 1.3)
 func _drohe(dt: float) -> void:
-	var an := vorschau or ((zustand == AUS or (zustand == SCHLAG and not getan)) and not todgeweiht); droh = move_toward(droh, 1. if an else 0., dt * 9.); var m: Material = _um if droh > .01 else null
+	var an := vorschau or ((zustand == AUS or (zustand == SCHLAG and not getan)) and not todgeweiht); droh = move_toward(droh, 1. if an else 0., dt * 9.); var fest := bann > 0. and not todgeweiht and zustand == WEH; var m: Material = _um if droh > .01 or fest else null
 	if netz.material_overlay != m: netz.material_overlay = m; schwert.material_overlay = m
 	var gold := gefaehrlich(); var ton := Spiel.GOLD * 1.5 if gold else BLAU * 1.35; var u := clampf(t / maxf(ausT, .1), 0., 1.) if zustand == AUS else 1.
-	if m != null: setze("droh", droh * ((1.25 if gold else 1.15) + .7 * smoothstep(.8, 1., u))); setze("droh_ton", ton)
-	licht.visible = an and zustand != SCHLAG; strahl.visible = vorschau or (licht.visible and schlagart in ["stich", "stoss"]); if not licht.visible: return
+	if m != null: setze("droh", droh * ((1.25 if gold else 1.15) + .7 * smoothstep(.8, 1., u))); setze("droh_ton", ton); if fest: setze("droh", 1.1); setze("droh_ton", Spiel.JADE * 1.3)
+	licht.visible = an and zustand != SCHLAG; strahl.visible = vorschau or (licht.visible and gerade()); if not licht.visible: return
 	_stab(licht, global_transform * _klinge_von(), global_transform * _klinge_bis(), .19 * scale.x, u, Spiel.GOLD if gold else BLAU)
-	if strahl.visible: var d := Ninja.richt(yaw); var o := global_position + Vector3(0, 1.05 * scale.x, 0); _stab(strahl, o + d * .7, o + d * (weite() + (2.4 if art.is_empty() else float(art["radius"]))), .1, u, Spiel.GOLD)
+	if strahl.visible: var d := Ninja.richt(yaw); var o := global_position + Vector3(0, 1.05 * scale.x, 0); _stab(strahl, o + d * .7, o + d * (weite() + (2.4 if art.is_empty() else float(art["radius"]))), .1, u, Spiel.GOLD if gold else BLAU)
 func _stab(m: MeshInstance3D, a: Vector3, b: Vector3, br: float, u: float, ton: Vector3) -> void:
 	var y := b - a; var x := y.cross(Vector3.UP); x = x.normalized() if x.length() > .01 else Vector3.RIGHT; m.global_transform = Transform3D(Basis(x, y, x.cross(y).normalized()), (a + b) * .5); m.set_instance_shader_parameter("t", u); m.set_instance_shader_parameter("breite", br); m.set_instance_shader_parameter("ton", ton)
 func _licht_aus() -> void: droh = 0.; licht.visible = false; strahl.visible = false; netz.material_overlay = null; schwert.material_overlay = null

@@ -1,6 +1,6 @@
 class_name Klang extends Node
 # Effekte mit Richtung, Musik in Schichten: Ort und Bordun, Koto und Trommeln, Shamisen und Weise. Der Torwaechter hat drei eigene Schichten, das Titelbild ein eigenes Stueck.
-const LAUF := ["musik_grund", "musik_koto", "musik_kampf", "musik_riff", "musik_weise"]; const BOSS := ["boss_1", "boss_2", "boss_3"]; const EFFEKTE := ["hieb0", "hieb1", "hieb2", "wirbel", "wumm", "schnitt0", "schnitt1", "schnitt2", "spalt", "platsch", "sprung", "schritt0", "schritt1", "schritt2", "schritt3", "ting", "leer", "weh", "zieh", "iai", "einzug", "gong", "welle", "parade", "bruch", "blink", "stich", "sieg", "tod"]
+const LAUF := ["musik_grund", "musik_koto", "musik_kampf", "musik_riff", "musik_weise"]; const BOSS := ["boss_1", "boss_2", "boss_3"]; const REIHER := ["reiher_1", "reiher_2"]; var bossart := "boss"; const BOSSE := {"boss": BOSS, "reiher": REIHER}; const EFFEKTE := ["hieb0", "hieb1", "hieb2", "wirbel", "wumm", "schnitt0", "schnitt1", "schnitt2", "spalt", "platsch", "sprung", "schritt0", "schritt1", "schritt2", "schritt3", "ting", "leer", "weh", "zieh", "iai", "einzug", "gong", "welle", "parade", "bruch", "blink", "stich", "sieg", "tod"]
 var _s := {}; var _p: Array[AudioStreamPlayer] = []; var _r: Array[AudioStreamPlayer3D] = []; var _i := 0; var _j := 0; var musik := {}; var laut := {}; var hitze := 0.; var ziel := 0.; var titel := false; var boss := 0; var dumpf := 0.; var tiefpass := AudioEffectLowPassFilter.new(); var ort := ""; var _tp := 20000.
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS; AudioServer.set_bus_volume_db(0, -5.); var b := AudioEffectHardLimiter.new(); b.ceiling_db = -1.; AudioServer.add_bus_effect(0, b)
@@ -9,7 +9,7 @@ func _ready() -> void:
 	for n: String in EFFEKTE: _s[n] = load("res://klang/%s.wav" % n)
 	for i in 14: var a := AudioStreamPlayer.new(); a.bus = "Effekte"; add_child(a); _p.append(a)
 	for i in 28: var a := AudioStreamPlayer3D.new(); a.bus = "Effekte"; a.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED; a.attenuation_filter_cutoff_hz = 20500.; a.panning_strength = 1.6; a.max_db = 6.; add_child(a); _r.append(a)
-	_buendel("lauf", LAUF); _buendel("boss", BOSS); for n: String in ["musik_luft", "wind", "musik_titel"]: _spieler(n, _schleife(n)); laut[n] = 0.
+	_buendel("lauf", LAUF); _buendel("boss", BOSS); _buendel("reiher", REIHER); for n: String in ["musik_luft", "wind", "musik_titel"]: _spieler(n, _schleife(n)); laut[n] = 0.
 	_spieler("ort", _schleife("ort_arena")); laut["ort"] = 0.; musik["musik_luft"].play(); musik["wind"].play()
 func _schleife(n: String) -> AudioStreamWAV: var w: AudioStreamWAV = (load("res://klang/%s.wav" % n) as AudioStreamWAV).duplicate(); w.loop_mode = AudioStreamWAV.LOOP_FORWARD; w.loop_end = int(w.get_length() * w.mix_rate); return w
 func _spieler(n: String, s: AudioStream) -> void: var a := AudioStreamPlayer.new(); a.stream = s; a.bus = "Musik" if n != "wind" and n != "ort" else "Effekte"; a.volume_db = -60. if not s is AudioStreamSynchronized else 0.; add_child(a); musik[n] = a
@@ -29,9 +29,11 @@ func _setze(n: String, soll: float, tempo: float) -> float: laut[n] = move_towar
 func _process(dt: float) -> void:
 	dt = minf(dt / maxf(Engine.time_scale, .01), .1); hitze = move_toward(hitze, ziel, dt * .5); var g := clampf(hitze * 2., 0, 1); var k := clampf(hitze * 2. - 1., 0, 1); var an := 0. if titel or boss > 0 else 1.; var v := dt * .6
 	var y: AudioStreamSynchronized = musik["lauf"].stream; var L := [g * .46, .13 + .27 * g, k * .3, smoothstep(.1, .7, k) * .26, smoothstep(.35, 1., k) * .3]; for i in 5: y.set_sync_stream_volume(i, _setze(LAUF[i], L[i] * an, v))
-	var z: AudioStreamPlayer = musik["boss"]; if boss > 0 and not z.playing: z.play()
-	y = z.stream; for i in 3: y.set_sync_stream_volume(i, _setze(BOSS[i], [.5, .46, .5][i] if boss > i else 0., dt * (.9 if boss > 0 else .35)))
-	if boss == 0 and z.playing and laut["boss_1"] + laut["boss_2"] + laut["boss_3"] <= 0.: z.stop()
+	var z: AudioStreamPlayer
+	for a: String in BOSSE:
+		var B: Array = BOSSE[a]; var st := boss if a == bossart else 0; z = musik[a]; if st > 0 and not z.playing: z.play()
+		y = z.stream; var su := 0.; for i in B.size(): y.set_sync_stream_volume(i, _setze(B[i], [.5, .46, .5][i] if st > i else 0., dt * (.9 if st > 0 else .35))); su += laut[B[i]]
+		if st == 0 and z.playing and su <= 0.: z.stop()
 	z = musik["musik_titel"]; if titel and not z.playing: z.play()
 	z.volume_db = _setze("musik_titel", .62 if titel else 0., dt * (.3 if titel else .8)); if not titel and z.playing and laut["musik_titel"] <= 0.: z.stop()
 	musik["musik_luft"].volume_db = _setze("musik_luft", (.34 - .2 * k) * an, v); musik["wind"].volume_db = _setze("wind", .2, v); musik["ort"].volume_db = _setze("ort", (.55 - .3 * g) * (1. if boss == 0 else .3) * (0. if titel else 1.), v)

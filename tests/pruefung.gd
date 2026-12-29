@@ -17,6 +17,8 @@ func _process(_d: float) -> void:
 		"kampf": _kampf(false)
 		"durchlauf":      # ab=8 beginnt in Raum 8, dem General, mit ein paar Gaben
 			if n == 3 and sp.argumente.has("ab"): sp.lauf.stufe = int(sp.argumente["ab"]) - 1; sp.lauf.route.resize(sp.lauf.stufe); sp.lauf.gaben = {"schaerfe": 1, "donner": 1}; sp.lauf.betrete(Lauf.KOENIG); if sp.argumente.has("boss"): sp.lauf.wellen.assign([Lauf.GENERAL])
+			if n == 4 and sp.argumente.get("ab", "") == "5": sp.lauf.stufe = 4; sp.lauf.betrete(Lauf.KRANICH)
+			if sp.argumente.has("spur") and n % 30 == 0: for g in sp.gegner: print("ERGEBNIS ", n, " ", g.titel, " zust ", g.zustand, " ", g.schlagart, " leben %.1f innen %.1f haltung %.1f punkte %d" % [g.leben, g.innen, g.haltung, g.punkte], "  ninja ", sp.ninja.leben, " tinte %.1f" % sp.ninja.tinte)
 			_bossphase(); if sp.argumente.has("sicht"): _sicht()
 			_kampf(n % 700 < 350); if sp.vorbei and maxZ == 0.: maxZ = n; bilder = [n + 90]
 		"iai": _kampf(true); if sp.umkehr > 0 and bilder.size() < 9 and not n in bilder and n % 3 == 0: bilder.push_front(n)
@@ -27,7 +29,19 @@ func _process(_d: float) -> void:
 		"gesichter": if n == 5: add_child((load("res://werkzeug/gesichter.gd") as GDScript).new()); bilder = [99999]
 		"probe": _probe()
 		"boss": _boss()
+		"krieger": _krieger()
 		"angriff": _angriff()
+		"neu": _neu()
+		"kunst":      # kunst=bersten|bannen|faden: drei Gegner, der Ninja siegelt den ersten bei Bild 70
+			if n == 2: sp.frei_wellen = false; sp.anzeige.hinweis = 0.; sp.unsterblich = true; sp.lauf.gaben = {sp.argumente.get("kunst", "bersten"): 1}; for g in sp.gegner: g.queue_free()
+			if n == 2: sp.gegner.clear(); for i in int(sp.argumente.get("zahl", "3")): sp._spawne(); var g: Samurai = sp.gegner[-1]; g.position = [Vector3(1.6, 0, 0), Vector3(3.2, 0, -1.5), Vector3(3.4, 0, 1.4)][i]
+			for g in sp.gegner: if is_instance_valid(g) and g.zustand != Samurai.WEH: g.warte = 9.
+			if n == 66: for g in sp.gegner: g.zustand = Samurai.NAH; g.setze("da", 1.); g.innen = 2.
+			if n == 68: sp.ninja.position = Vector3(-.6, 0, 0); sp.ninja.yaw = -PI / 2.; sp.ninja.tinte = 3.
+			if n == 70: sp.ninja.druecke("iai")
+			if n % 20 == 0: for g in sp.gegner: if is_instance_valid(g): print("ERGEBNIS ", n, " z ", g.zustand, " leben %.1f innen %.1f siegel %d bann %.1f" % [g.leben, g.innen, g.siegel, g.bann])
+		"reiher":
+			_bossphase(); if n == 3: sp.unsterblich = true; sp.lauf.stufe = 4; sp.lauf.route.resize(4); sp.lauf.gaben = {"bersten": 1}; sp.lauf.betrete(Lauf.KRANICH)
 		"bossneu": _bossneu()
 		"bossende": _bossende()
 		"laufprobe": _laufprobe()
@@ -181,8 +195,9 @@ func _input(e: InputEvent) -> void: if szene != "eingabe" and (e is InputEventJo
 func _titel_pruefen() -> void:
 	var T := sp.anzeige.titelseite; var tipp := func(k: Key) -> void: await _druck(_taste(k)); await _los(_taste(k)); await _warte(12)
 	sp.zum_titel(); await _warte(60); _ok("Titelbild steht, Anzeige ist weg, kein Kampf", T.visible and not sp.anzeige.visible and sp.gegner.is_empty() and sp.lauf.phase == Lauf.TITEL); await _druck(_maus(1)); await _los(_maus(1)); _ok("Klick ins Leere startet nichts", sp.titelbild and T.weg < 0.)
-	await tipp.call(KEY_DOWN); await tipp.call(KEY_DOWN); _ok("Pfeile waehlen Einstellungen", T.wahl == 2); await tipp.call(KEY_ENTER); _ok("Einstellungen vom Titelbild aus", sp.anzeige.m.visible and sp.anzeige.m.seite_ == "einst"); await tipp.call(KEY_ESCAPE); _ok("Escape fuehrt zurueck zum Titelbild", not sp.anzeige.m.visible and T.visible and not get_tree().paused and sp.titelbild)
-	sp.frei_wellen = true; await tipp.call(KEY_UP); await tipp.call(KEY_ENTER); await _warte(70); _ok("Uebung: Burg, letzter Raum, fuenf Gaben", sp.uebung and not sp.titelbild and sp.lauf.raum == "burg" and sp.lauf.stufe == Lauf.LAENGE and sp.lauf.gaben.size() == 5 and sp.anzeige.visible and not T.visible); await _warte(150); var lief: int = sp.lauf.rekord["laeufe"]
+	for i in 3: await tipp.call(KEY_DOWN)
+	_ok("Pfeile waehlen Einstellungen", T.wahl == 3); await tipp.call(KEY_ENTER); _ok("Einstellungen vom Titelbild aus", sp.anzeige.m.visible and sp.anzeige.m.seite_ == "einst"); await tipp.call(KEY_ESCAPE); _ok("Escape fuehrt zurueck zum Titelbild", not sp.anzeige.m.visible and T.visible and not get_tree().paused and sp.titelbild)
+	sp.frei_wellen = true; await tipp.call(KEY_UP); await tipp.call(KEY_ENTER); await _warte(70); _ok("Uebung: Burg, letzter Raum, sechs Gaben", sp.uebung and not sp.titelbild and sp.lauf.raum == "burg" and sp.lauf.stufe == Lauf.LAENGE and sp.lauf.gaben.size() == 6 and sp.anzeige.visible and not T.visible); await _warte(150); var lief: int = sp.lauf.rekord["laeufe"]
 	_ok("Uebung: der Torwaechter ist da", sp.gegner.size() == 1 and sp.gegner[0] is Waechter); sp.frei_wellen = false; sp.ninja.leben = 1; sp.ninja.unverwundbar = 0; sp.ninja.zustand = Ninja.FREI; sp.ninja.treffer(sp.ninja.position + Vector3.RIGHT); await _warte(130); _ok("Tod in der Uebung zaehlt nicht als Lauf", sp.vorbei and sp.lauf.rekord["laeufe"] == lief and sp.anzeige.ende_.visible); await _druck(_maus(1)); await _los(_maus(1)); _ok("Noch einmal: wieder beim Torwaechter", not sp.vorbei and sp.lauf.stufe == Lauf.LAENGE and sp.uebung)
 	await _druck(_taste(KEY_ESCAPE)); await _los(_taste(KEY_ESCAPE)); await _warte(4); sp.anzeige.m.knopf[3].pressed.emit(); await _warte(70); _ok("Pause: zurueck zum Titelbild", sp.titelbild and T.visible and sp.gegner.is_empty()); await _warte(60); T.nimm(0); await _warte(70); _ok("Begin startet einen echten Lauf", not sp.titelbild and not sp.uebung and sp.lauf.stufe == 1 and sp.lauf.gaben.is_empty()); await _warte(40)
 
@@ -205,7 +220,9 @@ func _pad_pruefen() -> void:
 		sp.neu(); await _warte(30); await tipp.call(JOY_BUTTON_START); await tipp.call(b); _ok("Controller %s: Resume" % n_, not M.visible and not get_tree().paused and sp.ninja.zustand == Ninja.FREI)
 		await tipp.call(JOY_BUTTON_START); await tipp.call(JOY_BUTTON_DPAD_DOWN); await tipp.call(JOY_BUTTON_DPAD_DOWN); await tipp.call(b); _ok("Controller %s: Settings" % n_, M.visible and M.seite_ == "einst"); for i in 3: await tipp.call(JOY_BUTTON_DPAD_DOWN)
 		var bl: bool = Einst.w["blitze"]; await tipp.call(b); _ok("Controller %s: Schalter umlegen" % n_, Einst.w["blitze"] != bl); await tipp.call(b); await tipp.call(JOY_BUTTON_B); await tipp.call(JOY_BUTTON_B); _ok("Controller B fuehrt zurueck", not M.visible)
-		sp.zum_titel(); await _warte(60); await tipp.call(JOY_BUTTON_DPAD_DOWN); await tipp.call(JOY_BUTTON_DPAD_DOWN); await tipp.call(b); _ok("Controller %s: Einstellungen vom Titelbild" % n_, M.visible and M.seite_ == "einst"); await tipp.call(JOY_BUTTON_B); await tipp.call(JOY_BUTTON_DPAD_UP); await tipp.call(JOY_BUTTON_DPAD_UP); await tipp.call(b); await _warte(70); _ok("Controller %s: Begin" % n_, not sp.titelbild and sp.lauf.stufe == 1); geraet = 1
+		sp.zum_titel(); await _warte(60); for i in 3: await tipp.call(JOY_BUTTON_DPAD_DOWN)
+		await tipp.call(b); _ok("Controller %s: Einstellungen vom Titelbild" % n_, M.visible and M.seite_ == "einst"); await tipp.call(JOY_BUTTON_B); for i in 3: await tipp.call(JOY_BUTTON_DPAD_UP)
+		await tipp.call(b); await _warte(70); _ok("Controller %s: Begin" % n_, not sp.titelbild and sp.lauf.stufe == 1); geraet = 1
 
 # Kartenwahl und Tore mit echten Eingaben, dazu jede Gabe einmal
 func _warte(k: int) -> void: for i in k: await get_tree().process_frame
@@ -374,8 +391,8 @@ func _boss() -> void:
 # phase=2 oder 3 bringt den Boss gleich nach dem Auftritt an den naechsten Finisher
 var _gebracht := 0
 func _bossphase() -> void:
-	var w: Waechter = null; for g in sp.gegner: if g is Waechter: w = g
-	if w != null and w.lebt() and w.zustand != Samurai.OFFEN and _gebracht < int(sp.argumente.get("phase", "1")) - 1 and w.abschnitt == _gebracht: _gebracht += 1; w.leben = .5; w.innen = 0.; w.brich()
+	var w: Samurai = null; for g in sp.gegner: if g.boss: w = g
+	if w != null and w.lebt() and w.zustand != Samurai.OFFEN and _gebracht < int(sp.argumente.get("phase", "1")) - 1 and int(w.get("abschnitt")) == _gebracht: _gebracht += 1; w.leben = .5; w.innen = 0.; w.brich()
 # Einzelne Bossangriffe, alle 150 Bilder einer:  szene=angriff was=weit,rueck phase=0
 var _w: Waechter
 func _angriff() -> void:
@@ -414,3 +431,32 @@ func _sicht() -> void:
 		_sn += 1; var q := sp.kam.unproject_position(g.global_position + Vector3(0, 1.4, 0)); var r := Rect2(Vector2.ZERO, sp.get_viewport().get_visible_rect().size)
 		if not r.has_point(q): _sw += 1; _sab += g.global_position.distance_to(sp.ninja.global_position); if _sw % 40 == 1: print("ERGEBNIS weg ", q.round(), "  Boss ", g.global_position.round(), " Ninja ", sp.ninja.global_position.round(), " kam ", sp.kamZiel.round(), " Zustand ", g.zustand)
 	if sp.vorbei and maxZ == 0.: print("ERGEBNIS Boss ausser Sicht: %.1f %% von %d Bildern, mittlerer Abstand %.1f" % [100. * _sw / maxi(_sn, 1), _sn, _sab / maxi(_sw, 1)])
+
+# Die neuen Figuren: 40 vorn, 50 hinten, 60 Spielblick, 70 bis 110 je ein Kopf
+const NEUE := [["samurai_speer", "kopf_speer", "yari"], ["samurai_bogen", "kopf_bogen", "yumi"], ["samurai_schild", "kopf_schild", "katana"], ["samurai_reiher", "kopf_reiher", "nodachi"], ["samurai_reiher", "kopf_reiher2", "nodachi"]]
+func _krieger() -> void:
+	sp.frei_wellen = false; sp.ninja.position = Vector3(0, 0, 40); sp.ninja.process_mode = Node.PROCESS_MODE_DISABLED; sp.ninja.visible = false; sp.ninja.schal.visible = false; sp.ninja.haar.visible = false; sp.kamZiel = Vector3.ZERO; sp.anzeige.visible = false; for g in sp.ninja.geister: g["s"].visible = false
+	if n == 5:
+		for x: Array in NEUE: var k := Koerper.new(); sp.add_child(k); _fig.append(k); k.bau(x[0], x[1], x[2]); k.setze("da", 1.); k.setze("akzent", Waechter.ZIER); k.setze("glut", Waechter.AUGEN); k.stelle(Posen.sam["ruhe"])
+	if n < 6: return
+	var a := clampi((n - 31) / 10, 0, 7); sp.kam.fov = 20.; var o := Vector3(0, .95, 0); var w := Vector3(0, .1, 1.); var l := 10.; if a == 2: w = Vector3(0, 1.2, 1.); l = 11.
+	for i in _fig.size(): var k := _fig[i]; k.position = Vector3((i - 2) * 1.7, 0, 0); k.rotation.y = .5 if a == 1 else PI + .4; if a >= 3: k.position.x = 0. if i == a - 3 else 90.
+	if a >= 3: o.y = 1.62; l = 2.7
+	sp.kam.global_position = o + w.normalized() * l; sp.kam.look_at(o)
+
+# Einzelne Schlaege der neuen Gegner, alle 150 Bilder einer:  szene=neu typ=S|B|D|H was=stech,weit ab=3 phase=1
+var _g: Samurai
+func _neu() -> void:
+	var T: String = sp.argumente.get("typ", "S")
+	if n == 2:
+		sp.frei_wellen = false; sp.anzeige.hinweis = 0.; sp.unsterblich = true; if T == "H": sp.argumente.erase("typ"); sp.raum("mond"); sp.naechsterRang = 3
+	if n == 4: for g in sp.gegner: g.queue_free()
+	if n == 4: sp.gegner.clear(); sp._spawne(); _g = sp.gegner[0]
+	if n == 20 and T == "H": _g._los(); sp.ninja.unverwundbar = 0.; if sp.argumente.get("phase", "0") == "1": (_g as Reiherin).abschnitt = 1; _g.wer = 9; _g.tausche("samurai_reiher", "kopf_reiher2", "nodachi")
+	var L := str(sp.argumente.get("was", "stech")).split(","); var i := (n - 60) / 150
+	if sp.argumente.has("gabe"): sp.lauf.gaben = {sp.argumente["gabe"]: 1}
+	if n < 60 or i >= L.size(): return
+	var ab := float(sp.argumente.get("ab", "3")); if (n - 60) % 150 == 0: _g.global_position = Vector3(ab * .5, 0, -.3); _g.yaw = PI / 2.; sp.ninja.position = Vector3(-ab * .5, 0, .4); sp.ninja.zustand = Ninja.FREI; sp.ninja.unverwundbar = 0.; _g._los(); _g.setze("da", 1.); _g.zustand = Samurai.NAH; _g.kettenI = 0; _g.kette = [[L[i], .9]]; _g._hole_aus(); _g.warte = 9.
+	elif _g.zustand == Samurai.NAH: _g.warte = 9.
+	if sp.argumente.has("wo") and n % 10 == 0: print("ERGEBNIS ", n, " ", _g.schlagart, " zust ", _g.zustand, " t %.2f" % _g.t, " g ", _g.global_position.snapped(Vector3.ONE * .1), " n ", sp.ninja.global_position.snapped(Vector3.ONE * .1), " haltung %.1f leben %.1f" % [_g.haltung, _g.leben])
+	if sp.argumente.has("wehr"): sp.wacheTest = false; if _g.rest() < .1 and sp.ninja.wacheT > .15: sp.ninja.letzter = -9.; sp.ninja.druecke("wache")

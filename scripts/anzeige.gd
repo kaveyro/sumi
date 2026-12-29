@@ -42,7 +42,7 @@ func _schilder() -> void:
 	if sp.lauf.phase != Lauf.TORE: return
 	for t in sp.lauf.tore:
 		var p := sp.kam.unproject_position((t["o"] as Vector3) + Vector3(0, -.05, .55)); var S: Array = Lauf.SCHILD.get(t["art"], ["", ""]); var f := Bilder.schrift("laut"); var u := clampf(float(t["t"]) * 2.5 - .8, 0., 1.); if u <= 0.: continue
-		var nah := 1. - smoothstep(1.5, 4., sp.ninja.global_position.distance_to(t["o"])); var g := int(40 + 6 * nah); var b := f.get_string_size(S[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; var b2 := schrift.get_string_size(S[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x; p.x = clampf(p.x, 230., schilder.size.x - 230.); p.y = maxf(p.y, 190.); var heikel: bool = t["art"] in [Lauf.ONI, Lauf.KOENIG]
+		var nah := 1. - smoothstep(1.5, 4., sp.ninja.global_position.distance_to(t["o"])); var g := int(40 + 6 * nah); var b := f.get_string_size(S[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; var b2 := schrift.get_string_size(S[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x; p.x = clampf(p.x, 230., schilder.size.x - 230.); p.y = maxf(p.y, 190.); var heikel: bool = t["art"] in [Lauf.ONI, Lauf.KOENIG, Lauf.KRANICH]
 		Bilder.kasten(schilder, Rect2(p.x - (b * .5 + 22.) * u, p.y - 30., (b + 44.) * u, 54.), Color(.8, .02, .04) if heikel else Color(.03, .03, .03), 4., Color(.96, .955, .945)); if u < 1.: continue
 		schilder.draw_string(f, Vector2(p.x - b * .5, p.y + g * .36 - 3.), S[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g, Color(.96, .955, .945)); Bilder.kasten(schilder, Rect2(p.x - b2 * .5 - 16., p.y + 30., b2 + 32., 36.), Color(.96, .955, .945), 3., Color(.03, .03, .03)); schilder.draw_string(schrift, Vector2(p.x - b2 * .5, p.y + 56.), S[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(.05, .05, .05))
 # Der Weg durch den Lauf, oben rechts
@@ -56,6 +56,9 @@ func _weg(gr: Vector2, schwarz: Color, hell: Color) -> void:
 			_glyph(nr, o, g, hell if jetzt else schwarz)
 		elif i == Lauf.LAENGE - 1: for d in 8: _glyph(Lauf.KOENIG, o + Vector2.from_angle(d * TAU / 8.) * 3., 44, hell)
 		if i == Lauf.LAENGE - 1 and i >= L.stufe: _glyph(Lauf.KOENIG, o, 44, Color(.45, .45, .45))
+		elif i == Lauf.MITTE - 1 and i >= L.stufe:
+			for d in 8: _glyph(Lauf.KRANICH, o + Vector2.from_angle(d * TAU / 8.) * 3., 40, hell)
+			_glyph(Lauf.KRANICH, o, 40, Color(.45, .45, .45))
 		elif i >= L.stufe: blatt.draw_circle(o, 11., hell); blatt.draw_circle(o, 7., Color(.3, .3, .3))
 var kann := {}      # was der Spieler in dieser Sitzung schon gemacht hat
 func gelernt(w: String) -> void: kann[w] = int(kann.get(w, 0)) + 1
@@ -64,8 +67,10 @@ func _t(a: String, s: String) -> Array: return [pad(ART[a][1]) if sp.stick else 
 func _lehre() -> Array:
 	for g in sp.gegner:
 		if not is_instance_valid(g): continue
-		if int(kann.get("finisher", 0)) < 2 and g.zustand == Samurai.OFFEN: return [_t("hieb", "finish him")]
+		if int(kann.get("finisher", 0)) < 2 and g.zustand == Samurai.OFFEN: return [_t("hieb", "finish them")]
 		if g.zustand in [Samurai.AUS, Samurai.SCHLAG]:
+			if g is Krieger and (g as Krieger).schildDa and int(kann.get("schild", 0)) < 200: gelernt("schild"); return [_t("iai", "shields only guard the front: seal through")]
+			if g is Krieger and g.schlagart == "pfeil" and int(kann.get("pfeil", 0)) < 2: return [_t("wache", "deflect the arrow and it flies back")]
 			if g.gefaehrlich(): var was := "stich" if g.schlagart in ["stich", "stoss"] else "feger"; if int(kann.get(was, 0)) < 240: gelernt(was); return [_t("sprung", "gold cannot be blocked: dash")]
 			elif int(kann.get("parade", 0)) < 4: return [_t("wache", "when the light reaches the tip: deflect")]
 	if sp.ninja.tinte >= 1. and int(kann.get("siegel", 0)) < 3 and sp.ninja.paraden > 0: return [_t("iai", "dash through and plant a seal")]
@@ -98,7 +103,7 @@ func _flaschen(schwarz: Color, hell: Color) -> void:
 func _gross(gr: Vector2) -> void:
 	for g in sp.gegner:
 		if not is_instance_valid(g) or g.rang == 0 or not (g.lebt() or g.zustand == Samurai.FINAL or (g.zustand == Samurai.EIGEN and g.zeigt)): continue
-		var f := Bilder.schrift("laut"); var s := g.titel; var o := Vector2(gr.x * .5 - 330., 74. if g is Waechter else gr.y - 150.); var schwarz := Color(.03, .03, .03); var hell := Color(.96, .955, .945); var b := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x
+		var f := Bilder.schrift("laut"); var s := g.titel; var o := Vector2(gr.x * .5 - 330., 74. if g.boss else gr.y - 150.); var schwarz := Color(.03, .03, .03); var hell := Color(.96, .955, .945); var b := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x
 		Bilder.kasten(schilder, Rect2(o + Vector2(-10, -44), Vector2(b + 34, 36)), schwarz, 4., hell); schilder.draw_string(f, o + Vector2(8, -16), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 27, hell)
 		for i in g.punkteMax: Bilder.raute(schilder, o + Vector2(b + 52 + i * 34, -26), 14., i < g.punkte, schwarz, hell)
 		Bilder.kasten(schilder, Rect2(o, Vector2(660, 20)), schwarz, 4., hell); Bilder.kasten(schilder, Rect2(o + Vector2(4, 4), Vector2(maxf(1., 652. * g.leben / g.lebenMax), 12)), hell); var iw := 652. * g.innen / g.lebenMax; if iw > 1.: Bilder.kasten(schilder, Rect2(o + Vector2(4. + 652. * g.leben / g.lebenMax - iw, 4), Vector2(iw, 12)), Color(.05, .72, .5))
@@ -116,6 +121,8 @@ func _male() -> void:
 		for i in 2: _glyph([14, 12][i], Vector2(x + i * 44, 11), 48, Color(hell, a))
 		blatt.draw_set_transform(Vector2.ZERO)
 	if sp.lauf.stufe > 0: _weg(gr, schwarz, hell)
+	var kunst := sp.lauf.siegelart()      # welches Siegel er traegt, hinter den Tuschestrichen
+	if kunst != "": var o := Vector2(104. + 104. * sp.ninja.maxTinte, 116.); var nr: int = Lauf.GABEN[kunst][4]; blatt.draw_circle(o, 27., hell); blatt.draw_circle(o, 23., schwarz); _glyph(nr, o, 34., Color(.1, .85, .6))
 	if Input.mouse_mode == Input.MOUSE_MODE_CONFINED_HIDDEN and not sp.stick: var p := blatt.get_local_mouse_position(); _klecks(2, p, Vector2(64, 64), Color(schwarz, 1)); blatt.draw_circle(p, 3., hell)
 
 func _process(dt: float) -> void:
