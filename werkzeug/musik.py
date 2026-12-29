@@ -1,0 +1,104 @@
+# Musik aus Saiten, Floete, Streichern, Chor und Trommeln. Alles Miyako-bushi auf D (D Es G A B), jede Schicht einzeln, damit das Spiel sie mischen kann.
+#   blender -b --factory-startup -P werkzeug/musik.py -- kampf boss titel
+import os, sys
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "klang.py"), encoding="utf8").read().split("for i in range(3): schreib")[0])      # Werkzeuge aus klang.py, ohne dessen Klaenge zu bauen
+SC = (0, 1, 5, 7, 8); ton = lambda n, o=62: 440. * 2 ** ((o + 12 * (n // 5) + SC[n % 5] - 69) / 12)      # 0 = D4, 5 = D5, -5 = D3
+def huell(n, a, r): t = np.arange(n) / SR; return np.minimum(t / a, 1) * np.clip((n / SR - t) / r, 0, 1)
+def saite(f, d, hell=5000, k=2.6, s=.32, biss=.13):
+    P = max(8, int(SR / f)); x = filt(np.concatenate([R(P * 4)]), 0, hell)[P:2 * P]; x -= x.mean(); x -= np.roll(x, int(P * biss)); m = int(d * SR / P) + 3; B = np.empty((m, P)); da = np.exp(-P / SR * k)
+    for i in range(m): B[i] = x; x = da * ((1 - s) * x + s * np.roll(x, 1))
+    y = B.ravel(); n = int(d * SR); q = np.arange(n) * f * (P + s) / SR * (1 + .006 * np.exp(-np.arange(n) / SR * 22)); return np.interp(np.minimum(q, len(y) - 2), np.arange(len(y)), y) / (np.abs(y).max() + 1e-9) * huell(n, .001, .04)
+def koto(f, d=1.8): y = saite(f, d, 5200, 2.2, .26); return y + .35 * filt(y, 250, 700)
+def shami(f, d=.5):      # Haut und Schnarren
+    y = np.tanh(saite(f, d, 9000, 6., .16, .07) * 3.) * .7; h = schlagk(240, .09, 45, .4, .6); y[:min(len(h), len(y))] += .55 * h[:len(y)]; return filt(y, 170, 6500)
+def saege(f, d, st=6, weit=.007, vib=.004):
+    n = int(d * SR); t = np.arange(n) / SR; y = np.zeros(n)
+    for i in range(st): g = f * (1 + weit * (i / max(1, st - 1) * 2 - 1)); ph = np.cumsum(g * (1 + vib * np.sin(TAU * (4.8 + .3 * i) * t + i) * np.clip(t * 2 - .3, 0, 1))) / SR + Z.random(); y += (ph % 1) * 2 - 1
+    return y / st
+def streich(f, d, a=.09, hell=2600): return filt(saege(f, d), 90, hell, 3) * huell(int(d * SR), a, min(.25, d * .4))
+def stoss(f, d): y = filt(saege(f, d, 5, .009, 0), 60, 1900, 3); return (y + .5 * filt(R(len(y)), 900, 4000) * np.exp(-T(d)[:len(y)] * 60)) * huell(len(y), .006, .06) * np.exp(-np.arange(len(y)) / SR * 5)
+def chor(f, d, a=.5, hoch=False):
+    y = saege(f, d, 7, .011, .006); F = ((520, 1.), (900, .55), (2700, .14)) if not hoch else ((760, 1.), (1250, .6), (3000, .2)); return sum(g * filt(y, c * .82, c * 1.2, 5) for c, g in F) * huell(len(y), a, min(.7, d * .45)) * 1.8
+def floete(f, d):
+    x = T(d); hu = np.minimum(x / .12, 1) * np.clip((d - x) / min(.4, d * .4), 0, 1); ph = np.cumsum(f * (1 - .06 * np.exp(-x * 10)) * (1 + .01 * np.sin(TAU * 5.3 * x) * np.clip(x * 1.4 - .6, 0, 1))) / SR
+    return (np.sin(TAU * ph) + .3 * np.sin(2 * TAU * ph) + .12 * np.sin(3 * TAU * ph) + .4 * filt(R(len(x)), f * .9, f * 4) * (.3 + np.exp(-x * 7))) * hu
+def bass(f, d): y = np.tanh(2.2 * filt(saege(f, d, 3, .004, 0), 30, 700, 3) + 1.2 * np.sin(TAU * f * T(d)[:int(d * SR)])); return y * huell(len(y), .008, .07)
+ODAIKO = lambda: schlagk(50 + Z.normal(0, .6), 1.5, 4.2, 1.5, .45); TAIKO = lambda: schlagk(78 + Z.normal(0, 1), .6, 9, 1.1, .5); SHIME = lambda: schlagk(215 + Z.normal(0, 3), .16, 26, .5, .9)
+KANTE = lambda: misch(.12, (filt(R(int(.05 * SR)), 900, 4200) * np.exp(-T(.05) * 95), 0, 1), (np.sin(TAU * 1150 * T(.05)) * np.exp(-T(.05) * 90), 0, .5))
+class Stueck:
+    def __init__(s, bpm, takte): s.s = 60 / bpm / 4; s.L = int(s.s * 16 * takte * SR); s.b = np.zeros((2, s.L)); s.takte = takte
+    def leg(s, x, schritt, g=1., p=0., wackel=.004): t = schritt * s.s + Z.normal(0, wackel); t = max(0., t); [leg(s.b[c], x, t, g * math.cos((p * (1 if c else -1) + 1) * .7854) * 1.414, True) for c in (0, 1)]
+    def zeile(s, takt_, text, f, g=1., p=0., okt=0, d=None):      # 16 Zeichen je Takt: . Pause, 0-9 Tonstufe, a-e = unter dem Grundton
+        for i, c in enumerate(text.replace(" ", "")):
+            if c == ".": continue
+            n = "edcba0123456789".index(c) - 5; s.leg(f(ton(n + okt * 5)) if d is None else f(ton(n + okt * 5), d), takt_ * 16 + i, g * (1.12 if i % 4 == 0 else .88) * Z.uniform(.9, 1.08), p)
+    def melodie(s, L, f, g=1., p=0., okt=0):      # (Takt, Viertel, Stufe, Laenge in Vierteln)
+        for t, v, n, l in L: s.leg(f(ton(n + okt * 5), l * 4 * s.s * 1.04), (t * 4 + v) * 4, g, p, .002)
+    def aus(s, name, raum=2.2, m=.26, hell=4500, spitze=.8): schreib(name, hall(s.b, raum, m, hell, True), spitze); print(name, round(s.L / SR, 2))
+import math
+def kampf():
+    N = 16; K = ["5..3..4.3.2.3.1.", "0..2..3.4.3.2.1.", "5..3..4.3.2.3.5.", "6..5..4.3...3434", "1..3..4.6.4.3.1.", "1..2..3.4.3.2.1.", "4..3..2.3.4.5.7.", "6..5..3.1.0....."]
+    s = Stueck(104, N)
+    for t in range(N): s.zeile(t, K[t % 8], koto, .8, -.25); s.zeile(t, "".join(c if i % 8 == 0 else "." for i, c in enumerate(K[t % 8])), koto, .5, -.4, -1)
+    for t in range(8, N): s.zeile(t, "." * 3 + K[t % 8][:13], koto, .28, .55, 1)      # Echo eine Oktave hoeher
+    s.aus("musik_koto", 2.4, .3, 6000, .7)
+    s = Stueck(104, N); W = [0, 0, 0, 0, 1, 1, -1, -2] * 2; RF = ["0.00.0.00.0.1.0.", "0.00.0.00.2.1.0.", "0.00.0.00.0.1.0.", "0.0.3.2.1.2.1.0.", "1.11.1.11.1.2.1.", "1.11.1.11.3.2.1.", "a.aa.a.aa.a.0.a.", "b.bb.b.0.1.0.a.b."]
+    for t in range(N):
+        s.zeile(t, RF[t % 8][:16], shami, .62, .3, -1); f = ton(W[t] - 10)
+        for i, l in ((0, 2.6), (3, 2.6), (6, 1.8), (8, 2.6), (11, 2.6), (14, 1.8)): s.leg(bass(f, l * s.s), t * 16 + i, .55)
+    s.aus("musik_riff", 1.4, .16, 5000, .72)
+    s = Stueck(104, N); A = [(0, 0, 5, 2.5), (0, 2.5, 6, .5), (0, 3, 5, 1), (1, 0, 3, 3), (1, 3, 4, 1), (2, 0, 2, 3), (2, 3, 3, 1), (3, 0, 5, 3.5), (4, 0, 6, 2.5), (4, 2.5, 7, .5), (4, 3, 6, 1), (5, 0, 4, 3), (5, 3, 3, 1), (6, 0, 4, 2), (6, 2, 5, 2), (7, 0, 3, 3.6)]
+    B = [(8, 0, 5, 2), (8, 2, 7, 2), (9, 0, 8, 3), (9, 3, 9, 1), (10, 0, 8, 2), (10, 2, 7, 1), (10, 3, 6, 1), (11, 0, 5, 3.6), (12, 0, 6, 2), (12, 2, 8, 2), (13, 0, 9, 3), (13, 3, 8, 1), (14, 0, 7, 2), (14, 2, 6, 1), (14, 3, 4, 1), (15, 0, 5, 3.7)]
+    s.melodie(A + B, streich, .8, .15); s.melodie(A + B, streich, .45, -.4, -1); s.melodie(B, floete, .22, .4, 1)
+    for t, n in ((0, 0), (4, 1), (6, -1), (7, -2), (8, 0), (12, 1), (14, -1), (15, -2)): l = {0: 4, 4: 2, 6: 1, 7: 1, 8: 4, 12: 2, 14: 1, 15: 1}[t]; [s.leg(chor(ton(n + q), l * 16 * s.s * 1.03), t * 16, .34, p, .0) for q, p in ((-5, 0.), (-2, -.4), (0, .4))]
+    s.aus("musik_weise", 2.8, .3, 4500, .72)
+def boss():
+    BPM, N = 148, 16; W = [0, 0, 0, 0, 1, 1, 1, 1, -1, -1, -1, -1, -2, -2, 1, 1]
+    s = Stueck(BPM, N)      # Phase 1: grosse Trommeln, tiefe Streicher, Chor
+    for t in range(N):
+        for i, g in ((0, 1.), (3, .5), (6, .7), (10, .8), (14, .45 if t % 2 else 0)): s.leg(ODAIKO(), t * 16 + i, g * .9) if g else None
+        for i in ((4, 12) if t % 4 < 3 else (4, 8, 10, 12, 13, 14, 15)): s.leg(TAIKO(), t * 16 + i, .62, -.3 if i % 2 else .3)
+        for i, n in enumerate([0, 0, 1, 0, 0, 3, 1, 0] if t % 2 == 0 else [0, 0, 1, 0, 4, 3, 1, -1]): s.leg(stoss(ton(W[t] + n - 10), .24), t * 16 + i * 2, .8 if i % 4 == 0 else .55, -.15); s.leg(stoss(ton(W[t] + n - 5), .2), t * 16 + i * 2, .3, .35)
+        if t % 4 == 0: [s.leg(chor(ton(W[t] + q), 64 * s.s * 1.02, .8), t * 16, .3, p) for q, p in ((-10, 0.), (-5, -.35), (-2, .35))]
+    s.aus("boss_1", 2., .2, 4500, .82)
+    s = Stueck(BPM, N); RF = ["0.0001.000.03.1.", "0.0001.0004.3.1.", "0.0001.000.03.5.", "6.5.4.3.4.3.1.0."]      # Phase 2: Shamisen und Weise
+    for t in range(N):
+        s.zeile(t, "".join("." if c == "." else "edcba0123456789"[min(14, "edcba0123456789".index(c) + W[t])] for c in RF[t % 4]), shami, .6, .25, -1)
+        for i in range(0, 16, 2): s.leg(SHIME(), t * 16 + i, .3 if i % 4 else .5, .4)
+        for i in (0, 6, 12): s.leg(KANTE(), t * 16 + i, .4, -.5)
+    M = [(0, 0, 5, 3), (0, 3, 6, 1), (1, 0, 5, 2), (1, 2, 3, 2), (2, 0, 4, 3), (2, 3, 3, 1), (3, 0, 2, 4), (4, 0, 6, 3), (4, 3, 7, 1), (5, 0, 6, 2), (5, 2, 4, 2), (6, 0, 8, 3), (6, 3, 7, 1), (7, 0, 6, 4), (8, 0, 4, 2), (8, 2, 5, 2), (9, 0, 7, 3), (9, 3, 6, 1), (10, 0, 5, 2), (10, 2, 4, 2), (11, 0, 5, 4), (12, 0, 3, 2), (12, 2, 5, 2), (13, 0, 8, 3), (13, 3, 9, 1), (14, 0, 8, 2), (14, 2, 6, 2), (15, 0, 6, 4)]
+    s.melodie(M, streich, .62, -.2); s.melodie(M, streich, .4, .35, -1); s.aus("boss_2", 1.8, .2, 5000, .78)
+    s = Stueck(BPM, N)      # Phase 3: hoher Chor, Eisen, rollende Trommeln
+    s.melodie(M, lambda f, d: chor(f, d, .06, True), .75, .1, 0); s.melodie(M, lambda f, d: chor(f, d, .06), .5, -.3, -1); s.melodie([m for m in M if m[3] >= 2], floete, .2, .5, 1)
+    for t in range(N):
+        for i in range(16): s.leg(TAIKO(), t * 16 + i, (.6 if i % 4 == 0 else .26 + .12 * (i % 2)) * (.7 + .5 * (t % 4 == 3) * i / 16), .5 if i % 2 else -.5)
+        for i in (4, 12): s.leg(metall(1230, .5, 9) + .5 * metall(2210, .5, 11), t * 16 + i, .22, .3)
+        if t % 4 == 0: s.leg(ODAIKO(), t * 16, 1.3); s.leg(filt(R(int(1.6 * SR)), 2500, 9000) * np.exp(-T(1.6) * 2.6), t * 16, .3)
+    s.aus("boss_3", 2.2, .22, 5500, .8)
+def titel():
+    s = Stueck(66, 12); K = ["0.3.5...3.4.....", "2.3.5.7...6.5...", "1.3.6...4.3.....", "b.0.3...2.1.....", "0.3.5...7.5.....", "4.5.7.9...8.7...", "1.4.6...7.6.....", "b.1.3.6.....5...", "0.3.5.8...7.5...", "a.2.4...3.2.....", "b.0.3...1.b.....", "0..............."]
+    for t, z in enumerate(K): s.zeile(t, z, lambda f: koto(f, 3.2), .75, -.3); s.zeile(t, z[0] + "." * 15, lambda f: koto(f, 4.), .8, -.1, -1)
+    s.melodie([(1, 0, 5, 3), (1, 3, 6, .5), (1, 3.5, 5, .5), (2, 0, 3, 4), (3, 1, 2, 1), (3, 2, 3, 2), (4, 0, 5, 3.5), (5, 0, 7, 3), (5, 3, 8, 1), (6, 0, 6, 4), (7, 0, 5, 1), (7, 1, 4, 1), (7, 2, 3, 2), (8, 0, 8, 3), (8, 3, 7, 1), (9, 0, 4, 2), (9, 2, 5, 2), (10, 0, 3, 3), (10, 3, 1, 1), (11, 0, 0, 3.5)], floete, .34, .35)
+    for t, n, l in ((0, 0, 2), (2, 1, 1), (3, -2, 1), (4, 0, 1), (5, -1, 1), (6, 1, 1), (7, -2, 1), (8, 0, 1), (9, -1, 1), (10, -2, 1), (11, 0, 1)): [s.leg(chor(ton(n + q), l * 16 * s.s * 1.1, .9), t * 16, .22, p, 0.) for q, p in ((-10, 0.), (-5, -.4), (-2, .4))]
+    for t in range(0, 12, 2): s.leg(ODAIKO(), t * 16, .7); s.leg(ODAIKO(), t * 16 + 3, .35)
+    s.aus("musik_titel", 3.6, .38, 5000, .72)
+    def einmal(name, d, L): b = np.zeros((2, int(d * SR))); [[leg(b[c], x, t, g * (1 + (p if c else -p))) for c in (0, 1)] for x, t, g, p in L]; schreib(name, hall(b, 3.2, .34, 5000), .85); print(name)
+    G = lambda: np.sum([a * np.sin(TAU * f * T(5.)) * np.exp(-T(5.) * k) for f, a, k in ((73.4, 1, .6), (110, .7, .8), (146.8, .5, 1.), (220, .3, 1.5))], 0)
+    einmal("sieg", 6.5, [(koto(ton(n), 2.6), .05 + i * .07, .5, -.5 + i * .09) for i, n in enumerate(range(-5, 11))] + [(ODAIKO(), 1.2, 1.4, 0), (G(), 1.2, .5, 0)] + [(streich(ton(n), 4.2, .15), 1.2, g, p) for n, g, p in ((-5, .6, 0), (-2, .5, -.4), (0, .5, .4), (5, .5, -.2), (8, .4, .3))] + [(floete(ton(8), 1.), 1.3, .3, .3), (floete(ton(10), 2.8), 2.3, .34, .3)])
+    einmal("tod", 6.5, [(ODAIKO(), 0, 1.5, 0), (ODAIKO(), .55, .8, 0), (ODAIKO(), 2.4, 1., 0)] + [(chor(ton(n), 4.6, .3), 0, .5, p) for n, p in ((-10, 0), (-9, .3), (-5, -.3), (-3, .2))] + [(floete(ton(n), l), t, .34, .2) for n, t, l in ((6, .5, .9), (5, 1.35, .9), (3, 2.2, .8), (1, 2.95, 1.), (0, 3.9, 2.2))] + [(koto(ton(-10), 3.5), 2.4, .8, -.2)])
+# Was man an jedem Ort hoert, wenn die Klingen schweigen. Nahtlose Schleifen
+def natur():
+    D_ = 16; n = D_ * SR; t = np.arange(n) / SR; well = lambda k, ph=0.: .5 + .5 * np.sin(TAU * k * t / D_ + ph)
+    def feld(L, m=.3, raum=1.8, hell=8000): b = np.zeros((2, n)); [[leg(b[c], x, tt, g * (1 + (p if c else -p)), True) for c in (0, 1)] for x, tt, g, p in L]; return hall(b, raum, m, hell, True)
+    blaetter = lambda a: np.array([filt(R(n), 1400, 7500) * (well(3, c) * well(5, 1 + c)) ** 1.5 * a for c in (0, 1.1)])
+    def vogel(f, art=0): d = .09; x = T(d); s_ = [np.sin(TAU * np.cumsum(f * (1 + (.25 if (i + art) % 2 else -.18) * x / d)) / SR) * np.sin(np.pi * x / d) for i in range(3 + art)]; return np.concatenate([np.append(q, np.zeros(int(.045 * SR))) for q in s_])
+    def grille(f): x = T(.028); q = np.append(np.sin(TAU * f * x) * np.sin(np.pi * x / .028), np.zeros(int(.018 * SR))); return np.concatenate([q] * 4)
+    zik = np.array([filt(R(n), 4200, 7200) * (.35 + .65 * np.abs(np.sin(np.pi * 43 * t))) * (.25 + .75 * well(2, c) ** 2) for c in (0, .8)])
+    schreib("ort_arena", zik * .5 + blaetter(.5) + feld([(vogel(Z.uniform(2300, 3000)), a, .5, Z.uniform(-.7, .7)) for a in (3.1, 9.4, 13.2)]), .3)
+    knarr = lambda: filt(saege(Z.uniform(70, 95), .5, 2, .02, .05), 200, 1400) * huell(int(.5 * SR), .15, .3) * .6; schreib("ort_hain", blaetter(1.3) + feld([(vogel(Z.uniform(2800, 4200), i % 2), Z.uniform(0, 15), Z.uniform(.3, .8), Z.uniform(-.9, .9)) for i in range(9)] + [(knarr(), a, 1., p) for a, p in ((2.2, -.6), (7.9, .5), (12.6, -.2))] + [(schlagk(310, .12, 34, .3, .5), a, .35, p) for a, p in ((5.1, .7), (5.32, .7), (10.8, -.5))]), .34)
+    ruf = lambda f: np.sin(TAU * np.cumsum(f * (1 - .08 * T(.7))) / SR) * huell(int(.7 * SR), .1, .35)
+    schreib("ort_graeber", np.array([filt(R(n), 500, 9000) * .5 + filt(R(n), 90, 500) * .35 for _ in (0, 1)]) + feld([(np.sin(TAU * (f * T(.02) + f * 9 * T(.02) ** 2)) * np.sin(np.pi * T(.02) / .02), Z.uniform(0, 16), Z.uniform(.1, .6), Z.uniform(-.9, .9)) for f in Z.uniform(1200, 3800, 500)] + [(ruf(392), 4.2, .5, .4), (ruf(349), 5., .55, .4), (ruf(392), 11.7, .3, -.6)], .4, 3.), .28)
+    rinnt = feld([(np.sin(TAU * (f * T(d) + f * 5 * T(d) ** 2)) * np.sin(np.pi * T(d) / d), Z.uniform(0, 16), Z.uniform(.05, .3), Z.uniform(-.2, .9)) for f, d in zip(Z.uniform(500, 1700, 420), Z.uniform(.015, .05, 420))], .25)
+    tock = lambda: schlagk(420, .5, 13, .2, .5) + .6 * schlagk(655, .5, 20, .1, .2); schreib("ort_garten", rinnt * .8 + blaetter(.22) + feld([(tock(), 6., 1.6, .5), (tock(), 6.21, .4, .5), (vogel(3300), 1.7, .5, -.6), (vogel(3650, 1), 12.4, .4, -.4)], .4, 2.6), .34)
+    knack = np.array([filt((Z.random(n) > .99975) * R(n) * 40 + (Z.random(n) > .998) * R(n) * 5, 700, 7000) for _ in (0, 1)]); schreib("ort_burg", knack * .5 + np.array([filt(R(n), 60, 420) * (.6 + .4 * well(7, c)) for c in (0, 2)]) * .5 + feld([(filt(ODAIKO(), 0, 300), a, 1.1, -.5) for a in (1., 1.9, 9., 9.9)], .5, 3.), .34); print("natur")
+for n in sys.argv[sys.argv.index("--") + 1:]: {"natur": natur, "kampf": kampf, "boss": boss, "titel": titel}[n]()

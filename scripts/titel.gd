@@ -1,0 +1,52 @@
+class_name Titel extends Control
+# Titelbild: der Hof lebt weiter, die Kamera steht tief, der Schriftzug malt sich selbst. Maus, Tasten oder Stick waehlen einen Eintrag.
+const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const ROT := Color(.8, .02, .04); const ZEILE := 74.; const LINKS := 150.; const OBEN := 612.
+var sp: Spiel; var t := 0.; var weg := -1.; var offen := false; var wahl := 0; var an: Array[float] = []; var eintraege: Array = []; var zug := TextureRect.new(); var saum := TextureRect.new(); var tinte := Control.new(); var text := Control.new(); var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var maus := Vector2.ZERO; var danach := Callable(); var stickT := 0.
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; visible = false; tinte.material = Bilder.stoff("tusche2d", 0, {"rausch": Bilder.hol("rausch")})
+	for z: TextureRect in [saum, zug]: z.texture = Bilder.hol("titel"); z.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; z.material = Bilder.stoff("schriftzug", 0, {"rausch": Bilder.hol("rausch"), "saum": 1. if z == saum else 0., "ton": Vector3(.955, .95, .94) if z == saum else Vector3(.02, .02, .02)}); z.mouse_filter = MOUSE_FILTER_IGNORE
+	for c: Control in [tinte, text]: c.set_anchors_and_offsets_preset(PRESET_FULL_RECT); c.mouse_filter = MOUSE_FILTER_IGNORE
+	for c: Control in [saum, tinte, zug, text]: add_child(c)
+	tinte.draw.connect(_tinte); text.draw.connect(_male); eintraege = [["Begin", "Eight rooms, one road to the Keep", func() -> void: sp.beginne(false)], ["Practice the Gatekeeper", "Straight to the last duel, with five gifts", func() -> void: sp.beginne(true)], ["Settings", "Sound, screen and motion", Callable()], ["Quit", "Leave the road", func() -> void: get_tree().quit()]]; for i in eintraege.size(): an.append(0.)
+func auf() -> void: offen = true; visible = true; t = 0.; weg = -1.; wahl = 0; an.fill(0.); maus = get_local_mouse_position()
+func zu() -> void: offen = false; visible = false
+func nimm(i: int) -> void:
+	if weg >= 0. or t < .5: return
+	wahl = i
+	if i == 2: sp.klang.spiel("zieh", Vector3.ZERO, -8.); sp.anzeige.menue(true, "einst"); return
+	weg = 0.; danach = eintraege[i][2]; sp.klang.spiel("iai", Vector3.ZERO, -2.); sp.klang.spiel("gong", Vector3.ZERO, -8.); danach.call()
+func _rueck(d: int) -> void: wahl = posmod(wahl + d, eintraege.size()); sp.klang.spiel("blink", Vector3.ZERO, -10.)
+func _feld(i: int) -> Rect2: return Rect2(LINKS - 30., _oben() + i * ZEILE, 700., ZEILE)
+func _oben() -> float: return size.y - (1080. - OBEN)
+func ereignis(e: InputEvent) -> void:
+	if weg >= 0.: return
+	if e.is_action_pressed("vor") and stickT <= 0.: _rueck(-1); stickT = .16
+	elif e.is_action_pressed("zurueck") and stickT <= 0.: _rueck(1); stickT = .16
+	elif e is InputEventJoypadButton and e.is_pressed() and (e as InputEventJoypadButton).button_index in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN]: _rueck(-1 if (e as InputEventJoypadButton).button_index == JOY_BUTTON_DPAD_UP else 1)
+	elif e is InputEventMouseButton and e.is_pressed() and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		for i in eintraege.size(): if _feld(i).has_point((e as InputEventMouseButton).position): nimm(i)
+	elif (e is InputEventKey and e.is_pressed() and not e.is_echo() and (e as InputEventKey).physical_keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_J]) or (e is InputEventJoypadButton and e.is_pressed() and (e as InputEventJoypadButton).button_index in [JOY_BUTTON_A, JOY_BUTTON_X, JOY_BUTTON_START]): nimm(wahl)
+func _process(dt: float) -> void:
+	if not visible: return
+	var e := minf(dt / maxf(Engine.time_scale, .001), .05); t += e; stickT -= e; if weg >= 0.: weg += e * 2.4; if weg > 1.: zu(); return
+	if offen and weg < 0. and not sp.stick and not get_tree().paused: var p := get_local_mouse_position(); if p.distance_to(maus) > 2.: maus = p; for i in eintraege.size(): if _feld(i).has_point(p) and wahl != i: wahl = i; sp.klang.spiel("blink", Vector3.ZERO, -12.)
+	for i in an.size(): an[i] = move_toward(an[i], 1. if i == wahl else 0., e * 9.)
+	for z: TextureRect in [saum, zug]: var m := z.material as ShaderMaterial; m.set_shader_parameter("t", clampf((t - .5) / 1.5, 0., 1.)); m.set_shader_parameter("weg", clampf(weg, 0., 1.)); z.position = Vector2(LINKS - 62., size.y * .165); z.size = Vector2(1154, 355)
+	tinte.queue_redraw(); text.queue_redraw()
+func _ein(ab: float) -> float: return pow(1. - clampf((t - ab) / .25, 0., 1.), 3.) + (pow(clampf(weg, 0., 1.), 2.))
+func _tinte() -> void:
+	var a := smoothstep(1.95, 2.02, t) * (1. - clampf(weg * 2., 0., 1.)); var s := 1. + .7 * exp(-maxf(t - 1.95, 0.) * 16.)
+	if a > 0.: var o := Vector2(LINKS + 1082., size.y * .165 + 262.); tinte.draw_set_transform(o, .07, Vector2(s, s)); tinte.draw_rect(Rect2(-55, -61, 110, 122), Color(HELL, a)); tinte.draw_rect(Rect2(-50, -56, 100, 112), Color(ROT, a)); tinte.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(-43, -46, 86, 92), Rect2(256, 7 * 256, 256, 256), Color(HELL, a)); tinte.draw_set_transform(Vector2.ZERO)
+	for i in an.size(): if an[i] > 0. and t > 1.2 and weg < 0.: tinte.draw_texture_rect_region(Bilder.hol("spritzer"), Rect2(Vector2(LINKS - 34., _oben() + (i + .5) * ZEILE) - Vector2(120, 95), Vector2(240, 190)), Rect2(512, 0, 512, 512), Color(ROT, an[i]))
+func _male() -> void:
+	var ux := LINKS + 6. - 900. * _ein(1.7); Bilder.kasten(text, Rect2(ux - 18., size.y * .165 + 378., 560., 44.), SCHWARZ, 4., HELL); text.draw_string(wort, Vector2(ux + 6., size.y * .165 + 409.), "A ninja, a brush of blood, eight gates", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, HELL)
+	for i in eintraege.size():
+		var a := an[i]; var o := Vector2(LINKS - 1100. * _ein(1.2 + i * .06), _oben() + i * ZEILE); var s: String = (eintraege[i][0] as String).to_upper(); var b := laut.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x
+		if a > 0.:
+			var u := 1. - pow(1. - a, 3.); Bilder.kasten(text, Rect2(o + Vector2(-4, 6), Vector2((b + 74.) * u, ZEILE - 12.)), SCHWARZ, 5., HELL, .3)
+			if u > .1: for k in 4: var y := o.y + 17. + k * 12.; var x := o.x + (b + 78.) * u - k * 4.; text.draw_colored_polygon(PackedVector2Array([Vector2(x, y), Vector2(x + 60. * [1., 2.2, .6, 1.5][k] * u, y + 2.), Vector2(x - 1., y + 5.)]), Color(SCHWARZ, a))
+		var p := o + Vector2(22. + 14. * a, 54.); if a < 1.: text.draw_string_outline(laut, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, 14, Color(HELL, 1. - a))
+		text.draw_string(laut, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, HELL if a > .5 else SCHWARZ)
+	var L := sp.lauf.rekord; var k := "Runs %d     Won %d     Furthest room %d     Most slain %d" % [L["laeufe"], L["siege"], L["raum"], L["tote"]]
+	if int(L["laeufe"]) > 0: var q := Vector2(LINKS + 20. - 900. * _ein(1.6), size.y - 88.); text.draw_string_outline(wort, q, k, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, 10, HELL); text.draw_string(wort, q, k, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color(.2, .2, .2))

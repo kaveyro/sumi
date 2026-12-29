@@ -1,0 +1,42 @@
+class_name Endseite extends Control
+# Letzte Seite eines Laufs: links das Schriftzeichen im Blut, rechts was geschah. Zahlen laufen hoch, danach Tasten.
+const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const ROT := Color(.8, .02, .04); const AB := 1.
+var sp: Spiel; var t := -1.; var tinte := Control.new(); var text := Control.new(); var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var gezaehlt := 0
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; tinte.material = Bilder.stoff("tusche2d", 0, {"rausch": Bilder.hol("rausch")})
+	for c: Control in [self, tinte, text]: c.set_anchors_and_offsets_preset(PRESET_FULL_RECT); c.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(tinte); add_child(text); draw.connect(_grund); tinte.draw.connect(_tinte); text.draw.connect(_male); visible = false
+func lauf(x: float) -> void:
+	t = x - AB; visible = t > 0.; if not visible: gezaehlt = 0; return
+	queue_redraw(); tinte.queue_redraw(); text.queue_redraw()
+	if gezaehlt < _zeilen().size() and t > .55 + gezaehlt * .13: gezaehlt += 1; sp.klang.spiel("parade" if gezaehlt == _zeilen().size() else "ting", Vector3.ZERO, -16., 1. + gezaehlt * .05)
+func _raus(ab: float, d := .22) -> float: return 1. - pow(1. - clampf((t - ab) / d, 0., 1.), 3.)
+func _kante(y: float) -> float: return size.x * .46 - .22 * (y - size.y * .5)
+# Schwarze Haelfte faehrt von links herein, die rechte wird blass
+func _grund() -> void:
+	var H := size.y; var x := (1. - _raus(0.)) * -size.x * .3; var sieg := sp.lauf.sieg; draw_rect(Rect2(Vector2.ZERO, size), Color(HELL, .86 * _raus(.1, .5)))
+	for z: Array in [[26., ROT if not sieg else Color(.98, .66, .16)], [12., HELL], [0., SCHWARZ]]: draw_colored_polygon(PackedVector2Array([Vector2(-10, -10), Vector2(_kante(-10.) + x + z[0], -10), Vector2(_kante(H + 10.) + x + z[0], H + 10.), Vector2(-10, H + 10.)]), z[1])
+func _tinte() -> void:
+	var a := _raus(.12, .15); if a <= 0.: return
+	var o := Vector2(size.x * .235, size.y * .45); var s := 1. + .9 * exp(-maxf(t - .12, 0.) * 14.); var b := Bilder.hol("spritzer"); tinte.draw_set_transform(o, .3); tinte.draw_texture_rect_region(b, Rect2(-Vector2(600, 540), Vector2(1200, 1080)), Rect2(512, 0, 512, 512), Color(ROT, a)); tinte.draw_set_transform(o, 1.4); tinte.draw_texture_rect_region(b, Rect2(-Vector2(420, 420), Vector2(840, 840)), Rect2(1024, 0, 512, 512), Color(.55, .01, .03, a))
+	tinte.draw_set_transform(o, -.06, Vector2(s, s)); var nr := 24 if sp.lauf.sieg else 11; var r := Rect2((nr % 4) * 256, (nr / 4) * 256, 256, 256); var z := Bilder.hol("zeichen")
+	for d in 16: tinte.draw_texture_rect_region(z, Rect2(Vector2.from_angle(d * TAU / 16.) * 13. - Vector2(260, 260), Vector2(520, 520)), r, Color(SCHWARZ, a))
+	tinte.draw_texture_rect_region(z, Rect2(-260, -260, 520, 520), r, Color(HELL, a)); tinte.draw_set_transform(Vector2.ZERO)
+func _titel() -> Array:
+	if sp.uebung: return ["THE GATE IS OPEN", "You are ready for the road."] if sp.lauf.sieg else ["THE GATE HOLDS", "Watch the gold. Deflect the rest."]
+	return ["THE KEEP HAS FALLEN", "Eight rooms, one brush, no one left to write."] if sp.lauf.sieg else ["YOUR INK RAN DRY", "Fell in %s, room %d of %d." % [Lauf.RAEUME[sp.lauf.raum][1], sp.lauf.stufe, Lauf.LAENGE]]
+func _zeilen() -> Array: var z := int(sp.lauf.zeit); return [["Slain", str(sp.getoetet_n), "tote"], ["Best chain", str(sp.besteKombo), ""], ["Deflections", str(sp.ninja.paraden), ""], ["Finishers", str(sp.ninja.finisher), ""], ["Hits taken", str(sp.ninja.erlitten), ""], ["Time in battle", "%d:%02d" % [z / 60, z % 60], ""]]
+func _male() -> void:
+	var x := _kante(size.y * .19) + 74.; var y := size.y * .185; var T := _titel(); var f := size.x * (1. - _raus(.2)); var b := laut.get_string_size(T[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 84).x
+	Bilder.kasten(text, Rect2(x + f - 20., y - 84., b + 64., 104.), SCHWARZ, 6., HELL, .22); text.draw_string(laut, Vector2(x + f + 8., y), T[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 84, HELL); text.draw_string(wort, Vector2(x + f - 8., y + 68.), T[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(.15, .15, .15))
+	var Z := _zeilen(); var y0 := y + 132.
+	for i in Z.size():
+		var u := _raus(.4 + i * .13); if u <= 0.: continue
+		var xx := _kante(y0 + i * 68.) + 90. + (1. - u) * 500.; var c := Color(SCHWARZ, u); var br := size.x - 170. - xx; text.draw_rect(Rect2(xx, y0 + i * 68. + 16., br, 2.), Color(SCHWARZ, .25 * u)); text.draw_string(wort, Vector2(xx, y0 + i * 68.), Z[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 31, c); text.draw_string(laut, Vector2(xx, y0 + i * 68. + 3.), Z[i][1], HORIZONTAL_ALIGNMENT_RIGHT, br, 44, c)
+		if sp.lauf.neu_rekord and i == 0: var q := Vector2(xx + 140., y0 - 24.); Bilder.kasten(text, Rect2(q, Vector2(168, 32)), ROT, 0.); text.draw_string(laut, q + Vector2(14, 25), "NEW RECORD", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, HELL)
+	var G := sp.lauf.gaben; var yg := y0 + Z.size() * 68. + 26.; var ug := _raus(1.25)
+	if ug > 0. and not G.is_empty():
+		var i := 0
+		for id: String in G:
+			var ort := Vector2(_kante(yg) + 96. + (i % 8) * 88., yg + (i / 8) * 72. + 22.); text.draw_colored_polygon(PackedVector2Array([ort + Vector2(0, -36), ort + Vector2(36, 0), ort + Vector2(0, 36), ort + Vector2(-36, 0)]), Color(SCHWARZ, ug)); var nr: int = Lauf.GABEN[id][0]; text.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(ort - Vector2(20, 20), Vector2(40, 40)), Rect2((nr % 4) * 256, (nr / 4) * 256, 256, 256), Color(HELL, ug)); i += 1
+	if t > .6: sp.anzeige.tasten(text, [[sp.anzeige.pad("X") if sp.stick else "Left mouse", "try again" if not sp.lauf.sieg else "once more"], [sp.anzeige.pad("Start") if sp.stick else "Esc", "menu"]], Vector2(size.x * .74, size.y - 70.), _raus(.6, .4))

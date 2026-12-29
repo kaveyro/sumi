@@ -1,0 +1,44 @@
+extends Node
+# Backt Bilder aus den Modellen nach texturen/: gesicht_* fuer die Einblendungen, gabe_* fuer die Karten, menue fuer das Pausenmenue.
+# bash tests/bild.sh 40 szene=gesichter [nur=gabe], danach einmal mit --headless --import oeffnen
+const G := Vector2i(1800, 720)
+# Name, Leib, Kopf, Kamera seitlich und hoch (Grad), Mitte ueber dem Kopfgelenk, Bildhoehe in Metern
+const L := [["ninja", "ninja", "", -24., -9., .15, .34], ["oni", "samurai_oni", "kopf_oni", 20., -4., .165, .36], ["ronin", "samurai_ronin", "kopf_ronin_angst", 22., 2., .155, .33], ["tengu", "samurai_tengu", "kopf_tengu", 24., 0., .15, .36], ["waechter", "samurai_waechter", "kopf_waechter", 22., -2., .15, .4], ["waechter2", "samurai_waechter", "kopf_waechter2", -24., -2., .15, .38]]
+# Ganze Figuren des Ninja: Name, Groesse, Haltung [Name, Schluesselbild], Oeffnung, seitlich, hoch, Rollen, Mitte, Bildhoehe, Licht seitlich, Fahrt der Figur (m/s, zieht Schal und Haar)
+const K := Vector2i(1260, 900)
+const F := [["gabe_klinge", K, ["h1", 1], 34., -32., -12., 8., Vector3(0, 1.02, 0), 1.75, 60., Vector3(0, 0, -5)],
+	["gabe_wind", K, ["sprung", -1], 44., -58., -6., -8., Vector3(.0, .82, .1), 1.75, 50., Vector3(0, 0, -11)],
+	["gabe_licht", K, ["iai1", -1], 38., 62., -8., -6., Vector3(0, .86, 0), 1.75, -55., Vector3(0, 0, -9)],
+	["gabe_blut", K, ["h3", 1], 40., -20., -20., 6., Vector3(.22, 1.12, 0), 2.15, 60., Vector3(0, 2, -4)],
+	["gabe_herz", K, ["ruhe", -1], 22., -16., -8., 0., Vector3(0, 1.36, 0), .95, 55., Vector3(-3, 0, 1)],
+	["menue", Vector2i(1500, 2160), ["ruhe", -1], 24., -22., -12., -4., Vector3(0, 1.33, 0), 1.04, 58., Vector3(-3.4, 0, .6)]]
+func _ready() -> void:
+	var nur: String = get_parent().sp.argumente.get("nur", "")
+	for x: Array in L: if "gesicht_".begins_with(nur): await _backe("gesicht_" + x[0], G, func(v: SubViewport) -> Camera3D: return _kopf(v, x), 2.6)
+	for x: Array in F: if nur == "" or (x[0] as String).begins_with(nur): await _backe(x[0], x[1], func(v: SubViewport) -> Camera3D: return _figur(v, x), 2.2 if x[0] != "menue" else 2.6)
+	get_tree().quit()
+func _licht(v: SubViewport, seite: float, hoch: float) -> void: var l := DirectionalLight3D.new(); l.rotation_degrees = Vector3(hoch, 180. + seite, 0); v.add_child(l)
+func _kamera(v: SubViewport, z: Vector3, seite: float, hoch: float, hoehe: float, oeffnung: float, rolle := 0.) -> Camera3D:
+	var c := Camera3D.new(); c.fov = oeffnung; c.near = .2; c.far = 20.; v.add_child(c); var r := Vector3(0, 0, -1).rotated(Vector3.RIGHT, deg_to_rad(hoch)).rotated(Vector3.UP, deg_to_rad(seite)); c.position = z + r * (hoehe * .5 / tan(deg_to_rad(oeffnung * .5))); c.look_at(z); c.rotate_object_local(Vector3.BACK, deg_to_rad(rolle)); c.make_current(); return c
+func _kopf(v: SubViewport, x: Array) -> Camera3D:
+	_licht(v, -48. * signf(float(x[3])), -34.); var k := Koerper.new(); v.add_child(k); k.bau(x[1], x[2]); k.setze("da", 1.); if (x[2] as String).begins_with("kopf_waechter"): k.setze("akzent", Waechter.ZIER); k.setze("glut", Waechter.AUGEN)
+	var q: PackedFloat32Array = (Posen.ninja if x[0] == "ninja" else Posen.sam)["ruhe"].duplicate(); q[Posen.KN] = 0.; q[Posen.KW] = 0.; k.stelle(q); k.schwert.visible = false
+	return _kamera(v, k.D[Koerper.KOPF].origin + Vector3(0, x[5], 0), x[3], x[4], x[6], 14.)
+func _figur(v: SubViewport, x: Array) -> Camera3D:
+	_licht(v, x[9], -36.); var k := Koerper.new(); v.add_child(k); k.bau("ninja"); k.setze("da", 1.); var p: Array = x[2]; var q: PackedFloat32Array = (Posen.ninja[p[0]] if p[1] < 0 else Posen.ninja[p[0]]["keys"][p[1]][1]).duplicate(); k.stelle(q)
+	seed(4); var hk := k.skel.global_transform * k.D[Koerper.KOPF]; var schal := Schal.new(); var haar := Schal.new(); haar.haar = true; haar.laenge = [.92, .74]; v.add_child(haar); v.add_child(schal)
+	for i in 90: var o := Transform3D(Basis(), (x[10] as Vector3) * (i - 89) / 60.); schal.folge(o * hk * Transform3D(Basis(), Vector3(0, -.01, 0)), 0., 1. / 60.); haar.folge(o * hk * Transform3D(Basis(), Vector3(0, .1, .0)), 0., 1. / 60.)
+	return _kamera(v, x[7], x[4], x[5], x[8], x[3], x[6])
+func _backe(name_: String, g: Vector2i, bau: Callable, fett: float) -> void:
+	var V: Array[SubViewport] = []
+	for i in 2:
+		var v := SubViewport.new(); v.size = g; v.own_world_3d = true; v.transparent_bg = i == 1; v.msaa_3d = Viewport.MSAA_4X; v.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR; v.scaling_3d_scale = 1.5; v.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(v); V.append(v)
+		var u := WorldEnvironment.new(); var e := Environment.new(); e.background_mode = Environment.BG_COLOR if i == 0 else Environment.BG_CLEAR_COLOR; e.background_color = Color.WHITE; e.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED; u.environment = e; v.add_child(u); var c: Camera3D = bau.call(v)
+		if i == 0: var b := MeshInstance3D.new(); var m := QuadMesh.new(); m.size = Vector2.ONE; b.mesh = m; b.extra_cull_margin = 16384.; b.material_override = Bilder.stoff("papier", -100, {"rausch": Bilder.hol("rausch"), "papier": Bilder.hol("papier"), "fett": fett * 720. / g.y, "gefahr": -.5833}); c.add_child(b); b.position.z = -1
+	# Bild und Deckkraft zusammen, die Kontur liegt ausserhalb der Figur
+	var a := SubViewport.new(); a.size = g; a.transparent_bg = true; a.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(a); var t := ColorRect.new(); t.size = g; a.add_child(t); var sh := Shader.new()
+	sh.code = "shader_type canvas_item; render_mode blend_disabled; uniform sampler2D a : filter_linear; uniform sampler2D b : filter_linear; uniform vec2 g;\nvoid fragment() { float d = texture(b, UV).a; for (int i = 0; i < 16; i++) { float w = float(i) * 0.3927; d = max(d, max(texture(b, UV + vec2(cos(w), sin(w)) * 3.4 / g).a, texture(b, UV + vec2(cos(w), sin(w)) * 1.8 / g).a)); } COLOR = vec4(texture(a, UV).rgb, d); }"
+	var mt := ShaderMaterial.new(); mt.shader = sh; mt.set_shader_parameter("a", V[0].get_texture()); mt.set_shader_parameter("b", V[1].get_texture()); mt.set_shader_parameter("g", Vector2(g)); t.material = mt
+	for i in 6: await get_tree().process_frame
+	await RenderingServer.frame_post_draw; var im := a.get_texture().get_image(); im.convert(Image.FORMAT_RGBA8); im.save_png("res://texturen/%s.png" % name_); print("gebacken ", name_); for v in V: v.queue_free()
+	a.queue_free()

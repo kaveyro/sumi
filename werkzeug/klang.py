@@ -1,0 +1,68 @@
+# Erzeugt alle Klaenge und die Trommeln.   blender -b --factory-startup -P werkzeug/klang.py
+import numpy as np, wave, os
+O = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "klang"); SR = 44100; Z = np.random.default_rng(3); T = lambda d: np.arange(int(d * SR)) / SR; R = lambda n: Z.standard_normal(n)
+def schreib(n, x, spitze=.85):
+    x = np.atleast_2d(x); x = np.vstack([x, x]) if len(x) == 1 else x; x = np.tanh(x / np.abs(x).max() * 1.3) / np.tanh(1.3) * spitze
+    with wave.open(os.path.join(O, n + ".wav"), "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x.T * 32767).astype("<i2").tobytes())
+def filt(x, lo=0, hi=SR / 2, k=4):
+    f = np.fft.rfftfreq(x.shape[-1], 1 / SR) + 1e-6; g = (1 / (1 + (lo / f) ** k) if lo else 1) / (1 + (f / hi) ** k); return np.fft.irfft(np.fft.rfft(x) * g, x.shape[-1])
+def hall(x, s=1.6, m=.25, hell=5000, rund=False):
+    x = np.atleast_2d(x); n = int(s * SR); L = x.shape[1] + (0 if rund else n); aus = []
+    for c in range(2): ir = filt(R(n), 200, hell) * np.exp(-T(s)[:n] * 6.5 / s); ir /= np.sqrt((ir ** 2).sum()); q = x[min(c, len(x) - 1)]; d = np.zeros(L); d[:len(q)] = q; aus.append(d * (1 - m) + m * 1.4 * np.fft.irfft(np.fft.rfft(d) * np.fft.rfft(ir, L), L))
+    return np.array(aus)
+def leg(b, x, t, g=1., rund=False):
+    i = int(t * SR); n = len(x)
+    if rund: np.add.at(b, (i + np.arange(n)) % len(b), x * g)
+    else: m = min(n, len(b) - i); b[i:i + m] += x[:m] * g
+def zisch(d, f0, f1, q=.5, form=.35):
+    t = T(d) / d; n = R(len(t)); a = np.zeros_like(t)
+    for i in range(20): c = f0 * (f1 / f0) ** (i / 19); a += filt(n, c * (1 - q * .5), c * (1 + q)) * np.exp(-((t - i / 19) * 9) ** 2)
+    return a * np.minimum(t / form, 1) ** 2 * np.clip((1 - t) / (1 - form), 0, 1) ** 1.3
+def schlagk(f, d, k, tief=1.2, klick=.3): t = T(d); return (np.sin(TAU * (f * t + f * tief * (1 - np.exp(-t * 26)) / 26)) + .35 * np.sin(TAU * f * 1.59 * t) * np.exp(-t * 12) + .2 * np.sin(TAU * f * 2.3 * t) * np.exp(-t * 20)) * np.exp(-t * k) * np.minimum(t * 700, 1) + klick * filt(R(len(t)), 300, 3500) * np.exp(-t * 70)
+TAU = 2 * np.pi
+def metall(f, d, k): t = T(d); return sum(a * np.sin(TAU * f * r * t + r) * np.exp(-t * k * (1 + .35 * i)) for i, (r, a) in enumerate(((1, 1), (1.51, .7), (2.32, .8), (2.93, .5), (3.87, .45), (5.13, .35), (6.6, .22), (8.2, .14)))) * np.minimum(t * 2500, 1)
+def nass(d, n, lo, hi, k=9):
+    b = np.zeros(int(d * SR)); t = T(d); b += filt(R(len(b)), 250, 2600) * np.exp(-t * k) * .9
+    for _ in range(n): dd = Z.uniform(.012, .05); f = Z.uniform(lo, hi); tt = T(dd); leg(b, np.sin(TAU * (f * tt + f * Z.uniform(4, 16) * tt ** 2)) * np.sin(np.pi * tt / dd) ** .5, Z.uniform(0, d * .7) * Z.random(), Z.uniform(.1, .5))
+    return b
+def misch(d, *s): b = np.zeros(int(d * SR)); [leg(b, x, t, g) for x, t, g in s]; return b
+def takt(bpm, takte, spur):
+    L = int(60 / bpm * 4 * takte * SR); b = np.zeros(L); s = 60 / bpm / 4; [leg(b, x(), (i + Z.normal(0, .03)) * s, g, True) for i, x, g in spur]; return b
+for i in range(3): schreib(f"hieb{i}", hall(misch(.4, (zisch(.2 + .02 * i, 700 + 150 * i, 5200, .6), 0, 1), (metall(2900 + 300 * i, .3, 14), .06, .035)), .7, .12), .6)
+schreib("wirbel", hall(misch(.7, (zisch(.42, 350, 4200, .7, .5), 0, 1), (zisch(.25, 900, 6500, .5), .13, .8), (metall(2500, .4, 9), .16, .04)), .9, .18), .75)
+for i in range(3): schreib(f"schnitt{i}", hall(misch(.6, (nass(.4, 26, 180, 900), .012, 1.), (filt(R(int(.05 * SR)), 2500, 11000) * np.exp(-T(.05) * 60), 0, 1.6), (schlagk(85 - 8 * i, .25, 16), 0, .8), (metall(3300 + 260 * i, .3, 16), 0, .1)), .6, .1), .85)
+schreib("spalt", hall(misch(1.3, (filt(R(int(.08 * SR)), 1800, 12000) * np.exp(-T(.08) * 45), 0, 2.2), (nass(1.0, 80, 120, 800, 5), .02, 1.3), (schlagk(52, .7, 7), 0, 1.6), (filt(R(int(.16 * SR)), 500, 3000) * (Z.random(int(.16 * SR)) > .985) * 14 * np.exp(-T(.16) * 14), .015, .8), (metall(2700, .7, 7), 0, .13)), 1., .14), .95)
+schreib("wumm", hall(misch(.9, (schlagk(41, .8, 6.5, 1.9, .25), 0, 2.), (filt(R(int(.12 * SR)), 60, 420) * np.exp(-T(.12) * 28), 0, 1.6)), .8, .1), .95)
+schreib("platsch", hall(misch(.6, (nass(.45, 24, 110, 420, 11), 0, 1), (schlagk(60, .22, 18), 0, 1.2)), .5, .1), .7)
+schreib("sprung", hall(misch(.45, (zisch(.26, 2600, 320, .8, .12), 0, 1), (filt(R(int(.09 * SR)), 100, 700) * np.exp(-T(.09) * 40), 0, 1.2)), .6, .12), .6)
+for i in range(4): schreib(f"schritt{i}", misch(.14, (filt(R(int(.1 * SR)), 180 + 60 * i, 1500 + 200 * i) * np.exp(-T(.1) * 55), 0, 1), (schlagk(95 + 9 * i, .08, 45, 1, 0), 0, .5)), .35)
+schreib("ting", hall(misch(1.1, (metall(3800, 1., 5), 0, 1), (metall(5710, .8, 7), 0, .4)), 1.6, .35, 9000), .5)
+schreib("leer", misch(.2, (metall(900, .15, 30), 0, 1)), .3)
+schreib("weh", hall(misch(.8, (schlagk(70, .5, 9), 0, 1.6), (nass(.5, 30, 150, 700), 0, 1), (metall(620, .5, 8), 0, .2)), 1., .2), .9)
+schreib("zieh", hall(misch(.5, (filt(R(int(.34 * SR)), 3000, 9500) * np.linspace(.1, 1, int(.34 * SR)) ** 2, 0, .7), (metall(3100, .3, 8), .1, .22)), 1.2, .25, 9000), .6)
+schreib("iai", hall(misch(1.6, (zisch(.16, 900, 9500, .7, .7), 0, 1.4), (metall(2350, 1.4, 3.2), .09, .5), (metall(4100, 1.2, 4), .1, .25), (schlagk(44, .9, 5), .1, 1.2)), 2.4, .35, 8000), .9)
+schreib("einzug", hall(misch(.4, (metall(1500, .2, 25), .05, .6), (filt(R(int(.05 * SR)), 900, 5000) * np.exp(-T(.05) * 80), .05, 1.4), (filt(R(int(.05 * SR)), 2500, 7000) * T(.05) * 20, 0, .3)), 1.4, .25), .6)
+schreib("gong", hall(sum(a * np.sin(TAU * f * T(6.) + 2.2 * np.sin(TAU * f * .37 * T(6.)) * np.exp(-T(6.) * 1.2)) * np.exp(-T(6.) * k) for f, a, k in ((62, 1, .6), (93.5, .8, .8), (131, .7, 1.), (188, .5, 1.3), (247, .4, 1.7), (351, .3, 2.2), (497, .2, 3))) * np.minimum(T(6.) * 90, 1) + np.pad(schlagk(48, 1.2, 4), (0, len(T(6.)) - len(T(1.2)))), 3.5, .35), .9)
+schreib("welle", hall(misch(1.6, *[(schlagk(58, .8, 6, 1.3, .5), t, g) for t, g in ((0, .7), (.18, .8), (.36, 1.1), (.72, 1.6))]), 2., .28), .9)
+D = lambda: schlagk(54 + Z.normal(0, .5), 1.2, 5, 1.3, .4); d = lambda: schlagk(82, .5, 10, 1., .4); k = lambda: misch(.12, (filt(R(int(.05 * SR)), 900, 4200) * np.exp(-T(.05) * 95), 0, 1), (np.sin(TAU * 1150 * T(.05)) * np.exp(-T(.05) * 90), 0, .5)); s = lambda: schlagk(190, .22, 22, .5, .8)
+BP = 104; N = 8; G, K = [], []
+for m in range(N):
+    q = m * 16; G += [(q, D, 1.), (q + 6, D, .5), (q + 10, D, .75)] + ([(q + 14, d, .5), (q + 15, d, .6)] if m % 2 else []); mu = [0, 3, 4, 6, 8, 10, 11, 12, 14] if m % 4 < 3 else list(range(0, 16))
+    K += [(q + i, d if i % 4 == 0 else s, .75 if i % 4 == 0 else .4 + .15 * (i % 2) + (.03 * i if m % 4 == 3 else 0)) for i in mu] + [(q + i, k, .35 if i % 4 != 2 else .55) for i in range(0, 16, 2)]
+schreib("musik_grund", hall(takt(BP, N, G), 2.6, .3, 2600, True), .8); schreib("musik_kampf", hall(takt(BP, N, K), 1.8, .24, 4200, True), .7)
+L = int(60 / BP * 4 * N * SR); tt = np.arange(L) / SR; dr = np.zeros(L)      # Bordun und Floete, nahtlos
+for f, a in ((55, 1), (82.5, .5), (110, .35), (164.8, .12)): f = round(f * L / SR) * SR / L; dr += a * np.sin(TAU * f * tt + .8 * np.sin(TAU * 3 * tt * SR / L)) * (1 + .4 * np.sin(TAU * 2 * tt * SR / L + f))
+fl = np.zeros(L); 
+for t, n, l in ((.4, 0, 2.6), (3.2, 3, 1.2), (4.5, 5, 3.0), (9.6, 7, 1.6), (11.3, 5, .8), (12.2, 3, 3.4), (16.4, 0, 1.6)):
+    f = 293.7 * 2 ** ([0, 1, 3, 5, 7, 8, 10, 12][n] / 12); x = T(l); hu = np.minimum(x / .18, 1) * np.clip((l - x) / .5, 0, 1); ph = np.cumsum(f * (1 - .05 * np.exp(-x * 9)) * (1 + .009 * np.sin(TAU * 5.2 * x) * np.clip(x - .5, 0, 1))) / SR
+    leg(fl, (np.sin(TAU * ph) + .28 * np.sin(2 * TAU * ph) + .1 * np.sin(3 * TAU * ph) + .35 * filt(R(len(x)), f * .9, f * 4) * (.35 + np.exp(-x * 7))) * hu, t, 1, True)
+schreib("musik_luft", hall(dr * .16 + fl * .3, 3.5, .45, 4000, True), .55)
+n = 12 * SR; w = filt(R(n), 120, 900) * (1 + .6 * np.sin(TAU * 2 * np.arange(n) / n) + .3 * np.sin(TAU * 5 * np.arange(n) / n + 1)); schreib("wind", hall(w, 1, .2, 3000, True), .35); print("Klang fertig")
+
+# Parade und Finisher (eigener Zufall, damit die Klaenge oben gleich bleiben)
+Z = np.random.default_rng(11)
+schreib("parade", hall(misch(1.5, (filt(R(int(.03 * SR)), 2000, 14000) * np.exp(-T(.03) * 130), 0, 2.4), (metall(1870, 1.3, 4.2), 0, .9), (metall(2790, 1.1, 5), .004, .6), (metall(4420, .9, 6), .002, .35), (schlagk(74, .3, 15), 0, 1.3)), 1.8, .28, 9500), .95)
+schreib("bruch", hall(misch(1.6, (filt(R(int(.1 * SR)), 700, 9000) * np.exp(-T(.1) * 40), 0, 2.), (schlagk(46, 1., 5, 1.6, .4), 0, 2.), (metall(740, 1.1, 5), .01, .6), (metall(1310, .9, 6), .015, .4), (filt(R(int(.3 * SR)), 1500, 8000) * (Z.random(int(.3 * SR)) > .99) * 18 * np.exp(-T(.3) * 9), .02, .7)), 1.8, .28), .95)
+schreib("blink", hall(misch(.3, (metall(5200, .25, 16), 0, 1), (metall(7600, .2, 20), .01, .5)), .7, .3, 12000), .3)
+schreib("stich", hall(misch(.8, (zisch(.1, 1500, 7000, .6, .6), 0, .6), (nass(.55, 40, 140, 700, 7), .05, 1.4), (schlagk(66, .4, 11), .05, 1.6), (metall(2100, .5, 9), .05, .2)), .8, .14), .9)
+print("Parade fertig")

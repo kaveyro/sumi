@@ -1,0 +1,380 @@
+# Baut Ninja und Samurai.   blender -b --factory-startup -P werkzeug/figuren.py
+# Entwurf: klare, spitze Silhouetten. Ninja mit Fuchsmaske, Oni im Helm, Ronin mit offenem Gesicht, Tengu mit Federn und weisser Maehne.
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bau import *
+from math import sin, cos, pi, radians as rad
+from mathutils.bvhtree import BVHTree
+KN = ["becken", "bauch", "brust", "kopf", "armR", "unterR", "handR", "armL", "unterL", "handL", "beinR", "schienR", "fussR", "beinL", "schienL", "fussL", "schossV", "schossH", "schossR", "schossL", "sodeR", "sodeL"]
+AR = V(sin(rad(40)), 0, -cos(rad(40)))
+def gelenke(sch=.2, hue=.1):
+    J = {"becken": V(0, 0, .93), "bauch": V(0, 0, 1.06), "brust": V(0, 0, 1.24), "kopf": V(0, .005, 1.5)}
+    for n, s in (("R", 1), ("L", -1)):
+        S = V(s, 1, 1); a = V(sch, 0, 1.42); e = a + AR * .285 + V(0, -.012, 0); h = e + AR * .265 + V(0, .012, 0)
+        for k, p in (("arm", a), ("unter", e), ("hand", h), ("bein", V(hue, 0, .89)), ("schien", V(hue + .015, .02, .48)), ("fuss", V(hue + .02, -.01, .085)), ("sode", a)): J[k + n] = p * S
+    for k, p in (("V", V(0, .12, .98)), ("H", V(0, -.12, .98)), ("R", V(.15, 0, .98)), ("L", V(-.15, 0, .98))): J["schoss" + k] = p
+    return J
+fest = lambda k: (lambda p: {k: 1.})
+def kette(ks, Js, r=.05):
+    """weicher Uebergang an Gelenken: ks Knochen, Js die Punkte dazwischen samt Richtung"""
+    def f(p):
+        w = {ks[0]: 1.}
+        for i, (j, d) in enumerate(Js):
+            t = float(glatt(-r, r, (p - j) @ (d / np.linalg.norm(d))))
+            w[ks[i]] *= 1 - t; w[ks[i + 1]] = t if i == 0 else t * w.get("_", 1)
+            w["_"] = t
+        w.pop("_"); return w
+    return f
+GR = {"rumpf": 0, "kopf": 1, "armR": 2, "armL": 3, "beinR": 4, "beinL": 5}
+SEITEN = (("R", 1), ("L", -1))
+def fein(pts, r, n):
+    """Punkte und Radien auf n Ringe verteilen"""
+    pts = np.array(pts, float); r = np.array(r, float); r = r[:, None] * [1, 1] if r.ndim == 1 else r; m = len(pts) - 1; t = np.linspace(0, m, n)
+    return np.stack([np.interp(t, range(m + 1), pts[:, i]) for i in range(3)], 1), [tuple(np.interp(x, range(m + 1), r[:, i]) for i in range(2)) for x in t]
+
+# ---------- Bausteine der neuen Formen
+def straehne(a, m, b, breit, dick, quer=(1, 0, 0), n=8, voll=.55, spitz=.75):
+    """Spitz zulaufender Keil mit rautenfoermigem Querschnitt: Haar, Federn, Hoerner, Hauer"""
+    a, m, b = (np.array(x, float) for x in (a, m, b)); t = np.linspace(0, 1, n); P = [a * (1 - u) ** 2 + 2 * m * u * (1 - u) + b * u * u for u in t]
+    f = [min(1, voll + 2.2 * u) * (1 - u) ** spitz + .02 for u in t]; return rohr(P, [(breit * x, dick * x) for x in f], 4, seite=quer)
+def stufen(B, P, n, ton, rand, G, K, dick=.012, nv=9, hub=.007, nu=4, anteil=.76, art=0, kv=lambda v: 0):
+    """Geschiftete Platten mit heller Kante. P(u, v) liefert Punkt und Aussenrichtung, u 0..1 abwaerts, v -1..1"""
+    for k in range(n):
+        for a, b, t, h, d in ((0, anteil, ton, 0, dick), (anteil - .03, 1, rand, .003, dick * 1.25)):
+            Q = np.zeros((nu, nv, 3))
+            for i in range(nu):
+                x = a + (b - a) * i / (nu - 1)
+                for j in range(nv): v = j / (nv - 1) * 2 - 1; p, o = P((k + x) / n + kv(v) * (x if k == n - 1 else 0), v); Q[i, j] = p + o * (hub * x + h)
+            B.teil(platte(Q, d), t, art, G, K, winkel=30)
+class Kopf:
+    """Baut am Kopf in Kopfkoordinaten (Mitte = Augenhoehe) und vergroessert ihn etwas"""
+    def __init__(s, B, mass=1.13): s.B = B; s.m = mass; s.K = fest("kopf")
+    def teil(s, vf, ton, art=0, kante=None, winkel=35, gew=None, schatten=0.): s.B.teil((np.array(vf[0]) * s.m + V(0, .01, 1.652), vf[1]), ton, art, 1, gew or s.K, kante, winkel=winkel, schatten=schatten)
+def vorn(vf):
+    """Tastet eine Flaeche von vorn ab: (x, z) -> Punkt darauf"""
+    T = BVHTree.FromPolygons([tuple(v) for v in vf[0]], [tuple(f) for f in vf[1]])
+    def f(x, z):
+        for d in (0, .004, -.004, .01, -.01):
+            o = T.ray_cast((x * (1 - abs(d) * 9), 1, z + d), (0, -1, 0))[0]
+            if o is not None: return V(x, o[1], z)
+        return V(x, 0, z)
+    return f
+def strich(H, F, a, b, dick, ton, kante=None, bogen=0., form="spitz", ab=.0022, art=0, n=11, schatten=0.):
+    """Aufgemalter Strich zwischen zwei Punkten (x, z) auf der Flaeche F. form: spitz = Mandel, keil = vorn dick, gleich"""
+    a, b = np.array(a, float), np.array(b, float); d = b - a; q = np.array([-d[1], d[0]]) / (np.linalg.norm(d) + 1e-9); P = np.zeros((3, n, 3))
+    if q[1] < 0: q = -q
+    for j in range(n):
+        t = j / (n - 1); w = {"spitz": max(0, sin(pi * t)) ** .75, "keil": (1 - t) ** .8 * min(1, .35 + t * 6), "gleich": 1.}[form]; o = a + d * t + q * bogen * 4 * t * (1 - t)
+        for i in range(3): p = o + q * dick * (w + .03) * (i - 1); P[i, j] = F(p[0], p[1]) + V(0, ab, 0)
+    H.teil(platte(P, .003), ton, art, kante, 60, schatten=schatten)
+def gesichtsplatte(z, b, t, w1, relief=lambda w, z: 0., nw=33, nz=22, dick=.008):
+    """Maske: Hoehen z, halbe Breite b, Tiefe t (Stuetzstellen von oben nach unten), Relief nach vorn"""
+    zz = np.linspace(z[0], z[-1], nz); x = lambda w: np.interp
+    P = [[V(sin(w) * np.interp(-q, [-a for a in z], b), cos(w) * np.interp(-q, [-a for a in z], t) + relief(w, q), q) for w in np.linspace(-w1, w1, nw)] for q in zz]; return platte(P, dick)
+
+# ---------- Koerperteile
+def faust(B, J, n, s, ton, haut):
+    h = J["hand" + n]; g = V(0, 1, 0); d = AR * V(s, 1, 1); q = np.cross(d, g); R = np.stack([q, g, d], 1); K = fest("hand" + n); G = GR["arm" + n]
+    B.teil(quader(h + d * .05, (.046, .086, .082), R), ton, .55 if ton < .5 else 0, G, K, fase=.014, seg=2)
+    for i in range(4): B.teil(quader(h + d * .075 + g * (-.034 + .023 * i) - q * .028, (.034, .02, .056), R), haut, 0, G, K, kante=.3, fase=.006, seg=2)
+    B.teil(rohr([h + d * .03 + g * .035, h + d * .06 + g * .058 - q * .02, h + d * .085 + g * .05 - q * .045], [.016, .016, .01], 8), haut, 0, G, K, kante=.3)
+def beine(B, J, weit, ton, falten=7, unten=.3, tief=.1, knie=1.):
+    """Hose mit wenigen, scharfen Falten"""
+    for n, s in SEITEN:
+        b, k, f = J["bein" + n], J["schien" + n], J["fuss" + n]; W = kette(["becken", "bein" + n, "schien" + n], [(b + V(0, 0, .03), V(0, 0, -1)), (k, V(0, 0, -1))], .07)
+        pts = [b + V(-s * .012, 0, .1), b + V(0, 0, .02), b * .7 + k * .3, b * .35 + k * .65, k + V(s * .008, .01, .02), k * .75 + f * .25 + V(s * .014, -.012, 0), k * .5 + f * .5 + V(s * .012, -.018, 0), k * (unten + .1) + f * (.9 - unten), k * unten + f * (1 - unten)]
+        r = np.array([(.086, .108), (.108, .118), (.116, .122), (.114, .122), (.106, .12), (.112, .13), (.11, .128), (.07, .08), (.045, .05)]); r[2:7] *= weit; r[4] *= knie
+        P, R = fein(pts, r, 22); ph = s * .7
+        B.teil(rohr(P, R, 36, mod=lambda w, v: 1 + tief * float(glatt(.08, .5, v)) * (abs(((falten * w / TAU + ph + .5 * v) % 1) * 2 - 1) - .5)), ton, .3, GR["bein" + n], W, winkel=26)
+def fuss(B, J, n, s, ton, sohle):
+    f = J["fuss" + n]; G = GR["bein" + n]; K = fest("fuss" + n)
+    pts = [f + V(0, -.07, -.035), f + V(0, -.05, -.03), f + V(0, .02, -.022), f + V(s * .004, .09, -.042), f + V(s * .006, .15, -.054), f + V(s * .006, .19, -.06)]
+    B.teil(rohr(pts, [(.026, .03), (.036, .044), (.04, .05), (.045, .034), (.042, .022), (.02, .012)], 12, seite=(1, 0, 0)), ton, 0, G, K)
+    B.teil(quader(f + V(s * .004, .055, -.077), (.1, .28, .016)), sohle, 0, G, K, fase=.006); B.teil(rohr([f + V(0, -.005, -.02), f + V(0, 0, .02)], [.05, .046], 12), sohle, 0, G, K)
+def wickel(B, a, b, u0, u1, r0, r1, ton, G, K, n=5):
+    """Bandage: schraeg ueberlappende Lagen"""
+    d = (b - a) / np.linalg.norm(b - a)
+    for i in range(n):
+        u = u0 + (u1 - u0) * i / n; v = u0 + (u1 - u0) * (i + 1.12) / n; ra, rb = r0 + (r1 - r0) * i / n, r0 + (r1 - r0) * (i + 1) / n; B.teil(rohr([a + (b - a) * u, a + (b - a) * (u * .1 + v * .9), a + (b - a) * v], [(ra + .001, ra + .003), (rb + .006, rb + .008), (rb, rb + .002)], 14), ton - .06 * (i % 2), 0, G, K, kante=.62 + .05 * (i % 2), winkel=30)
+def bandring(B, z, r, h, ton, K, G=0, n=28, rau=0.):
+    zs = [z - h / 2, z - h / 2 + .005, z, z + h / 2 - .005, z + h / 2]; f = [.97, 1.03, 1.05, 1.03, .97]; B.teil(rohr([(0, 0, q) for q in zs], [(r[0] * a, r[1] * a) for a in f], n), ton, 0, G, K, winkel=30)
+def seil(B, z, r, dick, ton, K, dreh=26):
+    vs, fs = [], []; N = 84; M = 7
+    for k in range(N):
+        a = TAU * k / N; ax = V(cos(a), sin(a), 0); p = V(cos(a) * r[0], sin(a) * r[1], z)
+        for m in range(M): b = TAU * m / M; q = dick * (1 + .3 * abs(sin(b * 1.0 + a * dreh / 2)) - .15); vs.append(p + ax * cos(b) * q + V(0, 0, 1) * sin(b) * q)
+    fs = [(k * M + m, k * M + (m + 1) % M, ((k + 1) % N) * M + (m + 1) % M, ((k + 1) % N) * M + m) for k in range(N) for m in range(M)]; B.teil((np.array(vs), fs), ton, 0, 0, K, winkel=35)
+SCH = lambda k, z0: (lambda p: {"schoss" + k: float(glatt(z0, z0 - .1, p[2])) + .001, "becken": 1 - float(glatt(z0, z0 - .1, p[2]))})
+W0 = {"V": pi / 2, "H": -pi / 2, "R": 0, "L": pi}
+def bahn(B, ton, wo, dreh, r0, r1, z0, z1, breite, spitze=.05, zack=0., dick=.012, saum=None, welle=.0, zu=.0, nv=13, nu=8):
+    """Stoffbahn am Guertel: unten spitz oder ausgefranst, optional mit hellem Saum"""
+    w0 = W0[wo] + dreh; P = np.zeros((nu, nv, 3))
+    for i in range(nu):
+        u = i / (nu - 1)
+        for k in range(nv):
+            v = k / (nv - 1) * 2 - 1; w = w0 + v * breite / 2 * (1 - zu * u); R = r0 + (r1 - r0) * u ** .85 + welle * u * cos(v * 7 + w0 * 3); P[i, k] = (cos(w) * R * 1.08, sin(w) * R * .94, z0 + (z1 - z0) * u - spitze * u * u * (1 - abs(v)) - (zack * u ** 3 if k % 2 else 0) * (.6 + .4 * sin(k * 2.3 + w0)))
+    K = SCH(wo, z0); B.teil(platte(P, dick), ton, 0 if ton > .35 else .3, 0, K, winkel=26)
+    if saum is not None: Q = P[-3:].copy(); Q[0] = Q[0] * .35 + Q[1] * .65; Q[1] = Q[1] * .5 + Q[2] * .5; o = V(1, 1, 0) * .5; Q[..., :2] *= 1.012; B.teil(platte(Q, dick * 1.2), saum, 0, 0, K, winkel=26)
+def scheide(B, pts, ton, band): B.teil(rohr(pts, [(.016, .026)] * (len(pts) - 1) + [(.01, .018)], 8), ton, 0, 0, fest("becken")); a, b = np.array(pts[1]), np.array(pts[2]); B.teil(rohr([a * .75 + b * .25, a * .6 + b * .4], [(.02, .031)] * 2, 8), band, 0, 0, fest("becken"))
+def rumpf(B, J, ton, brust=1., art=.3):
+    W = kette(["becken", "bauch", "brust"], [(J["bauch"], V(0, 0, 1)), (J["brust"], V(0, 0, 1))], .07)
+    P, R = fein([(0, 0, z) for z in (.82, .88, .97, 1.06, 1.16, 1.27, 1.36, 1.43, 1.48, 1.51)], [(.115, .098), (.15, .12), (.142, .114), (.132, .108), (.15 * brust, .12), (.184 * brust, .134), (.19 * brust, .13), (.165, .11), (.088, .078), (.06, .064)], 24)
+    B.teil(rohr(P, R, 30), ton, art, 0, W, winkel=34); return W
+VORN = lambda x, z: math.sqrt(max(0, 1 - (x / .2) ** 2)) * float(np.interp(z, [.97, 1.06, 1.16, 1.27, 1.36, 1.43, 1.48], [.114, .108, .12, .134, .13, .11, .078]))
+def kragen(B, W, ton, breit=.026, tief=.42, saum=None):
+    for s, z0 in ((1, 0), (-1, .005)):
+        for b, t, h in ((breit, ton, 0),) + (((breit * .3, saum, .005),) if saum is not None else ()):
+            P = []
+            for u in np.linspace(0, 1, 10): x = s * (.088 - .15 * u); z = 1.492 - tief * u; y = VORN(x, z) + .012 + z0 + h + .02 * (1 - u); P.append([V(x - b, y - .003, z - .014 * s), V(x, y + .003, z), V(x + b, y - .003, z + .014 * s)])
+            B.teil(platte(P, .012), t, 0, 0, W, winkel=30)
+def aermel(B, J, n, s, ton, r=(.05, .08, .08, .074, .066, .052, .038), bis=1., falte=.05, art=.3):
+    a, e, h = J["arm" + n], J["unter" + n], J["hand" + n]; d = AR * V(s, 1, 1); W = kette(["brust", "arm" + n, "unter" + n], [(a - d * .02, d), (e, d)], .045); z = e + (h - e) * bis
+    P, R = fein([a - d * .065, a - d * .005, a * .55 + e * .45, a * .2 + e * .8, e, e * .5 + z * .5, z], r, 18); B.teil(rohr(P, R, 18, mod=lambda w, v: 1 + falte * (abs(((9 * v + .3 * sin(w)) % 1) * 2 - 1) - .5)), ton, art, GR["arm" + n], W, winkel=28)
+def armschiene(B, J, n, s, ton, rand, dorn=.07):
+    e, h = J["unter" + n], J["hand" + n]; d = AR * V(s, 1, 1); q = np.cross(d, V(0, 1, 0)) * -s; K = fest("unter" + n); G = GR["arm" + n]
+    def P(u, v): w = v * 1.25; o = q * cos(w) + V(0, 1, 0) * sin(w); return e + (h - e) * (.12 + .8 * u) + o * (.066 - .02 * u), o
+    stufen(B, P, 3, ton, rand, G, K, nv=9, nu=3)
+    if dorn: B.teil(straehne(e + q * .045 + d * .06, e + q * .08, e + q * .075 - d * (.02 + dorn), .032, .014, (0, 1, 0)), ton, 0, G, K)
+def beinschiene(B, J, n, s, ton, rand, knie=True, stoffe=None):
+    k, f = J["schien" + n], J["fuss" + n]; K = fest("schien" + n); G = GR["bein" + n]
+    P = [[k + (f - k) * u + V(sin(w) * (.074 - .022 * u), .02 + cos(w) * (.092 - .034 * u) + .012 * math.exp(-(w / .35) ** 2), 0) for w in np.linspace(-1.35, 1.35, 13)] for u in np.linspace(.22, .97, 6)]; B.teil(platte(P, .013), ton, 0, G, K, winkel=22)
+    for u in (.42, .78): q = k + (f - k) * u + V(0, .006, 0); r = .08 - .024 * u; B.teil(rohr([q - V(0, 0, .009), q + V(0, 0, .009)], [(r, r + .014)] * 2, 16), rand, 0, G, K)
+    if knie:      # spitze Knieplatte
+        Q = [[k + V(x * (1 - abs(z) ** 1.6) * .062, .11 + .035 * (1 - x * x) - .02 * abs(z), .02 + z * .085) for x in np.linspace(-1, 1, 7)] for z in np.linspace(-.97, .97, 9)]; B.teil(platte(Q, .012), rand if rand < .5 else ton, 0, G, kette(["bein" + n, "schien" + n], [(k, V(0, 0, -1))], .1), winkel=20)
+
+# ---------- Koepfe
+def kopfform(v):
+    """Anime-Kopf: glatte Wangen, spitzes Kinn, kleine scharfe Nase"""
+    x, y, z = v; r = v.copy(); k = float(glatt(.05, -1., z)); r[0] *= 1 - .5 * k; r[2] *= 1 + .06 * k
+    if y > 0:
+        r[1] *= 1 - .06 * (1 - abs(x)); r[1] -= .05 * math.exp(-((z - .02) / .16) ** 2) * (1 - math.exp(-(x / .2) ** 2))
+        r[1] += .2 * math.exp(-(x / .1) ** 2) * math.exp(-((z + .2) / .13) ** 2) + .07 * math.exp(-(x / .1) ** 2) * math.exp(-((z + .02) / .14) ** 2); r[1] += .1 * math.exp(-(x / .25) ** 2 - ((z + .85) / .14) ** 2)
+    return r
+def schaedel(B, J, haut, schatten=0.):
+    H = Kopf(B); B.teil(rohr([(0, -.002, 1.44), (0, 0, 1.5), (0, .006, 1.58)], [(.064, .064), (.05, .054), (.05, .058)], 12), haut, 0, 1, kette(["brust", "kopf"], [(J["kopf"], V(0, 0, 1))], .03), kante=.2, schatten=.35)
+    f = kugel((0, 0, 0), (.084, .104, .124), 36, 26, kopfform); H.teil(f, haut, 0, .2, 60, schatten=schatten); return H, vorn(f)
+def maehne(H, L, ton, kante, breit=.02, dick=.01, art=.7, schritt=.03):
+    """L: Wurzel (Azimut 0 = vorn, Hoehe in Grad), Ziel, Bauch nach aussen, Breite"""
+    for i, (az, el, ziel, bauch, b) in enumerate(L):
+        d = V(sin(rad(az)) * cos(rad(el)), cos(rad(az)) * cos(rad(el)), sin(rad(el))); a = d * V(.086, .106, .128) * .94; z = np.array(ziel, float); m = (a + z) / 2 + d * bauch; q = np.cross(z - a, d); q /= np.linalg.norm(q) + 1e-9
+        H.teil(straehne(a, m, z, breit * b, dick * b, q), ton, art, kante + schritt * (i % 3), 24)
+
+def fuchskopf(B, J):
+    H, F0 = schaedel(B, J, .1, .5)
+    # Fuchsmaske: weiss, spitze Schnauze, schwarze Zeichnung, gluehende Schlitze. Dahinter ist nichts (die Figur wurde nie fertig gemalt).
+    f = gesichtsplatte([.085, .05, .0, -.04, -.075, -.105, -.13], [.07, .086, .094, .084, .062, .04, .014], [.098, .112, .116, .113, .108, .102, .09], 1.32, lambda w, z: .062 * math.exp(-(w / .36) ** 2) * math.exp(-((z + .06) / .034) ** 2) + .024 * math.exp(-(w / .2) ** 2) * math.exp(-((z + .01) / .05) ** 2) + .01 * math.exp(-((abs(w) - .55) / .25) ** 2) * math.exp(-((z - .045) / .02) ** 2), 41, 30)
+    H.teil(f, .97, 0, .5, 60); F = vorn(f); M = .5
+    for s in (1, -1):
+        strich(H, F, (s * .012, -.014), (s * .08, .036), .0125, .04, M, .004); strich(H, F, (s * .024, -.004), (s * .068, .026), .0052, .97, M, .003, ab=.0045, art=.65)
+        strich(H, F, (s * .018, .03), (s * .07, .064), .006, .05, M, .006, "keil")      # Brauen
+        for i in range(3): strich(H, F, (s * (.034 + .004 * i), -.05 - .017 * i), (s * (.082 - .013 * i), -.03 - .021 * i), .0042, .05, M, -.003, "keil")
+        strich(H, F, (s * .001, -.085), (s * .042, -.07), .0028, .05, M, -.006, "keil")      # Mund
+        for i in range(2): H.teil(straehne((s * .078, .035, .0 - .04 * i), (s * .105, .03, -.005 - .045 * i), (s * (.135 - .02 * i), -.005, .03 - .055 * i), .02, .008, (0, .3, 1)), .95, 0, .5)      # Backenspitzen
+    for a, b, d in (((0, .034), (0, .082), .007), ((.012, .044), (.02, .072), .0035), ((-.012, .044), (-.02, .072), .0035)): strich(H, F, a, b, d, .05, M)
+    H.teil(kugel((0, .176, -.052), (.011, .008, .008), 10, 8), .04, 0, .5)      # Nasenspitze
+    H.teil(kugel((0, -.012, .006), (.093, .108, .13), 26, 18), .07, .7, .8, 60)      # Haar am Kopf
+    maehne(H, [(a, 5, (sin(rad(a)) * .13, cos(rad(a)) * .15, -.1 - .03 * (i % 2)), .02, 1.) for i, a in enumerate((72, 95, 118, 142, 166, 190, 214, 238, 262, 288))], .06, .82, .024, .011)
+    # Kasa: spitz, geschwungen, hinten breit, vorn eingerissen, damit die Maske von oben zu sehen ist
+    R = rot((1, 0, 0), .35); o = V(0, -.012, .066); n = 72; pr = [(1, 0), (.97, .008), (.8, .03), (.6, .058), (.4, .092), (.22, .135), (.1, .175), (.03, .2)]
+    riss = lambda w: 1 - .5 * math.exp(-((w - pi / 2 - .1) / .5) ** 2) + .03 * sin(9 * w) * math.exp(-((w - pi / 2) / .7) ** 2) - .13 * max(0, 1 - abs(w - 3.9) / .1) - .1 * max(0, 1 - abs(w - 5.75) / .07)
+    rad_ = lambda w, a: .262 * a * (1 + (riss(w) - 1) * float(glatt(.45, 1, a))) + .004 * (cos(18 * w) > 0) * a
+    for innen in (0, 1):
+        vs = []; fs = []
+        for a, z in pr:
+            for k in range(n): w = TAU * k / n; q = rad_(w, a); vs.append(R @ V(cos(w) * q, sin(w) * q, z - .012 * innen) + o)
+        fs = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(len(pr) - 1) for k in range(n)] + [tuple(range(n))[::-1], tuple((len(pr) - 1) * n + k for k in range(n))]
+        if not innen: vs0, fs0 = np.array(vs), fs
+    m = len(vs0); ob = [f_ for f_ in fs0[:-2]]; inn = np.array(vs); fa = ob + [tuple(m + k for k in f_[::-1]) for f_ in ob] + [(k, m + k, m + (k + 1) % n, (k + 1) % n) for k in range(n)] + [fs0[-1], tuple(m + k for k in fs0[-1][::-1])]
+    H.teil((np.vstack([vs0, inn]), fa), .93, .8, .35, 28)
+    for a0, a1, t in ((.9, .97, .12), (.36, .44, .12)):      # schwarze Baender
+        Q = [[R @ V(cos(w) * rad_(w, a) , sin(w) * rad_(w, a), np.interp(-a, [-x[0] for x in pr], [x[1] for x in pr]) + .003) + o for w in np.linspace(0, TAU, n + 1)] for a in (a1, (a0 + a1) / 2, a0)]; H.teil(platte(Q, .004), t, 0, .35, 40)
+    H.teil(rohr([R @ V(0, 0, z) + o for z in (.188, .206, .222)], [.02, .016, .004], 8), .12, 0)
+    for s in (1, -1): H.teil(rohr([(s * .1, .0, .05), (s * .092, .03, -.04), (s * .05, .055, -.12), (0, .07, -.142)], [.005] * 4, 6), .12, 0)
+
+def onikopf(B, J):
+    H, _ = schaedel(B, J, .08, .5)
+    bra = lambda w, z: .026 * math.exp(-((z - .03 - .03 * (abs(w) - .3)) / .013) ** 2) * float(glatt(.0, .25, abs(w))) * float(glatt(1.1, .8, abs(w)))
+    f = gesichtsplatte([.06, .02, -.02, -.06, -.1, -.14], [.092, .098, .1, .096, .08, .05], [.112, .116, .118, .12, .118, .104], 1.4, lambda w, z: bra(w, z) + .042 * math.exp(-(w / .2) ** 2) * math.exp(-((z + .028) / .02) ** 2) + .02 * math.exp(-((abs(w) - .55) / .2) ** 2) * math.exp(-((z + .035) / .02) ** 2) + .018 * math.exp(-(w / .3) ** 2) * math.exp(-((z + .125) / .015) ** 2) - .012 * math.exp(-(w / .45) ** 4) * math.exp(-((z + .08) / .016) ** 2), 41, 34)
+    H.teil(f, .36, 0, .5, 60); F = vorn(f); M = .5
+    for s in (1, -1):
+        strich(H, F, (s * .014, -.006), (s * .074, .02), .012, .03, M); strich(H, F, (s * .022, -.002), (s * .064, .015), .0062, .97, M, .002, ab=.005, art=.65)
+        for i in range(2): strich(H, F, (s * (.05 + .012 * i), -.035 - .012 * i), (s * (.09 - .004 * i), -.015 - .02 * i), .004, .75, M, 0, "keil")      # Zeichnung
+        H.teil(straehne((s * .042, .112, -.098), (s * .056, .15, -.09), (s * .05, .142, -.03), .0095, .009), .97, 0)      # Hauer
+        H.teil(straehne((s * .022, .118, -.066), (s * .024, .136, -.08), (s * .023, .13, -.11), .007, .006), .97, 0)
+        H.teil(straehne((s * .012, .15, -.048), (s * .06, .15, -.05), (s * .12, .1, -.095), .011, .007, (0, 0, 1)), .95, 0)      # Schnurrbart
+    strich(H, F, (-.052, -.082), (.052, -.082), .017, .03, M, -.004, "spitz", ab=.003, n=17)
+    for i in range(7): x = (i - 3) * .0118; p = F(x, -.076); H.teil(rohr([p + V(0, .006, .008), p + V(0, .007, -.006)], [(.0052, .003), (.004, .003)], 4), .97, 0, .9)
+    for i in range(5): x = (i - 2) * .018; H.teil(straehne((x, .11, -.13), (x * 1.3, .125, -.16), (x * 1.5, .11, -.2 + abs(x)), .012, .008), .93, .7, .7)      # Bart
+    # Helm: Grate, tiefer Schirm, ausgestellter Nackenschutz, breite Sichelhoerner
+    z = np.linspace(0, 1, 11); r = [math.sqrt(max(0, 1 - (u * .97) ** 2.4)) for u in z]; H.teil(rohr([(0, -.008 - .016 * u, .034 + .15 * u) for u in z], [(.12 * q + .004, .14 * q + .004) for q in r], 48, mod=lambda w, v: 1 + .05 * max(0, cos(8 * w)) ** 10 * (1 - v)), .15, 0, .1, 24)
+    H.teil(straehne((0, -.024, .17), (0, -.03, .215), (0, -.035, .26), .02, .02), .95, 0)
+    P = [[V(sin(w) * (.122 + .05 * u), -.008 + cos(w) * (.142 + .048 * u) + .018 * u * math.exp(-(w / .25) ** 2), .058 - .012 * u - .035 * u * abs(w)) for w in np.linspace(-1.0, 1.0, 17)] for u in (0, .33, .66, 1)]; H.teil(platte(P, .01), .1, 0, .15, 30)
+    P = [[V(sin(w) * (.122 + .05 * u), -.008 + cos(w) * (.142 + .048 * u) + .018 * u * math.exp(-(w / .25) ** 2), .06 - .012 * u - .035 * u * abs(w)) for w in np.linspace(-1.0, 1.0, 17)] for u in (.86, .95, 1.04)]; H.teil(platte(P, .013), .9, 0, .9, 30)
+    def N(u, v): w = pi + v * (pi - 1.08); o = V(sin(w), cos(w), 0); return V(sin(w) * (.128 + .125 * u ** 1.25), -.012 + cos(w) * (.144 + .115 * u ** 1.25), .034 - .15 * u + .05 * u * u + .03 * u * abs(v) ** 6), o
+    stufen(H_(H), N, 4, .15, .85, 1, None, nv=27, nu=3, hub=.01, dick=.009)
+    for s in (1, -1):
+        P = [[V(s * (.13 + .085 * u), .07 + .03 * v + .045 * u, .032 - .034 * v * (1 - .6 * u) + .035 * u) for v in (-1, 0, 1)] for u in (0, .5, 1)]; H.teil(platte(P, .01), .9, 0)
+        w = np.linspace(0, 1, 14); H.teil(rohr([(s * (.014 + .215 * sin(u * 2.0) ** 1.0), .15 - .03 * u, .07 + .36 * u ** 1.35) for u in w], [(.036 * min(1, .5 + 2 * u) * (1 - u) ** .65 + .001, .009 * (1 - .6 * u)) for u in w], 4, seite=(.75, 0, -.6)), .97, 0, None, 20)
+    H.teil(kugel((0, .158, .072), (.034, .012, .034), 14, 10), .97, 0); H.teil(kugel((0, .166, .072), (.018, .01, .018), 10, 8), .06, 0)
+class H_:
+    """stufen() ruft teil mit Gruppe und Gewichten auf, am Kopf stehen beide fest"""
+    def __init__(s, H): s.H = H
+    def teil(s, vf, ton, art, G, K, winkel=30): s.H.teil(vf, ton, art, None, winkel)
+
+def roninkopf(B, J, angst=False):
+    H, F = schaedel(B, J, .86); M = .2
+    for s in (1, -1):
+        H.teil(kugel((s * .084, -.006, -.008), (.01, .022, .03), 10, 8), .84, 0, M)
+        strich(H, F, (s * .013, -.007), (s * .063, .004), .0165 if angst else .0095, .98, M, .001, ab=.0014)                       # Auge
+        strich(H, F, (s * (.032 if angst else .0295), -.0065), (s * (.043 if angst else .0465), -.0025), .0052 if angst else .0078, .05, M, 0, "spitz", ab=.0026); strich(H, F, (s * .036, .0005), (s * .0405, .0015), .0014 if angst else .0018, .98, M, 0, "spitz", ab=.0038, art=.65)
+        strich(H, F, (s * .011, .004 if angst else -.003), (s * .072, .0165), .0038 if angst else .0046, .03, M, .0125 if angst else .0045, "spitz", ab=.0036)            # Lidstrich
+        strich(H, F, (s * .02, -.0165), (s * .063, -.007), .0016, .1, M, -.0085 if angst else -.002, "spitz", ab=.0024)
+        strich(H, F, (s * .011, .041 if angst else .0125), (s * .076, .034 if angst else .04), .0068, .04, M, .003, "keil", ab=.004)                  # Braue
+        strich(H, F, (s * .058, -.028), (s * .036, -.062), .0022, .55, M, .003, "spitz")                       # Wange
+    strich(H, F, (.004, -.036), (.0125, -.022), .0032, .42, M, 0, "spitz"); strich(H, F, (-.019, -.071), (.024, -.067), .0024, .05, M, .0015, "keil"); strich(H, F, (-.008, -.082), (.009, -.081), .0014, .5, M)
+    strich(H, F, (.052, .058), (.024, -.052), .0032, .35, M, .004); strich(H, F, (.052, .058), (.024, -.052), .0011, .97, M, .004, ab=.0038)      # Narbe
+    if angst:      # offener Mund
+        strich(H, F, (-.022, -.0745), (.024, -.072), .0125, .04, M, -.002, ab=.0034); strich(H, F, (-.016, -.067), (.018, -.065), .0026, .97, M, .0, "gleich", ab=.0044)
+    H.teil(kugel((0, -.02, .014), (.091, .108, .129), 28, 20), .06, .7, .8, 60)
+    L = [(-62, 30, (-.108, .07, -.045), .022, 1.1), (-42, 48, (-.082, .118, .0), .03, 1.15), (-24, 55, (-.046, .138, .028), .034, 1.1), (-8, 58, (-.03, .15, .05), .036, 1.), (6, 58, (.016, .152, .012), .036, 1.15), (24, 55, (.056, .136, .034), .034, 1.1), (44, 46, (.092, .108, .0), .03, 1.1), (64, 28, (.112, .06, -.06), .022, 1.1)]
+    L += [(s * a, e, (s * x, y, z), .025, 1.2) for s in (1, -1) for a, e, x, y, z in ((88, 20, .128, .0, -.075), (112, 25, .14, -.06, -.045), (138, 15, .1, -.13, -.09), (164, 10, .04, -.15, -.115), (80, 48, .15, .03, .055), (112, 55, .14, -.07, .1))]
+    maehne(H, L, .06, .82, .024, .012)
+    w = V(0, -.1, .112); H.teil(rohr([w + V(0, .016, -.012), w + V(0, -.012, .02)], [.03, .03], 10), .96, 0)      # Zopf, wild nach hinten
+    for i, (x, y, z, b) in enumerate(((0, -.27, .13, 1.2), (.09, -.24, .16, 1.), (-.09, -.25, .15, 1.), (.15, -.19, .06, .95), (-.15, -.2, .07, .95), (.05, -.3, .03, 1.1), (-.06, -.3, .04, 1.1), (.0, -.27, -.05, 1.1), (.1, -.24, -.03, .9), (-.1, -.24, -.04, .9), (.04, -.15, .25, .8), (-.05, -.17, .24, .8))):
+        z_ = V(x, y, z); d = z_ - w; q = np.cross(d, V(0, .3, 1)); H.teil(straehne(w + V(x * .1, -.012, .012), w + V(x * .45, -.075, .095), z_, .027 * b, .014 * b, q / np.linalg.norm(q)), .06, .7, .82 + .03 * (i % 3), 24)
+
+def tengukopf(B, J):
+    H, _ = schaedel(B, J, .1, .5)
+    f = gesichtsplatte([.075, .03, -.01, -.05, -.09, -.13], [.08, .093, .096, .09, .068, .03], [.104, .114, .117, .115, .11, .096], 1.36, lambda w, z: .024 * math.exp(-((z - .034 - .035 * (abs(w) - .3)) / .014) ** 2) * float(glatt(.0, .2, abs(w))) * float(glatt(1.0, .7, abs(w))) + .016 * math.exp(-((abs(w) - .5) / .2) ** 2) * math.exp(-((z + .03) / .022) ** 2) + .012 * math.exp(-(w / .3) ** 2) * math.exp(-((z + .105) / .014) ** 2), 41, 30)
+    H.teil(f, .42, 0, .5, 60); F = vorn(f); M = .5
+    H.teil(rohr([(0, .1, -.026), (0, .14, -.02), (0, .19, -.006), (0, .24, .012), (0, .262, .021), (0, .27, .025)], [(.024, .02), (.018, .017), (.0155, .015), (.0165, .016), (.013, .013), (.004, .004)], 12), .42, 0, .5, 60)
+    for s in (1, -1):
+        strich(H, F, (s * .018, -.004), (s * .074, .018), .012, .03, M); strich(H, F, (s * .026, .0), (s * .064, .0135), .0062, .97, M, .002, ab=.005, art=.65)
+        H.teil(straehne((s * .014, .128, .024), (s * .05, .15, .044), (s * .115, .095, .1), .016, .009, (0, 0, 1)), .97, .7, .9)      # Brauen
+        H.teil(straehne((s * .008, .125, -.056), (s * .045, .145, -.055), (s * .1, .1, -.12), .013, .008, (0, 0, 1)), .97, .7, .9)
+        strich(H, F, (s * .05, -.03), (s * .085, -.05), .003, .1, M, .002, "keil")
+    strich(H, F, (-.036, -.078), (.036, -.078), .0065, .03, M, -.006, ab=.003)
+    for i in range(5): x = (i - 2) * .016; H.teil(straehne((x, .1, -.105), (x * 1.4, .13, -.15), (x * 1.2, .1, -.225 + abs(x) * 1.6), .014, .009), .97, .7, .9 - .03 * (i % 2))
+    H.teil(kugel((0, -.02, .012), (.092, .108, .13), 28, 20), .93, .7, .9, 60)
+    L = [(s * a, e, (s * x, y, z), .03, b) for s in (1, -1) for a, e, x, y, z, b in ((62, 42, .13, .06, .0, 1.1), (84, 26, .155, .005, -.1, 1.25), (106, 30, .175, -.07, -.13, 1.3), (128, 22, .15, -.14, -.19, 1.3), (152, 18, .085, -.18, -.23, 1.3), (66, 62, .15, .03, .11, 1.), (100, 60, .17, -.07, .08, 1.1), (134, 56, .13, -.17, .05, 1.15), (164, 62, .05, -.2, .1, 1.1))] + [(180, 20, (0, -.2, -.26), .03, 1.4), (180, 85, (0, -.12, .2), .03, .9)]
+    maehne(H, L, .95, .9, .027, .013, schritt=0)
+    H.teil(rohr([(0, .075, .098), (0, .092, .122), (0, .1, .15)], [(.027, .02), (.03, .022), (.012, .01)], 6), .05, 0)      # Tokin
+    H.teil(rohr([(0, -.004, .062), (0, -.004, .076)], [(.096, .118), (.093, .115)], 28), .08, 0)
+
+# ---------- Koerper
+def ninja(B, J):
+    dk = .1; beine(B, J, .98, dk + .02, 6, .34, .12, .94)
+    for n, s in SEITEN:
+        k, f = J["schien" + n], J["fuss" + n]; fuss(B, J, n, s, .08, .75); wickel(B, k, f, .42, 1.0, .066, .04, .9, GR["bein" + n], fest("schien" + n), 6)
+        Q = [[k + V(x * (1 - abs(z) ** 1.6) * .056, .108 + .03 * (1 - x * x) - .02 * abs(z), .02 + z * .078) for x in np.linspace(-1, 1, 7)] for z in np.linspace(-.97, .97, 9)]; B.teil(platte(Q, .012), .3, 0, GR["bein" + n], kette(["bein" + n, "schien" + n], [(k, V(0, 0, -1))], .1), winkel=20)
+    W = rumpf(B, J, dk, .98); kragen(B, W, .3, .026, .42, .93)
+    P = [[V(x, VORN(x, z) + .016 + d, z + .022 * q) for q, d in ((-1, 0), (0, .006), (1, 0))] for x, z in zip(np.linspace(.14, -.13, 11), np.linspace(1.4, 1.13, 11))]; B.teil(platte(P, .01), .22, 0, 0, W, winkel=30)      # Schwertgurt
+    bandring(B, 1.035, (.146, .12), .105, .93, W); bandring(B, 1.035, (.154, .128), .022, .1, W)
+    for s, l in ((1, .3), (-1, .24)):      # Knoten mit spitzen Enden
+        B.teil(straehne((.0, -.125, 1.04), (s * .09, -.175, 1.11), (s * .15, -.16, 1.05), .032, .014, (0, 0, 1)), .93, 0, 0, fest("bauch")); B.teil(straehne((s * .01, -.135, 1.02), (s * .05, -.2, .9), (s * .1, -.2, 1.02 - l), .03, .008), .93, 0, 0, fest("schossH"))
+    for wo, d, br, r1, z1, sp in (("V", -.42, .62, .2, .66, .1), ("V", .42, .62, .2, .66, .1), ("R", 0, .85, .21, .68, .07), ("L", 0, .85, .21, .68, .07), ("H", -.36, .74, .27, .5, .14), ("H", .36, .74, .27, .5, .14)): bahn(B, dk + .03, wo, d, .145, r1, 1.0, z1, br, sp, .02, saum=.5, welle=.01)
+    scheide(B, [V(-.145, .15, 1.03), V(-.165, .0, 1.0), V(-.19, -.25, .955), V(-.205, -.45, .935), V(-.21, -.6, .935)], .16, .93)
+    a, b = V(.17, -.155, 1.06), V(-.2, -.175, 1.0); B.teil(rohr([a, (a + b) / 2, b], [(.02, .014)] * 2 + [(.012, .01)], 8, seite=(0, 0, 1)), .2, 0, 0, fest("bauch")); B.teil(rohr([a + V(.012, 0, .002), a + V(.13, .012, .022)], [.012, .014], 8), .9, 0, 0, fest("bauch"))      # kurze Klinge quer
+    for n, s in SEITEN:
+        aermel(B, J, n, s, dk, (.05, .078, .07, .062, .056, .05, .044), .5, .07); e, h = J["unter" + n], J["hand" + n]; wickel(B, e, h, .2, 1.0, .05, .034, .9, GR["arm" + n], fest("unter" + n), 6); faust(B, J, n, s, .12, .86)
+        q = np.cross(AR * V(s, 1, 1), V(0, 1, 0)) * -s; P = [[e + (h - e) * (.22 + .66 * u) + (q * cos(w) + V(0, 1, 0) * sin(w)) * (.062 - .016 * u) for w in np.linspace(-.8, .8, 7)] for u in (0, .5, 1)]; B.teil(platte(P, .01), .2, 0, GR["arm" + n], fest("unter" + n), winkel=25)
+    a = J["armL"]; ab, aus = V(-.55, 0, -.835), V(-.835, 0, .55)      # eine Schulter gepanzert
+    def Pn(u, v): return a + V(-.018, 0, .05) + ab * (.2 * u) + V(0, 1, 0) * v * (.085 + .035 * u) + aus * (.045 + .03 * u * u - .045 * v * v), aus
+    stufen(B, Pn, 3, .16, .9, GR["armL"], fest("sodeL"), nv=9, kv=lambda v: .22 * (1 - abs(v)))
+    fuchskopf(B, J)
+    for i, (z, r0, d) in enumerate(((1.468, .1, .033), (1.508, .084, .028))):      # Schalwulst
+        ring = [V(cos(q) * r0 * 1.05, sin(q) * r0 + .004, z + .012 * sin(2 * q + i) + .008 * sin(q)) for q in np.linspace(0, TAU, 33)[:-1]]; vs = []
+        for k, p in enumerate(ring):
+            q = TAU * k / 32; ax = V(cos(q), sin(q), 0)
+            for m in range(8): b = TAU * m / 8; x = d * (1 + .2 * sin(2 * b + 4 * q + i)); vs.append(p + ax * cos(b) * x + V(0, 0, 1) * sin(b) * x * .85)
+        fs = [(k * 8 + m, k * 8 + (m + 1) % 8, ((k + 1) % 32) * 8 + (m + 1) % 8, ((k + 1) % 32) * 8 + m) for k in range(32) for m in range(8)]; B.teil((np.array(vs), fs), .96, .25, 1, kette(["brust", "kopf"], [(V(0, 0, 1.5), V(0, 0, 1))], .06), winkel=34)
+
+def sode(B, J, n, s, ton, rand, lang=.3, zahl=4, breit=.1, horn=.17):
+    a = J["arm" + n]; ab, aus = V(s * .5, 0, -.866), V(s * .866, 0, .5); G = GR["arm" + n]; K = fest("sode" + n)
+    def P(u, v): return a + V(s * .02, 0, .062) + ab * (lang * u) + V(0, 1, 0) * v * (breit + .05 * u) + aus * (.05 + .075 * u ** 1.6 - .05 * v * v), aus
+    stufen(B, P, zahl, ton, rand, G, K, nv=11, kv=lambda v: .1 * abs(v) ** 2)
+    if horn: B.teil(straehne(a + V(s * .0, 0, .07), a + V(s * .13, 0, .11), a + V(s * (.1 + horn), 0, .1 + horn * .75), .085, .016, (0, 1, 0)), ton, 0, G, K); B.teil(straehne(a + V(s * .02, 0, .085), a + V(s * .13, 0, .125), a + V(s * (.09 + horn), 0, .105 + horn * .72), .022, .014, (0, 1, 0)), rand, 0, G, K)
+
+def oni(B, J):
+    dk = .15; beine(B, J, 1.02, .42, 7, .3, .11)
+    for n, s in SEITEN: fuss(B, J, n, s, .14, .7); beinschiene(B, J, n, s, dk, .88)
+    W = rumpf(B, J, .4, 1.); n = 6; z0, z1 = 1.0, 1.47; pts, r, prof = [], [], lambda t: (np.interp(t, [0, .25, .65, .85, 1], [.16, .164, .212, .204, .15]), np.interp(t, [0, .25, .6, .85, 1], [.132, .136, .172, .155, .115]))
+    for i in range(n):
+        for a, m in ((0, 1.055), (.24, 1.05), (.26, 1.035), (1, 1.)): t = (i + a) / n; q = prof(t); pts.append((0, 0, z0 + (z1 - z0) * t - .0006 * (a == 1))); r.append((q[0] * m, q[1] * m))
+    B.teil(rohr(pts, r, 32, eck=.9), lambda p: .88 if ((p[2] - z0) / (z1 - z0) * n + 1e-6) % 1 < .25 else dk, 0, 0, W, winkel=24)
+    P = [[V(x * (1 - .45 * abs(z - 1.36) / .1), VORN(x, 1.36) + .05 - abs(x) * .12, z) for x in np.linspace(-.12, .12, 9)] for z in np.linspace(1.255, 1.445, 7)]; B.teil(platte(P, .016), .1, 0, 0, W, winkel=24)      # Brustplatte mit Grat
+    B.teil(straehne((0, .19, 1.43), (0, .215, 1.34), (0, .185, 1.23), .034, .012), .93, 0, 0, W)
+    for s in (1, -1):
+        P = [[V(s * (.115 + d), y, z) for d in (-.022, 0, .022)] for y, z in ((.15, 1.38), (.105, 1.455), (.03, 1.49), (-.05, 1.49), (-.12, 1.43))]; B.teil(platte(P, .014), dk, 0, 0, fest("brust"), winkel=30)
+    seil(B, 1.0, (.178, .148), .032, .95, W)
+    for s in (1, -1):      # Papierstreifen am Seil
+        P = [[V(s * .075 + s * o + x, .187 + .004 * i, z) for x in (-.02, .02)] for i, (z, o) in enumerate(((.99, 0), (.955, 0), (.954, .02), (.915, .02), (.914, .0), (.87, 0)))]; B.teil(platte(P, .005), .97, 0, 0, fest("schossV"), winkel=20)
+    for wo, d, br in (("V", -.45, .74), ("V", .45, .74), ("R", 0, .78), ("L", 0, .78), ("H", -.45, .74), ("H", .45, .74)):
+        w0 = W0[wo] + d
+        def P(u, v, w0=w0, br=br): w = w0 + v * br / 2; o = V(cos(w), sin(w), 0); q = .165 + .125 * u ** .9; return V(cos(w) * q * 1.08, sin(w) * q * .95, .985 - .33 * u), o
+        stufen(B, P, 4, dk, .88, 0, SCH(wo, .985), nv=9, nu=3, kv=lambda v: .2 * (1 - abs(v)))
+    scheide(B, [V(-.17, .17, .985), V(-.19, .0, .955), V(-.215, -.25, .915), V(-.235, -.48, .90), V(-.24, -.64, .905)], .1, .93)
+    for n, s in SEITEN: aermel(B, J, n, s, .42); armschiene(B, J, n, s, dk, .88, .09); faust(B, J, n, s, .12, .3); sode(B, J, n, s, dk, .88)
+
+def ronin(B, J):
+    ki, hk = .62, .13; beine(B, J, 1.16, hk, 8, .16, .2, 1.05)
+    for n, s in SEITEN: fuss(B, J, n, s, .9, .5); k, f = J["schien" + n], J["fuss" + n]; wickel(B, k, f, .74, 1.0, .046, .04, .92, GR["bein" + n], fest("schien" + n), 3)
+    W = rumpf(B, J, .84, 1.0, 0)      # nackte Brust, Bauchbinde
+    for i in range(5): bandring(B, 1.075 + .038 * i, (np.interp(i, [0, 4], [.139, .163]), np.interp(i, [0, 4], [.113, .13])), .044, .95 - .07 * (i % 2), W)
+    # Kimono: links angezogen, rechts von der Schulter gerutscht
+    P = [];
+    for z, w0, w1, d in ((1.0, .9, 5.1, .014), (1.1, .95, 5.0, .016), (1.2, 1.05, 4.75, .018), (1.3, 1.25, 4.5, .02), (1.38, 1.5, 4.35, .022), (1.44, 1.75, 4.2, .022), (1.49, 1.95, 4.1, .022)):
+        rx, ry = np.interp(z, [.97, 1.06, 1.16, 1.27, 1.36, 1.43, 1.48, 1.5], [.142, .132, .15, .184, .19, .165, .1, .085]), np.interp(z, [.97, 1.06, 1.16, 1.27, 1.36, 1.43, 1.48, 1.5], [.114, .108, .12, .134, .13, .11, .08, .075]); P.append([V(cos(w) * (rx + d), sin(w) * (ry + d), z) for w in np.linspace(w0, w1, 25)])
+    B.teil(platte(P, .014), ki, 0, 0, W, winkel=34); [B.teil(platte([[r[j] * V(m, m, 1) for j, m in ((q, 1.045), (q + d, 1.05))] for r in P], .01), .1, 0, 0, W, winkel=34) for q, d in ((0, 1), (24, -1))]
+    bandring(B, 1.0, (.156, .128), .075, .1, W); bandring(B, 1.0, (.162, .134), .018, .93, W)
+    for i, (d, z1, zk) in enumerate(((-.9, .62, .05), (-.2, .56, .06), (.55, .6, .05))): bahn(B, ki, "L" if i == 1 else ("V" if i == 0 else "H"), {0: .62, 1: 0, 2: -.62}[i], .158, .27, 1.0, z1, .95, .02, zk, saum=None, welle=.012)      # zerfetzter Saum
+    bahn(B, ki - .06, "H", .45, .158, .26, 1.0, .66, .8, .02, .06); bahn(B, ki - .06, "R", -.2, .158, .24, 1.0, .74, .8, .02, .05)
+    for wo, d in (("V", -.25), ("V", .3)): bahn(B, hk, wo, d, .15, .21, 1.0, .62, .62, .02, .0)
+    scheide(B, [V(-.16, .17, .995), V(-.18, .0, .965), V(-.21, -.25, .925), V(-.23, -.48, .91), V(-.235, -.64, .915)], .08, .93); scheide(B, [V(-.13, .2, 1.03), V(-.17, .05, 1.0), V(-.215, -.2, .97), V(-.24, -.38, .96)], .3, .93)
+    aermel(B, J, "R", 1, .84, (.045, .066, .056, .048, .046, .044, .032), 1., 0, 0); e, h = J["unterR"], J["handR"]; wickel(B, e, h, .18, 1.0, .047, .035, .95, GR["armR"], fest("unterR"), 6); wickel(B, J["armR"], e, .45, .72, .056, .05, .1, GR["armR"], fest("armR"), 2); faust(B, J, "R", 1, .84, .84)
+    # weiter Aermel links
+    a, e, h = J["armL"], J["unterL"], J["handL"]; d = AR * V(-1, 1, 1); WL = kette(["brust", "armL", "unterL"], [(a - d * .02, d), (e, d)], .045); P, R = fein([a - d * .07, a, a * .5 + e * .5, e, e * .55 + h * .45, e * .2 + h * .8], [(.05, .05), (.09, .092), (.092, .1), (.1, .118), (.112, .15), (.118, .172)], 14)
+    B.teil(rohr(P, R, 20, mod=lambda w, v: 1 + .07 * v * sin(5 * w) + .04 * (abs(((7 * v) % 1) * 2 - 1) - .5)), ki, 0, GR["armL"], WL, winkel=28); B.teil(rohr([P[-1] - d * .03, P[-1] + d * .004], [(R[-1][0] * 1.05, R[-1][1] * 1.05)] * 2, 20, mod=lambda w, v: 1 + .07 * sin(5 * w)), .1, 0, GR["armL"], WL, winkel=28)
+    aermel(B, J, "L", -1, .84, (.04, .05, .05, .046, .045, .042, .032), 1., 0, 0); faust(B, J, "L", -1, .84, .84); sode(B, J, "L", -1, .16, .9, .24, 3, .09, .1)
+
+def tengu(B, J):
+    dk = .11; beine(B, J, 1.12, .9, 7, .3, .16)
+    for n, s in SEITEN: fuss(B, J, n, s, .12, .4); beinschiene(B, J, n, s, .14, .3, False); J_ = J["fuss" + n]; B.teil(quader(J_ + V(s * .004, .03, -.074), (.085, .03, .03)), .3, 0, GR["bein" + n], fest("fuss" + n), fase=.004)
+    W = rumpf(B, J, .3); kragen(B, W, .93, .03, .44, .12)
+    P = [];
+    for z in np.linspace(.98, 1.47, 9): rx, ry = np.interp(z, [.97, 1.06, 1.16, 1.27, 1.36, 1.43, 1.48], [.142, .132, .15, .184, .19, .165, .1]), np.interp(z, [.97, 1.06, 1.16, 1.27, 1.36, 1.43, 1.48], [.114, .108, .12, .134, .13, .11, .08]); o = np.interp(z, [.98, 1.47], [.18, .62]); P.append([V(cos(w) * (rx + .012), sin(w) * (ry + .012), z) for w in np.linspace(pi / 2 + o, pi / 2 + TAU - o, 33)])
+    B.teil(platte(P, .014), dk, .3, 0, W, winkel=34)
+    seil(B, 1.0, (.156, .128), .024, .95, W, 30)
+    for s in (1, -1):      # Bommeln der Bergmoenche
+        for z, x in ((1.36, .085), (1.24, .07)): B.teil(kugel((s * x, VORN(x, z) + .034, z), (.032, .03, .032), 12, 9, lambda v: v * (1 + .1 * sin(9 * v[0] + 5) * sin(8 * v[2]))), .96, .7, 0, W, winkel=50)
+        B.teil(rohr([(s * .02, .165, .98), (s * .035, .19, .9), (s * .03, .2, .82)], [.01, .011, .009], 6), .95, 0, 0, fest("schossV")); B.teil(straehne((s * .03, .2, .83), (s * .03, .205, .78), (s * .035, .2, .72), .02, .02), .95, 0, 0, fest("schossV"))
+    for wo, d, br, z1 in (("V", -.45, .8, .72), ("V", .45, .8, .72), ("R", 0, .85, .7), ("L", 0, .85, .7), ("H", -.4, .85, .62), ("H", .4, .85, .62)): bahn(B, dk, wo, d, .152, .25, 1.0, z1, br, .05, .03, saum=.88)
+    scheide(B, [V(-.16, .17, .99), V(-.18, .0, .96), V(-.21, -.25, .92), V(-.23, -.48, .905), V(-.235, -.64, .91)], .85, .1)
+    for n, s in SEITEN:
+        a = J["arm" + n]; aermel(B, J, n, s, dk, (.05, .082, .086, .09, .09, .07, .04), .7, .08); wickel(B, J["unter" + n], J["hand" + n], .55, 1.0, .05, .036, .9, GR["arm" + n], fest("unter" + n), 4); faust(B, J, n, s, .1, .3)
+        for reihe, (m, l, up, t) in enumerate(((7, .3, -.05, .1), (6, .23, .05, .16), (5, .15, .12, .1))):      # Federmantel an den Schultern
+            for i in range(m):
+                w = (i / (m - 1) * 2 - 1) * 1.45; r = V(s * cos(w), sin(w), 0); p = a + V(-s * .035, 0, .055 + .012 * reihe) + r * .035; z = p + r * l * (.8 + .2 * cos(w)) + V(0, 0, up - .13 + .02 * (i % 2)); B.teil(straehne(p, (p + z) / 2 + V(0, 0, .06), z, .034, .007, np.cross(r, V(0, 0, 1)), 7, .5, .6), t, 0, GR["arm" + n], fest("sode" + n), kante=.1 + .06 * ((i + reihe) % 3), winkel=20)
+    for reihe, (m, l, z, t) in enumerate(((7, .42, 1.36, .1), (6, .3, 1.42, .16))):      # Federn am Ruecken
+        for i in range(m): x = (i / (m - 1) * 2 - 1); p = V(x * .13, -.115 + .02 * abs(x), z); q = p + V(x * .13, -.09 - .02 * reihe, -l * (1 - .25 * abs(x))); B.teil(straehne(p, (p + q) / 2 + V(0, -.05, .02), q, .036, .007, (1, 0, 0), 7, .5, .6), t, 0, 0, fest("brust"), kante=.1 + .06 * ((i + reihe) % 3), winkel=20)
+    ring = np.linspace(0, TAU, 19)[:-1]      # Gebetskette
+    for i, w in enumerate(ring): B.teil(kugel((cos(w) * .115, sin(w) * .1 + .025, 1.475 - .055 * sin(w) - .012), (.02, .02, .02), 8, 6), .95 if i % 6 else .5, 0, 0, fest("brust"), winkel=60)
+
+def schwert(name, L, griff):
+    B = Bau(); kr = lambda t: V(0, .055 * t * t, 0)       # Klinge entlang +z (Godot +Y), Schneide nach -y (Godot +Z), Kruemmung zum Ruecken
+    z = np.linspace(0, 1, 15); vs, fs = [], []
+    for t in z:
+        b = .023 * (1 - .15 * t) if t < .94 else .023 * .86 * (1 - (t - .94) / .06 * .93); o = kr(t) + V(0, 0, .035 + L * t)
+        for x, y in ((0, -b), (.0045, .1 * b), (.003, b), (-.003, b), (-.0045, .1 * b)): vs.append(o + V(x * 2.2, y + (.012 * max(0, (t - .94) / .06)), 0))
+    fs = [(i * 5 + k, i * 5 + (k + 1) % 5, i * 5 + 5 + (k + 1) % 5, i * 5 + 5 + k) for i in range(14) for k in range(5)] + [(4, 3, 2, 1, 0), tuple(70 + k for k in range(5))]
+    B.teil((np.array(vs), fs), .97, 1., winkel=20)
+    B.teil(rohr([(0, 0, .022), (0, 0, .026), (0, 0, .032), (0, 0, .036)], [.034, .04, .04, .034], 18, eck=.8), .15, 0)
+    B.teil(rohr([(0, 0, q) for q in np.linspace(-griff, .02, 19)], [(.0135 + .003 * (i % 2), .018 + .003 * (i % 2)) for i in range(19)], 10), .22, .55, winkel=25)
+    B.teil(rohr([(0, 0, -griff - .02), (0, 0, -griff)], [.017, .021], 10), .7)
+    B.schreib(name)
+
+def alles():
+    ex = lambda J: {"knochen": KN, "gelenke": {k: [v[0], v[2], -v[1]] for k, v in J.items()}}
+    for name, bau, sch in (("ninja", ninja, .19), ("samurai_oni", oni, .205), ("samurai_ronin", ronin, .205), ("samurai_tengu", tengu, .205)): J = gelenke(sch); B = Bau(KN); bau(B, J); B.schreib(name, ex(J))
+    for name, bau in (("kopf_oni", onikopf), ("kopf_ronin", roninkopf), ("kopf_tengu", tengukopf), ("kopf_ronin_angst", lambda B, J: roninkopf(B, J, True))): B = Bau(KN); bau(B, J); B.schreib(name, ex(J))
+    schwert("katana", .74, .27)
+if __name__ == "__main__": os.makedirs(ORT, exist_ok=True); alles()
