@@ -4,3 +4,4 @@ bau/
 web/seite/
 web/zwischen/
 *.tmp
+__pycache__/
