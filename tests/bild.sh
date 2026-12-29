@@ -1,3 +1,3 @@
 #!/bin/bash
 # Testlauf auf unsichtbarem Desktop, stumm:  bash tests/bild.sh sekunden argumente...
-cd "$(dirname "$0")/.."; S=$1; shift; pwsh -NoProfile -File tests/abseits.ps1 $S C:/Godot/Godot_v4.8-stable_win64.exe --path . --fixed-fps 60 --resolution 1920x1080 -- pruefung "$@" 2>&1 | grep -vE "^(Godot|Vulkan|$)" | head -${Z:-40}
+cd "$(dirname "$0")/.."; S=$1; shift; pwsh -NoProfile -File tests/abseits.ps1 $S C:/Godot/Godot_v4.8-stable_win64.exe --path . ${RM:+--rendering-method $RM} --fixed-fps 60 --resolution 1920x1080 -- pruefung "$@" 2>&1 | grep -vE "^(Godot|Vulkan|$)" | head -${Z:-40}

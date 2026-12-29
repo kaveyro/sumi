@@ -1,10 +1,15 @@
 // Nachbearbeitung: Konturen aus Tiefe, Normalen und Kennung, dazu Papier. Der Rand der Welt bleibt unbemaltes Blatt.
 shader_type spatial;
 render_mode unshaded, depth_test_disabled, depth_draw_never, fog_disabled, shadows_disabled, cull_disabled;
+#include "res://shader/lage.gdshaderinc"
 global uniform float farbe;
 uniform sampler2D bild : hint_screen_texture, filter_nearest, repeat_disable;
 uniform sampler2D tiefe : hint_depth_texture, filter_nearest, repeat_disable;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+uniform sampler2D nr : filter_nearest, repeat_disable;      // kommt aus dem Lagebild, siehe lage.gdshaderinc
+#else
 uniform sampler2D nr : hint_normal_roughness_texture, filter_nearest, repeat_disable;
+#endif
 uniform sampler2D rausch : repeat_enable, filter_linear_mipmap;
 uniform sampler2D papier : repeat_enable, filter_linear_mipmap;
 uniform vec2 schub;
@@ -18,8 +23,13 @@ uniform float fett = 1.25;      // Strichstaerke, groesser fuer Nahaufnahmen
 
 void vertex() { POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0); }
 
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+float z(vec2 uv, mat4 ip) { vec4 p = ip * vec4(vec3(uv, texture(tiefe, uv).r) * 2.0 - 1.0, 1.0); return -p.z / p.w; }
+vec4 nrm(vec2 uv) { vec3 p = texture(nr, uv).rgb; vec2 n = p.rg * 2.0 - 1.0; return vec4(n, sqrt(max(0.0, 1.0 - dot(n, n))), p.b); }
+#else
 float z(vec2 uv, mat4 ip) { vec4 p = ip * vec4(uv * 2.0 - 1.0, texture(tiefe, uv).r, 1.0); return -p.z / p.w; }
 vec4 nrm(vec2 uv) { vec4 p = texture(nr, uv); return vec4(normalize(p.xyz * 2.0 - 1.0), p.a); }      // Godot entschluesselt die Rauheit beim Lesen schon selbst
+#endif
 
 void fragment() {
 	float ps = VIEWPORT_SIZE.y / 1080.0; vec2 px = ps / VIEWPORT_SIZE, uv = SCREEN_UV;
@@ -48,7 +58,7 @@ void fragment() {
 	float fern = length(wp.xz * vec2(0.92, 1.0)) + (r1.r - 0.5) * 5.0 + max(wp.y - 3.0, 0.0) * 0.5 + max(-wp.y - 0.8, 0.0) * 1.15;      // in der Tiefe wird es wieder leeres Papier
 	float wasch = 1.0 - smoothstep(12.0, 15.5, fern), kont = 1.0 - smoothstep(14.5, 18.5, fern + (r2.r - 0.5) * 3.0);
 
-	vec3 c = pow(max(texture(bild, uv).rgb, vec3(0.0)), vec3(0.4545));
+	vec3 c = schirmton(texture(bild, uv).rgb);
 	vec4 pa = texture(papier, blatt); vec4 pf = texture(papier, blatt * 2.3 + 0.3);
 	float gb = max(c.g, c.b), rot = clamp((c.r - gb) * 6.0, 0.0, 1.0) * smoothstep(0.52, 0.42, gb / max(c.r, 0.01));      // nur Blut, nicht das warme Licht
 	vec3 dk = 1.0 - clamp(c, 0.0, 1.0);
@@ -74,5 +84,5 @@ void fragment() {
 		aus = mix(aus, vec3(0.8, 0.03, 0.04) * (0.9 + 0.12 * pf.r), su * (1.0 - wasch) * (1.0 - max(strich * kont, figur)));
 	}
 	if (umkehr > 0.5) { float h = dot(aus, vec3(0.3, 0.5, 0.2)); aus = mix(vec3(smoothstep(0.5, 0.18, h)) * 0.95 * umkehrTon, vec3(0.86, 0.02, 0.04), step(0.4, rot) * (1.0 - strich)); }
-	ALBEDO = pow(clamp(aus, 0.0, 3.0), vec3(2.2));
+	ALBEDO = zeige(pow(clamp(aus, 0.0, 3.0), vec3(2.2)));
 }

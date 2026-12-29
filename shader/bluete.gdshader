@@ -1,6 +1,7 @@
 // Treibende Bluetenblaetter um den Ninja, ganz auf der Grafikkarte bewegt
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+#include "res://shader/lage.gdshaderinc"
 global uniform vec3 spielerort;
 uniform vec3 ton = vec3(1.0);
 varying float art;
@@ -13,7 +14,8 @@ void vertex() {
 	float x = z * 2.3, y = z * 1.7; mat3 R = mat3(vec3(cos(y), 0, -sin(y)), vec3(0, 1, 0), vec3(sin(y), 0, cos(y))) * mat3(vec3(1, 0, 0), vec3(0, cos(x), sin(x)), vec3(0, -sin(x), cos(x)));
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(o + R * (VERTEX * g * vec3(1.0, 1.5, 1.0)), 1.0);
 }
-void fragment() {
+void fragment() { NUR_BILD
 	vec2 p = (UV - 0.5) * 2.0; float w = fwidth(p.x) + 0.01; float d = length(vec2(p.x * (1.25 + 0.5 * p.y), p.y)) - 0.86 + 0.3 * max(0.0, 0.25 - abs(p.x)) * step(p.y, 0.0);
 	ALPHA = smoothstep(w, -w, d); ALPHA *= 0.75; ALBEDO = ton * (0.8 + 0.2 * art);      // ohne Tuscherand, sonst sehen sie aus wie Geschosse
+	ALBEDO = zeige(ALBEDO);
 }

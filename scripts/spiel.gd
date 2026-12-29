@@ -20,7 +20,7 @@ func _ready() -> void:
 	for n: String in Lauf.RAEUME: Modell.netz(Lauf.bau(n), Modell.lade(Lauf.bau(n))); Modell.netz(Lauf.RAEUME[n][0], Modell.lade(Lauf.RAEUME[n][0]))
 	verdeck = [st, lb]; for v: ShaderMaterial in verdeck: v.set_shader_parameter("zeichen", Bilder.hol("zeichen"))
 	kam.fov = 27.; kam.near = 2.; kam.far = 70.; add_child(kam); kam.make_current()
-	var q := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2.ONE; q.mesh = qm; q.extra_cull_margin = 16384.; blatt = Bilder.stoff("papier", -100, {"rausch": Bilder.hol("rausch"), "papier": Bilder.hol("papier")}); q.material_override = blatt; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; kam.add_child(q); q.position.z = -5
+	var q := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2.ONE; q.mesh = qm; q.extra_cull_margin = 16384.; blatt = Bilder.stoff("papier", -100, {"rausch": Bilder.hol("rausch"), "papier": Bilder.hol("papier")}); q.material_override = blatt; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; kam.add_child(q); q.position.z = -5; if einfach: _lagebild(q, l)
 	abgrund.sp = self; add_child(abgrund); ninja = Ninja.new(); ninja.sp = self; add_child(ninja); var gq := QuadMesh.new(); gq.material = Bilder.stoff("zeichen", 12, {"bild": Bilder.hol("zeichen"), "rausch": Bilder.hol("rausch")})
 	for i in 8: var m := MeshInstance3D.new(); m.mesh = gq; m.visible = false; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); zeichenpool.append(m)
 	var fq := QuadMesh.new(); fq.material = Bilder.stoff("glanz", 14); for i in 6: var m := MeshInstance3D.new(); m.mesh = fq; m.visible = false; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.set_meta("t", 9.); add_child(m); funken.append(m)
@@ -56,7 +56,16 @@ func _notification(w: int) -> void:
 	if w == NOTIFICATION_APPLICATION_FOCUS_OUT and anzeige != null and not pruefung and not titelbild and not get_tree().paused: anzeige.menue(true)
 
 # Linien entstehen im Bild, darum hoeher aufgeloest rechnen: 1.5-fach bei 1080 Zeilen, ab 1620 Zeilen einfach
-func _fein() -> void: get_viewport().scaling_3d_scale = float(argumente["fein"]) if argumente.has("fein") else clampf(1620. / maxf(get_window().size.y, 1.), 1., 1.5)
+func _fein() -> void:
+	var f := float(argumente["fein"]) if argumente.has("fein") else (guete if einfach else clampf(1620. / maxf(get_window().size.y, 1.), 1., 1.5)); get_viewport().scaling_3d_scale = f
+	if lageV != null: lageV.size = Vector2i((Vector2(get_window().size) * f).round())
+# Browser: dort gibt es kein Normalenbild fuer die Konturen. Eine zweite Kamera zeichnet Normalen und Kennung der festen Dinge, ohne Licht und Schatten
+var einfach := RenderingServer.get_current_rendering_method() == "gl_compatibility"; var guete := 1.; var lageV: SubViewport; var lageK := Camera3D.new()
+func _lagebild(q: MeshInstance3D, l: DirectionalLight3D) -> void:
+	lageV = SubViewport.new(); lageV.render_target_update_mode = SubViewport.UPDATE_ALWAYS; lageV.positional_shadow_atlas_size = 0; lageV.msaa_3d = Viewport.MSAA_DISABLED; lageV.gui_disable_input = true; add_child(lageV)
+	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color.BLACK; e.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED; lageK.environment = e; lageK.cull_mask = 1 | 1 << 19; lageV.add_child(lageK); lageK.make_current(); lageK.near = kam.near; lageK.far = kam.far
+	kam.cull_mask = 0x7ffff; q.layers = 2; l.layers = 2; blatt.set_shader_parameter("nr", lageV.get_texture()); _fein()
+	RenderingServer.frame_pre_draw.connect(func() -> void: RenderingServer.camera_set_transform(lageK.get_camera_rid(), kam.get_camera_transform()); RenderingServer.camera_set_perspective(lageK.get_camera_rid(), kam.fov, kam.near, kam.far))
 
 func _tasten() -> void:
 	for a: Array in [["links", [KEY_A, KEY_LEFT], JOY_AXIS_LEFT_X, -1.], ["rechts", [KEY_D, KEY_RIGHT], JOY_AXIS_LEFT_X, 1.], ["vor", [KEY_W, KEY_UP], JOY_AXIS_LEFT_Y, -1.], ["zurueck", [KEY_S, KEY_DOWN], JOY_AXIS_LEFT_Y, 1.]]:

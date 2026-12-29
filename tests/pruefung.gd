@@ -91,7 +91,7 @@ func _process(_d: float) -> void:
 		print("Stand: tot %d  Raum %d  Kombo %d  Stuecke %d  Tropfen %d  Leben %d  Hiebe %d" % [sp.getoetet_n, sp.lauf.stufe, sp.besteKombo, sp.schnitt.stuecke.size(), sp.blut.tropfen_gesamt, sp.ninja.leben, sp.ninja.hiebe]); print("Erlitten: %d Treffer in %.0f s%s  Kampfzeit %.0f s  Paraden %d  Geblockt %d  Finisher %d" % [sp.ninja.erlitten, n / 60., "  SIEG" if sp.lauf.sieg else "", sp.lauf.zeit, sp.ninja.paraden, sp.ninja.geblockt_n, sp.ninja.finisher]); Engine.time_scale = 1.; get_tree().quit()
 func _bild() -> void:
 	if DisplayServer.get_name() == "headless": return
-	await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("res://bilder/%s_%04d.png" % [nam, n])
+	await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.save_png("res://bilder/%s_%04d.png" % [nam, n])
 func _kampf(iai: bool) -> void:
 	for a: String in ["links", "rechts", "vor", "zurueck"]: Input.action_release(a)
 	var L := sp.lauf

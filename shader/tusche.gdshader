@@ -2,6 +2,7 @@
 // COLOR: r Grauwert, g Muster, b Kennung fuer Konturen, a Wind (Laub), Lage am Schal oder bei Figuren 1 minus eingebauter Schatten
 shader_type spatial;
 render_mode cull_disabled, specular_disabled, ambient_light_disabled, fog_disabled;
+#include "res://shader/lage.gdshaderinc"
 global uniform float farbe;
 uniform sampler2D rausch : repeat_enable, filter_linear_mipmap;
 uniform sampler2D karte : repeat_disable, filter_linear_mipmap, hint_default_black;
@@ -69,6 +70,8 @@ void fragment() {
 	}
 	float t = COLOR.r;
 	int m = int(COLOR.g * 20.0 + 0.5);
+	float kennung = (karte_an > 0.5 || wind > 0.0 || tot > 0.5 || fleisch > 0.5) ? COLOR.b * 0.4 + 0.02 : (m == 20 ? 1.0 : 0.52 + clamp(COLOR.b, 0.0, 1.0) * 0.4);      // ueber 0.5 = lebende Figur, bekommt einen hellen Saum
+	if (IM_LAGEBILD) { ALBEDO = vec3(0.0); EMISSION = lage(NORMAL, kennung); } else {
 	// Muster: 6 Stoff, 7 Rinde, 8 Lamellen, 11 Flechtband, 12 Wickel, 14 Haar, 16 Stroh, 18 Schienen, 5 Putz, 4 Stein, 1 Boden, 3 Rot
 	if (m == 8) { float a = atan(rp.x, rp.z) * 26.0; t *= mix(1.0, 0.5, linie(a, 0.22)); }
 	else if (m == 11) { t = mix(t, 0.75, linie(rp.y * 38.0 + abs(fract(rp.x * 16.0) - 0.5) * 1.4, 0.32) * 0.7); }
@@ -132,8 +135,9 @@ void fragment() {
 		float lauf_ = 0.35 + 0.65 * smoothstep(0.55, 1.0, sin(r * 1.6 - TIME * 1.5) * 0.5 + 0.5); ader = l * lauf_ * smoothstep(0.32, 0.5, n2 * 0.5 + n1 * 0.5 + 0.12) * (1.0 - v_blut) * (1.0 - v_tinte * 0.8);
 	}
 	ALBEDO = vec3(1.0);
-	ROUGHNESS = (karte_an > 0.5 || wind > 0.0 || tot > 0.5 || fleisch > 0.5) ? COLOR.b * 0.4 + 0.02 : (m == 20 ? 1.0 : 0.52 + clamp(COLOR.b, 0.0, 1.0) * 0.4);      // ueber 0.5 = lebende Figur, bekommt einen hellen Saum
+	ROUGHNESS = kennung;
 	EMISSION = vec3(blitz * 2.0) + v_feuer * mix(feuer * vec3(1.0, 0.55, 0.3), feuer * vec3(1.35, 1.25, 1.1) + 0.12, smoothstep(0.7, 0.95, t)) * 1.5 * (0.93 + 0.07 * sin(TIME * 7.0 + rp.x * 3.0 + rp.z * 5.0)) + glut * v_licht * 2.2 * (1.0 - tot) + ader_ton * ader * 0.55 + vec3(1.0, 0.5, 0.05) * 2.4 * riss_glut * smoothstep(0.085, 0.03, abs(rs)) * step(0.5, abs(bruch));
+	}
 }
 
 float raster(vec3 p, vec3 n) {      // Rasterpunkte in der Ebene, auf der sie liegen: 0 in der Punktmitte, 1 am weitesten weg
