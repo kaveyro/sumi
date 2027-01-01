@@ -1,13 +1,13 @@
 class_name Anzeige extends CanvasLayer
 static var VERSTECKT := Input.MOUSE_MODE_HIDDEN if OS.has_feature("web") else Input.MOUSE_MODE_CONFINED_HIDDEN      # Browser koennen die Maus nicht im Fenster halten
-var sp: Spiel; var blatt := Control.new(); var tusche: ShaderMaterial; var bl: ColorRect; var tropfen_: Array[ColorRect] = []; var nach := 1.; var kT := 9.; var kZahl := 0; var kWeg := 0.; var eT := -1.; var hinweis := 1.; var m := Menue.new(); var schrift: Font; var dreh := 0.; var wahl := Wahl.new(); var ende_ := Endseite.new(); var rahmen: Array[ColorRect] = []; var wisch := ColorRect.new(); var schilder := Control.new(); var titelseite := Titel.new(); var einbl := Einblendung.new()
+var sp: Spiel; var blatt := Control.new(); var tusche: ShaderMaterial; var bl: ColorRect; var tropfen_: Array[ColorRect] = []; var nach := 1.; var kT := 9.; var kZahl := 0; var kWeg := 0.; var eT := -1.; var hinweis := 1.; var m := Menue.new(); var schrift: Font; var dreh := 0.; var wahl := Wahl.new(); var ende_ := Endseite.new(); var rahmen: Array[ColorRect] = []; var wisch := ColorRect.new(); var schilder := Control.new(); var titelseite := Titel.new(); var einbl := Einblendung.new(); var foto := Foto.new()
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS; schrift = Bilder.schrift("wort")
 	tusche = Bilder.stoff("tusche2d", 0, {"rausch": Bilder.hol("rausch")}); blatt.set_anchors_preset(Control.PRESET_FULL_RECT); blatt.mouse_filter = Control.MOUSE_FILTER_IGNORE; blatt.material = tusche; blatt.draw.connect(_male); add_child(einbl); wahl.sp = sp; wahl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(wahl); schilder.set_anchors_preset(Control.PRESET_FULL_RECT); schilder.mouse_filter = Control.MOUSE_FILTER_IGNORE; schilder.draw.connect(_schilder); add_child(schilder); add_child(blatt); ende_.sp = sp; ende_.z_index = 5; add_child(ende_)
 	for x: Array in [[Rect2(30, 22, 530, 100), .62], [Rect2(40, 88, 350, 52), .33]]: rahmen.append(_balken(x[0], x[1])); (rahmen.back().material as ShaderMaterial).set_shader_parameter("farbton", Vector3(.95, .945, .935))
 	bl = _balken(Rect2(54, 44, 470, 58), .1); for i in 5: tropfen_.append(_balken(Rect2(64 + i * 104, 100, 96, 30), .3 + i * .23))
-	wisch.set_anchors_preset(Control.PRESET_FULL_RECT); wisch.mouse_filter = Control.MOUSE_FILTER_IGNORE; wisch.visible = false; wisch.material = Bilder.stoff("wische", 0, {"rausch": Bilder.hol("rausch"), "pinsel": Bilder.hol("pinsel")}); var cw := CanvasLayer.new(); cw.layer = 4; add_child(cw); cw.add_child(wisch); var ct := CanvasLayer.new(); ct.layer = 2; add_child(ct); titelseite.sp = sp; ct.add_child(titelseite); rede.sp = sp; add_child(rede); ausklang.sp = sp; add_child(ausklang); gesicht.sp = sp; add_child(gesicht); rolle.sp = sp; add_child(rolle); chronik.sp = sp; add_child(chronik); _menue_bau()
+	wisch.set_anchors_preset(Control.PRESET_FULL_RECT); wisch.mouse_filter = Control.MOUSE_FILTER_IGNORE; wisch.visible = false; wisch.material = Bilder.stoff("wische", 0, {"rausch": Bilder.hol("rausch"), "pinsel": Bilder.hol("pinsel")}); var cw := CanvasLayer.new(); cw.layer = 4; add_child(cw); cw.add_child(wisch); var ct := CanvasLayer.new(); ct.layer = 2; add_child(ct); titelseite.sp = sp; ct.add_child(titelseite); rede.sp = sp; add_child(rede); ausklang.sp = sp; add_child(ausklang); gesicht.sp = sp; add_child(gesicht); rolle.sp = sp; add_child(rolle); chronik.sp = sp; add_child(chronik); foto.sp = sp; add_child(foto); _menue_bau()
 func _balken(r: Rect2, saat: float) -> ColorRect: var c := ColorRect.new(); c.position = r.position; c.size = r.size; c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.material = Bilder.stoff("balken", 0, {"pinsel": Bilder.hol("pinsel"), "saat": saat}); add_child(c); return c
 
 var rede := Gespraech.new(); var gesicht := Gesicht.new(); var ausklang := Ausklang.new(); var rolle := Rolle.new(); var chronik := Chronik.new()
@@ -234,13 +234,22 @@ func _process(dt: float) -> void:
 	else: za = 0.
 	zeilA = move_toward(zeilA, za, e * 7.); ende_.lauf(eT)
 	if get_tree().paused: sp.klang.dumpf = 1.
-	if not sp.pruefung: var soll := Input.MOUSE_MODE_VISIBLE if m.visible or sp.titelbild else VERSTECKT; if Input.mouse_mode != soll: Input.mouse_mode = soll
+	if not sp.pruefung: var soll := Input.MOUSE_MODE_VISIBLE if m.visible or sp.titelbild or foto.offen else VERSTECKT; if Input.mouse_mode != soll: Input.mouse_mode = soll
 	var still := 1. - clampf(sp.kamF * 1.6, 0., 1.) if sp.kamSoll > .5 else 1.; if eT > Endseite.AB: still = 0.
+	if foto.offen:
+		for c in tropfen_: c.visible = false
+		return
 	blatt.self_modulate.a = still; bl.visible = still > .4
 	for c in rahmen: c.visible = still > .4
 	for c in tropfen_: c.visible = c.visible and still > .4
 	zeilA *= 1. if still * (1. - sp.blick) > .5 else 0.; blatt.queue_redraw()
 
+# Alles weg bis auf den Fotomodus, und nachher genau wie vorher
+var _weg_ := {}
+func nurFoto(ja: bool) -> void:
+	if ja:
+		_weg_ = {}; for c in get_children(): if c != foto and (c is CanvasItem or c is CanvasLayer): _weg_[c] = c.get("visible"); c.set("visible", false)
+	else: for c: Variant in _weg_: if is_instance_valid(c): (c as Node).set("visible", _weg_[c])
 func _menue_bau() -> void:
 	var schalter := func(k: String) -> Callable: return func(_d := 0) -> void: Einst.setze(sp, k, not Einst.w[k])
 	var regler := func(k: String) -> Callable: return func(d: int) -> void: Einst.setze(sp, k, clampi(int(Einst.w[k]) + d, 0, 10))
@@ -248,7 +257,7 @@ func _menue_bau() -> void:
 	var zahl_ := func(k: String) -> Callable: return func() -> int: return int(Einst.w[k])
 	var stufe := func(k: String, n: int) -> Callable: return func(d := 1) -> void: Einst.setze(sp, k, posmod(int(Einst.w[k]) + d, n))
 	var wort := func(k: String, ja: String, nein: String) -> Callable: return func() -> String: return ja if Einst.w[k] else nein
-	m.sp = sp; m.seiten = {"pause": [["Resume", func() -> void: menue(false)], ["New run", func() -> void: menue(false); sp.neu()], ["The Studio", func() -> void: menue(false); sp.ins_atelier()], ["Settings", func() -> void: m.zeige("einst")], ["Title screen", func() -> void: menue(false); wische(sp.zum_titel)], ["Quit", func() -> void: get_tree().quit()]],
+	m.sp = sp; m.seiten = {"pause": [["Resume", func() -> void: menue(false)], ["New run", func() -> void: menue(false); sp.neu()], ["The Studio", func() -> void: menue(false); sp.ins_atelier()], ["Settings", func() -> void: m.zeige("einst")], ["Title screen", func() -> void: menue(false); wische(sp.zum_titel)], ["Photo mode", func() -> void: menue(false); foto.auf()], ["Last finisher", func() -> void: if sp.film.da(): menue(false); foto.auf(true), func() -> String: return "again, slowly" if sp.film.da() else "none in this room"], ["Quit", func() -> void: get_tree().quit()]],
 		"einst": [["Music", rund.call("musik"), zahl_.call("musik"), regler.call("musik"), "Drums, flute and strings."], ["Effects", rund.call("effekte"), zahl_.call("effekte"), regler.call("effekte"), "Steel, steps and everything wet."], ["Screen shake", rund.call("wackeln"), zahl_.call("wackeln"), regler.call("wackeln"), "How hard the page shakes when a blow lands."],
 			["Flashes", schalter.call("blitze"), wort.call("blitze", "on", "off"), schalter.call("blitze"), "Inverted frames on heavy blows. Turn off if flicker bothers you."], ["Controls", func() -> void: m.zeige("tasten"), func() -> String: return "%s, %s ..." % [Tasten.name("hieb", 0), Tasten.name("wache", 0)], Callable(), "Every key and button, yours to change."], ["Assists", func() -> void: m.zeige("hilfen"), func() -> String: return "on" if Einst.w["hilf_haut"] or Einst.w["halten"] or int(Einst.w["hilf_tempo"]) + int(Einst.w["hilf_fenster"]) > 0 else "off", Callable(), "More time, a wider guard, a softer road. Nothing is taken away for it."],
 			["Text size", stufe.call("schrift", 3), func() -> String: return ["normal", "large", "largest"][int(Einst.w["schrift"])], stufe.call("schrift", 3), "How big sentences are written: hints, cards and everyone who talks."], ["Motion", schalter.call("bewegung"), wort.call("bewegung", "captured", "hand-made"), schalter.call("bewegung"), "Motion capture, or the poses drawn by hand."], ["Paper", schalter.call("pergament"), wort.call("pergament", "parchment", "white"), schalter.call("pergament"), "The sheet everything is drawn on."], ["Fullscreen", schalter.call("voll"), wort.call("voll", "on", "off"), schalter.call("voll"), "Fill the screen or play in a window."], ["Back", _zurueck, Callable(), Callable(), "Back to where you were."]]}
@@ -310,6 +319,7 @@ func menue(auf: bool, blatt_ := "pause") -> void:
 	get_tree().paused = auf; visible = not auf and not sp.titelbild; titelseite.visible = not auf and titelseite.offen; m.visible = auf; if auf: m.auf(blatt_); sp.klang.spiel("zieh", Vector3.ZERO, -9.)
 func _input(e: InputEvent) -> void:
 	sp.geraet(e)
+	if foto.offen: foto.ereignis(e); get_viewport().set_input_as_handled(); return
 	if chronik.offen: chronik.ereignis(e); get_viewport().set_input_as_handled(); return
 	if (rede.offen or gesicht.offen or ausklang.offen) and not m.visible:      # wer redet, bekommt alle Tasten
 		if rede.offen: rede.ereignis(e)

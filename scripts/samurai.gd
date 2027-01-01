@@ -204,9 +204,12 @@ func brich() -> void: innen = leben; marke = false; kette = []; start = p.duplic
 func stell_dich(d: Vector3, hinten: bool, f: Dictionary) -> void: zustand = FINAL; t = 0; start = p.duplicate(); Bewegung.nahe(start, f["S"][0][1]); fin = f; finD = d; finH = hinten; finO = global_position; marke = false; v = Vector3.ZERO
 # Ebenen haengen am Koerper, nicht am Boden: er kann knien oder gebeugt stehen
 func vollstreckt(f: Dictionary) -> void:
-	zustand = TOT; _licht_aus(); setze("blut", .55); var B := Basis(Vector3.UP, Ninja.winkel(finD)); var T := global_transform.affine_inverse(); var E: Array[Plane] = []
-	for x: Array in f["E"]: var nw := B * Basis(Vector3.UP, deg_to_rad(float(x[3]))) * Basis(Vector3.BACK, deg_to_rad(float(x[2]))) * Vector3.UP; var o := D[Finisher.TEILE[x[0]]].origin + Vector3(0, float(x[1]), 0); E.append(Plane((T.basis * nw).normalized(), o))
-	var s := B * (Basis(Vector3.UP, -deg_to_rad(float(f["stoss"][0]))) * Vector3(0, 0, -1)) * float(f["stoss"][1]); var e0 := E[0]; E.remove_at(0); sp.schnitt.teile(self, e0, s, f["fall"], .5, E)
+	zustand = TOT; _licht_aus(); setze("blut", .55); var X := ebenen(self, f, finD); sp.schnitt.teile(self, X[0], X[2], f["fall"], .5, X[1])
+# [erste Ebene, weitere Ebenen, Stoss]
+static func ebenen(k: Koerper, f: Dictionary, d: Vector3) -> Array:
+	var B := Basis(Vector3.UP, Ninja.winkel(d)); var T := k.global_transform.affine_inverse(); var E: Array[Plane] = []
+	for x: Array in f["E"]: var nw := B * Basis(Vector3.UP, deg_to_rad(float(x[3]))) * Basis(Vector3.BACK, deg_to_rad(float(x[2]))) * Vector3.UP; var o := k.D[Finisher.TEILE[x[0]]].origin + Vector3(0, float(x[1]), 0); E.append(Plane((T.basis * nw).normalized(), o))
+	var s := B * (Basis(Vector3.UP, -deg_to_rad(float(f["stoss"][0]))) * Vector3(0, 0, -1)) * float(f["stoss"][1]); var e0 := E[0]; E.remove_at(0); return [e0, E, s]
 func teil_ort(n: String) -> Vector3: return global_transform * D[Finisher.TEILE[n]].origin
 
 # Wer angreift, leuchtet: Umriss um die Figur, Licht laeuft die Klinge hinauf. Blau = parieren, gold = ausweichen

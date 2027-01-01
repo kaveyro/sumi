@@ -38,6 +38,13 @@ func _process(_d: float) -> void:
 				for i in (16 if sp.argumente.has("alle") else 9): Werk.bilder[Bildrolle.ALLE[i * (1 if sp.argumente.has("alle") else 2) % 16][0]] = true
 				sp.anzeige.chronik.auf(int(sp.argumente["buch"]))
 			if n == 90 and sp.argumente.has("seite"): sp.get_tree().paused = false; sp.anzeige.menue(true, sp.argumente["seite"])
+		"film":      # fin=kopf: einen Finisher ausfuehren, dann in Zeitlupe ansehen. foto=1 nur die freie Kamera
+			if n == 30: sp.frei_wellen = false; sp.argumente["finisher"] = sp.argumente.get("fin", "kopf"); var g := _stelle([Vector3(0, 0, -1.5), Vector3(4, 0, -4)]); sp.ninja.yaw = 0.; g[0].brich()
+			if n == 50: sp.gegner[0].zustand = Samurai.OFFEN; sp.gegner[0].t = 0.; sp.ninja.vollstrecke()
+			if n == 190: sp.anzeige.foto.auf(not sp.argumente.has("foto")); if sp.argumente.has("foto"): sp.anzeige.foto.o = Vector3(2.6, 1., 3.5); sp.anzeige.foto.w = .5; sp.anzeige.foto.n = .02
+			if n == 200 and sp.argumente.has("blick"): sp.anzeige.foto._faerbe(int(sp.argumente["blick"]))
+			if n == 230 and sp.argumente.has("knips"): sp.anzeige.foto.knipse()
+			if n == 250 and sp.argumente.has("knips"): print("ERGEBNIS Bild ", sp.anzeige.foto.zuletzt, " ", sp.anzeige.foto.letztesBild)
 		"stimmen": _stimmen_zeigen()      # zeig=studio | rede:wer:anlass | karten:art | maler:nr | spiegel | shade | ankunft
 		"iai": _kampf(true); if sp.umkehr > 0 and bilder.size() < 9 and not n in bilder and n % 3 == 0: bilder.push_front(n)
 		"tod": if n == 200: for i in 6: sp.ninja.unverwundbar = 0; sp.ninja.treffer(sp.ninja.global_position + Vector3(1, 0, 0))
@@ -229,7 +236,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -250,6 +257,7 @@ func _eingabe() -> void:
 			"formen": await _formen_pruefen()
 			"begleiter": await _begleiter_pruefen()
 			"raetsel": await _raetsel_pruefen()
+			"foto": await _foto_pruefen()
 		print("ERGEBNIS Eingabe %d/%d" % [gut, soll]); get_tree().quit(); return
 	sp.frei_wellen = false; var N_ := sp.ninja
 	for x: Array in [["Maus links: Hieb", _maus(1), Ninja.HIEB], ["Leertaste: Sprung", _taste(KEY_SPACE), Ninja.SPRUNG], ["Maus rechts: Wache", _maus(2), Ninja.WACHE], ["E: Siegel", _taste(KEY_E), Ninja.IAI], ["Maus Mitte: Siegel", _maus(3), Ninja.IAI], ["Controller X: Hieb", _pad(JOY_BUTTON_X), Ninja.HIEB], ["Controller A: Sprung", _pad(JOY_BUTTON_A), Ninja.SPRUNG], ["Controller Y: Siegel", _pad(JOY_BUTTON_Y), Ninja.IAI], ["Controller LB: Wache", _pad(JOY_BUTTON_LEFT_SHOULDER), Ninja.WACHE]]:
@@ -347,7 +355,7 @@ func _menue_pruefen() -> void:
 	await tipp.call(KEY_ESCAPE); _ok("Escape oeffnet das Menue, Anzeige ist weg", M.visible and get_tree().paused and not A.visible and M.knopf[0].has_focus()); await _warte(30)
 	for i in 3: await tipp.call(KEY_DOWN)
 	_ok("Pfeil runter waehlt den vierten Eintrag", M.knopf[3].has_focus()); await tipp.call(KEY_ENTER); _ok("Enter oeffnet die Einstellungen", M.seite_ == "einst" and M.knopf.size() == 11 and M.knopf[0].has_focus()); var mu: int = Einst.w["musik"]
-	await tipp.call(KEY_LEFT); await tipp.call(KEY_LEFT); _ok("Pfeil links macht die Musik leiser", int(Einst.w["musik"]) == mu - 2); await tipp.call(KEY_RIGHT); await tipp.call(KEY_RIGHT); _ok("Pfeil rechts macht sie wieder lauter", int(Einst.w["musik"]) == mu); await tipp.call(KEY_UP); _ok("Pfeil hoch springt ans Ende", M.knopf[10].has_focus()); var kw: int = Einst.w["knoepfe"]; (M.seiten["tasten"][11][1] as Callable).call(); _ok("Knopfsymbole von Hand gewaehlt", int(Einst.w["knoepfe"]) == 1 and A.pad("A") == "Cross"); Einst.w["knoepfe"] = kw; await tipp.call(KEY_UP); await tipp.call(KEY_UP); await tipp.call(KEY_ENTER); _ok("Enter schaltet das Papier um", Einst.w["pergament"]); await tipp.call(KEY_ENTER); await tipp.call(KEY_ESCAPE); _ok("Escape fuehrt zurueck zur Pause", M.visible and M.seite_ == "pause" and M.knopf[3].has_focus())
+	await tipp.call(KEY_LEFT); await tipp.call(KEY_LEFT); _ok("Pfeil links macht die Musik leiser", int(Einst.w["musik"]) == mu - 2); await tipp.call(KEY_RIGHT); await tipp.call(KEY_RIGHT); _ok("Pfeil rechts macht sie wieder lauter", int(Einst.w["musik"]) == mu); await tipp.call(KEY_UP); _ok("Pfeil hoch springt ans Ende", M.knopf[10].has_focus()); var kw: int = Einst.w["knoepfe"]; (M.seiten["tasten"][12][1] as Callable).call(); _ok("Knopfsymbole von Hand gewaehlt", int(Einst.w["knoepfe"]) == 1 and A.pad("A") == "Cross"); Einst.w["knoepfe"] = kw; await tipp.call(KEY_UP); await tipp.call(KEY_UP); await tipp.call(KEY_ENTER); _ok("Enter schaltet das Papier um", Einst.w["pergament"]); await tipp.call(KEY_ENTER); await tipp.call(KEY_ESCAPE); _ok("Escape fuehrt zurueck zur Pause", M.visible and M.seite_ == "pause" and M.knopf[3].has_focus())
 	var fehlt := []; for ps_: bool in [false, true]: sp.ps = ps_; for x: String in Tasten.KNOPF.values(): if not Knopf.kennt(A.pad(x)): fehlt.append(x)
 	sp.ps = false; _ok("Jede Controllertaste hat ein Symbol %s" % [fehlt], fehlt.is_empty() and Knopf.satzbreite(Bilder.schrift("wort"), "{Cross}  take", 24) > 60.)
 	var alle := true; for i in range(3, 5): await tipp.call(KEY_DOWN); alle = alle and M.knopf[i + 1].has_focus()
@@ -598,6 +606,27 @@ func _form() -> void:
 	if sp.argumente.has("ruf") and n == 20: Werk.begleiter = sp.argumente["ruf"]; Werk.freunde[Werk.begleiter] = 2; sp.lauf.phase = Lauf.KAMPF
 	if sp.argumente.has("ruf") and n == 160: sp.begleiter.bereit = true; sp.begleiter.ruf()
 	if n > 160 and not sp.argumente.has("ruf") and (n - 160) % int(sp.argumente.get("alle", "18")) == 0: sp.ninja.druecke("hieb")
+# Fotomodus und der letzte Finisher in Zeitlupe
+func _foto_pruefen() -> void:
+	sp.neu(); sp.frei_wellen = false; await _warte(70); var N_ := sp.ninja; var F := sp.film; var A := sp.anzeige; var FO := A.foto; _ok("Ohne Finisher kein Film", not F.da())
+	var k0 := sp.kam.global_transform; A.menue(true); await _warte(3); var P: Array = A.m.eintraege; var iF := P.find(P.filter(func(x: Array) -> bool: return x[0] == "Photo mode")[0]); var iL := P.find(P.filter(func(x: Array) -> bool: return x[0] == "Last finisher")[0]); A.m._druck(iL); await _warte(2); _ok("Menue: ohne Film bleibt das Menue", A.m.visible and not FO.offen)
+	A.m._druck(iF); await _warte(12); _ok("Fotomodus offen, Spiel steht", FO.offen and sp.get_tree().paused and not A.blatt.visible and not A.m.visible); _ok("Kamera beginnt, wo sie war", sp.kam.global_position.distance_to(k0.origin) < .6)
+	var o := FO.o; await _druck(_taste(KEY_D)); await _warte(20); await _los(_taste(KEY_D)); _ok("Tasten bewegen die Kamera", FO.o.distance_to(o) > .8); var w := FO.w; await _druck(_maus(MOUSE_BUTTON_LEFT)); var mm := InputEventMouseMotion.new(); mm.relative = Vector2(200, 30); await _druck(mm); await _los(_maus(MOUSE_BUTTON_LEFT)); _ok("Ziehen dreht", absf(FO.w - w) > .2)
+	var f := FO.fov; await _druck(_maus(MOUSE_BUTTON_WHEEL_UP)); _ok("Rad zoomt", FO.fov < f); FO.o = Vector3(90, -4, 90); await _warte(2); _ok("Kamera bleibt in der Welt", FO.o.x <= 17. and FO.o.y >= .2)
+	for i in 4: await _druck(_taste(KEY_F)); await _los(_taste(KEY_F)); await _warte(1)
+	_ok("Vier Blicke im Kreis", FO.blick == 0); await _druck(_taste(KEY_H)); await _los(_taste(KEY_H)); _ok("Hinweise weg", FO.still); await _druck(_taste(KEY_SPACE)); await _los(_taste(KEY_SPACE)); await _warte(8); _ok("Ausloesen laesst alles heil", FO.offen and not FO.nimmt and FO.visible); var no := N_.global_position; await _druck(_pad(JOY_BUTTON_B)); await _los(_pad(JOY_BUTTON_B)); await _warte(3)
+	_ok("Zurueck: alles wie vorher", not FO.offen and not sp.get_tree().paused and A.blatt.visible and sp.kam.near == 2. and sp.kam.global_position.distance_to(k0.origin) < 1. and N_.global_position.distance_to(no) < .1)
+	for id: String in Finisher.alle:
+		sp.schnitt.leere(); sp.argumente["finisher"] = id; var g := _stelle([Vector3(0, 0, -1.5), Vector3(5, 0, 3)]); N_.yaw = 0.; g[0].haltung = 0.; g[0].brich(); await _warte(26); g[0].zustand = Samurai.OFFEN; g[0].t = 0.; N_.vollstrecke()
+		for i in 260: if F.band.is_empty() or F.band["fin"] != Finisher.alle[id]: await _warte(1)
+		if not F.da() or F.band["fin"] != Finisher.alle[id]: _ok("%s aufgezeichnet" % id, false); continue
+		await _warte(20); var tot := sp.getoetet_n; var st := sp.schnitt.stuecke.size(); var on := N_.global_position; var lebt := sp.gegner.size(); var bl := N_.leben; FO.auf(true); var weit := 0.; var vor := N_.global_position; await _warte(3); var nr := F.runden; F.t = float(F.band["fin"]["schnitt"]) - .05; var teile := 0
+		for i in 420:
+			if teile >= 2: break
+			await _warte(1); weit = maxf(weit, N_.global_position.distance_to(vor)); teile = maxi(teile, sp.schnitt.stuecke.size() - st)
+		_ok("%s: spielt, zerteilt (%d)" % [id, teile], F.runden == nr and weit > .05 and teile >= 2); F.halte(true); await _warte(2); var th := F.t; await _warte(10); _ok("  haelt an", F.t == th); F.halte(false); F.t = F.dauer() - .01; await _warte(6); _ok("  beginnt von vorn", F.runden == nr + 1 and F.t < .5 and sp.schnitt.stuecke.all(func(x: RigidBody3D) -> bool: return x in F._ruhe["stuecke"])); FO.zu(); await _warte(2)
+		_ok("  Kampf unberuehrt", sp.getoetet_n == tot and sp.gegner.size() == lebt and N_.leben == bl and N_.global_position.distance_to(on) < .15 and sp.gegner.all(func(x: Samurai) -> bool: return x.visible) and Engine.time_scale > .5)
+	sp.argumente.erase("finisher"); sp.lauf.stufe += 1; _ok("Naechster Raum: kein Film mehr", not F.da())
 # Die fuenf Saetze auf den Rueckseiten und was hinter dem Papier liegt
 func _raetsel_pruefen() -> void:
 	sp.neu(); sp.frei_wellen = false; await _warte(70); var N_ := sp.ninja; var L := sp.lauf; var R := sp.raetsel; var alt := Werk.bilder.duplicate(); Werk.geloest = {}

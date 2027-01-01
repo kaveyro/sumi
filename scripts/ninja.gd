@@ -149,8 +149,10 @@ func _process(dt: float) -> void:
 	if W["zwei"] and zustand not in [FINAL, TRINK, TOT, WURF]: _zwei(q)
 	folge(q, dt, (1. if not Bewegung.an else 1. + 2.2 * lauf) if zustand == FREI else 4.2 if echt else (2.7 if zustand in [HIEB, IAI, PARADE, FINAL, WACHE] else 1.7), v if zustand != FINAL else Vector3.ZERO, (zustand == FREI and lauf > .15) or echt); schwert.visible = not (zustand == IAI and t < .16) and sp.umbau.klinge.is_empty(); if W["zwei"]: _links(dt)
 	strang.folge(self, dt, sp.umbau.kreist())
-	var hk := skel.global_transform * D[KOPF]; schal.visible = visible; schal.folge(hk * Transform3D(Basis(), Vector3(0, -.01, 0)), clampf(sp.kombo / 22., 0, 1), dt); haar.visible = visible; haar.folge(hk * Transform3D(Basis(), Vector3(0, .1, .0)), 0., dt)
+	tuch(dt)
 	setze("blitz", 1. if false else 0.); _schritte(); _geister(dt)
+func tuch(dt: float) -> void:
+	var hk := skel.global_transform * D[KOPF]; schal.visible = visible; schal.folge(hk * Transform3D(Basis(), Vector3(0, -.01, 0)), clampf(sp.kombo / 22., 0, 1), dt); haar.visible = visible; haar.folge(hk * Transform3D(Basis(), Vector3(0, .1, .0)), 0., dt)
 
 # Zwei Klingen: die linke Hand spiegelt die rechte, so schneiden beide ueber Kreuz und stehen in der Wache als X
 func _zwei(q: PackedFloat32Array) -> void:
