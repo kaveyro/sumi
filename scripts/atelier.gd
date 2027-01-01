@@ -1,0 +1,102 @@
+class_name Atelier extends Node3D
+# The Studio: die Halle, im Westen die Waffenkammer, im Osten die Halle der Meister, davor Veranda und Garten. Grundriss siehe werkzeug/arena.py werkstatt()
+const FLAECHE: Array[Rect2] = [Rect2(-9.7, -9.2, 19.4, 19.8), Rect2(-27.2, -8.6, 15.4, 19.2), Rect2(11.8, -8.6, 15.4, 19.2), Rect2(-13., -1.7, 26., 3.4), Rect2(-27.2, 8., 54.4, 2.5), Rect2(-4.4, 9., 8.8, 5.), Rect2(-18.6, 12.3, 37.2, 14.)]
+const WAFFEN_Z := -7.9; const PUPPEN := [Vector3(-16., 0, .6), Vector3(-19.8, 0, -1.2), Vector3(-23.6, 0, .6)]
+# [Schluessel der Siege, Name, Leib, Kopf, Waffe, Groesse, Ort, Akzent, Glut, Haltung aus Posen]
+const MEISTER := [
+	["reiher", "The Heron", "samurai_reiher", "kopf_reiher", "nodachi", 1.15, Vector3(14.6, 0, -7.6), Vector3(.86, .5, .62), Vector3(1., .5, .6), "reiher"], ["tor", "The Gatekeeper", "samurai_waechter", "kopf_waechter", "naginata", 1.3, Vector3(17.6, 0, -7.6), Vector3(.93, .6, .16), Vector3(1., .5, .1), "wae"],
+	["schatten", "The Shade", "samurai_schatten", "kopf_schatten", "kodachi", 1.05, Vector3(20.6, 0, -7.6), Vector3(.78, .3, .7), Vector3(1., .4, .85), "sam"], ["glocke", "The Drowned Bell", "samurai_glocke", "kopf_glocke", "glockenhammer", 1.3, Vector3(23.6, 0, -7.6), Vector3(.34, .66, .7), Vector3(.55, .88, 1.), "glocke"],
+	["weiss", "The Pale Twin", "samurai_zwilling", "kopf_zwilling", "kodachi", 1.08, Vector3(26.6, 0, -6.6), Vector3(.8, .03, .05), Vector3(1., .16, .12), "sam"], ["spieler", "The Puppeteer", "samurai_spieler", "kopf_spieler", "kreuz", 1.15, Vector3(26.6, 0, -3.), Vector3(.92, .66, .26), Vector3(1., .8, .36), "sam"],
+	["shogun", "The Shogun", "samurai_shogun", "kopf_shogun", "nodachi", 1.22, Vector3(26.6, 0, .6), Vector3(1., .62, .12), Vector3(1., .7, .2), "reiher"], ["maler", "The Painter", "samurai_maler", "kopf_maler", "malpinsel", 1.1, Vector3(26.6, 0, 4.2), Vector3(.72, .03, .04), Vector3(1., .12, .08), "sam"]]
+# Wo die Begleiter wohnen, wenn niemand sie braucht
+const GARTEN := {"wolf": Vector3(-12.6, 0, 23.), "schirm": Vector3(5.4, 0, 19.4), "moench": Vector3(-12.9, 0, 15.), "kind": Vector3(1.9, 0, 22.9), "puppe": Vector3(12.3, 0, 23.1), "schatten": Vector3(10.4, 0, 15.2)}
+# Was sich mit Pigment aufbauen laesst: [Name, Preis, Satz, Zeichen, Tafel, Modell, Ort des Modells]
+const AUSBAU := {
+	"koto": ["The Koto", 45, "the themes of the masters you have beaten", 25, Vector3(-6., 0, 9.3), "st_koto", Vector3(-6., 0, 8.5)],
+	"lichter": ["Paper Lanterns", 50, "a string of light around the whole garden", 47, Vector3(2.7, 0, 14.6), "st_lichter", Vector3(0, -.13, 0)],
+	"teich": ["The Koi Pond", 40, "water, lilies, and somebody who lives there", 35, Vector3(-1.9, 0, 19.2), "st_teich", Vector3(-7., -.0, 19.)],
+	"baum": ["The Cherry Tree", 60, "the stump has been waiting for it", 41, Vector3(8.5, 0, 22.4), "st_baum", Vector3(8.5, -.1, 20.4)],
+	"banner": ["Court Banners", 30, "so the Empty Court looks less empty", 33, Vector3(12.7, 0, 18.4), "st_banner", Vector3(15.4, -.1, 16.4)]}
+const LIEDER := {"boss": ["tor", "The Gatekeeper"], "reiher": ["reiher", "The Heron"], "glocke": ["glocke", "The Drowned Bell"], "zwilling": ["weiss", "The Pale Twin"], "spieler": ["spieler", "The Puppeteer"], "shogun": ["shogun", "The Shogun"], "maler": ["maler", "The Painter"]}
+const GEBIETE := {"west": ["The Armory", "Pick it up. The straw men do not mind."], "ost": ["The Hall of Masters", "Everyone you have beaten, standing still at last."], "garten": ["The Garden", "He painted it from memory. Most of it is right."]}
+
+# Der naechste begehbare Punkt: in irgendeiner der Flaechen, sonst auf ihrem Rand
+static func halte(o: Vector3) -> Vector3:
+	var best := o; var w := INF
+	for r in FLAECHE:
+		var q := Vector3(clampf(o.x, r.position.x, r.end.x), o.y, clampf(o.z, r.position.y, r.end.y)); var d := Vector2(q.x - o.x, q.z - o.z).length_squared(); if d <= 0.: return o
+		if d < w: w = d; best = q
+	return best
+static func gebiet(o: Vector3) -> String: return "garten" if o.z > 11.6 else "west" if o.x < -11.6 else "ost" if o.x > 11.6 else ""
+static func besiegt(k: String) -> bool: return int(Stimmen.gewonnen.get(k, 0)) > 0 or Werk.taten.has(k)
+
+var sp: Spiel; var puppen: Array[Strohmann] = []; var koi: Array[MeshInstance3D] = []; var futter := 0.; var war := ""; var gesehen := {}; var blueten: MultiMeshInstance3D; var gebaut := {}; var bewohner := {}; var statuen := 0; var rosa: ShaderMaterial; var nass: ShaderMaterial; var zeit := 0.
+func _init(s: Spiel) -> void: sp = s
+func baue() -> void:
+	var i := 0; for w: String in Werk.WAFFEN: _waffe(w, Vector3(Lauf.WAFFENPLATZ[i].x, 1.27, WAFFEN_Z)); i += 1
+	for o: Vector3 in PUPPEN: var p := Strohmann.new(); p.sp = sp; p.ort_ = o; add_child(p); p.global_position = o; p.yaw = PI; p.zustand = Samurai.NAH; puppen.append(p)
+	for M: Array in MEISTER: if besiegt(M[0]): _statue(M)
+	for k: String in AUSBAU: if Werk.studio.has(k): _errichte(k)
+	for k: String in GARTEN:
+		if Begleiter.stufe(k) <= 0: continue
+		var F: Array = Begleiter.WER[k][3]; var f := Statist.new(); f.sp = sp; add_child(f); f.richte(F[0], F[1], F[2]); f.global_position = GARTEN[k]; f.setze("akzent", F[3]); f.setze("glut", F[4]); f.scale = Vector3.ONE * .96 * float(F[5]); f.hoehe = 3.5 * float(F[5]); bewohner[k] = f
+func _netz(n: String, o: Vector3) -> MeshInstance3D: var m := MeshInstance3D.new(); m.mesh = Modell.netz(n, Modell.lade(n)); m.material_override = Koerper.material(); add_child(m); m.global_position = o; return m
+func _waffe(w: String, o: Vector3) -> void:
+	var da := Werk.darf(w); var n: String = Werk.WAFFEN[w]["netz"]; var m := _netz(n, o); var a := m.mesh.get_aabb(); var g := clampf(1.9 / maxf(a.size.z, .1), 1., 1.7); m.basis = Basis(Vector3.UP, PI / 2.) * Basis(Vector3.BACK, PI / 2.) * Basis().scaled(Vector3.ONE * g); m.global_position = o - m.basis * (a.position + a.size * .5)
+	m.set_instance_shader_parameter("da", 1.); if not da: m.set_instance_shader_parameter("tot", .8); m.set_instance_shader_parameter("akzent", Vector3.ONE * .3)
+func _statue(M: Array) -> void:
+	var f := Statist.new(); f.sp = sp; add_child(f); f.richte(M[2], M[3], M[4]); var S: Dictionary = {"reiher": Posen.reiher, "wae": Posen.wae, "sam": Posen.sam, "glocke": Posen.glocke}[M[9]]; var q: PackedFloat32Array = S["steht"] if M[9] == "wae" else S["ruhe2"] if M[9] == "sam" else S["ruhe"]
+	f.set_process(false); f.scale = Vector3.ONE * float(M[5]); f.global_position = (M[6] as Vector3) + Vector3(0, .5, 0); f.rotation.y = Ninja.winkel(Vector3(19. - f.global_position.x, 0, 4.5 - f.global_position.z) if f.global_position.x > 25. else Vector3.BACK); f.stelle(q); f.setze("akzent", M[7]); f.setze("glut", M[8]); statuen += 1
+func _errichte(k: String) -> void:
+	var A: Array = AUSBAU[k]; gebaut[k] = _netz(A[5], A[6]); (gebaut[k] as MeshInstance3D).material_override = sp.arenaM.material_override
+	if k == "teich": nass = (sp.arenaM.material_override as ShaderMaterial).duplicate(); nass.set_shader_parameter("licht_ton", Vector3(.62, .96, 1.02)); nass.set_shader_parameter("schatten_ton", Vector3(.16, .42, .56)); (gebaut[k] as MeshInstance3D).material_override = nass
+	if k == "teich": for i in 5: var f := _netz("st_koi", Vector3.ZERO); f.scale = Vector3.ONE * (.95 + .14 * i); koi.append(f)
+	if k == "baum":      # eigenes Laub in Rosa, das trotzdem durchscheint, wenn man darunter steht
+		rosa = (sp.laubM.material_override as ShaderMaterial).duplicate(); rosa.set_shader_parameter("laub_ton", Vector3(1.12, .7, .8)); (gebaut[k] as MeshInstance3D).material_override = rosa; sp.verdeck.append(rosa)
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; var q := QuadMesh.new(); q.size = Vector2(.1, .07); var s := StandardMaterial3D.new(); s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; s.albedo_color = Color(1., .86, .88); s.cull_mode = BaseMaterial3D.CULL_DISABLED; q.material = s; mm.mesh = q; mm.instance_count = 34
+		blueten = MultiMeshInstance3D.new(); blueten.multimesh = mm; blueten.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(blueten)
+func kaufe(k: String) -> bool:
+	if Werk.studio.has(k): return false
+	Werk.pigment -= int(AUSBAU[k][1]); Werk.studio[k] = true; Werk.sichere(); _errichte(k); var o: Vector3 = AUSBAU[k][6]; if k == "lichter": o = Vector3(0, 0, 16.)
+	sp.klang.spiel("gong", o, -3., 1.1); sp.blut.stoss(o + Vector3(0, 1.2, 0), Vector3.ZERO, 4., false, .7); sp.druckwelle(Vector3(o.x, 0, o.z), 4., Spiel.JADE, .8, true); sp.anzeige.meldung(AUSBAU[k][0], "Painted back in.", true); sp.lauf.neue_orte(); return false
+# Die Lieder besiegter Meister, der Reihe nach, am Ende wieder Stille
+func lied() -> bool:
+	var L: Array = [""] + LIEDER.keys().filter(func(x: String) -> bool: return besiegt(LIEDER[x][0])); var i := (L.find(sp.klang.platte) + 1) % L.size(); sp.klang.platte = L[i]
+	if L.size() == 1: sp.anzeige.meldung("The Koto", "It knows no songs yet. Beat a master, and it learns theirs.")
+	else: sp.anzeige.meldung("The Koto", "Only the wind." if L[i] == "" else "The theme of %s." % LIEDER[L[i]][1])
+	sp.lauf.neue_orte(); return false
+func fuettere() -> bool: futter = 5.; sp.klang.spiel("platsch", Vector3(-3.4, 0, 19.), -6., 1.4); sp.druckwelle(Vector3(-4.4, -.1, 19.), .9, Vector3(.8, .9, 1.), .6, true); return false
+func orte(L: Lauf) -> void:
+	for M: Array in MEISTER:
+		var o: Vector3 = M[6]; var v := Vector3(-1.5, 0, 1.7) if M[0] == "weiss" else Vector3(-1.9, 0, -1.4) if M[0] == "maler" else Vector3(-.7, 0, 2.2) if M[0] == "glocke" else Vector3(0, 0, 2.3) if o.x < 25. else Vector3(-2.3, 0, 0)
+		if besiegt(M[0]): var n := int(Stimmen.gewonnen.get(M[0], 0)); L.ort(o + v, 33, M[1], "beaten %s" % ("once" if n <= 1 else "twice" if n == 2 else "%d times" % n), "fight again", _nochmal.bind(M[1]), 0, {"still": true, "ton": Vector3.ONE * .8})
+		else: L.ort(o + v, 30, "Empty Plinth", "somebody will stand here once you have beaten them", "wait", func() -> bool: sp.klang.spiel("leer", o, -6.); return false, 0, {"still": true, "ton": Vector3.ONE * .35})
+	for k: String in AUSBAU:
+		var A: Array = AUSBAU[k]
+		if not Werk.studio.has(k): L.ort(A[4], A[3], A[0], A[2], "paint it back", kaufe.bind(k), int(A[1]), {"still": true, "pigment": true, "ton": Vector3.ONE * .45})
+		elif k == "koto": L.ort(A[4], A[3], A[0], "silent" if sp.klang.platte == "" else "the theme of %s" % LIEDER[sp.klang.platte][1], "play", lied, 0, {"still": true, "ton": Spiel.JADE * 1.1 if sp.klang.platte != "" else Vector3.ONE * .95})
+		elif k == "teich": L.ort(A[4], A[3], A[0], "they remember faces. You have none.", "feed them", fuettere, 0, {"still": true})
+	for k: String in bewohner: var mit := Werk.begleiter == k; var p: Vector3 = GARTEN[k]; L.ort(p + Vector3(0, 0, 1.3), Begleiter.WER[k][2], Begleiter.WER[k][0], "walks with you" if mit else Begleiter.WER[k][1], "stay here" if mit else "come along", _geh_mit.bind(k), 0, {"still": true, "ton": Spiel.JADE * 1.1 if mit else Vector3.ONE * .8})
+func _geh_mit(k: String) -> bool:
+	if Werk.begleiter == k: Werk.begleiter = ""; Werk.sichere()
+	else: Begleiter.waehle(k); (bewohner[k] as Statist).sage((Begleiter.WER[k][5] as Array).pick_random())
+	sp.klang.spiel("zieh", GARTEN[k], -6.); sp.lauf.neue_orte(); return false
+func _nochmal(name_: String) -> bool:
+	for i in Uebung.GEGNER.size(): if Uebung.GEGNER[i][0] == name_: Uebung.w["gegner"] = i
+	Uebung.w["waffe"] = Werk.waffe; Uebung.w["form"] = Werk.form(Werk.waffe); Uebung.w["wund"] = 1; sp.beginne(true, 99, "ring"); return false
+func _process(dt: float) -> void:
+	zeit += dt; futter -= dt; var n := sp.ninja.global_position; var da := sp.lauf.phase == Lauf.ORT and sp.lauf.modus == "werk" and not sp.titelbild
+	for p in puppen:      # nur wer in Reichweite steht, gilt als Gegner, damit das Studio sonst friedlich bleibt
+		var nah := da and p.global_position.distance_to(n) < 6.5; if nah and not p in sp.gegner: sp.gegner.append(p)
+		elif not nah and p in sp.gegner: sp.gegner.erase(p)
+	var g := gebiet(n); if g != war:
+		war = g; if da and g != "" and not gesehen.has(g): gesehen[g] = true; sp.anzeige.raum(0, GEBIETE[g][0], GEBIETE[g][1], Color(.5, .85, .7))
+	for i in koi.size():
+		var w := zeit * (.22 + .04 * i) * (1. if i % 2 == 0 else -1.) + i * 1.9; var r := .42 + .1 * i; var o := Vector3(-7. + cos(w) * 3.4 * r, -.33, 19. + sin(w) * 2.5 * r); var ziel := Vector3(-4.3, -.33, 19.1) + Vector3(cos(i * 2.2 + zeit) * .5, 0, sin(i * 2.2 + zeit) * .5); o = o.lerp(ziel, smoothstep(0., 1.2, futter) * smoothstep(0., 1.2, 5. - futter) if futter > 0. else 0.); var f := koi[i]; var v := o - f.position; f.position = o
+		if v.length() > .0005: f.rotation.y = lerp_angle(f.rotation.y, atan2(-v.x, -v.z) + .12 * sin(zeit * 7. + i), 1. - exp(-dt * 6.))
+	if blueten != null:
+		for i in blueten.multimesh.instance_count:
+			var k := fposmod(zeit * (.09 + .002 * (i % 7)) + i * .137, 1.); var w := i * 2.4; var a := 1.2 + 2.6 * fposmod(i * .618, 1.); var o := Vector3(8.5 + cos(w) * a + 1.6 * k + .3 * sin(zeit * 1.3 + i), 3.6 * (1. - k) + .0, 20.4 + sin(w) * a * .8 + .25 * cos(zeit * 1.1 + i)); blueten.multimesh.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(zeit * 1.7 + i, i, zeit * 1.1 + i * 2.)), o))
+func _exit_tree() -> void:
+	if rosa != null: sp.verdeck.erase(rosa)
+	sp.klang.platte = ""; for p in puppen: sp.gegner.erase(p)

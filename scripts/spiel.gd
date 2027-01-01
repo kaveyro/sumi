@@ -119,7 +119,7 @@ func neu() -> void:
 func raum(name: String) -> void:
 	klang.schauplatz(Lauf.NETZ.get(name, name)); schauplatz = name; var netz := Lauf.bau(name)
 	fassung = ""; abgrund.zurueck(); blickT = 0.; blick = 0.; fernB = 0.; blut.boden = 1.
-	arenaM.mesh = Modell.netz(netz, Modell.lade(netz)); var ln := Lauf.laub(name); laubM.mesh = Modell.netz(ln, Modell.lade(ln)); kreise = (Modell.lade(netz)["kopf"]["kreise"] as Array).filter(func(k: Array) -> bool: return Vector2(k[0], k[1]).length() - float(k[2]) < RAND + .6); welt.raum(netz, ln); _hindernisse(); _farben(name); blatt.set_shader_parameter("dunstig", 0. if name == "werkstatt" else (.35 if name in Klang.DUNKEL else 1.)); blatt.set_shader_parameter("nacht", 1. if name in Klang.DUNKEL else 0.)
+	arenaM.mesh = Modell.netz(netz, Modell.lade(netz)); var ln := Lauf.laub(name); laubM.mesh = Modell.netz(ln, Modell.lade(ln)); kreise = (Modell.lade(netz)["kopf"]["kreise"] as Array).filter(func(k: Array) -> bool: return Vector2(k[0], k[1]).length() - float(k[2]) < RAND + .6 or netz == "werkstatt"); welt.raum(netz, ln); _hindernisse(); _farben(name); blatt.set_shader_parameter("haus", 1. if netz == "werkstatt" else 0.); blatt.set_shader_parameter("dunstig", 0. if name == "werkstatt" else (.35 if name in Klang.DUNKEL else 1.)); blatt.set_shader_parameter("nacht", 1. if name in Klang.DUNKEL else 0.)
 	schnitt.leere(); blut.leere(); spaeter.clear(); sicheln.clear(); _wuerfe_weg(); platz.raeume(); umbau.neu(); begleiter.neu(); raetsel.raum(); nassF.clear(); welle = 0; zuSpawnen = 0; for m in zeichenpool: m.visible = false
 	ninja.position = halte(Vector3(0, 0, 5.6) if lauf.stufe != 1 else Vector3.ZERO, .5); ninja.yaw = 0.; ninja.v = Vector3.ZERO; ninja.schal.fuss = Vector3.INF; ninja.unverwundbar = 1.; kamZiel = ninja.position; weitblick = 0.; gemalt.raum(name); for v: ShaderMaterial in verdeck: v.set_shader_parameter("gemalt_an", 1. if gemalt.an else 0.)
 # Farbklang je Schauplatz: Licht, Schatten, Laub, Leuchten der Linien im Boden
@@ -191,6 +191,7 @@ func halte(o: Vector3, r: float) -> Vector3:
 	for k: Array in kreise:
 		var dx := o.x - float(k[0]); var dz := o.z - float(k[1]); var l := sqrt(dx * dx + dz * dz); var m := float(k[2]) + r
 		if l < m and l > .001: o.x += dx / l * (m - l); o.z += dz / l * (m - l)
+	if schauplatz == "werkstatt": return Atelier.halte(o)
 	var h := Vector2(o.x, o.z); if h.length() > RAND: h = h.normalized() * RAND
 	return abgrund.halte(Vector3(h.x, 0, h.y), r)
 
@@ -689,7 +690,7 @@ func _process(dt: float) -> void:
 	var laden := lauf.phase == Lauf.TORE and not lauf.orte.is_empty(); weitblick = lerpf(weitblick, .7 if laden else 1. if lauf.phase == Lauf.TORE else (.45 if lauf.phase == Lauf.ORT else 0.), 1. - exp(-echt * 2.6)); if lauf.phase == Lauf.TORE: zi_ = _torblick(zi_, laden)
 	blickT -= echt; blick = move_toward(blick, 1. if blickT > 0. else 0., echt * 1.7); if blick > 0.: zi_ = zi_.lerp(blickO, blick * blick * (3. - 2. * blick))      # Auftritt und Szenen
 	weiter = lerpf(weiter, 1. if gegner.any(func(x: Variant) -> bool: return is_instance_valid(x) and x.boss) else 0., 1. - exp(-echt * 1.5))
-	kamZiel = kamZiel.lerp(Vector3(clampf(zi_.x, -6.8, 6.8), 0, clampf(zi_.z, -6. - 3. * blick, 7.)), 1. - exp(-echt * (14. if ninja.zustand == Ninja.IAI else 5.))); var s2 := ruettel * ruettel * .055 * float(Einst.w["wackeln"]); var rt := zeit * 1. + Time.get_ticks_msec() * .001; var b := Basis(Vector3.RIGHT, deg_to_rad(-51)); var ver := b.x * sin(rt * 71.) * s2 + b.y * sin(rt * 83. + 1.) * s2
+	kamZiel = kamZiel.lerp((Vector3(clampf(zi_.x, -6.8, 6.8), 0, clampf(zi_.z, -6. - 3. * blick, 7.)) if schauplatz != "werkstatt" else Vector3(clampf(zi_.x, -22.5, 22.5), 0, clampf(zi_.z, -6.2, 22.4))), 1. - exp(-echt * (14. if ninja.zustand == Ninja.IAI else 5.))); var s2 := ruettel * ruettel * .055 * float(Einst.w["wackeln"]); var rt := zeit * 1. + Time.get_ticks_msec() * .001; var b := Basis(Vector3.RIGHT, deg_to_rad(-51)); var ver := b.x * sin(rt * 71.) * s2 + b.y * sin(rt * 83. + 1.) * s2
 	var fz := ninja.zustand == Ninja.FINAL and ninja.t < float(ninja.fin["ende"]) - .1; kamF = move_toward(kamF, kamSoll if fz else 0., echt * (4.6 if fz else 2.4) * maxf(kamSoll, .3)); var kf := kamF * kamF * (3. - 2. * kamF) if kamSoll > .5 else kamF
 	var bs := blick * blick * (3. - 2. * blick); b = Basis(Vector3.UP, kamYaw * kf) * Basis(Vector3.RIGHT, deg_to_rad(lerpf(lerpf(-51., blickN, bs), -13., kf))); var mitte := kamZiel.lerp((kamMitte + Vector3(ninja.global_position.x, 0, ninja.global_position.z)) * .5, kf)
 	kam.global_transform = Transform3D(b * Basis(Vector3.BACK, sin(rt * 57.) * s2 * .06), mitte + Vector3(0, lerpf(.75, 1.05 + .85 * weiter, kf), 0) + b.z * lerpf(lerpf(14.2 - zoom * 1.2 + 6.5 * weitblick + 2.6 * weiter + fernB, blickW, bs), 8.2 + 2.6 * weiter, kf) + ver + ruck * (1. - .6 * kf))

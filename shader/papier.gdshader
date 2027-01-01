@@ -20,6 +20,7 @@ uniform float takt = 0.0;
 uniform float fokus = 0.0;
 uniform vec3 sonne = vec3(0.0);      // Titelbild: Ort im Bild und Halbmesser, 0 = keine
 uniform float nacht = 0.0;      // 1 = jenseits des Hofs steht kein Papier, sondern Dunkel
+uniform float haus = 0.0;      // im Studio reicht das Bild bis an die Mauern statt im Kreis um die Mitte
 uniform float dunstig = 1.0;      // Bodennebel, in der Werkstatt aus
 uniform float fett = 1.25;      // Strichstaerke, groesser fuer Nahaufnahmen
 
@@ -58,6 +59,7 @@ void fragment() {
 	vec4 v = INV_PROJECTION_MATRIX * vec4(uv * 2.0 - 1.0, 0.5, 1.0); vec3 strahl = v.xyz / v.w; strahl *= zmin / -strahl.z;
 	vec3 wp = (INV_VIEW_MATRIX * vec4(strahl, 1.0)).xyz;
 	float fern = length(wp.xz * vec2(0.92, 1.0)) + (r1.r - 0.5) * 5.0 + max(wp.y - 3.0, 0.0) * 0.5 + max(-wp.y - 0.8, 0.0) * 1.15;      // in der Tiefe wird es wieder leeres Papier
+	if (haus > 0.5) { vec2 au = abs(wp.xz - vec2(0.0, 8.4)) - vec2(28.9, 19.6); fern = 11.5 + max(max(au.x, au.y), 0.0) + (r1.r - 0.5) * 3.0 * step(-2.0, max(au.x, au.y)) + max(wp.y - 4.4, 0.0) * 0.5; }
 	float wasch = 1.0 - smoothstep(12.0, 15.5, fern), kont = 1.0 - smoothstep(14.5, 18.5, fern + (r2.r - 0.5) * 3.0);
 
 	vec3 c = schirmton(texture(bild, uv).rgb);
