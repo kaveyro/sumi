@@ -12,6 +12,7 @@ A ninja, a brush of blood, fourteen gates. Sumi is a top-down action roguelite a
 |---|---|
 | ![The Heron enters the moonlit garden](docs/heron.jpg) | ![Duel with the Gatekeeper](docs/gatekeeper.jpg) |
 | ![Fighting the drowned on the pier](docs/village.jpg) | ![The Drowned Bell tolls](docs/bell.jpg) |
+| ![The Pale Twin on the blank summit](docs/twin.jpg) | ![The Kusarigama on The White Pass](docs/pass.jpg) |
 | ![A seal bursts in the bamboo grove](docs/seal.jpg) | ![The Studio between runs](docs/studio.jpg) |
 
 - **Blue means deflect, gold means get away.** Attackers light up themselves, there are no cones on the ground.
