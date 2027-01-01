@@ -4,7 +4,7 @@ const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); con
 # Farbe je Schule, dieselbe wie der Rahmen ihres Meisters
 const REIHE := [Lauf.UMBAU, Lauf.SIEGELART, Lauf.KLINGE, Lauf.WIND, Lauf.LICHT, Lauf.BLUT, Lauf.HERZ, Lauf.NADEL, Lauf.PAAR, Lauf.MEISTER, Lauf.HAENDLER, Lauf.FLUCH]
 const VON := {Lauf.SIEGELART: "stamp", Lauf.LICHT: "stamp", Lauf.KLINGE: "knife", Lauf.WIND: "brush", Lauf.BLUT: "cinnabar", Lauf.HERZ: "paper", Lauf.NADEL: "needle", Lauf.HAENDLER: "seller", Lauf.UMBAU: "inkstone"}
-const KURZ := {Lauf.KLINGE: "Blade", Lauf.WIND: "Wind", Lauf.LICHT: "Seal", Lauf.BLUT: "Blood", Lauf.HERZ: "Heart", Lauf.NADEL: "Needle", Lauf.ONI: "Oni", Lauf.RAST: "Rest", Lauf.KOENIG: "The Gate", Lauf.KRANICH: "The Heron", Lauf.HAENDLER: "Ink Seller", Lauf.DUELL: "Duel", Lauf.FLUCH: "Shrine", Lauf.GLOCKE: "The Bell", Lauf.DORF: "Village", Lauf.SCHNEE: "White Pass", Lauf.WEISS: "The Twin", Lauf.FREMDER: "Someone"}
+const KURZ := {Lauf.KLINGE: "Blade", Lauf.WIND: "Wind", Lauf.LICHT: "Seal", Lauf.BLUT: "Blood", Lauf.HERZ: "Heart", Lauf.NADEL: "Needle", Lauf.ONI: "Oni", Lauf.RAST: "Rest", Lauf.KOENIG: "The Gate", Lauf.KRANICH: "The Heron", Lauf.HAENDLER: "Ink Seller", Lauf.DUELL: "Duel", Lauf.FLUCH: "Shrine", Lauf.GLOCKE: "The Bell", Lauf.DORF: "Village", Lauf.SCHNEE: "White Pass", Lauf.WEISS: "The Twin", Lauf.THEATER: "Theatre", Lauf.SPIELER: "Puppeteer", Lauf.FREMDER: "Someone"}
 var sp: Spiel; var offen := false; var t := 0.; var seite := 0; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var _halt := false; var _stand := false
 func _ready() -> void: set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; visible = false; z_index = 6
 func darf() -> bool: return not sp.titelbild and not sp.vorbei and not sp.anzeige.redet() and sp.lauf.modus not in ["werk", "lehre"] and sp.lauf.phase not in [Lauf.WECHSEL, Lauf.ENDE, Lauf.TITEL, Lauf.REDE]
@@ -35,7 +35,7 @@ func stationen() -> Array:
 		var a := 0
 		if r <= L.route.size(): a = L.route[r - 1]
 		elif L.modus == "bosse": a = [Lauf.KRANICH, Lauf.KOENIG, Lauf.GLOCKE][r - 1]
-		elif L.modus == "rolle": a = [Lauf.KRANICH, Lauf.KOENIG, Lauf.GLOCKE, Lauf.WEISS][(r / 6 - 1) % 4] if r % 6 == 0 else 0
+		elif L.modus == "rolle": a = Lauf.MEISTERARTEN[(r / 6 - 1) % 5] if r % 6 == 0 else 0
 		else: a = {Lauf.MITTE: Lauf.KRANICH, Lauf.TOR1: Lauf.KOENIG, Lauf.MITTE2: Lauf.DUELL, Lauf.LAENGE: L.ende() if L.stufe > Lauf.TOR1 else 0}.get(r, 0)
 		aus.append([r, a])
 	return aus
@@ -47,14 +47,14 @@ func _draw() -> void:
 	if a > .96:
 		var S := stationen(); var n := S.size(); var ort := func(i: int) -> Vector2: return Vector2(x0 + 100. + (b - 200.) * (i + .0) / maxf(n - 1, 1), y0 + 178. + 26. * sin(i * 1.15 + .4))
 		if L.modus in ["", "tag"]:
-			for G: Array in [Lauf.GEBIETE[0], Lauf.GEBIETE[1 + L.weg] if L.stufe > Lauf.TOR1 else ["Village or Pass", 9, 14]]: var p: Vector2 = ort.call(int(G[1]) - 1); draw_string(laut, Vector2(p.x - 40., y0 + 44.), (G[0] as String).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, SCHWARZ)
+			for G: Array in [Lauf.GEBIETE[0], Lauf.GEBIETE[1 + L.weg] if L.stufe > Lauf.TOR1 else ["Three Roads", 9, 14]]: var p: Vector2 = ort.call(int(G[1]) - 1); draw_string(laut, Vector2(p.x - 40., y0 + 44.), (G[0] as String).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, SCHWARZ)
 			var tr: float = ((ort.call(Lauf.TOR1 - 1) as Vector2).x + (ort.call(Lauf.TOR1) as Vector2).x) * .5 + 8.; draw_dashed_line(Vector2(tr, y0 + 22.), Vector2(tr, y0 + h - 22.), Color(SCHWARZ, .35), 3., 10.)
 		else: draw_string(laut, Vector2(x0 + 60., y0 + 44.), "TRIAL OF MASTERS" if L.modus == "bosse" else "THE LONG SCROLL", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, SCHWARZ)
 		for i in n - 1:
 			var p: Vector2 = ort.call(i); var q: Vector2 = ort.call(i + 1); if int(S[i + 1][0]) <= L.stufe: Gesicht.zug(self, [p, (p + q) * .5 + Vector2(0, 7. * sin(i * 2.)), q], 13., Vector2.ZERO, 1., 1., 1., SCHWARZ)
 			else: draw_dashed_line(p, q, Color(SCHWARZ, .4), 4., 9.)
 		for i in n:
-			var r: int = S[i][0]; var art: int = S[i][1]; var p: Vector2 = ort.call(i); var jetzt := r == L.stufe; var war := r < L.stufe; var meister := art in [Lauf.KRANICH, Lauf.KOENIG, Lauf.GLOCKE, Lauf.WEISS] or r == Lauf.MITTE2 and L.modus in ["", "tag"]; var g := 40. if jetzt or meister else 31.
+			var r: int = S[i][0]; var art: int = S[i][1]; var p: Vector2 = ort.call(i); var jetzt := r == L.stufe; var war := r < L.stufe; var meister := art in Lauf.MEISTERARTEN or r == Lauf.MITTE2 and L.modus in ["", "tag"]; var g := 40. if jetzt or meister else 31.
 			if jetzt: draw_circle(p, g + 9. + 2.5 * sin(t * 5.), ROT)
 			if art == 0 and not war and not jetzt:
 				if r == L.stufe + 1 and L.phase == Lauf.TORE and L.tore.size() > 0:      # offene Tore: das hier steht zur Wahl

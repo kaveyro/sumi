@@ -617,3 +617,50 @@ You came back pale. I had to go over you twice.
 Up there the paper is bare. It will take whatever you carry and wear it. So mind what you carry.
 = ink_pass2 | inkstone | ankunft | 61 | s_weiss>=1
 I never ground ink for the mountain. He said it was finished as it was. He was very tired.
+
+# ================= THE PUPPETEER: fuehrt, was nicht liegen bleiben darf =================
+= pup_v1 | puppeteer | vor | 80 | t_spieler=0,s_spieler=0
+Please take a seat. Any seat. They are all taken by people who do not mind.
+You are late for your own part, but we kept it warm.
+= pup_v2 | puppeteer | vor | 70 | t_spieler>=1,s_spieler=0
+Again from the top. You fall beautifully, by the way. Very loose in the knees.
+= pup_v3 | puppeteer | vor | 72 | t_spieler>=2,s_spieler=0
+Do you know why nobody looks at me? Because I wear black. That is the whole trick. The rest is string.
+= pup_v4 | puppeteer | vor | 74 | s_spieler>=1
+You cut me down. Somebody hung me up again. I would dearly like to know who stands above me.
+= pup_v5 | puppeteer | vor | 76 | s_reiher>=3,s_spieler>=1
+I took the liberty of borrowing The Heron. You leave her lying around so often.
+= pup_v6 | puppeteer | vor | 75 | s_schatten>=2,s_spieler>=1
+The one he threw away moves very well on strings. Better than it did on its own.
+= pup_v7 | puppeteer | vor | 78 | striche>=2
+Half a face. In my trade we would not let you on stage yet. In mine we also would not let you leave.
+= pup_v8 | puppeteer | vor | 60 | mit=faecher
+Ah. A fan. At last somebody brings their own prop.
+= pup_n1 | puppeteer | nach | 80 | s_spieler=1
+Look up. No, higher. Do you see it? There is a string on you, too.
+He only ever holds it with two fingers.
+= pup_n2 | puppeteer | nach | 70 | s_spieler>=2
+Leave the lamps on when you go. They are afraid of the dark. I am told that is funny.
+= pup_n3 | puppeteer | nach | 72 | s_spieler>=3
+I asked the ones in the seats what they thought of you. They were made of card. They were very moved.
++ puppeteer | vor
+Places, everyone.
+Do not look at me. Look at them.
+The house is full. The house is always full.
+[t_spieler>=1] You remember your marks. Good.
+[leben<=2] Limping? Keep it. It reads well from the back.
++ puppeteer | nach
+Curtain.
+Careful with the strings. They are older than you.
+That was not in the script.
+
+# ================= Worte ueber das Shadow Theatre =================
+= ink_th1 | inkstone | studio | 62 | t_spieler>=1
+So you found the theatre. He built it to see what you would do with people watching.
+Then he painted the people, and did not like how they looked at him.
+= sel_th1 | seller | studio | 60 | s_spieler>=1
+I sold that man his string. By the metre. He never told me what was on the other end.
+= pin_th1 | brush | gabe | 58 | t_spieler>=1
+Puppets never learn. You cut off a hand and they bow. Cut what holds the hand.
+= kni_th1 | knife | gabe | 58 | s_spieler>=1
+String. Finally something that deserves me.

@@ -18,7 +18,7 @@ func _process(_d: float) -> void:
 		"kampf": _kampf(false)
 		"durchlauf":      # ab=8 beginnt in Raum 8, dem General, mit ein paar Gaben
 			if n == 3 and sp.argumente.has("ab"): sp.lauf.stufe = int(sp.argumente["ab"]) - 1; sp.lauf.route.resize(sp.lauf.stufe); sp.lauf.gaben = {"schaerfe": 1, "donner": 1}; sp.lauf.betrete(Lauf.KOENIG); if sp.argumente.has("boss"): sp.lauf.wellen.assign([Lauf.GENERAL])
-			var abn := int(sp.argumente.get("ab", "0")); if n == 4 and abn in [5, 9, 11, 14]: sp.lauf.stufe = abn - 1; sp.lauf.route.resize(abn - 1); sp.lauf.beutel = []; sp.lauf.weg = int(sp.argumente.get("weg", "0")); sp.lauf.betrete({5: Lauf.KRANICH, 9: [Lauf.DORF, Lauf.SCHNEE][sp.lauf.weg], 11: Lauf.DUELL, 14: sp.lauf.ende()}[abn])
+			var abn := int(sp.argumente.get("ab", "0")); if n == 4 and abn in [5, 9, 11, 14]: sp.lauf.stufe = abn - 1; sp.lauf.route.resize(abn - 1); sp.lauf.beutel = []; sp.lauf.weg = int(sp.argumente.get("weg", "0")); sp.lauf.betrete({5: Lauf.KRANICH, 9: Lauf.WEGE[sp.lauf.weg], 11: Lauf.DUELL, 14: sp.lauf.ende()}[abn])
 			if sp.argumente.has("spur") and n % 30 == 0: for g in sp.gegner: print("ERGEBNIS ", n, " ", g.titel, " zust ", g.zustand, " ", g.schlagart, " leben %.1f innen %.1f haltung %.1f punkte %d" % [g.leben, g.innen, g.haltung, g.punkte], "  ninja ", sp.ninja.leben, " tinte %.1f" % sp.ninja.tinte)
 			_bossphase(); if sp.argumente.has("sicht"): _sicht()
 			if n % 15 == 0 and sp.anzeige.rede.offen: sp.anzeige.rede.weiter(); geredet += 1; if geredet % 10 == 1: print("ERGEBNIS Gespraech mit ", sp.anzeige.rede.wer, " Raum ", sp.lauf.stufe)
@@ -215,7 +215,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -229,6 +229,7 @@ func _eingabe() -> void:
 			"welt": await _welt_pruefen()
 			"neues": await _neues_pruefen()
 			"wege": await _wege_pruefen()
+			"theater": await _theater_pruefen()
 		print("ERGEBNIS Eingabe %d/%d" % [gut, soll]); get_tree().quit(); return
 	sp.frei_wellen = false; var N_ := sp.ninja
 	for x: Array in [["Maus links: Hieb", _maus(1), Ninja.HIEB], ["Leertaste: Sprung", _taste(KEY_SPACE), Ninja.SPRUNG], ["Maus rechts: Wache", _maus(2), Ninja.WACHE], ["E: Siegel", _taste(KEY_E), Ninja.IAI], ["Maus Mitte: Siegel", _maus(3), Ninja.IAI], ["Controller X: Hieb", _pad(JOY_BUTTON_X), Ninja.HIEB], ["Controller A: Sprung", _pad(JOY_BUTTON_A), Ninja.SPRUNG], ["Controller Y: Siegel", _pad(JOY_BUTTON_Y), Ninja.IAI], ["Controller LB: Wache", _pad(JOY_BUTTON_LEFT_SHOULDER), Ninja.WACHE]]:
@@ -374,7 +375,7 @@ func _lauf_pruefen() -> void:
 	await _warte(30); await _druck(_maus(1)); await _los(_maus(1)); await _warte(40); _ok("Klick daneben nimmt nichts", L.gaben.is_empty()); var mk := _maus(1) as InputEventMouseButton; mk.position = sp.anzeige.wahl._mitte(1); await _druck(mk); await _los(mk); _ok("Waehrend der Wahl schlaegt der Ninja nicht", N_frei()); await _warte(40); _ok("Klick nimmt eine Karte", L.gaben.size() == 1 and L.phase == Lauf.TORE)
 	_ok("Zwei Tore stehen offen", L.tore.size() == 2); sp.ninja.position = (L.tore[0]["o"] as Vector3) * .75; await _warte(50); sp.ninja.position = L.tore[0]["o"]; await _warte(60); _ok("Durchs Tor: Raum 2", L.stufe == 2 and L.phase == Lauf.KAMPF); await _warte(60)
 	L.wellen.clear(); L.raum_fertig(); await _warte(170); id = sp.anzeige.wahl.karten[0]; var vor := L.hat(id); await _druck(_taste(KEY_1)); await _los(_taste(KEY_1)); await _warte(40); _ok("Taste 1 nimmt die erste Karte", L.hat(id) == vor + 1)
-	L.stufe = 7; L.route.resize(7); L._durch({"o": Vector3.ZERO, "art": Lauf.KOENIG}); await _warte(100); _ok("Raum 8 ist die Burg", L.raum == "burg" and L.wellen == [Lauf.GENERAL]); L.wellen.clear(); L.raum_fertig(); await _warte(150); _ok("Burg geschafft: es geht weiter, mit Meistergabe", not L.sieg and L.phase == Lauf.WAHL); await _druck(_taste(KEY_1)); await _los(_taste(KEY_1)); await _warte(60); _ok("Zwei Wege: Dorf und Pass", L.tore.size() == 2 and int(L.tore[0]["art"]) == Lauf.DORF and int(L.tore[1]["art"]) == Lauf.SCHNEE); L._durch(L.tore[0]); await _warte(110); _ok("Zweites Gebiet", L.gebiet() == 1 and L.raum in Lauf.GEBIETE[1][3])
+	L.stufe = 7; L.route.resize(7); L._durch({"o": Vector3.ZERO, "art": Lauf.KOENIG}); await _warte(100); _ok("Raum 8 ist die Burg", L.raum == "burg" and L.wellen == [Lauf.GENERAL]); L.wellen.clear(); L.raum_fertig(); await _warte(150); _ok("Burg geschafft: es geht weiter, mit Meistergabe", not L.sieg and L.phase == Lauf.WAHL); await _druck(_taste(KEY_1)); await _los(_taste(KEY_1)); await _warte(60); _ok("Drei Wege: Dorf, Pass und Theater", L.tore.map(func(x: Dictionary) -> int: return int(x["art"])) == Lauf.WEGE); L._durch(L.tore[0]); await _warte(110); _ok("Zweites Gebiet", L.gebiet() == 1 and L.raum in Lauf.GEBIETE[1][3])
 	var leer := func() -> void: sp.zuSpawnen = 0; for x in sp.gegner: x.queue_free()
 	var _l := leer; leer = func() -> void: _l.call(); sp.gegner.clear()
 	sp.frei_wellen = true      # The White Pass: eigener Weg, eigene Truppe, Duell mit The Landslide, am Ende der Gipfel
@@ -495,7 +496,7 @@ func _leben_spielen(saat: int) -> Array[String]:
 	for lauf in 30:
 		var m := {"mit": w[z.randi() % w.size()], "schwur": z.randi() % 4, "verflucht": z.randi() % 2}; var koennen: float = [.05, .25, .45, .6][saat % 4] + lauf * .02 + z.randf() * .12; var rede := -9; var traf := 0
 		for r in range(1, 15):
-			m["raum"] = r; m["leben"] = z.randi_range(1, 6); var d: String = {5: "reiher", 8: "tor", 11: "schatten", 14: ["glocke", "weiss"][[lauf % 2, 0, 1, z.randi() % 2][saat % 4 if saat < 20 else saat % 3]]}.get(r, ""); var wer: String = {"reiher": "heron", "tor": "gate", "glocke": "bell", "weiss": "twin", "schatten": "shade"}.get(d, ""); if d != "": hoere.call(wer, "vor", m)
+			m["raum"] = r; m["leben"] = z.randi_range(1, 6); var d: String = {5: "reiher", 8: "tor", 11: "schatten", 14: ["glocke", "weiss", "spieler"][[lauf % 3, 0, 1, 2, z.randi() % 3][saat % 5]]}.get(r, ""); var wer: String = {"reiher": "heron", "tor": "gate", "glocke": "bell", "weiss": "twin", "spieler": "puppeteer", "schatten": "shade"}.get(d, ""); if d != "": hoere.call(wer, "vor", m)
 			if z.randf() > (.1 if d == "tor" and saat % 4 == 3 and lauf < 15 else koennen ** (.16 if d == "" else .7)) : Stimmen.tode += 1; Stimmen.raum = r; Stimmen.letzter = d; if d != "": Stimmen.verloren[d] = int(Stimmen.verloren.get(d, 0)) + 1
 			if Stimmen.raum == r: break
 			if d != "": Stimmen.gewonnen[d] = int(Stimmen.gewonnen.get(d, 0)) + 1; hoere.call(wer, "nach", m)
@@ -518,7 +519,7 @@ func _neues_pruefen() -> void:
 	var l0 := N_.leben; N_.unverwundbar = 0.; N_.treffer(Vector3(1, 0, 0), 1); _ok("Uebungsraum: Treffer kosten nichts", N_.leben == l0); await _druck(_maus(2)); await _los(_maus(2)); _ok("Uebungsraum: sagt, wie spaet die Parade kam", L.ring.marken.any(func(m: Dictionary) -> bool: return str(m["s"]).begins_with("too late")))
 	for i in Uebung.GEGNER.size():
 		Uebung.w["gegner"] = i; Uebung.w["zahl"] = 0; for g in sp.gegner: g.queue_free()
-		sp.gegner.clear(); await _warte(130); _ok("Uebungsraum: %s" % Uebung.GEGNER[i][0], sp.gegner.size() == 1)
+		sp.gegner.clear(); await _warte(130); _ok("Uebungsraum: %s" % Uebung.GEGNER[i][0], sp.gegner.size() == 1 or sp.gegner[0] is Puppenspieler)
 	for k: String in Uebung.w: for d: int in [1, 1, -1]: Uebung.dreh(k, d); Uebung.wert(k); Uebung.satz(k)
 	A.menue(true, "ring"); await _warte(3); await _tipp(_taste(KEY_DOWN)); var vor := Uebung.wert("gegner"); await _tipp(_taste(KEY_RIGHT)); _ok("Uebungsraum: Pfeil stellt den Gegner um", Uebung.wert("gegner") != vor); await _tipp(_taste(KEY_ESCAPE)); _ok("Uebungsraum: Esc schliesst", not A.m.visible)
 	_ok("Uebungsraum schreibt nichts in die Chronik", Werk.chronik.is_empty()); for k: String in Uebung.w: Uebung.w[k] = "" if k == "waffe" else 0
@@ -536,6 +537,56 @@ func _hin_zu(a: int, n_ := 6, wer := "") -> void:
 	for i in 150: if L.orte.is_empty() and a in [Lauf.FREMDER, Lauf.RUECKSEITE]: await _warte(1)
 	await _warte(3)
 func _leeren() -> void: for g in sp.gegner.duplicate(): g.leben = 0.; g.punkte = 1; g.stirb(Basis(), 1.1, Vector3.RIGHT, .4, 0.)
+func _einer(typ: String, o: Vector3) -> Samurai:
+	_stelle([]); sp.argumente["typ"] = typ; sp._spawne(); sp.argumente.erase("typ"); var g: Samurai = sp.gegner.back(); g.global_position = o; g.zustand = Samurai.NAH; g.t = 0.; g.warte = 99.; g.setze("da", 1.); g.yaw = Ninja.winkel(-o); return g
+func _theater_pruefen() -> void:
+	sp.neu(); sp.frei_wellen = false; await _warte(70); var L := sp.lauf; var N_ := sp.ninja; var v := Vector3(0, 0, -2.6); var tr := func(g: Samurai, s: float) -> void: g.treffer(s, Vector3.FORWARD, Vector3.RIGHT, Basis(), 1.2, .3)
+	# Puppen: sacken zusammen, stehen wieder auf, fallen durch Siegel, Finisher oder Beharrlichkeit
+	var p := _einer("P", v) as Puppe; tr.call(p, 99.); await _warte(60); _ok("Puppe haengt in den Faeden", p.haengt() and p.lebt()); await _warte(200); p.warte = 99.; _ok("Puppe steht wieder auf, Leben %.1f" % p.leben, not p.haengt() and p.leben > p.lebenMax * .5)
+	tr.call(p, 99.); await _warte(60); p.siegel = 2; p.siegelT = 9.; sp.sprengen(p); await _warte(2); _ok("Siegel durchtrennt die Faeden", not is_instance_valid(p) or p.zustand == Samurai.TOT)
+	p = _einer("P", Vector3(0, 0, -1.5)) as Puppe; tr.call(p, 99.); await _warte(60); N_.yaw = 0.; N_.tinte = 1.; N_.druecke("hieb"); await _warte(6); _ok("Haengende Puppe laesst sich vollstrecken", N_.zustand == Ninja.FINAL); await _warte(150); _ok("und bleibt liegen", not is_instance_valid(p) or p.zustand == Samurai.TOT)
+	p = _einer("P", Vector3(0, 0, -5.)) as Puppe; tr.call(p, 99.); await _warte(60); for i in 7: if is_instance_valid(p) and p.zustand != Samurai.TOT: tr.call(p, .5)
+	await _warte(2); _ok("Wer weiterschlaegt, zerlegt sie auch", not is_instance_valid(p) or p.zustand == Samurai.TOT)
+	p = _einer("P", Vector3(0, 0, -5.)) as Puppe; N_.leben = N_.maxLeben; N_.unverwundbar = 0.; _schlag(p, [["reiss", 1.2]]); await _warte(110); _ok("Sturz aus den Faeden trifft, wer stehen bleibt", N_.leben < N_.maxLeben); await _warte(60)
+	# Taenzerin: Faecher parierbar
+	var ta := _einer("T", Vector3(0, 0, -5.)) as Taenzerin; _schlag(ta, [["wurf", .6]]); for i in 200: if ta.geschosse.is_empty(): await _warte(1)
+	_ok("Drei Faecher in der Luft", ta.geschosse.size() == 3); N_.yaw = 0.; for i in 90: if not ta.geschosse.is_empty() and (ta.geschosse[1 % ta.geschosse.size()]["o"] as Vector3).distance_to(N_.global_position) > 2.: await _warte(1)
+	N_.letzter = -9.; N_.druecke("wache"); var le := ta.leben; await _warte(50); _ok("Pariert kommt er zurueck %.1f < %.1f" % [ta.leben, le], not is_instance_valid(ta) or ta.leben < le)
+	# The Puppeteer
+	L.stufe = 13; L.route.resize(13); L.weg = 2; _ok("Ende des Theaters ist The Puppeteer", L.ende() == Lauf.SPIELER); _stelle([]); sp.frei_wellen = true; L.betrete(Lauf.SPIELER); await _warte(60); for i in 300: if sp.gegner.is_empty(): await _warte(1)
+	var b: Puppenspieler = sp.gegner[0]; _ok("Er tritt auf der letzten Buehne auf %s" % L.raum, L.raum == "buehne"); N_.unverwundbar = 999.; await _warte(230); _ok("Zwei Puppen stehen vor ihm", b.truppe.size() == 2 and b.steht() and b.zustand != Samurai.EIGEN)
+	le = b.leben; b.zustand = Samurai.NAH; tr.call(b, 10.); _ok("Die Faeden fangen ab: nur %.1f" % (le - b.leben), le - b.leben < 2.5)
+	for g in b.truppe.duplicate(): g.reisst(Vector3.RIGHT)
+	await _warte(3); le = b.leben; b.zustand = Samurai.NAH; tr.call(b, 10.); _ok("Ohne Puppen trifft es voll", le - b.leben > 9.)
+	b.allein = 20.; b.zustand = Samurai.NAH; b.kette = []; b.marke = true; for i in 260: if not b.steht(): await _warte(1)
+	_ok("Er holt neue Puppen", b.steht()); b.punkte = 2; b.steht_auf(Vector3.BACK); await _warte(200); _ok("Zweite Phase: eine Huelle von The Heron", b.abschnitt == 1 and b.truppe.any(func(g: Variant) -> bool: return is_instance_valid(g) and (g as Puppe).gestalt == "reiher"))
+	_schlag(b, [["faeden", .8]]); await _warte(60); _ok("Faeden quer ueber die Buehne", b.linien_.size() >= 2 or b.treff > 0); await _warte(120)
+	b.stirb(Basis(), 1.1, Vector3.RIGHT, .4, 0.); await _warte(30); _ok("Mit ihm fallen seine Puppen", sp.gegner.is_empty()); L.wellen.clear(); for i in 400: if not sp.vorbei: await _warte(1)
+	_ok("Buehne geschafft: Sieg", L.sieg and sp.vorbei); _ok("Tat Cut Strings", Werk.taten.has("spieler")); _ok("Gespraeche kennen ihn", int(Stimmen.gewonnen.get("spieler", 0)) >= 0 and Stimmen.LEUTE.has("puppeteer"))
+	# Weg durchs Theater
+	sp.neu(); await _warte(40); sp.frei_wellen = false; L.stufe = 8; L.route.resize(8); L.phase = Lauf.FERTIG; L._tore_auf(); _ok("Hinter der Burg stehen drei Wege", L.tore.size() == 3 and L.tore.map(func(x: Dictionary) -> int: return int(x["art"])) == Lauf.WEGE)
+	sp.frei_wellen = true; L._durch({"o": Vector3.ZERO, "art": Lauf.THEATER}); await _warte(110); await _da(); _ok("Theater betreten %s" % L.raum, L.gebiet() == 3 and L._theater()); _ok("Puppen und Taenzerinnen", sp.gegner.all(func(x: Samurai) -> bool: return x is Puppe or x is Taenzerin))
+	for g in sp.gegner: g.queue_free()
+	sp.gegner.clear(); sp.zuSpawnen = 0; L.wellen.clear(); L.stufe = 10; L.route.resize(10); L._durch({"o": Vector3.ZERO, "art": Lauf.DUELL}); await _warte(110); await _da(); _ok("Auf halbem Weg: The Understudy", sp.gegner[0] is Taenzerin and (sp.gegner[0] as Taenzerin).meister and L.duell() == "The Understudy")
+	sp.neu(); sp.frei_wellen = false; await _warte(60)
+	# War Fan
+	for an: bool in [false, true]:
+		var ja := func(t: String, w: bool) -> void: _ok(("" if an else "ohne Umbau nicht: ") + t, w == an)
+		var bau := func(k: String, orte: Array) -> Array[Samurai]:
+			L.gaben = {"bersten": 1}; if an: L.gaben[k] = 1
+			var r := _stelle(orte); sp.umbau.neu(); N_.ruestung("faecher"); N_.yaw = 0.; for x in r: x.riss = 30.; x.fern = 1.5
+			return r
+		var letzter := func() -> void: N_.kombo = 2; N_.sperre = 1.; N_.druecke("hieb")
+		var g: Array[Samurai] = bau.call("u_boe", [Vector3(0, 0, -3.4)]); g[0].fern = 3.4; var o0 := g[0].global_position; letzter.call(); await _warte(45); ja.call("Gust: weggeweht %.1f" % g[0].global_position.distance_to(o0), g[0].global_position.distance_to(o0) > 2.9)
+		g = bau.call("u_kehr", [Vector3(0, 0, -4.4)]); g[0].fern = 4.4; letzter.call(); await _warte(100); var s := 60. - g[0].leben; ja.call("Coming Home: trifft zweimal %.2f" % s, s > 1.3); _ok("  der geworfene Faecher trifft %.2f" % s, s > .2); _ok("  und ist wieder in der Hand", N_.schwert.visible and sp.umbau.klinge.is_empty())
+		for u: String in ["u_spiegelf", "u_tanz"]:
+			g = bau.call(u, [Vector3(2.2, 0, -5.)]); sp.argumente["typ"] = "B"; sp._spawne(); sp.argumente.erase("typ"); var bo: Krieger = sp.gegner.back(); bo.global_position = Vector3(0, 0, -7.); bo.zustand = Samurai.NAH; bo.warte = 99.; bo.lebenMax = 60.; bo.leben = 60.
+			g[0].fern = 5.; bo.schiesse(Vector3(0, 1.2, -4.2), Vector3.BACK, 12., "pfeil"); await _warte(6); N_.yaw = 0.; N_.druecke("hieb"); await _warte(45); _ok("  Hieb wirft den Pfeil zurueck", bo.leben < 60. and N_.erlitten == 0 or bo.leben < 60.)
+			if u == "u_spiegelf": ja.call("Paper Mirror: trifft auch daneben", g[0].leben < 60.)
+			else: ja.call("Dancer: naechste Hiebe doppelt", sp.umbau.tanz > 0)
+		g = bau.call("u_blatt", [Vector3(.6, 0, .8)]); g[0].fern = 1.; N_.druecke("sprung"); await _warte(60); ja.call("Falling Leaf: dreht sich weiter", g[0].leben < 60.)
+	sp.beginne(false, 1, "werk"); await _warte(60); for o: Vector3 in Lauf.WAFFENPLATZ + Lauf.WERKPLATZ: if sp.halte(o, .4).distance_to(o) > 1.1: _ok("Werkstatt: erreichbar %s, naechster Stand %s" % [o, sp.halte(o, .4)], false)
+	_ok("Werkstatt: jeder Platz fuer sich", Lauf.WAFFENPLATZ.size() == Werk.WAFFEN.size() and (Lauf.WAFFENPLATZ + Lauf.WERKPLATZ).all(func(a: Vector3) -> bool: return (Lauf.WAFFENPLATZ + Lauf.WERKPLATZ).filter(func(c: Vector3) -> bool: return c.distance_to(a) < 1.9).size() == 1))
 func _wege_pruefen() -> void:
 	var L := sp.lauf; var N_ := sp.ninja; sp.frei_wellen = true; sp.beginne(false, 1, ""); await _warte(60)
 	for k: String in Ereignis.ALLE:
@@ -995,8 +1046,10 @@ func _neu() -> void:
 	var T: String = sp.argumente.get("typ", "S")
 	if n == 2:
 		sp.frei_wellen = false; sp.anzeige.hinweis = 0.; sp.unsterblich = true; if T == "H": sp.argumente.erase("typ"); sp.raum("mond"); sp.naechsterRang = 3
-		if T in ["G", "X", "Z"]: sp.argumente.erase("typ"); sp.raum({"G": "glocke", "X": "steg", "Z": "gipfel"}[T]); sp.naechsterRang = {"G": 5, "X": 4, "Z": 6}[T]; _bossT = T
-		if T == "T": sp.argumente.erase("typ"); sp.naechsterRang = 7
+		if T in ["G", "X", "Z", "K"]: sp.argumente.erase("typ"); sp.raum({"G": "glocke", "X": "steg", "Z": "gipfel", "K": "buehne"}[T]); sp.naechsterRang = {"G": 5, "X": 4, "Z": 6, "K": 9}[T]; _bossT = T
+		if T in ["P", "T"]: sp.raum("kulissen")
+		if T == "U": sp.argumente.erase("typ"); sp.raum("saal"); sp.naechsterRang = 8
+		if T == "J": sp.argumente.erase("typ"); sp.naechsterRang = 7
 		if sp.argumente.has("waffe"): sp.ninja.ruestung(sp.argumente["waffe"])
 	if n == 4: for g in sp.gegner: g.queue_free()
 	if n == 4: sp.gegner.clear(); sp._spawne(); _g = sp.gegner[0]

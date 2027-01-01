@@ -169,7 +169,9 @@ func _fliege(dt: float) -> void:
 	for i in range(geschosse.size() - 1, -1, -1):
 		var x := geschosse[i]; var d: Vector3 = x["d"]; x["t"] += dt; x["o"] += d * float(x["v"]) * dt; var o: Vector3 = x["o"]; var vor: Vector3 = x["vor"]; x["vor"] = o; var fort: bool = x["t"] > 2.2
 		if x["zurueck"]:
-			var z := global_position + Vector3(0, 1.2, 0) - o; if z.length() < 1.1: fort = true; if lebt(): _zurueck(d, x)
+			var z := global_position + Vector3(0, 1.2, 0) - o
+			if z.length() < 1.1:
+				fort = true; if lebt(): _zurueck(d, x)
 			else: z.y = 0.; x["d"] = z.normalized()
 		else:
 			var nah := Spiel.streift(vor, o + d * .2, n.global_position, .5) and (n.global_position - vor).dot(d) > -.3

@@ -8,18 +8,20 @@ const WAFFEN := {
 	"katana": {"name": "Katana", "zeile": "Balanced. The widest window to deflect.", "netz": "katana", "folge": ["h1", "h2", "h3"], "tempo": 1., "weite": 1., "schaden": 1., "wucht": 1., "fenster": 1., "bruch": 1., "mass": 1., "zwei": false, "hand": 0., "zeichen": 16},
 	"nodachi": {"name": "Nodachi", "zeile": "Slow and huge. Cuts through groups and crushes a raised guard.", "netz": "nodachi", "folge": ["h1", "h2", "h3"], "tempo": .74, "weite": 1.34, "schaden": 1.7, "wucht": 1.6, "fenster": .8, "bruch": 2.1, "mass": 1., "zwei": false, "hand": 1., "zeichen": 12},
 	"kodachi": {"name": "Twin Kodachi", "zeile": "Five fast cuts, close up. A finisher gives your dash back.", "netz": "kodachi", "folge": ["h1", "h2", "h1", "h2", "h3"], "tempo": 1.36, "weite": .84, "schaden": .64, "wucht": .7, "fenster": .9, "bruch": .8, "mass": 1., "zwei": true, "hand": 0., "zeichen": 47},
-	"kusarigama": {"name": "Kusarigama", "zeile": "Sickle and chain. Strikes from afar, the last blow hooks past a guard and drags foes to you.", "netz": "sichel", "folge": ["h1", "h2", "h3"], "tempo": .9, "weite": 1.72, "schaden": .84, "wucht": .5, "fenster": .85, "bruch": .9, "mass": 1., "zwei": false, "hand": 0., "zeichen": 49}}
+	"kusarigama": {"name": "Kusarigama", "zeile": "Sickle and chain. Strikes from afar, the last blow hooks past a guard and drags foes to you.", "netz": "sichel", "folge": ["h1", "h2", "h3"], "tempo": .9, "weite": 1.72, "schaden": .84, "wucht": .5, "fenster": .85, "bruch": .9, "mass": 1., "zwei": false, "hand": 0., "zeichen": 49},
+	"faecher": {"name": "War Fan", "zeile": "Light and quick. Every stroke fans arrows back, and the last one throws the fan.", "netz": "faecher", "folge": ["h1", "h2", "h3"], "tempo": 1.2, "weite": .9, "schaden": .74, "wucht": .9, "fenster": 1.1, "bruch": .8, "mass": .86, "zwei": false, "hand": 0., "zeichen": 54}}
 
 # Schal: Farbe (linear) und wie man ihn bekommt. Tat = Kennung in TATEN, leer = von Anfang an
 const SCHALE := {
 	"jade": ["Jade", Vector3(.1, .85, .6), ""], "blut": ["Crimson", Vector3(.85, .03, .05), "hundert"], "gold": ["Gold", Vector3(1., .5, .04), "tor"], "nacht": ["Moonlight", Vector3(.42, .34, 1.), "reiher"],
-	"tief": ["Deep Water", Vector3(.02, .32, .8), "glocke"], "glut": ["Ember", Vector3(1., .2, .02), "schwur"], "schnee": ["First Snow", Vector3(.62, .84, 1.), "weiss"], "papier": ["Unpainted", Vector3(.8, .78, .74), "rein"]}
+	"tief": ["Deep Water", Vector3(.02, .32, .8), "glocke"], "glut": ["Ember", Vector3(1., .2, .02), "schwur"], "schnee": ["First Snow", Vector3(.62, .84, 1.), "weiss"], "buehne": ["Stage Red", Vector3(.62, .01, .1), "spieler"], "papier": ["Unpainted", Vector3(.8, .78, .74), "rein"]}
 
 # Freischaltungen in der Werkstatt: [Name, Erklaerung, Preis, Voraussetzung]
 const WERKE := {
 	"nodachi": ["Nodachi", "A second weapon: slow, huge, crushes a raised guard.", 30, ""],
 	"kodachi": ["Twin Kodachi", "A third weapon: five fast cuts from close range.", 60, "nodachi"],
 	"kusarigama": ["Kusarigama", "A fourth weapon: a sickle on a long chain that drags foes in.", 80, "kodachi"],
+	"faecher": ["War Fan", "A fifth weapon: an iron fan that sends arrows home.", 100, "kusarigama"],
 	"nadeln": ["Folded Steel", "Five more gifts for your throwing needles enter the scroll.", 25, ""],
 	"paare": ["Paired Arts", "Gifts born from two schools at once enter the scroll.", 45, ""],
 	"blick": ["Second Glance", "Once per region, redraw the cards you are offered.", 35, ""],
@@ -35,9 +37,9 @@ const SCHWUERE := {
 
 # Taten: [Name, was zu tun ist]
 const TATEN := {
-	"erste": ["First Stroke", "Clear a room."], "reiher": ["Still Water", "Defeat The Heron."], "tor": ["Gate Crasher", "Defeat the Gatekeeper."], "glocke": ["Silence", "Defeat The Drowned Bell."], "weiss": ["Blank Page", "Defeat The Pale Twin."],
+	"erste": ["First Stroke", "Clear a room."], "reiher": ["Still Water", "Defeat The Heron."], "tor": ["Gate Crasher", "Defeat the Gatekeeper."], "glocke": ["Silence", "Defeat The Drowned Bell."], "weiss": ["Blank Page", "Defeat The Pale Twin."], "spieler": ["Cut Strings", "Defeat The Puppeteer."],
 	"parade10": ["Ten Bells", "Deflect ten blows without being hit."], "kette": ["Unbroken Line", "Reach a chain of 30."], "rein": ["Clean Paper", "Clear a region's boss without being hit in the duel."], "hundert": ["Red Brush", "Slay a hundred foes in all."],
-	"tausend": ["A Thousand Strokes", "Slay a thousand foes in all."], "nodachi": ["Heavy Hand", "Win a boss duel with the Nodachi."], "kodachi": ["Two Hands", "Win a boss duel with the Twin Kodachi."], "kusarigama": ["Long Arm", "Win a boss duel with the Kusarigama."], "beide": ["Both Roads", "Silence the Bell and the Pale Twin."], "schwur": ["Oathkeeper", "Defeat the Gatekeeper with three vows."],
+	"tausend": ["A Thousand Strokes", "Slay a thousand foes in all."], "nodachi": ["Heavy Hand", "Win a boss duel with the Nodachi."], "kodachi": ["Two Hands", "Win a boss duel with the Twin Kodachi."], "kusarigama": ["Long Arm", "Win a boss duel with the Kusarigama."], "faecher": ["Fresh Air", "Win a boss duel with the War Fan."], "dreiwege": ["Every Road", "Defeat the masters of all three roads."], "beide": ["Both Roads", "Silence the Bell and the Pale Twin."], "schwur": ["Oathkeeper", "Defeat the Gatekeeper with three vows."],
 	"alle": ["Six Oaths", "Defeat the Gatekeeper with all six vows."], "reich": ["Heavy Purse", "Carry 150 mon at once."], "fluch": ["Black Ink", "Beat a boss while cursed."], "pfeil": ["Return to Sender", "Slay a foe with their own arrow."],
 	"bosse": ["Three Doors", "Finish the Trial of Masters."], "tag": ["Today's Page", "Finish a Daily Scroll."], "weit": ["Past the Edge", "Reach room 20 of the Long Scroll."], "auftrag": ["More Than Killing", "Fulfil four room tasks in one run."], "rollen": ["The Collector", "Find eight hidden pictures."], "rueckseite": ["The Other Side", "Find a way behind the paper."],
 	"trocken": ["Dry Lips", "Defeat the Gatekeeper without a drink."]}

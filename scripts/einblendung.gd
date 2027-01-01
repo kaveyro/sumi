@@ -1,8 +1,8 @@
 class_name Einblendung extends Control
 # Manga-Streifen beim Finisher. Gross (letzter Gegner im Raum): oben der Ninja, unten der Gegner. Sonst ein kleines Bild rechts, abwechselnd Gegner und Ninja.
 # Laeuft in echter Zeit neben dem Finisher her und haelt ihn nicht auf. Beim Schnitt geht das Bild des Gegners mit entzwei.
-const BILD := ["ninja", "oni", "ronin", "tengu", "waechter", "waechter2", "speer", "bogen", "schild", "reiher", "reiher2", "ertrunken", "moench", "schatten", "glocke", "glocke2", "haendler", "laeufer", "wolf", "traeger", "zwilling"]; const AUF := .07; const ZU := .1; const SCHNITT := .62; const SCHNITT_KLEIN := .42
-const AUGE := [Vector2(-10, 20), Vector2(20, 25), Vector2(20, 30), Vector2(20, 15), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 5), Vector2(-20, 45), Vector2(20, 30), Vector2(-10, 65)]      # so weit rueckt das Bild, damit die Augen im Streifen liegen
+const BILD := ["ninja", "oni", "ronin", "tengu", "waechter", "waechter2", "speer", "bogen", "schild", "reiher", "reiher2", "ertrunken", "moench", "schatten", "glocke", "glocke2", "haendler", "laeufer", "wolf", "traeger", "zwilling", "puppe", "taenzerin", "spieler", "spieler2"]; const AUF := .07; const ZU := .1; const SCHNITT := .62; const SCHNITT_KLEIN := .42
+const AUGE := [Vector2(-10, 20), Vector2(20, 25), Vector2(20, 30), Vector2(20, 15), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 10), Vector2(20, 5), Vector2(-20, 45), Vector2(20, 30), Vector2(-10, 65), Vector2(20, 20), Vector2(-20, 20), Vector2(20, -10), Vector2(-20, 15)]      # so weit rueckt das Bild, damit die Augen im Streifen liegen
 var S: Array[Dictionary] = []; var nr := 0
 
 func _ready() -> void:

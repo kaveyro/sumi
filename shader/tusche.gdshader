@@ -115,7 +115,7 @@ void fragment() {
 		vec2 sq = wp.xz + wp.y * vec2(0.7, 0.4); float gr = texture(rausch, sq * 0.045 + 0.21).g; v_schraff = linie((sq.x * 0.62 + sq.y) * 4.2 + n2 * 0.35, 0.3) * smoothstep(0.5, 0.56, gr) * 0.8; v_schraff = max(v_schraff, linie((sq.x - sq.y * 0.5) * 4.2 + n2 * 0.35, 0.24) * smoothstep(0.66, 0.7, gr) * 0.8);
 		if ((m == 1 || m == 2) && wp.y < 0.2) {
 			float rr = length(wp.xz), ab = texture(rausch, wp.xz * 0.21 + 0.4).g * 0.6 + n2 * 0.4;      // Farbe blaettert ab
-			float mo = smoothstep(0.7, 0.715, texture(rausch, wp.xz * 0.085 + 0.63).r * 0.86 + n2 * 0.06 + 0.16 * smoothstep(3.5, 10.0, rr)) * (ort == 5 || (ort > 10 && ort < 15) ? 0.0 : 1.0); v_mal = vec4(mix(laub_ton, vec3(0.35, 0.5, 0.25), 0.45) * 0.62, mo * 0.45);
+			float mo = smoothstep(0.7, 0.715, texture(rausch, wp.xz * 0.085 + 0.63).r * 0.86 + n2 * 0.06 + 0.16 * smoothstep(3.5, 10.0, rr)) * (ort == 5 || (ort > 10 && ort != 15) ? 0.0 : 1.0); v_mal = vec4(mix(laub_ton, vec3(0.35, 0.5, 0.25), 0.45) * 0.62, mo * 0.45);
 			if (ort == 1 && m == 2) { float z = max(smoothstep(0.93, 0.9, rr), max(smoothstep(0.04, 0.0, abs(rr - 1.75) - 0.27), smoothstep(0.04, 0.0, abs(rr - 2.85) - 0.2))); z *= smoothstep(0.38, 0.44, ab); v_mal = mix(v_mal, vec4(1.0, 0.98, 0.92, 0.5), z); }
 			if (ort == 5) {      // das Wappen des Torwaechters, und ein Goldband um den Platz
 				vec2 g = wp.xz / 6.4 + 0.5; float z = 0.0; if (all(greaterThan(g, vec2(0.01))) && all(lessThan(g, vec2(0.99)))) z = smoothstep(0.4, 0.6, textureLod(zeichen, (vec2(3.0, 5.0) + g) / vec2(4.0, 16.0), 1.0).r);
@@ -126,6 +126,12 @@ void fragment() {
 				if (ort == 13) { float e1 = abs(texture(rausch, wp.xz * 0.045 + 0.13).r - 0.5), e2 = abs(texture(rausch, wp.xz * 0.13 + 0.61).g - 0.5); float rs2 = max(smoothstep(0.008, 0.003, e1), 0.6 * smoothstep(0.008, 0.003, e2)); float schn = smoothstep(0.56, 0.575, mu); v_mal = vec4(mix(schatten_ton * 0.7, licht_ton * 0.8, 0.45 + 0.3 * smoothstep(0.4, 0.41, e1 + n2 * 0.4)), 0.72 * (1.0 - schn)); v_mal = mix(v_mal, vec4(0.95, 1.0, 1.0, 0.95), rs2 * (1.0 - schn)); }
 				else if (ort == 14) { v_mal = vec4(schatten_ton, 0.22 * smoothstep(0.57, 0.58, mu)); }
 				else { v_mal = vec4(mix(schatten_ton, licht_ton, 0.4), 0.5 * smoothstep(0.55, 0.562, mu)); v_mal = mix(v_mal, vec4(mix(schatten_ton, licht_ton, 0.3), 0.42), ri * step(v_mal.a, 0.1)); }
+			}
+			if (ort > 15 && ort < 20) {      // Theater: Scheinwerfer auf schwarzem Holz, der Rand loest sich in Pinselspuren auf
+				float fr_ = (texture(rausch, wp.xz * 0.09 + 0.2).r - 0.5) * 1.1 + (n2 - 0.5) * 0.35; vec2 q = wp.xz; float s1 = smoothstep(0.06, -0.06, length(q) - (ort == 19 ? 8.9 : 7.6) + fr_);
+				if (ort == 17) s1 = max(smoothstep(0.06, -0.06, length(q - vec2(-2.6, 0.8)) - 5.6 + fr_), smoothstep(0.06, -0.06, length(q - vec2(3.2, -1.2)) - 5.2 + fr_));
+				if (ort == 18) s1 *= 1.0 - 0.75 * step(0.82, fract(q.x * 0.24 + q.y * 0.1));
+				float s2 = smoothstep(0.06, -0.06, length(q - vec2(0.3, 0.4)) - (ort == 19 ? 6.0 : 4.4) + fr_); float fuge = mix(0.5, 1.0, smoothstep(0.02, 0.05, t)); v_mal = vec4(vec3(0.2 + 0.17 * s2) * fuge, 0.9 * s1); if (ort == 19) { float ri = smoothstep(0.03, 0.0, abs(rr - 8.1) - 0.06) + smoothstep(0.03, 0.0, abs(rr - 7.75) - 0.02); v_mal = mix(v_mal, vec4(0.85, 0.06, 0.08, 0.9), clamp(ri, 0.0, 1.0) * smoothstep(0.3, 0.36, ab)); }
 			}
 			if (regen > 0.01) {      // Pfuetzen und Ringe der Tropfen
 				float pf = smoothstep(0.7, 0.712, texture(rausch, wp.xz * 0.055 + 0.17).r * 0.94 + n2 * 0.06) * step(wp.y, 0.045); vec2 wq = wp.xz * 1.7; float ringe = 0.0;
@@ -179,7 +185,7 @@ void light() {
 			c *= 1.0 - v_schraff * 0.2 * (1.0 - hell); c = mix(c, v_mal.rgb * mix(schatten_ton * 0.55, licht_ton, max(hell, 0.12)) * mix(0.75, 1.0, rh), v_mal.a);
 			float wm = 0.0; for (int i = 0; i < licht_n; i++) { vec3 dl = lichter[i].xyz - wp; float dw = length(dl * vec3(1.0, 0.6, 1.0)), fl = 1.0 + 0.05 * sin(TIME * 8.3 + float(i) * 2.1) + 0.035 * sin(TIME * 19.0 + float(i)); wm = max(wm, (1.0 - dw / (3.3 * lichter[i].w * fl)) * mix(0.55, 1.0, smoothstep(-0.2, 0.5, dot(nw, normalize(dl))))); }
 			float w1 = smoothstep(-0.05, 0.05, wm * 1.6 - pt * 0.6), w2 = smoothstep(-0.05, 0.05, wm * 1.6 - 0.5 - pt * 0.45); c = mix(c, v_ton * mix(feuer * 0.8 + 0.06, vec3(1.0), 0.12) * (0.62 + 0.42 * w2) + c * 0.18, w1 * mix(0.62, 0.3, hell)); c *= 1.0 - v_feuer;
-			c = mix(c, vec3(0.02), v_tinte); rh = mix(0.5, 1.0, hell);
+			c = mix(c, vec3(ort > 15 && ort < 20 ? 0.93 * mix(0.55, 1.0, hell) : 0.02), v_tinte); rh = mix(0.5, 1.0, hell);
 		} else {
 			float l = nl + 0.06 - v_schatt * 1.1;      // Figuren schattieren sich nur nach der Form, geworfene Schatten machen die Flaechen unruhig
 			 if (schal > 0.5) l = max(l, 0.0) + 0.2;

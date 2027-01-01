@@ -19,6 +19,7 @@ uniform float gefahr = 0.0;
 uniform float takt = 0.0;
 uniform float fokus = 0.0;
 uniform vec3 sonne = vec3(0.0);      // Titelbild: Ort im Bild und Halbmesser, 0 = keine
+uniform float nacht = 0.0;      // 1 = jenseits des Hofs steht kein Papier, sondern Dunkel
 uniform float dunstig = 1.0;      // Bodennebel, in der Werkstatt aus
 uniform float fett = 1.25;      // Strichstaerke, groesser fuer Nahaufnahmen
 
@@ -64,7 +65,7 @@ void fragment() {
 	float gb = max(c.g, c.b), rot = clamp((c.r - gb) * 6.0, 0.0, 1.0) * smoothstep(0.52, 0.42, gb / max(c.r, 0.01));      // nur Blut, nicht das warme Licht
 	vec3 dk = 1.0 - clamp(c, 0.0, 1.0);
 	dk *= mix(0.97, 1.03, pa.r);
-	dk *= wasch * (1.0 - 0.93 * saum); float lin = strich * kont; vec3 lf = mix(vec3(0.97), min(dk + mix(0.13, 0.38, smoothstep(0.1, 0.5, wp.y)), vec3(0.97)), welt * (1.0 - nah)); dk = mix(dk, max(dk, lf), lin);      // Figuren schwarz umrandet, die Welt nur einen Ton dunkler als ihre Flaeche
+	dk = mix(vec3(0.965 - 0.03 * r2.g), dk, max(wasch, 1.0 - nacht)); dk *= max(wasch, nacht) * (1.0 - 0.93 * saum); float lin = strich * kont; vec3 lf = mix(vec3(0.97), min(dk + mix(0.13, 0.38, smoothstep(0.1, 0.5, wp.y)), vec3(0.97)), welt * (1.0 - nah)); dk = mix(dk, max(dk, lf), lin * (1.0 - nacht * (1.0 - wasch)));      // Figuren schwarz umrandet, die Welt nur einen Ton dunkler als ihre Flaeche
 	float figur = step(0.49, nrm(uv).a);
 	// Bodennebel in zwei klaren Stufen, zum Rand des Hofs hin dichter
 	float nb = texture(rausch, wp.xz * vec2(0.022, 0.035) + vec2(TIME * 0.004, 0.0)).r * 0.65 + texture(rausch, wp.xz * 0.06 - vec2(TIME * 0.006, 0.0)).g * 0.35 + smoothstep(7.0, 13.0, fern) * 0.34 - 0.1 - smoothstep(0.2, 1.8, wp.y) * 0.3;

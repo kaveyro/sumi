@@ -167,6 +167,56 @@ def zwilling():      # The Pale Twin: die Weise des Torwaechters rueckwaerts, Ko
         if ph == 0: s.melodie(M, floete, .32, .25)
         else: s.melodie(M, streich, .66, -.15); s.melodie(M, streich, .4, .4, -1); s.melodie(M, floete, .2, .2, 1)
         s.aus("zwilling_%d" % (ph + 1), 2.8 - .5 * ph, .3 - .05 * ph, 5600, .8)
+def theater():      # The Shadow Theatre: Erzaehler-Shamisen, Holzklapper, eine Floete hinter dem Vorhang. Sechs Schlaege je Takt halb im Walzer, wie ein Uhrwerk
+    BPM, N = 112, 12; W = [0, 0, -2, -2, 1, 1, 0, 0, -1, 3, -2, 0]; K = ["0..0..3.1.......", "0..0..b.0.......", "a..0..1.0.b.....", "b.....0.........", "0..3..5.3.......", "1..3..0.b.......", "0..0..3.1...0...", "b..a..0.........", "3..3..5.6.......", "5..3..1.3.......", "1..0..b.a.......", "0..............."]
+    klack = lambda: schlagk(1150, .09, 60, .15, .5) + .7 * schlagk(1720, .09, 80, .1, .3)
+    s = Stueck(BPM, N)
+    for t, z in enumerate(K):
+        s.zeile(t, z, shami, .5, -.2, -1); s.leg(chor(ton(W[t] - 10), 16 * s.s * 1.1, .9), t * 16, .2); s.leg(ODAIKO(), t * 16, .45)
+        s.leg(klack(), t * 16 + 12, .3, .5); s.leg(klack(), t * 16 + 14, .2, .5) if t % 2 else None
+        if t % 4 == 3: [s.leg(klack(), t * 16 + a, .12 + .03 * i, .5) for i, a in enumerate((4, 7, 9, 10.5, 11.5, 12.3, 13, 13.6, 14.2, 14.7, 15.1, 15.5))]
+        if t % 3 == 1: s.leg(floete(ton(W[t] + 6), 7 * s.s), t * 16 + 6, .18, -.4)
+    s.aus("theater_grund", 3.2, .36, 4300, .7)
+    s = Stueck(BPM, N)
+    for t in range(N):
+        for i, g in ((0, 1.), (3, .55), (6, .8), (9, .5), (12, .75)): s.leg(ODAIKO(), t * 16 + i, .85 * g)
+        for i in range(16): s.leg(SHIME() if i % 3 else TAIKO(), t * 16 + i, .46 if i % 3 == 0 else .16, .4 if i % 2 else -.4)
+        for i in (5, 11, 14): s.leg(klack(), t * 16 + i, .38, .25)
+        for i, n in enumerate([0, 1, 0, 3, 0, 1, 0, -1]): s.leg(stoss(ton(W[t] + n - 10), .28), t * 16 + i * 2, .6 if i % 3 == 0 else .36, .1)
+        for i, l in ((0, 3.), (3, 3.), (6, 3.), (9, 3.), (12, 4.)): s.leg(bass(ton(W[t] - 10), l * s.s), t * 16 + i, .38)
+    s.aus("theater_kampf", 1.5, .2, 4500, .74)
+    s = Stueck(BPM, N); M = [(0, 0, 3, 1), (0, 1, 5, 1), (0, 2, 6, 2), (1, 0, 5, 3), (1, 3, 3, 1), (2, 0, 4, 4), (3, 0, 3, 2), (3, 2, 1, 2), (4, 0, 5, 1), (4, 1, 6, 1), (4, 2, 8, 2), (5, 0, 6, 4), (6, 0, 3, 2), (6, 2, 5, 2), (7, 0, 3, 4), (8, 0, 8, 2), (8, 2, 7, 2), (9, 0, 6, 4), (10, 0, 5, 1), (10, 1, 4, 1), (10, 2, 3, 2), (11, 0, 3, 3.8)]
+    s.melodie(M, streich, .6, -.2); s.melodie(M, shami, .5, .2); s.melodie(M, streich, .36, .4, -1); s.aus("theater_weise", 2.6, .3, 4800, .72)
+def spieler():      # The Puppeteer: ein Uhrwerk aus Holz, darueber die Geige, die immer einen Halbton danebengreift. Zweite Phase: Chor und doppelte Trommeln
+    BPM, N = 132, 16; W = [0, 0, 1, 0, 3, 3, 1, 1, 0, 0, -1, -1, 1, 3, -1, 0]; um = lambda c, w: "." if c == "." else "edcba0123456789"[max(0, min(14, "edcba0123456789".index(c) + w))]
+    K = ["0.0.1.0.3...1...", "0.0.1.0.b...a...", "0.0.3.0.5...3...", "1.1.0.b.0.1.3.1."]; klack = lambda f=1150: schlagk(f, .08, 65, .12, .5)
+    M = [(0, 0, 5, 2), (0, 2, 6, 2), (1, 0, 5, 4), (2, 0, 8, 2), (2, 2, 7, 2), (3, 0, 6, 4), (4, 0, 8, 1), (4, 1, 9, 1), (4, 2, 10, 2), (5, 0, 8, 4), (6, 0, 6, 2), (6, 2, 4, 2), (7, 0, 5, 4)]; M = M + [(t + 8, v, min(n + (1 if t > 3 else 0), 11), l) for t, v, n, l in M]
+    for ph in (0, 1):
+        s = Stueck(BPM, N)
+        for t in range(N):
+            z = "".join(um(c, W[t]) for c in K[t % 4]); s.zeile(t, z, shami, .6, -.25, -1); s.zeile(t, z, lambda f: koto(f, 1.2), .3, .4)
+            for i in range(0, 16, 2): s.leg(klack(1150 if i % 4 else 860), t * 16 + i, .26, .55 if i % 4 else -.55)
+            if ph == 0:
+                for i, g in ((0, 1.), (6, .6), (8, .8), (11, .5)): s.leg(ODAIKO(), t * 16 + i, .8 * g)
+                for i, l in ((0, 5.), (6, 2.), (8, 6.)): s.leg(bass(ton(W[t] - 10), l * s.s), t * 16 + i, .4)
+            else:
+                for i in range(16): s.leg(SHIME() if i % 4 else TAIKO(), t * 16 + i, .55 if i % 4 == 0 else (.28 if i % 2 == 0 else .16), -.3 if i % 2 else .3)
+                for i in (0, 3, 6, 10, 12): s.leg(stoss(ton(W[t] - 10), .3), t * 16 + i, .7)
+                if t % 2 == 0: [s.leg(chor(ton(W[t] + q), 32 * s.s * 1.03, .2, True), t * 16, .3, p) for q, p in ((-10, 0.), (-5, -.3), (0, .4), (1, -.4))]
+                if t % 4 == 3: [s.leg(TAIKO(), t * 16 + i, .3 + .045 * i, 0) for i in range(8, 16)]
+        if ph == 0: s.melodie(M, streich, .5, .2, -1)
+        else: s.melodie(M, streich, .66, -.15); s.melodie(M, streich, .34, .4); s.melodie(M, floete, .18, .2, 1)
+        s.aus("spieler_%d" % (ph + 1), 2.4 - .5 * ph, .27 - .04 * ph, 5000, .8)
+def dunkel():      # Ein Haus ohne Zuschauer: Kerzen, knarrende Balken, Seile, ferne Klapper, Atem im Parkett
+    D_ = 16; n = D_ * SR; t = np.arange(n) / SR; well = lambda k, ph=0.: .5 + .5 * np.sin(TAU * k * t / D_ + ph)
+    def feld(L, m=.3, raum=1.8, hell=8000): b = np.zeros((2, n)); [[leg(b[c], x, tt, g * (1 + (p if c else -p)), True) for c in (0, 1)] for x, tt, g, p in L]; return hall(b, raum, m, hell, True)
+    luft = lambda a: np.array([filt(R(n), 60, 260) * (.6 + .4 * well(3, c)) for c in (0, 2)]) * a; knack = lambda: np.array([filt((Z.random(n) > .99985) * R(n) * 40, 700, 6000) for _ in (0, 1)])
+    knarr = lambda lo=48, hi=70: filt(saege(Z.uniform(lo, hi), .9, 2, .02, .05), 140, 1000) * huell(int(.9 * SR), .25, .45); kl = lambda: schlagk(1150, .09, 60, .15, .5)
+    atem = np.array([filt(R(n), 300, 1400) * (well(4, c * .4) ** 4) for c in (0, 1)])
+    schreib("ort_saal", luft(.3) + atem * .22 + knack() * .05 + feld([(kl(), a, .5, .6) for a in (5., 5.7, 6.2, 6.5)] + [(knarr(), 11., .5, -.5)], .5, 3.), .26)
+    schreib("ort_kulissen", luft(.3) + np.array([filt(R(n), 1800, 6000) * well(3, c) ** 6 for c in (0, 2)]) * .3 + knack() * .06 + feld([(knarr(90, 120), 3., .3, .7), (knarr(80, 110), 10.4, .35, -.7), (shami(ton(0)), 7., .25, .5), (shami(ton(-2)), 7.9, .2, .5)], .5, 3.), .26)
+    schreib("ort_schnuerboden", luft(.35) + feld([(knarr(), a, .9, p) for a, p in ((.8, -.6), (3.9, .5), (7.3, -.2), (10.6, .7), (13.4, -.7))] + [(schlagk(240, .2, 20, .3, .6), a, .6, p) for a, p in ((5.5, .4), (12.2, -.4))], .45, 2.8), .3)
+    schreib("ort_buehne", luft(.5) + atem * .3 + feld([(chor(ton(-10), 7., 2.), 0., .3, -.3), (chor(ton(-9), 7., 2.), 8., .26, .3), (kl(), 4., .4, -.6), (kl(), 12., .4, .6)], .5, 4.), .26); print("dunkel")
 def kalt():      # Wind ueber Schnee, Eis das arbeitet, Glocken eines Klosters, und fast nichts auf dem Gipfel
     D_ = 16; n = D_ * SR; t = np.arange(n) / SR; well = lambda k, ph=0.: .5 + .5 * np.sin(TAU * k * t / D_ + ph)
     def feld(L, m=.3, raum=1.8, hell=8000): b = np.zeros((2, n)); [[leg(b[c], x, tt, g * (1 + (p if c else -p)), True) for c in (0, 1)] for x, tt, g, p in L]; return hall(b, raum, m, hell, True)
@@ -214,4 +264,4 @@ def natur():
     rinnt = feld([(np.sin(TAU * (f * T(d) + f * 5 * T(d) ** 2)) * np.sin(np.pi * T(d) / d), Z.uniform(0, 16), Z.uniform(.05, .3), Z.uniform(-.2, .9)) for f, d in zip(Z.uniform(500, 1700, 420), Z.uniform(.015, .05, 420))], .25)
     tock = lambda: schlagk(420, .5, 13, .2, .5) + .6 * schlagk(655, .5, 20, .1, .2); schreib("ort_garten", rinnt * .8 + blaetter(.22) + feld([(tock(), 6., 1.6, .5), (tock(), 6.21, .4, .5), (vogel(3300), 1.7, .5, -.6), (vogel(3650, 1), 12.4, .4, -.4)], .4, 2.6), .34)
     knack = np.array([filt((Z.random(n) > .99975) * R(n) * 40 + (Z.random(n) > .998) * R(n) * 5, 700, 7000) for _ in (0, 1)]); schreib("ort_burg", knack * .5 + np.array([filt(R(n), 60, 420) * (.6 + .4 * well(7, c)) for c in (0, 2)]) * .5 + feld([(filt(ODAIKO(), 0, 300), a, 1.1, -.5) for a in (1., 1.9, 9., 9.9)], .5, 3.), .34); print("natur")
-for n in sys.argv[sys.argv.index("--") + 1:]: {"natur": natur, "kampf": kampf, "boss": boss, "reiher": reiher, "titel": titel, "glocke": glocke, "dorf": dorf, "nass": nass_, "pass": pass_, "zwilling": zwilling, "kalt": kalt}[n]()
+for n in sys.argv[sys.argv.index("--") + 1:]: {"natur": natur, "kampf": kampf, "boss": boss, "reiher": reiher, "titel": titel, "glocke": glocke, "dorf": dorf, "nass": nass_, "pass": pass_, "zwilling": zwilling, "kalt": kalt, "theater": theater, "spieler": spieler, "dunkel": dunkel}[n]()
