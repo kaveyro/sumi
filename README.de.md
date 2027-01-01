@@ -85,6 +85,13 @@ Werte: `LEBEN_`, `REIHEN` (Ketten je Phase), `NAH_` (Abstand, ab dem er angreift
 ## Unterwegs (3.0)
 Begegnungen mit Entscheidung (`ereignis.gd`), Raumziele (`auftrag.gd`), der Dieb (`dieb.gd`), sechzehn versteckte Bilder (`bildrolle.gd`, gestellt mit `szene=aufnahme` in `tests/pruefung.gd`), die Rückseite des Papiers. Im Studio: Übungsraum gegen jeden bekannten Gegner (`uebung.gd`) und Laufchronik (`chronik.gd`).
 
+## Das Studio, Begleiter, Haltungen (3.1)
+**Studio:** Gebäude und Garten in `werkzeug/arena.py` (`werkstatt()`, Einzelstücke `st_*`), Leben darin in `scripts/atelier.gd`: begehbare Flächen (`FLAECHE`, statt des Kreises der Arenen), Waffenkammer, Statuen besiegter Meister (`MEISTER`), Wohnplätze der Begleiter (`GARTEN`), Ausbau gegen Pigment (`AUSBAU`, gespeichert in `Werk.studio`), Koto mit den Liedern der Meister (`klang.platte`). `scripts/strohmann.gd`: Übungspuppen, die Schaden zählen und nur in der Nähe als Gegner gelten. `scripts/waffenwahl.gd`: Seite je Waffe mit Bild (eigener SubViewport, Tuscherand aus `shader/waffenbild.gdshader`), Werten, beiden Haltungen, Umbauten und Preis.
+
+**Sonst neu:** sechste Waffe The Brush (`linien.gd`) und zweite Haltungen (`formen.gd`), Meister in neuer Fassung (`fassung.gd`), Begleiter (`begleiter.gd`), Bilderrätsel (`raetsel.gd`), Fotomodus (`foto.gd`). Jeder Meister hat mindestens zwei Abschnitte, und kein einzelner Hieb überspringt sie mehr (Test `phasen`).
+
+**Profil:** `sicherung.gd` legt Kopien an, sichert in eine Datei und stellt wieder her. **Selbsterneuerung (nur Windows):** `auffrischung.gd` fragt die GitHub-Veröffentlichungen ab, prüft Größe und SHA-256 und tauscht `Sumi.exe` aus. Das Paket muss `Sumi-windows.zip` heißen. Proben am fertigen Bau gehen mit `-- quelle=http://127.0.0.1:PORT/… hole=1`.
+
 ## Farbe
 Jade = du (Schal, Parade, Siegel), Blau = Angriff, den man pariert, Gold = Angriff, dem man ausweicht, Rot = nur Blut. Jeder Schauplatz hat einen eigenen Klang aus Licht, Schatten, Laub und Leuchtlinien (`FARBEN` in `spiel.gd`). Die Linien im Boden rechnet `tusche.gdshader`, die Talismane `talisman.gdshader`, die Sprengung `siegel.gdshader`. Farbwerte im Skript sind linear.
 

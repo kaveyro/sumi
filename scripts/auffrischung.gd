@@ -35,7 +35,7 @@ func _gelesen(t: String) -> void:
 		if a is Dictionary and a.get("name", "") == PAKET: adresse = str(a.get("browser_download_url", "")); groesse = int(a.get("size", 0)); summe = str(a.get("digest", "")).trim_prefix("sha256:").to_lower()
 	var gut := adresse.begins_with("https://github.com/kaveyro/sumi/") or (quelle != QUELLE and adresse.begins_with("http://127.0.0.1:"))
 	if not gut or summe.length() != 64: _nein("no package to install"); return
-	zustand = NEU
+	zustand = NEU; if quelle != QUELLE and sp.argumente.has("hole"): hole()
 func hole() -> void:
 	if zustand != NEU: return
 	zustand = LAEDT; Sicherung.merke(); DirAccess.make_dir_recursive_absolute(ordner); netz.download_file = ordner + "/" + PAKET; netz.timeout = 0.; if netz.request(adresse, ["User-Agent: Sumi"]) != OK: _nein("no connection")
@@ -52,7 +52,7 @@ func _geladen() -> void:
 func _tausche() -> void:
 	_raeume(); if DirAccess.rename_absolute(programm, programm + ALT) != OK: DirAccess.remove_absolute(programm + ".neu"); _nein("Sumi.exe is locked, please try again"); return
 	if DirAccess.rename_absolute(programm + ".neu", programm) != OK: DirAccess.rename_absolute(programm + ALT, programm); _nein("Sumi.exe is locked, please try again"); return
-	zustand = BEREIT; if startet: OS.create_process(programm, OS.get_cmdline_args() if quelle == QUELLE else PackedStringArray()); get_tree().quit()
+	zustand = BEREIT; if startet: OS.create_process(programm, OS.get_cmdline_args() if quelle == QUELLE else PackedStringArray(["--headless", "--audio-driver", "Dummy", "--quit-after", "400"])); get_tree().quit()
 func satz() -> String:
 	match zustand:
 		FRAGT: return "looking ..."

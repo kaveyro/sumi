@@ -186,7 +186,7 @@ Jede Version ist spielbar und wird veröffentlicht.
 | **2.3 The White Pass** (**steht**: Gebiet, Wegwahl, The Pale Twin, Kusarigama, dazu Umgebung als Waffe, freie Tasten, Hilfen, Netsuke, Begegnungen seit 3.0) | Gebiet, Wegwahl, The Pale Twin, Kusarigama, Begegnungen und Prüfungen | der Weg durch den Schnee ein echter Grund für einen neuen Lauf ist |
 | **2.4 The Shadow Theatre** (**steht**, erschienen mit 3.0; Bildrätsel fehlen, dafür versteckte Bilder, Raumziele, Übungsraum und Laufchronik) | Gebiet, The Puppeteer, War Fan, Zwischenmeister, Bildrätsel | |
 | **3.0 The Unpainted** (**steht**) | Gebiet, The Shogun, The Painter, alle Striche, drei Enden | die Geschichte von Anfang bis Ende spielbar ist |
-| **3.1 Tiefe** | Waffenformen, 14 Schwüre, neue Fassungen der Meister, The Brush, Galerie | es nach dem Ende noch lange trägt |
+| **3.1 Tiefe** | Waffenformen, 14 Schwüre, neue Fassungen der Meister, The Brush, Galerie. Gebaut, dazu Begleiter, Rätsel, Fotomodus, großes Studio, Waffenmenü, Profilkopien und Selbsterneuerung; noch nicht veröffentlicht | es nach dem Ende noch lange trägt |
 
 **Wenn es zu viel wird,** fallen zuerst War Fan und Zwischenmeister weg, dann The Shadow Theatre. Die sieben Striche, die Meister und The Unpainted bleiben in jedem Fall.
 

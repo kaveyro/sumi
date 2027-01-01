@@ -33,7 +33,7 @@ func _process(_d: float) -> void:
 			if n == 2 and sp.argumente.has("raetsel"): sp.raetsel.offen = int(sp.argumente["raetsel"])
 			if n == 3 and sp.argumente.has("raetsel"): sp.raetsel.offen = int(sp.argumente["raetsel"])
 			if n == 3 and sp.argumente.has("freund"): Werk.begleiter = sp.argumente["freund"]; Werk.freunde = {Werk.begleiter: 2, "keiner": 1, "kind": 1}
-			if n == 60 and sp.argumente.has("geh"): var g: PackedStringArray = str(sp.argumente["geh"]).split(","); sp.ninja.position = Vector3(float(g[0]), 0, float(g[1]))
+			if n == 60 and sp.argumente.has("geh"): var g: PackedStringArray = str(sp.argumente["geh"]).replace(";", ",").split(","); sp.ninja.position = Vector3(float(g[0]), 0, float(g[1]))
 			if n == 60 and sp.argumente.has("platz"): sp.ninja.position = sp.lauf.orte[int(sp.argumente["platz"])]["o"] + Vector3(0, 0, .5)
 			if n == 100 and sp.argumente.has("kauf"): print("ERGEBNIS kauf ", sp.lauf.benutze(), " mon ", sp.lauf.mon, " pigment ", Werk.pigment, " gaben ", sp.lauf.gaben, " waffe ", sp.ninja.waffe)
 			if n == 120 and sp.argumente.has("kammer"): sp.anzeige.waffen.auf(sp.argumente["kammer"]); sp.anzeige.waffen.form = int(sp.argumente.get("form", "0"))
@@ -88,7 +88,7 @@ func _process(_d: float) -> void:
 			if n == 40: var k: Array[String] = []; k.assign(str(sp.argumente.get("karten", "windklinge,herz,durst")).split(",")); sp.frei_wellen = false; sp.lauf.gaben[k[0]] = 1; sp.lauf.phase = Lauf.WAHL; sp.anzeige.wahl.auf(k)
 		"pause":      # fokus=2 waehlt einen Eintrag, voll=1 zeigt viele Gaben
 			_kampf(false)
-			if n == int(bilder[0]) - 40:
+			if n == int(sp.argumente.get("bei", int(bilder[0]) - 40)):
 				Einst.w["pergament"] = sp.argumente.has("pergament"); if sp.argumente.has("voll"): sp.lauf.gaben = {"laenge": 2, "sichel": 1, "atem": 1, "henker": 2, "schal": 1, "herz": 3, "windklinge": 1, "schatten": 2, "donner": 1, "tinte": 2}
 				sp.anzeige.menue(true, sp.argumente.get("seite", "pause")); sp.anzeige.m.knopf[int(sp.argumente.get("fokus", "0"))].grab_focus()
 		"schau":
@@ -151,7 +151,7 @@ func _stimmen_zeigen() -> void:
 	if n == 120 and z[0] == "lehre": sp.lauf.lehre.i = int(z[1]) - 1; sp.lauf.lehre._naechster()
 	if n == 40 and z[0] == "shade": L._tore_auf(); print("ERGEBNIS Orte ", L.orte.size())
 	if n == 40 and z[0] == "rede": for x in Stimmen.G: if x["wer"] == z[1] and x["anlass"] == z[2]: sp.anzeige.rede.auf(z[1], x["zeilen"]); break
-	if n == 60 and sp.argumente.has("geh"): var g: PackedStringArray = str(sp.argumente["geh"]).split(","); sp.ninja.position = Vector3(float(g[0]), 0, float(g[1]))
+	if n == 60 and sp.argumente.has("geh"): var g: PackedStringArray = str(sp.argumente["geh"]).replace(";", ",").split(","); sp.ninja.position = Vector3(float(g[0]), 0, float(g[1]))
 	if n == 150 and sp.argumente.has("nimm"): sp.anzeige.gesicht.nimm(int(sp.argumente["nimm"]))
 func _bild() -> void:
 	if DisplayServer.get_name() == "headless": return
