@@ -6,7 +6,7 @@
 
 ![Ein Ninja in Tusche und Jade vor roter Sonne](docs/title.jpg)
 
-Roguelite von oben, im Prinzip „Nine Sols top-down“ mit eigenen Figuren und eigener Welt: wenige, gefährliche Gegner, Paraden, Siegel und Finisher. Comic-Konturen und Tusche, dazu gezielte Farbe. Vierzehn Räume je Lauf, drei Gebiete (nach The Gatekeeper wählt man Dorf oder Pass), fünfzehn Schauplätze mit Werkstatt, elf Gegnerarten (Schneeläufer, Wolfskrieger, Lawinenträger, Oni im Helm, Ronin, Tengu, Speerträger, Bogenschütze, Torschild, Ertrunkener, Glockenmönch), vier Waffen, drei Siegelarten, über 50 Gaben, die Meister The Heron, The Gatekeeper und The Drowned Bell, dazu das Duell mit The Shade. Wie es weitergeht, steht in `PLAN.md`.
+Roguelite von oben, im Prinzip „Nine Sols top-down“ mit eigenen Figuren und eigener Welt: wenige, gefährliche Gegner, Paraden, Siegel und Finisher. Comic-Konturen und Tusche, dazu gezielte Farbe. Vierzehn Räume je Lauf, mit ganzem Gesicht neunzehn. Nach The Gatekeeper wählt man Dorf, Pass oder Theater, am Ende wartet The Unpainted. Vierzehn Gegnerarten (Schneeläufer, Wolfskrieger, Lawinenträger, Oni im Helm, Ronin, Tengu, Speerträger, Bogenschütze, Torschild, Ertrunkener, Glockenmönch, Puppe, Tänzerin, Entwurf), fünf Waffen, drei Siegelarten, 97 Gaben, 25 Umbauten, sieben Meister und drei Enden. Wie es weitergeht, steht in `PLAN.md`.
 
 Start aus dem Quelltext: `Sumi starten.bat` (Godot 4.8 unter C:/Godot), nach dem Klonen vorher einmal `Godot --headless --path . --import`
 
@@ -70,13 +70,28 @@ Werte: `LEBEN_`, `REIHEN` (Ketten je Phase), `NAH_` (Abstand, ab dem er angreift
 - **The Pale Twin** (`zwilling.gd`), Raum 14: erbt von The Shade und trägt die zwei stärksten Schulen des letzten Laufs (`Werk.letzte`): Klinge wirft Sicheln, Wind stürmt nach, Seal legt Siegel, Blood heilt, Heart fängt Hiebe ab, Needle wirft öfter. Probe: `S=40 bash tests/ort.sh <<< "name=x szene=durchlauf ab=14 weg=1 bilder=200"`.
 - **Kusarigama:** Kette in `strang.gd`, Zug und Umbauten in `umbau.gd` (`_zieh`). Der letzte Hieb greift um die Deckung herum.
 
+## The Shadow Theatre (3.0)
+- **Weg:** `weg` 2 in `lauf.gd`, Räume `saal`, `kulissen`, `schnuerboden`, Bühne `buehne`, gebaut von `werkzeug/theater.py`.
+- **Puppe** (`puppe.gd`): sackt ohne Leben zusammen und steht wieder auf, bis Siegel, Finisher oder mehrere Schläge die Fäden trennen. **Tänzerin** (`taenzerin.gd`): wirft Fächer, die man zurückparieren kann; als The Understudy das Duell in Raum 11.
+- **The Puppeteer** (`puppenspieler.gd`), Raum 14: Seine Puppen fangen die Hiebe für ihn ab. In der zweiten Phase führt er die Hülle von The Heron.
+- **War Fan:** schickt Wind voraus und Geschosse zurück, fünf Umbauten. Abgewehrte Geschosse treffen jetzt den, der sie warf (in 2.3 flogen sie vorbei).
+
+## The Unpainted (3.0)
+- **Sieben Striche:** Jeder Sieg verdient einen, ein zum ersten Mal besiegter Endmeister zwei (`verdient()` in `stimmen.gd`), gemalt wird in `gesicht.gd`. Mit ganzem Gesicht stehen hinter Raum 14 zwei Tore: The Unpainted oder heim. Der Lauf zählt dann schon als Sieg.
+- **Leeres Papier:** `gemalt.gd` führt eine Maske mit 96×96 Feldern, `tusche.gdshader` zeigt davon Farbe oder Bleistift. Räume `skizze`, `linien`, `zelt`, `pult` aus `werkzeug/ungemalt.py`, Gegner **Entwurf** (`entwurf.gd`) wechselt bei halbem Leben Gestalt und Waffe.
+- **The Shogun** (`shogun.gd`), Raum 18: Bei „Halt“ trifft er nur, wer sich bewegt. **The Painter** (`maler.gd`), Raum 19: zieht Striche quer durchs Bild, zeichnet Gegner und radiert den Boden aus.
+- **Drei Enden:** `_drei_wege()` und `AUSGAENGE` in `lauf.gd`, Texte und Schlussbild in `ausklang.gd`. Das dritte geht erst, wenn alle sechs Werkzeuge den Ninja gut kennen (`vertraut()`).
+
+## Unterwegs (3.0)
+Begegnungen mit Entscheidung (`ereignis.gd`), Raumziele (`auftrag.gd`), der Dieb (`dieb.gd`), sechzehn versteckte Bilder (`bildrolle.gd`, gestellt mit `szene=aufnahme` in `tests/pruefung.gd`), die Rückseite des Papiers. Im Studio: Übungsraum gegen jeden bekannten Gegner (`uebung.gd`) und Laufchronik (`chronik.gd`).
+
 ## Farbe
 Jade = du (Schal, Parade, Siegel), Blau = Angriff, den man pariert, Gold = Angriff, dem man ausweicht, Rot = nur Blut. Jeder Schauplatz hat einen eigenen Klang aus Licht, Schatten, Laub und Leuchtlinien (`FARBEN` in `spiel.gd`). Die Linien im Boden rechnet `tusche.gdshader`, die Talismane `talisman.gdshader`, die Sprengung `siegel.gdshader`. Farbwerte im Skript sind linear.
 
 ## Ein Lauf
 Raum leeren, eine von drei Gaben wählen (Klick, 1 bis 3 oder Stick und Schlag), durch eines der Tore gehen. Das Zeichen über dem Tor zeigt, was dort wartet: 刀 Blade, 風 Wind, 光 Seal, 血 Blood, 心 Heart (Schule der nächsten Gabe), 休 Rast, 鬼 härterer Raum mit zwei Gaben, 店 Händler, 決 Duell, 呪 schwarzer Schrein (Macht gegen Fluch), 王 die Burg, 水 das Dorf, 鐘 die Glocke als letzter Raum. Jeder geschaffte Raum heilt ein Leben und füllt eine Flasche. Nach dem Tod beginnt alles von vorn, Freischaltungen, Taten und Rekorde bleiben (`user://sumi.cfg`).
 
-**Gespräche (2.1):** Alle Zeilen stehen in `texte/stimmen.txt`, der Aufbau ist oben in der Datei erklärt. `scripts/stimmen.gd` liest sie und merkt sich, was war (Abschnitt „stimmen“ im Spielstand), `gespraech.gd` zeigt sie, `gesicht.gd` malt die Striche. `tests/… teil=stimmen` spielt 40 Spielerleben im Zeitraffer und meldet jede Zeile, die niemand zu hören bekäme.
+**Gespräche (2.1):** Alle Zeilen stehen in `texte/stimmen.txt`, der Aufbau ist oben in der Datei erklärt. `scripts/stimmen.gd` liest sie und merkt sich, was war (Abschnitt „stimmen“ im Spielstand), `gespraech.gd` zeigt sie, `gesicht.gd` malt die Striche. `tests/… teil=stimmen` spielt viele Spielerleben im Zeitraffer und meldet jede Zeile, die niemand zu hören bekäme.
 
 **Fünf Plätze (2.2):** Schlag, Parade, Dash, Siegel und Nadel fassen je eine Gabe. Jeder der sechs Meister hat für jeden Platz eine (`Platz.WO`), eine neue tauscht die alte aus und behält deren Rang. Jeder Meister hinterlässt einen Zustand: Torn, Smudged, Marked, Bleeding, Folded, Pinned. Dazu 15 Paar-Gaben, eine je Meisterpaar. Wirkungen in `scripts/platz.gd`, Vergleich im Dauerkampf: `bash tests/mess.sh "1 2 3" - wucht:2 l_nadel:2`, einzelne Prüfung: `bash tests/teil.sh platz`.
 
@@ -119,7 +134,7 @@ Raum leeren, eine von drei Gaben wählen (Klick, 1 bis 3 oder Stick und Schlag),
 - Nach einer neuen `class_name` einmal `Godot --headless --path . --import`
 
 ## Browserfassung
-- `bash web/bauen.sh` baut nach `web/seite` (rund 55 MB, das Spielpaket in Stücken unter 25 MB), `node web/dienen.mjs` zeigt die Seite auf Port 8437. `web/packen.py` macht aus 110 MB Modellen 6 MB (16-Bit-Punkte als Unterschiede), `web/quelle/entpacken.js` stellt sie beim Laden wieder her.
+- `bash web/bauen.sh` baut nach `web/seite` (rund 100 MB, das Spielpaket in Stücken unter 25 MB), `node web/dienen.mjs` zeigt die Seite auf Port 8437. `web/packen.py` macht aus 110 MB Modellen 6 MB (16-Bit-Punkte als Unterschiede), `web/quelle/entpacken.js` stellt sie beim Laden wieder her.
 - Der Browser rechnet mit Godots Compatibility-Renderer. Dem fehlt das Normalenbild für die Konturen, deshalb zeichnet eine zweite Kamera eines (`_lagebild()` in `spiel.gd`, `shader/lage.gdshaderinc`). Unbeleuchtete Shader enden mit `ALBEDO = zeige(ALBEDO);`, sonst sind sie im Browser zu dunkel. Vorab ansehen ohne Browser: `RM=gl_compatibility bash tests/bild.sh …`
 - `web/quelle/shader.bin` enthält die Shaderprogramme, die die Seite während des Ladens parallel übersetzt (Start 5 statt 12 Sekunden). Nach größeren Änderungen an Shadern oder Licht: `bash web/bauen.sh Probe`, `node web/dienen.mjs web/zwischen/probe 8438`, `node web/shader.mjs`
 - Prüfen: `node tests/browser.mjs` (Chrome ohne Fenster, `--ablauf`, `--js`, `--bild`), `node tests/firefox.mjs`

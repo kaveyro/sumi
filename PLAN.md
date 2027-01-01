@@ -183,9 +183,9 @@ Jede Version ist spielbar und wird veröffentlicht.
 | **2.1 Stimmen im Studio** (**steht**, dazu Karte und Gabenübersicht, Übung, sieben neue Finisher) | Gesprächssystem, sechs Meister mit Bild und Sätzen, The Inkstone, The Ink Seller, The Shade als Rivale, Ankunft im Studio nach jedem Tod, die ersten zwei Striche, etwa 400 Zeilen | du nach einer Niederlage zuerst wissen willst, was sie dazu sagen |
 | **2.2 Fünf Plätze** (Platzgaben, Zustände, 15 Paar-Gaben und 15 Umbauten der Waffe **stehen**, Netsuke seit 2.3) | Platzgaben, Zustände, 15 Paar-Gaben, Hämmer, Netsuke, Code zerlegt | zwei Läufe mit derselben Waffe sich klar anders spielen |
 | **Halt: Fremde spielen** | 5 bis 10 Leute ohne Hilfe, ich werte aus, wo sie sterben und aufhören | die gröbsten Punkte behoben sind |
-| **2.3 The White Pass** (**steht**: Gebiet, Wegwahl, The Pale Twin, Kusarigama, dazu Umgebung als Waffe, freie Tasten, Hilfen, Netsuke; eigene Begegnungen fehlen) | Gebiet, Wegwahl, The Pale Twin, Kusarigama, Begegnungen und Prüfungen | der Weg durch den Schnee ein echter Grund für einen neuen Lauf ist |
-| **2.4 The Shadow Theatre** | Gebiet, The Puppeteer, War Fan, Zwischenmeister, Bildrätsel | |
-| **3.0 The Unpainted** | Gebiet, The Shogun, The Painter, alle Striche, drei Enden | die Geschichte von Anfang bis Ende spielbar ist |
+| **2.3 The White Pass** (**steht**: Gebiet, Wegwahl, The Pale Twin, Kusarigama, dazu Umgebung als Waffe, freie Tasten, Hilfen, Netsuke, Begegnungen seit 3.0) | Gebiet, Wegwahl, The Pale Twin, Kusarigama, Begegnungen und Prüfungen | der Weg durch den Schnee ein echter Grund für einen neuen Lauf ist |
+| **2.4 The Shadow Theatre** (**steht**, erscheint mit 3.0; Bildrätsel fehlen, dafür versteckte Bilder, Raumziele, Übungsraum und Laufchronik) | Gebiet, The Puppeteer, War Fan, Zwischenmeister, Bildrätsel | |
+| **3.0 The Unpainted** (**steht**, noch nicht veröffentlicht) | Gebiet, The Shogun, The Painter, alle Striche, drei Enden | die Geschichte von Anfang bis Ende spielbar ist |
 | **3.1 Tiefe** | Waffenformen, 14 Schwüre, neue Fassungen der Meister, The Brush, Galerie | es nach dem Ende noch lange trägt |
 
 **Wenn es zu viel wird,** fallen zuerst War Fan und Zwischenmeister weg, dann The Shadow Theatre. Die sieben Striche, die Meister und The Unpainted bleiben in jedem Fall.

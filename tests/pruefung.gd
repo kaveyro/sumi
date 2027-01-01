@@ -48,6 +48,7 @@ func _process(_d: float) -> void:
 		"krieger": _krieger()
 		"angriff": _angriff()
 		"neu": _neu()
+		"aufnahme": _aufnahme()
 		"kunst":      # kunst=bersten|bannen|faden: drei Gegner, der Ninja siegelt den ersten bei Bild 70
 			if n == 2: sp.frei_wellen = false; sp.anzeige.hinweis = 0.; sp.unsterblich = true; sp.lauf.gaben = {sp.argumente.get("kunst", "bersten"): 1}; for g in sp.gegner: g.queue_free()
 			if n == 2: sp.gegner.clear(); for i in int(sp.argumente.get("zahl", "3")): sp._spawne(); var g: Samurai = sp.gegner[-1]; g.position = [Vector3(1.6, 0, 0), Vector3(3.2, 0, -1.5), Vector3(3.4, 0, 1.4)][i]
@@ -1122,6 +1123,23 @@ func _krieger() -> void:
 # Einzelne Schlaege der neuen Gegner, alle 150 Bilder einer:  szene=neu typ=S|B|D|H was=stech,weit ab=3 phase=1
 var _g: Samurai
 var _bossT := ""
+# Ein gestelltes Bild fuer die Bildrollen: raum=steg kam=x,y,z auf=x,y,z fov=30 f=E/x/z/grad/angriff+E/...   ninja=x,z,grad stellt ihn dazu. Der Angriff beginnt 30 Bilder vor der Aufnahme
+func _aufnahme() -> void:
+	var A := sp.argumente; var FI := str(A.get("f", "")).split("+", false)
+	if n == 2: sp.frei_wellen = false; sp.unsterblich = true; sp.raum(A["raum"]); sp.gemalt.voll = 1. if A.has("voll") else sp.gemalt.voll
+	if n == 4:
+		for g in sp.gegner: g.queue_free()
+		sp.gegner.clear()
+		for s in FI:
+			var t := s.split("/"); A["typ"] = t[0]; sp.naechsterRang = int(t[0].substr(1)) if t[0].length() > 1 else 0; if t[0].length() > 1: A.erase("typ")
+			sp._spawne()
+	if n > 20:
+		sp.anzeige.visible = false; sp.ninja.visible = A.has("ninja"); sp.ninja.tinte = 0.; var N_ := str(A.get("ninja", "0,40,0")).split(","); sp.ninja.global_position = Vector3(float(N_[0]), 0, float(N_[1])); sp.ninja.yaw = deg_to_rad(float(N_[2])); sp.ninja.ziel = sp.ninja.global_position + Vector3(-sin(sp.ninja.yaw), 0, -cos(sp.ninja.yaw))
+		for i in mini(FI.size(), sp.gegner.size()):
+			var g := sp.gegner[i]; var t := FI[i].split("/"); if n == 21 and g.boss: g._los()
+			g.warte = 99.; g.global_position = Vector3(float(t[1]), 0, float(t[2])); g.yaw = deg_to_rad(float(t[3])); if n == 24: g.zustand = Samurai.NAH; g.setze("da", 1.)
+			if t.size() > 4 and n == int(A.get("bilder", "90")) - int(A.get("vor", "30")): g.kettenI = 0; g.kette = [[t[4], .9]]; g._hole_aus()
+	var K := str(A["kam"]).split(","); var Z := str(A["auf"]).split(","); var o := Vector3(float(K[0]), float(K[1]), float(K[2])); sp.kam.global_transform = Transform3D(Basis(), o).looking_at(Vector3(float(Z[0]), float(Z[1]), float(Z[2]))); sp.kam.fov = float(A.get("fov", "32"))
 func _neu() -> void:
 	var T: String = sp.argumente.get("typ", "S")
 	if n == 2:
