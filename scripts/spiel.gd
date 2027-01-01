@@ -134,11 +134,12 @@ const FARBEN := {
 	"kloster": [Vector3(1.06, .99, .93), Vector3(.5, .52, .8), Vector3(.86, .3, .22), Vector3(1., .3, .06)],
 	"eissee": [Vector3(.96, 1.04, 1.1), Vector3(.36, .6, .86), Vector3(.55, .66, .74), Vector3(0., .8, 1.)],
 	"gipfel": [Vector3(1.08, 1.07, 1.05), Vector3(.72, .74, .82), Vector3(.5, .5, .54), Vector3(1., .06, .05)],
+	"rueckseite": [Vector3(.98, .9, .74), Vector3(.5, .4, .3), Vector3(.9, .5, .3), Vector3(1., .5, .1)],
 	"werkstatt": [Vector3(1.08, .96, .8), Vector3(.62, .44, .42), Vector3(1., .62, .3), Vector3(.9, .3, .05)]}
 var schauplatz := "arena"
 
 # Licht der Lampen, Regen, schwebende Punkte: [Kennung im Shader, Feuer, Regen, Punktfarbe, Punktzahl, Auftrieb]
-const ORTE := {"arena": [1, Vector3(1., .45, .1), 0., Vector3(1., .5, .12), 16, .25], "hain": [2, Vector3(1., .52, .14), 0., Vector3(.55, 1., .12), 60, 0.], "graeber": [3, Vector3(.95, .5, .2), 1., Vector3(.12, .45, 1.), 26, .1], "garten": [4, Vector3(1., .42, .2), 0., Vector3(1., .42, .55), 22, .1], "burg": [5, Vector3(1., .36, .05), 0., Vector3(1., .3, .03), 70, 1.1], "mond": [4, Vector3(.7, .5, 1.), 0., Vector3(.8, .6, 1.), 60, .15],
+const ORTE := {"rueckseite": [15, Vector3(1., .6, .3), 0., Vector3(1., .6, .2), 50, .3], "arena": [1, Vector3(1., .45, .1), 0., Vector3(1., .5, .12), 16, .25], "hain": [2, Vector3(1., .52, .14), 0., Vector3(.55, 1., .12), 60, 0.], "graeber": [3, Vector3(.95, .5, .2), 1., Vector3(.12, .45, 1.), 26, .1], "garten": [4, Vector3(1., .42, .2), 0., Vector3(1., .42, .55), 22, .1], "burg": [5, Vector3(1., .36, .05), 0., Vector3(1., .3, .03), 70, 1.1], "mond": [4, Vector3(.7, .5, 1.), 0., Vector3(.8, .6, 1.), 60, .15],
 	"gasse": [6, Vector3(1., .55, .2), 1., Vector3(.2, .8, .9), 26, .1], "steg": [7, Vector3(1., .5, .16), .6, Vector3(1., .55, .2), 22, .1], "schrein": [8, Vector3(1., .4, .12), .7, Vector3(.1, 1., .5), 40, .2], "glocke": [9, Vector3(1., .5, .16), .35, Vector3(.2, .8, 1.), 70, .5], "werkstatt": [10, Vector3(1., .55, .2), 0., Vector3(1., .6, .2), 30, .15],
 	"hang": [11, Vector3(1., .6, .24), -.7, Vector3(.4, .7, 1.), 10, .05], "kloster": [12, Vector3(1., .46, .1), -.45, Vector3(1., .45, .1), 26, .4], "eissee": [13, Vector3(1., .62, .3), -.3, Vector3(.3, .8, 1.), 30, .05], "gipfel": [14, Vector3(1., .5, .2), -.16, Vector3(1., .1, .08), 8, .1]}
 var regen: MultiMeshInstance3D; var flocken: MultiMeshInstance3D; var glimm: MultiMeshInstance3D
@@ -361,6 +362,7 @@ func treffer_gezaehlt(n: int) -> void:
 
 func getoetet(g: Samurai) -> void:
 	for m in zeichenpool: if m.has_meta("an") and m.get_meta("an") == g: m.visible = false
+	if lauf.auftrag != null: lauf.auftrag.gefallen(g)
 	getoetet_n += 1; platz.getoetet(g); gegner.erase(g); _praege(g); ninja.nadeln = mini(ninja.nadeln + 1, ninja.maxNadeln)
 	if hat("m_blut") > 0 and getoetet_n % 4 == 0 and ninja.leben > 0: ninja.leben = mini(ninja.leben + 1, ninja.maxLeben)
 	for x in gegner: x.erschrick(g.global_position)
@@ -434,7 +436,8 @@ func _wuerfe_lauf(dt: float) -> void:
 		if float(x["fest"]) >= 0.: x["fest"] += dt; m.set_instance_shader_parameter("da", 1. - smoothstep(.9, 1.4, x["fest"])); if x["fest"] > 1.4: m.queue_free(); (x["s"] as Node).queue_free(); wuerfe.remove_at(i); 
 		if float(x["fest"]) >= 0.: continue
 		if x["heim"]: d = ninja.global_position + Vector3(0, 1.15, 0) - o; d.y = 0.; var rest := d.length(); d = d.normalized() if rest > .01 else Vector3.FORWARD; x["d"] = d; if rest < .9: ninja.nadeln = mini(ninja.nadeln + 1, ninja.maxNadeln); klang.spiel("muenze", o, -9., 1.6); m.queue_free(); (x["s"] as Node).queue_free(); wuerfe.remove_at(i); continue
-		var vor: Vector3 = x["vor"]; o += d * 25. * dt; platz.fange(vor, o); x["o"] = o; x["vor"] = o; var q := d.cross(Vector3.UP).normalized(); m.global_transform = Transform3D(Basis(q, d, q.cross(d)).rotated(d, float(x["t"]) * 20.).scaled_local(Vector3.ONE * 1.5), o)
+		var vor: Vector3 = x["vor"]; o += d * 25. * dt; platz.fange(vor, o); x["o"] = o; if lauf.auftrag != null: lauf.auftrag.bahn(vor, o, .3)
+		x["vor"] = o; var q := d.cross(Vector3.UP).normalized(); m.global_transform = Transform3D(Basis(q, d, q.cross(d)).rotated(d, float(x["t"]) * 20.).scaled_local(Vector3.ONE * 1.5), o)
 		var st: MeshInstance3D = x["s"]; var y := d * minf(2.4, float(x["t"]) * 25.); st.global_transform = Transform3D(Basis(q, y, q.cross(d)), o - y * .5); st.set_instance_shader_parameter("t", 1.); st.set_instance_shader_parameter("breite", .13); st.set_instance_shader_parameter("ton", Vector3(.7, .85, 1.))
 		for g: Samurai in gegner.duplicate():
 			if not is_instance_valid(g) or not g.lebt() or g in x["g"] or not streift(vor, o, g.global_position, .55 + g.dick * .6) or (g.global_position - vor).dot(d) < -.35: continue
@@ -609,6 +612,7 @@ func _spawne() -> void:
 	for i in 24:
 		var w := randf() * TAU; o = halte(Vector3(cos(w), 0, sin(w)) * randf_range(4.5, 8.6), .8); if o.distance_to(ninja.global_position) > 4.2 and o.distance_to(ninja.global_position) < 9.: break
 	add_child(g); if g is Waechter or g is Reiherin: gegner.append(g); g.call("auftritt"); return
+	if lauf.erschuettert and not g.boss: g.leben *= .62; g.innen = g.leben * .25; g.haltungT = 4.
 	g.global_position = o; g.yaw = Ninja.winkel(ninja.global_position - o); gegner.append(g); blut.fleck(o, Vector2(1.7, 1.5), randi() % 4, randf() * TAU, .45, 0., false); blut.stoss(o + Vector3(0, .9, 0), Vector3.ZERO, 2.2, false, .5)
 
 func _process(dt: float) -> void:
@@ -621,12 +625,14 @@ func _process(dt: float) -> void:
 	for i in range(spaeter.size() - 1, -1, -1):
 		if i >= spaeter.size(): continue
 		spaeter[i][0] -= dt; if spaeter[i][0] <= 0: var x: Array = spaeter[i]; spaeter.remove_at(i); if x[2] == null or (x[2] as WeakRef).get_ref() != null: (x[1] as Callable).call()
+	if lauf.geheim >= 0 and not vorbei: lauf.glitzert(dt)
 	if lauf.ring != null and not vorbei: lauf.ring.takt(dt)
 	if kombo > 0 and not vorbei: komboT -= dt; if komboT <= 0: kombo = 0
 	if vorbei: vorbeiT += echt
 	elif frei_wellen and lauf.phase == Lauf.KAMPF and lauf.modus not in ["lehre", "ring"]:
 		if pause > 0 and gegner.is_empty() and zuSpawnen == 0:
-			pause -= dt; if pause <= 0: lauf.naechste_welle()
+			pause -= dt
+			if pause <= 0 and (lauf.auftrag == null or not lauf.auftrag.allein()): lauf.naechste_welle()
 		if zuSpawnen > 0:
 			spawnT -= dt; if spawnT <= 0 and gegner.size() < 11: spawnT = .28; zuSpawnen -= 1; _spawne()
 	if Input.is_action_just_pressed("wurf") and not vorbei and not titelbild and not _steht(): ninja.druecke("wurf")
@@ -661,7 +667,7 @@ func _process(dt: float) -> void:
 func _torblick(z: Vector3, laden: bool) -> Vector3:
 	var n := ninja.global_position; if not laden: return Vector3(z.x * .45, 0, maxf(z.z * .45 - 3.9, n.z - 4.))
 	var m := Vector3.ZERO; for x in lauf.orte: m += x["o"]
-	m /= lauf.orte.size(); var nah := 1. - smoothstep(3.5, 8., m.distance_to(n)); return n.lerp(m, .4 + .1 * nah) + Vector3(0, 0, .3)
+	m /= lauf.orte.size(); var nah := 1. - smoothstep(3.5, 8., m.distance_to(n)); return n.lerp(m, .4 + .1 * nah) + Vector3(0, 0, -.9 if lauf.unten() else .3)
 # Tief stehende Kamera, die langsam um den Ninja pendelt, dahinter die rote Sonne
 func _titelkamera(echt: float) -> void:
 	titelK += echt; var K: PackedStringArray = str(argumente.get("tk", "1.75,-0.1,1.12,7.6,1.6")).split(","); var w := deg_to_rad(9. * sin(titelK * .11)) + float(K[4]) * 0.; var z := ninja.position + Vector3(float(K[1]) - float(K[0]), float(K[2]), 0); var b := Basis(Vector3.UP, w) * Basis(Vector3.RIGHT, deg_to_rad(float(K[4])))

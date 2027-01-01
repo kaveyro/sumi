@@ -115,13 +115,13 @@ void fragment() {
 		vec2 sq = wp.xz + wp.y * vec2(0.7, 0.4); float gr = texture(rausch, sq * 0.045 + 0.21).g; v_schraff = linie((sq.x * 0.62 + sq.y) * 4.2 + n2 * 0.35, 0.3) * smoothstep(0.5, 0.56, gr) * 0.8; v_schraff = max(v_schraff, linie((sq.x - sq.y * 0.5) * 4.2 + n2 * 0.35, 0.24) * smoothstep(0.66, 0.7, gr) * 0.8);
 		if ((m == 1 || m == 2) && wp.y < 0.2) {
 			float rr = length(wp.xz), ab = texture(rausch, wp.xz * 0.21 + 0.4).g * 0.6 + n2 * 0.4;      // Farbe blaettert ab
-			float mo = smoothstep(0.7, 0.715, texture(rausch, wp.xz * 0.085 + 0.63).r * 0.86 + n2 * 0.06 + 0.16 * smoothstep(3.5, 10.0, rr)) * (ort == 5 || ort > 10 ? 0.0 : 1.0); v_mal = vec4(mix(laub_ton, vec3(0.35, 0.5, 0.25), 0.45) * 0.62, mo * 0.45);
+			float mo = smoothstep(0.7, 0.715, texture(rausch, wp.xz * 0.085 + 0.63).r * 0.86 + n2 * 0.06 + 0.16 * smoothstep(3.5, 10.0, rr)) * (ort == 5 || (ort > 10 && ort < 15) ? 0.0 : 1.0); v_mal = vec4(mix(laub_ton, vec3(0.35, 0.5, 0.25), 0.45) * 0.62, mo * 0.45);
 			if (ort == 1 && m == 2) { float z = max(smoothstep(0.93, 0.9, rr), max(smoothstep(0.04, 0.0, abs(rr - 1.75) - 0.27), smoothstep(0.04, 0.0, abs(rr - 2.85) - 0.2))); z *= smoothstep(0.38, 0.44, ab); v_mal = mix(v_mal, vec4(1.0, 0.98, 0.92, 0.5), z); }
 			if (ort == 5) {      // das Wappen des Torwaechters, und ein Goldband um den Platz
-				vec2 g = wp.xz / 6.4 + 0.5; float z = 0.0; if (all(greaterThan(g, vec2(0.01))) && all(lessThan(g, vec2(0.99)))) z = smoothstep(0.4, 0.6, textureLod(zeichen, (vec2(3.0, 5.0) + g) / vec2(4.0, 13.0), 1.0).r);
+				vec2 g = wp.xz / 6.4 + 0.5; float z = 0.0; if (all(greaterThan(g, vec2(0.01))) && all(lessThan(g, vec2(0.99)))) z = smoothstep(0.4, 0.6, textureLod(zeichen, (vec2(3.0, 5.0) + g) / vec2(4.0, 16.0), 1.0).r);
 				z = max(z, smoothstep(0.04, 0.0, abs(rr - 4.35) - 0.16)); z *= smoothstep(0.33, 0.39, ab); v_mal = mix(v_mal, vec4(1.0, 0.88, 0.74, 0.42), z); float gb = max(smoothstep(0.03, 0.0, abs(rr - 8.7) - 0.09), smoothstep(0.03, 0.0, abs(rr - 9.05) - 0.03)) * smoothstep(0.3, 0.36, ab); v_mal = mix(v_mal, vec4(1.0, 0.66, 0.18, 0.85), gb);
 			}
-			if (ort > 10) {      // Schnee: blaue Mulden mit klarer Kante, Windrippen. Auf dem See Eis mit Rissen, auf dem Gipfel leeres Papier mit Faserkanten
+			if (ort > 10 && ort < 15) {      // Schnee: blaue Mulden mit klarer Kante, Windrippen. Auf dem See Eis mit Rissen, auf dem Gipfel leeres Papier mit Faserkanten
 				float mu = texture(rausch, wp.xz * 0.06 + 0.37).r * 0.9 + n2 * 0.1, ri = linie(wp.x * 1.1 + wp.z * 0.5 + texture(rausch, wp.xz * 0.09).g * 5.0, 0.16) * smoothstep(0.5, 0.6, texture(rausch, wp.xz * 0.04 + 0.8).g);
 				if (ort == 13) { float e1 = abs(texture(rausch, wp.xz * 0.045 + 0.13).r - 0.5), e2 = abs(texture(rausch, wp.xz * 0.13 + 0.61).g - 0.5); float rs2 = max(smoothstep(0.008, 0.003, e1), 0.6 * smoothstep(0.008, 0.003, e2)); float schn = smoothstep(0.56, 0.575, mu); v_mal = vec4(mix(schatten_ton * 0.7, licht_ton * 0.8, 0.45 + 0.3 * smoothstep(0.4, 0.41, e1 + n2 * 0.4)), 0.72 * (1.0 - schn)); v_mal = mix(v_mal, vec4(0.95, 1.0, 1.0, 0.95), rs2 * (1.0 - schn)); }
 				else if (ort == 14) { v_mal = vec4(schatten_ton, 0.22 * smoothstep(0.57, 0.58, mu)); }

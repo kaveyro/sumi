@@ -23,7 +23,7 @@ func heile() -> void:
 
 # ---- Treffer. wucht: 1 Hieb, 2 letzter Hieb oder Siegel, 3 grosse Gegner. Liefert, wie viel getroffen wurde
 func faecher(o: Vector3, yaw: float, w0: float, w1: float, radius: float, wucht := 1, sinn := 0.) -> int:
-	var n := 0
+	var n := 0; if sp.lauf.auftrag != null: sp.lauf.auftrag.faecher(o, yaw, w0, w1, radius)
 	for i in _nah(o, radius):
 		var d: Vector3 = zustand[i]["o"] - o; d.y = 0.; var l := d.length(); var w := rad_to_deg(angle_difference(yaw, Ninja.winkel(d))); var b := rad_to_deg(atan2(float(dinge[i]["r"]), maxf(l, .1)))
 		if l > .5 and w1 - w0 < 340. and (w < w0 - b or w > w1 + b): continue
@@ -31,7 +31,7 @@ func faecher(o: Vector3, yaw: float, w0: float, w1: float, radius: float, wucht 
 	return n
 func rund(o: Vector3, radius: float, wucht := 1) -> int: return faecher(o, 0., -180., 180., radius, wucht)
 func bahn(a: Vector3, b: Vector3, breit: float, wucht := 1) -> void:
-	var m := (a + b) * .5; var r := b - a; r.y = 0.
+	var m := (a + b) * .5; var r := b - a; r.y = 0.; if sp.lauf.auftrag != null: sp.lauf.auftrag.bahn(a, b, breit)
 	for i in _nah(m, r.length() * .5 + breit): if Spiel.streift(a, b, zustand[i]["o"], breit + float(dinge[i]["r"])): treffe(i, r.normalized(), wucht)
 func _nah(o: Vector3, radius: float) -> Array[int]:
 	var L: Array[int] = []
@@ -48,7 +48,8 @@ func treffe(i: int, r: Vector3, wucht := 1) -> bool:
 	brich(i, r); return true
 func brich(i: int, r: Vector3) -> void:
 	var z := zustand[i]; if z["weg"]: return
-	z["weg"] = true; var x: Dictionary = dinge[i]; var art: String = x["art"]; var p: Vector3 = z["o"]; var h := float(x["h"]); var o := p + Vector3(0, minf(h * .5, 1.), 0)
+	z["weg"] = true; if i == sp.lauf.geheim: sp.lauf.gefunden(z["o"])
+	var x: Dictionary = dinge[i]; var art: String = x["art"]; var p: Vector3 = z["o"]; var h := float(x["h"]); var o := p + Vector3(0, minf(h * .5, 1.), 0)
 	if art != "schnur": sp.klang.spiel(TOENE[art], o, {"schilf": -14., "bambus": -5., "papier": 0.}.get(art, -4.), {"schilf": 1.5, "kiefer": .7}.get(art, 1.))
 	if art == "kiefer": sp.klang.spiel("wumm", o, -3., .8)
 	match art:

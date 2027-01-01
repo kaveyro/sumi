@@ -23,6 +23,7 @@ func gerade() -> bool: return schlagart in ["stich", "stoss"]
 func _fein(q: PackedFloat32Array) -> PackedFloat32Array: return q
 var S_ := {}; var eigen := false; var auf := true; var direkt := false; var luft := 0.; var dick := .38; var dreh_ := 0.; var tempo_ := 4.6; var spitze := .72; var titel := "ONI CAPTAIN"; var punkteMax := 1; var zeigt := false
 func _aus_eigen(_dt: float, _ab: float, _r: Vector3) -> Vector3: return Vector3.ZERO
+func _lenke(soll: Vector3, _ab: float, _r: Vector3) -> Vector3: return soll
 func _schlag_eigen(_dt: float, _ab: float, _r: Vector3) -> Vector3: return Vector3.ZERO
 func _szene(_dt: float) -> Vector3: return Vector3.ZERO
 func _pose_eigen() -> PackedFloat32Array: return p
@@ -65,6 +66,7 @@ func _process(dt: float) -> void:
 				var quer := Vector3(-r.z, 0, r.x) * seit; soll = r * clampf((ab - fern) * 1.6, -1.7, 3.6) + quer * (1.05 if ab < fern + 1.2 else .3)
 				if randf() < dt * .25: seit = -seit
 				if warte <= 0 and ab < sicht: warte = .25; marke = sp.will_angreifen(self)
+			soll = _lenke(soll, ab, r)
 			for g in sp.gegner:
 				if g != self and is_instance_valid(g): var d := global_position - g.global_position; d.y = 0; var l := d.length(); if l < 1.5 and l > .001: soll += d / l * (1.5 - l) * 3.2
 			soll = soll.limit_length(tempo_); if sp.hat("glatt") > 0 and sp.blut.nass(global_position): soll *= .65

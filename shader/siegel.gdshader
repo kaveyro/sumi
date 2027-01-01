@@ -5,7 +5,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, depth_test_disabled, shad
 uniform sampler2D rausch : repeat_enable, filter_linear_mipmap;
 uniform sampler2D bild : repeat_disable, filter_linear_mipmap;
 instance uniform float t = 0.0; instance uniform float am_boden = 0.0; instance uniform float saat = 0.0; instance uniform vec3 ton = vec3(0.0, 1.0, 0.22);
-float glyphe(vec2 q, float n) { if (any(lessThan(q, vec2(0.0))) || any(greaterThan(q, vec2(1.0)))) return 0.0; return texture(bild, (q + vec2(mod(n, 4.0), floor(n / 4.0))) * vec2(0.25, 1.0 / 13.0)).r; }
+float glyphe(vec2 q, float n) { if (any(lessThan(q, vec2(0.0))) || any(greaterThan(q, vec2(1.0)))) return 0.0; return texture(bild, (q + vec2(mod(n, 4.0), floor(n / 4.0))) * vec2(0.25, 1.0 / 16.0)).r; }
 void fragment() { NUR_BILD
 	vec2 p = (UV - 0.5) * 2.0; float r = length(p), w = atan(p.y, p.x), auf = 1.0 - pow(1.0 - clamp(t, 0.0, 1.0), 4.0), weg = smoothstep(0.3, 1.0, t), f = fwidth(r) * 1.5;
 	float n = texture(rausch, vec2(w * 0.32 + saat, r * 0.4 - t * 0.3)).g; float a = 0.0, h = 0.0;

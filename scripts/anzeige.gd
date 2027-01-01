@@ -32,6 +32,14 @@ func _post(gr: Vector2) -> void:
 	var o := Vector2(gr.x - 40. - b + (1. - u) * (b + 80.), 128.); var schwarz := Color(.03, .03, .03); var hell := Color(.96, .955, .945); Bilder.kasten(schilder, Rect2(o, Vector2(b, 84.)), schwarz, 5., hell, .2); var tx := o.x + 22.
 	if x["tat"]: Bilder.raute(schilder, o + Vector2(42, 42), 25., true, Color(1., .68, .16), hell); schilder.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(o + Vector2(24, 24), Vector2(36, 36)), Rect2(0, 6 * 256, 256, 256), schwarz); tx += 54.
 	schilder.draw_string(f, Vector2(tx, o.y + 38.), x["titel"], HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1., .72, .25) if x["tat"] else hell); Knopf.satz(schilder, g, Vector2(tx, o.y + 67.), x["text"], 23, hell)
+# Gefundenes Bild: haengt kurz rechts im Blatt, nachlesen kann man es im Logbuch
+var bildI := -1; var bildT := 9.
+func bildfund(i: int) -> void: bildI = i; bildT = 0.
+func _bildfund(gr: Vector2) -> void:
+	if bildI < 0 or bildT > 5.2: return
+	var u := (1. - pow(1. - clampf(bildT / .3, 0., 1.), 3.)) * (1. - smoothstep(4.8, 5.1, bildT)); var f := Bilder.schrift("laut"); var g := Bilder.schrift("wort"); var hell := Color(.96, .955, .945); var schwarz := Color(.03, .03, .03); var b := 430.; var o := Vector2(gr.x - (b + 40.) * u, 236.); var A: Array = Bildrolle.ALLE[bildI]; var zg := Bilder.g(21.); var hoch := g.get_multiline_string_size(A[2], HORIZONTAL_ALIGNMENT_LEFT, b - 48., zg).y
+	Bilder.kasten(schilder, Rect2(o, Vector2(b, 346. + hoch)), hell, 5., schwarz, 0.); schilder.draw_texture_rect(Bildrolle.textur(bildI), Rect2(o + Vector2(20., 20.), Vector2(b - 40., 244.)), false); schilder.draw_rect(Rect2(o + Vector2(20., 20.), Vector2(b - 40., 244.)), schwarz, false, 4.)
+	schilder.draw_string(f, o + Vector2(24., 306.), str(A[1]).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, b - 48., 30, schwarz); schilder.draw_multiline_string(g, o + Vector2(24., 318. + zg), A[2], HORIZONTAL_ALIGNMENT_LEFT, b - 48., zg, -1, Color(.15, .15, .15))
 # Reihe aus Tastenkappen mit Erklaerung auf dunklem Grund, mittig um o
 func tasten(c: Control, L: Array, o: Vector2, a := 1.) -> void:
 	if a <= .01 or L.is_empty(): return
@@ -55,10 +63,11 @@ func _schilder() -> void:
 	if sp.kamF * 1.6 < .6 or sp.kamSoll < .5: _flaschen(Color(.03, .03, .03), Color(.96, .955, .945)); _gross(schilder.size)
 	if bT < 2.8: _banner(schilder.size)
 	tasten(schilder, zeilen, Vector2(schilder.size.x * .5, schilder.size.y - (62. if zeilen.size() < 5 else 160.)), zeilA)      # die lange Hilfszeile steht ueber den Gabenplaetzen
-	_post(schilder.size); if sp.lauf.ring != null: sp.lauf.ring.male(schilder)
+	_post(schilder.size); _bildfund(schilder.size); if sp.lauf.auftrag != null and sp.lauf.phase in [Lauf.KAMPF, Lauf.FERTIG]: sp.lauf.auftrag.male(schilder)
+	if sp.lauf.ring != null: sp.lauf.ring.male(schilder)
 	if sp.lauf.phase not in [Lauf.TORE, Lauf.ORT]: _rede(); return
 	for t in sp.lauf.tore:
-		var p := sp.kam.unproject_position((t["o"] as Vector3) + Vector3(0, -.05, .55)); var S: Array = Lauf.SCHILD.get(t["art"], ["", ""]); var f := Bilder.schrift("laut"); var u := clampf(float(t["t"]) * 2.5 - .8, 0., 1.); if u <= 0.: continue
+		var p := sp.kam.unproject_position((t["o"] as Vector3) + Vector3(0, -.05, .55)); var S: Array = Lauf.SCHILD.get(t["art"], ["", ""]); var f := Bilder.schrift("laut"); var u := clampf(float(t["t"]) * 2.5 - .8, 0., 1.); if u <= 0. or p.y < 120. and sp.lauf.unten(): continue
 		var nah := 1. - smoothstep(1.5, 4., sp.ninja.global_position.distance_to(t["o"])); var g := int(40 + 6 * nah); var b := f.get_string_size(S[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; var b2 := schrift.get_string_size(S[1], HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(24.)).x; p.x = clampf(p.x, 230., schilder.size.x - 230.); p.y = maxf(p.y, 190.); var heikel: bool = t["art"] in [Lauf.ONI, Lauf.KOENIG, Lauf.KRANICH, Lauf.GLOCKE, Lauf.WEISS, Lauf.DUELL, Lauf.FLUCH]
 		Bilder.kasten(schilder, Rect2(p.x - (b * .5 + 22.) * u, p.y - 30., (b + 44.) * u, 54.), Color(.8, .02, .04) if heikel else Color(.03, .03, .03), 4., Color(.96, .955, .945)); if u < 1.: continue
 		schilder.draw_string(f, Vector2(p.x - b * .5, p.y + g * .36 - 3.), S[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g, Color(.96, .955, .945)); Bilder.kasten(schilder, Rect2(p.x - b2 * .5 - 16., p.y + 30., b2 + 32., 12. + Bilder.g(24.)), Color(.96, .955, .945), 3., Color(.03, .03, .03)); schilder.draw_string(schrift, Vector2(p.x - b2 * .5, p.y + 32. + Bilder.g(24.)), S[1], HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(24.), Color(.05, .05, .05))
@@ -99,7 +108,8 @@ func _orte() -> void:
 		var p := sp.kam.unproject_position((x["o"] as Vector3) + Vector3(0, .1, 0)); var s := str(x["preis"]); var b := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 26.; var arm: bool = (Werk.pigment if x["pigment"] else L.mon) < int(x["preis"]); Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y, b, 34.), hell if not arm else Color(.55, .55, .55), 3., schwarz); schilder.draw_string(f, Vector2(p.x - b * .5 + 13., p.y + 26.), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, schwarz)
 	if L.nah.is_empty() or bT < 1.6 or rede.offen or gesicht.offen: return
 	var n := L.nah; var pr: int = n["preis"]; var arm := (Werk.pigment if n["pigment"] else L.mon) < pr; var kopf := str(n["titel"]).to_upper(); var z: String = n["zeile"]; var b := maxf(f.get_string_size(kopf, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x, g.get_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(25.)).x) + 56.; var mehr := Bilder.g(25.) - 25.; var p := sp.kam.unproject_position((n["o"] as Vector3) + Vector3(0, 1.9, 0))
-	p.x = clampf(p.x, b * .5 + 30., schilder.size.x - b * .5 - 30.); p.y = maxf(p.y, 270.); Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y - 112. - mehr, b, 104. + mehr), schwarz, 5., hell); schilder.draw_string(f, Vector2(p.x - b * .5 + 28., p.y - 68. - mehr), kopf, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, hell); schilder.draw_string(g, Vector2(p.x - b * .5 + 28., p.y - 30.), z, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(25.), Color(.85, .84, .82))
+	p.x = clampf(p.x, b * .5 + 30., schilder.size.x - b * .5 - 30.); p.y = maxf(p.y, 270.); if L.unten(): p.y = minf(sp.kam.unproject_position((n["o"] as Vector3) + Vector3(0, 0, .7)).y + 190. + mehr, schilder.size.y - 90.)
+	Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y - 112. - mehr, b, 104. + mehr), schwarz, 5., hell); schilder.draw_string(f, Vector2(p.x - b * .5 + 28., p.y - 68. - mehr), kopf, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, hell); schilder.draw_string(g, Vector2(p.x - b * .5 + 28., p.y - 30.), z, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(25.), Color(.85, .84, .82))
 	var tu: String = n["taste"]; if pr > 0: tu += "   %d %s" % [pr, "pigment" if n["pigment"] else "mon"]
 	tasten(schilder, [[_t("iai", "")[0], tu if not arm else "not enough:  %d %s" % [pr, "pigment" if n["pigment"] else "mon"]]], Vector2(p.x, p.y + 28.))
 # Der Weg durch den Lauf, oben rechts
@@ -200,7 +210,7 @@ func _male() -> void:
 	if Input.mouse_mode == VERSTECKT and not sp.stick: var p := blatt.get_local_mouse_position(); _klecks(2, p, Vector2(64, 64), Color(schwarz, 1)); blatt.draw_circle(p, 3., hell)
 
 func _process(dt: float) -> void:
-	var e := dt / maxf(Engine.time_scale, .001); if not get_tree().paused: einbl.lauf(e); kT += e; bT += e
+	var e := dt / maxf(Engine.time_scale, .001); if not get_tree().paused: einbl.lauf(e); kT += e; bT += e; bildT += e
 	if not post.is_empty() and not get_tree().paused: post[0]["t"] += e; if post[0]["t"] > 3.5: post.pop_front()
 	if eT >= 0: eT += e
 	if wahl.offen: kWeg = maxf(0., kWeg - e * 6.)      # die Karten haben Vorrang

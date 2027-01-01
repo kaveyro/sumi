@@ -215,7 +215,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -228,6 +228,7 @@ func _eingabe() -> void:
 			"umbau": await _umbau_pruefen()
 			"welt": await _welt_pruefen()
 			"neues": await _neues_pruefen()
+			"wege": await _wege_pruefen()
 		print("ERGEBNIS Eingabe %d/%d" % [gut, soll]); get_tree().quit(); return
 	sp.frei_wellen = false; var N_ := sp.ninja
 	for x: Array in [["Maus links: Hieb", _maus(1), Ninja.HIEB], ["Leertaste: Sprung", _taste(KEY_SPACE), Ninja.SPRUNG], ["Maus rechts: Wache", _maus(2), Ninja.WACHE], ["E: Siegel", _taste(KEY_E), Ninja.IAI], ["Maus Mitte: Siegel", _maus(3), Ninja.IAI], ["Controller X: Hieb", _pad(JOY_BUTTON_X), Ninja.HIEB], ["Controller A: Sprung", _pad(JOY_BUTTON_A), Ninja.SPRUNG], ["Controller Y: Siegel", _pad(JOY_BUTTON_Y), Ninja.IAI], ["Controller LB: Wache", _pad(JOY_BUTTON_LEFT_SHOULDER), Ninja.WACHE]]:
@@ -525,6 +526,62 @@ func _neues_pruefen() -> void:
 	L.gaben = {"bersten": 2, "wucht": 1}; N_.leben = 1; N_.unverwundbar = 0.; N_.wachs = false; N_.treffer(sp.gegner[0].global_position, 1); await _warte(3); _ok("Chronik: der Lauf steht drin", Werk.chronik.size() == 1 and Werk.chronik[0]["gaben"].size() == 2); print("  Ende: ", Chronik.ende(Werk.chronik[0])); _ok("Chronik: mit dem Gegner", str(Werk.chronik[0]["durch"]).begins_with("a"))
 	for i in 25: Chronik.merke(L)
 	_ok("Chronik: hoechstens zwanzig", Werk.chronik.size() == 20); sp.ins_atelier(); await _warte(90); A.chronik.auf(); await _warte(20); await _tipp(_taste(KEY_DOWN)); _ok("Chronik: Pfeil waehlt", A.chronik.wahl == 1); await _tipp(_pad(JOY_BUTTON_DPAD_DOWN)); _ok("Chronik: Steuerkreuz waehlt", A.chronik.wahl == 2); await _tipp(_taste(KEY_TAB)); _ok("Chronik: Tab blaettert zu den Bildern", A.chronik.blatt == 1); await _warte(20); await _tipp(_taste(KEY_ESCAPE)); _ok("Chronik: Esc schliesst, das Spiel laeuft weiter", not A.chronik.offen and not get_tree().paused)
+# Begegnungen, Raumziele, Geheimnisse
+func _hin_zu(a: int, n_ := 6, wer := "") -> void:
+	var L := sp.lauf; if sp.vorbei: sp.neu(); await _warte(100)
+	sp.get_tree().paused = false; for g in sp.gegner: g.queue_free()
+	sp.gegner.clear(); sp.zuSpawnen = 0; if sp.anzeige.wahl.offen: sp.anzeige.wahl.nimm(0); await _warte(40)
+	L.stufe = n_ - 1; L.route.resize(L.stufe); L.gaben = {"schaerfe": 1, "bersten": 1, "donner": 1, "eile": 1}; L.mon = 200; L.folgen = {}; L.begegnet = []; sp.ninja.maxLeben = 5; sp.ninja.leben = 4; sp.ninja.ruestung("katana"); if wer != "": sp.argumente["wer"] = wer
+	L.betrete(a); await _warte(6)
+	for i in 150: if L.orte.is_empty() and a in [Lauf.FREMDER, Lauf.RUECKSEITE]: await _warte(1)
+	await _warte(3)
+func _leeren() -> void: for g in sp.gegner.duplicate(): g.leben = 0.; g.punkte = 1; g.stirb(Basis(), 1.1, Vector3.RIGHT, .4, 0.)
+func _wege_pruefen() -> void:
+	var L := sp.lauf; var N_ := sp.ninja; sp.frei_wellen = true; sp.beginne(false, 1, ""); await _warte(60)
+	for k: String in Ereignis.ALLE:
+		var w := 0; var zahl := 9
+		while w < zahl:
+			await _hin_zu(Lauf.FREMDER, 6, k); zahl = L.orte.size(); var x: Dictionary = L.orte[w]; var tit := str(x["titel"]); var was := [L.gaben.duplicate(), L.mon, N_.leben, N_.maxLeben, N_.maxNadeln, N_.tinte, N_.flaschen, L.folgen.duplicate(), L.phase]
+			N_.position = x["o"]; L.nah = x; var ging: bool = L.benutze(); await _warte(4); var anders: bool = was != [L.gaben.duplicate(), L.mon, N_.leben, N_.maxLeben, N_.maxNadeln, N_.tinte, N_.flaschen, L.folgen.duplicate(), L.phase]
+			if tit in ["Look Away"]: anders = true
+			_ok("%s: %s" % [k, tit], ging and anders and L.orte.is_empty()); if sp.anzeige.wahl.offen: await _warte(40); await _druck(_taste(KEY_1)); await _los(_taste(KEY_1)); await _warte(50)
+			if L.phase == Lauf.KAMPF: N_.unverwundbar = 99.; await _warte(60); await _da(); _leeren(); await _warte(10); for i in 200: if L.phase == Lauf.KAMPF: await _warte(1)
+			if sp.anzeige.wahl.offen: await _warte(40); await _druck(_taste(KEY_1)); await _los(_taste(KEY_1)); await _warte(50)
+			_ok("%s: %s, danach stehen Tore offen" % [k, tit], L.phase == Lauf.TORE and L.tore.size() >= 1); w += 1
+	sp.argumente.erase("wer")
+	for a: String in Auftrag.ARTEN:
+		Auftrag.zwang = a; await _hin_zu(Lauf.WIND, 7); var A := L.auftrag; _ok("Ziel %s: steht im Raum" % a, A != null and A.art == a); if L.geheim < 0: print("  ohne Geheimnis: ", L.raum)
+		if A == null: continue
+		N_.unverwundbar = 99.; await _warte(100); if a != "sturm": await _da()
+		match a:
+			"laterne": A._motte(); await _warte(3); var m: Dictionary = A.motten[0]; A.faecher((m["o"] as Vector3) + Vector3(1, 0, 0), PI * .5, -70, 70, 2.5); await _warte(3); _ok("Ziel laterne: Motte faellt", not A.motten.has(m)); sp.welt.rund(Vector3.ZERO, .1); L.wellen.clear(); _leeren()
+			"sturm": _ok("Ziel sturm: keine Gegner", sp.gegner.is_empty()); A.t = A.dauer - .2
+			"dieb": _ok("Ziel dieb: Dieb hat die Boerse", A.ziel is Dieb and L.mon < 200); (A.ziel as Samurai).stirb(Basis(), 1.1, Vector3.RIGHT, .4, 0.)
+			"rein", "hetze":
+				L.wellen.clear(); for i in 20: if A.stand == 0: _leeren(); await _warte(15)
+			"name": A.ziel = sp.gegner[0]; (sp.gegner[0] as Samurai).stirb(Basis(), 1.1, Vector3.RIGHT, .4, 0.)
+			"glocken": sp.ohneTreffer = 6
+			"buch": N_.finisher += 2
+		for i in 200: if A.stand == 0: await _warte(1)
+		_ok("Ziel %s: geschafft" % a, A.stand == 1); _ok("Ziel %s: Lohn" % a, L.doppelt if Auftrag.ARTEN[a][3] else L.mon >= 200 + Auftrag.MON); await _warte(5)
+	Auftrag.zwang = "dieb"; await _hin_zu(Lauf.WIND, 7); N_.unverwundbar = 99.; await _warte(100); await _da(); var A2 := L.auftrag; if A2.ziel is Dieb: (A2.ziel as Dieb).flucht = .05
+	await _warte(60); _ok("Dieb: entkommt nach der Zeit", A2.stand == -1 and not is_instance_valid(A2.ziel))
+	# Geheimnis: zerbricht, gibt ein Bild oder einen Weg
+	Werk.bilder = {}; var bild := 0; var weg := 0
+	for i in 8:
+		Auftrag.zwang = "rein"; await _hin_zu(Lauf.BLUT, 3); var vorher := Werk.bilder.size(); if L.geheim < 0: continue
+		sp.welt.brich(L.geheim, Vector3.RIGHT); await _warte(2); if Werk.bilder.size() > vorher: bild += 1
+		elif L.geheimweg != Vector3.INF: weg += 1
+		if weg > 0 and bild > 0 and L.geheimweg != Vector3.INF: break
+	_ok("Geheimnis: Bilder %d, Wege %d" % [bild, weg], bild > 0 and weg > 0); await _hin_zu(Lauf.BLUT, 4); L.geheimweg = Vector3(5, 0, -3); N_.unverwundbar = 99.; L.wellen.clear(); L.raum_fertig(); await _warte(170); await _druck(_taste(KEY_1)); await _los(_taste(KEY_1)); await _warte(60)
+	var T := L.tore.filter(func(t: Dictionary) -> bool: return int(t["art"]) == Lauf.RUECKSEITE); _ok("Geheimnis: Tor hinter das Papier", T.size() == 1); Auftrag.zwang = ""; if T.is_empty(): return
+	var st := L.stufe; L._durch(T[0]); await _warte(120); _ok("Rueckseite: zaehlt nicht als Raum", L.stufe == st and L.route.size() == st and L.orte.size() == 3 and L.tore.size() >= 1); L.nah = L.orte[1]; var m0 := L.mon; L.benutze(); await _warte(3); _ok("Rueckseite: eins darf mit", L.mon == m0 + 70 and L.orte.is_empty()); L._durch(L.tore[0]); await _warte(120); _ok("Rueckseite: danach geht es normal weiter", L.stufe == st + 1)
+	# Nachwirkungen
+	await _hin_zu(Lauf.BLUT, 4); L.folgen["glocke"] = true; L.folgen["schirm"] = 2; for g in sp.gegner: g.queue_free()
+	sp.gegner.clear(); sp.zuSpawnen = 0; L.stufe = 3; L.route.resize(3); L.betrete(Lauf.BLUT); await _warte(30); N_.unverwundbar = 99.; await _da(); _ok("Glocke: Gegner kommen angeschlagen", sp.gegner[0].leben < sp.gegner[0].lebenMax and not L.folgen.has("glocke")); _ok("Schirm: faengt einen Treffer", N_.wachs and int(L.folgen["schirm"]) == 1)
+	L.folgen["wolf"] = true; await _hin_zu(Lauf.GLOCKE, 14); L.folgen["wolf"] = true; N_.unverwundbar = 99.; await _warte(60); await _da(); await _warte(100); var b := sp.gegner[0]; for i in 300: if b.zustand == Samurai.KOMMT: await _warte(1)
+	b.punkte = 1; b.leben = b.lebenMax * .5; for i in 200: if L.folgen.has("wolf"): await _warte(1)
+	_ok("Wolf: kommt im letzten Kampf zu Hilfe", not L.folgen.has("wolf"))
 func _modi_pruefen() -> void:
 	var L := sp.lauf; Werk.hat = {"rolle": true, "paare": true, "nadeln": true}
 	var weiter := func() -> void:
