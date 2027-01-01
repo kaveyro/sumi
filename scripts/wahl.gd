@@ -64,7 +64,7 @@ func ereignis(e: InputEvent) -> void:
 	if e.is_action_pressed("iai") and sp.lauf.darf_neu(): sp.lauf.neu_ziehen(); return
 	if e.is_action_pressed("links"): wahl = (wahl + n - 1) % n
 	elif e.is_action_pressed("rechts"): wahl = (wahl + 1) % n
-	elif e.is_action_pressed("hieb") or e.is_action_pressed("sprung"): nimm(wahl)
+	elif Tasten.ja(e): nimm(wahl)
 
 func _tinte(i: int) -> void:
 	if i >= karten.size(): return
@@ -78,7 +78,8 @@ func _text(i: int) -> void:
 	if Platz.WO.has(karten[i]): var pn: String = Platz.NAMEN[Platz.WO[karten[i]]]; var px := 28. + sb + 8.; var pb := laut.get_string_size(pn, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 26.; Bilder.kasten(c, Rect2(px, 340, pb, 30), HELL, 3., SCHWARZ); c.draw_string(laut, Vector2(px + 13., 362), pn, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, SCHWARZ)
 	for k in int(g[2]): if int(g[2]) > 1: Bilder.raute(c, Vector2(384 - (int(g[2]) - 1 - k) * 27, 356), 11., k <= r)
 	var s := 36; while s > 22 and laut.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x > B - 56.: s -= 1
-	c.draw_string(laut, Vector2(28, 416), name_, HORIZONTAL_ALIGNMENT_LEFT, -1, s, SCHWARZ); c.draw_multiline_string(wort, Vector2(28, 454), g[3], HORIZONTAL_ALIGNMENT_LEFT, B - 56., 24, 4, SCHWARZ)
+	c.draw_string(laut, Vector2(28, 416), name_, HORIZONTAL_ALIGNMENT_LEFT, -1, s, SCHWARZ); var gr := Bilder.g(24.); while gr > 20 and wort.get_multiline_string_size(g[3], HORIZONTAL_ALIGNMENT_LEFT, B - 56., gr).y > H - 454.: gr -= 1
+	c.draw_multiline_string(wort, Vector2(28, 430. + gr), g[3], HORIZONTAL_ALIGNMENT_LEFT, B - 56., gr, 4, SCHWARZ)
 	if not sp.stick: Bilder.kasten(c, Rect2(B - 62, H - 54, 34, 32), SCHWARZ if i == wahl else HELL, 3., HELL if i == wahl else SCHWARZ); c.draw_string(laut, Vector2(B - 65, H - 30), str(i + 1), HORIZONTAL_ALIGNMENT_CENTER, 38, 21, HELL if i == wahl else SCHWARZ)
 func _kopf() -> void:
 	var a := 1. - pow(1. - clampf(t / .22, 0., 1.), 3.); var s := "CHOOSE YOUR SEAL" if not karten.is_empty() and Lauf.GABEN[karten[0]][0] == Lauf.SIEGELART and sp.lauf.siegelart() == "" else ("CHOOSE YOUR CURSE" if not karten.is_empty() and Lauf.GABEN[karten[0]][0] == Lauf.FLUCH else ("TAKE THE MASTER'S ART" if not karten.is_empty() and Lauf.GABEN[karten[0]][0] == Lauf.MEISTER else "CHOOSE A GIFT"))
@@ -97,5 +98,5 @@ func _kopf() -> void:
 		for z: Array in Z:
 			var b1 := laut.get_string_size(z[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 26.; var b2 := wort.get_string_size(z[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 30.; Bilder.kasten(kopf, Rect2(x + b1 - 8., y - 26., b2 + 8., 38), HELL, 3., SCHWARZ); Bilder.kasten(kopf, Rect2(x, y - 26., b1, 38), SCHWARZ, 3., HELL)
 			kopf.draw_string(laut, Vector2(x + 13., y + 1.), z[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, HELL); kopf.draw_string(wort, Vector2(x + b1 + 14., y + 2.), z[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, SCHWARZ); x += b1 + b2 + 28.
-	var h := "{Stick} {D-pad side}  choose     {%s}  take" % sp.anzeige.pad("X") if sp.stick else "Click a card, or press 1, 2 or 3"; if sp.lauf.darf_neu(): h += "     %s  second glance" % ("{%s}" % sp.anzeige.pad("Y") if sp.stick else "E")
+	var h := "{Stick} {D-pad side}  choose     {%s}  take" % sp.anzeige._t("hieb", "")[0] if sp.stick else "Click a card, or press 1, 2 or 3"; if sp.lauf.darf_neu(): h += "     %s  second glance" % (("{%s}" if sp.stick else "%s") % sp.anzeige._t("iai", "")[0])
 	var hb := Knopf.satzbreite(wort, h, 24); var u := Vector2(size.x * .5 - hb * .5, size.y - 40.); Bilder.kasten(kopf, Rect2(u + Vector2(-22, -28), Vector2(hb + 44, 40)), HELL, 3., SCHWARZ); Knopf.satz(kopf, wort, u, h, 24, SCHWARZ)

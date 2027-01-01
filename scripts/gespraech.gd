@@ -26,7 +26,7 @@ func weiter() -> void:
 func ereignis(e: InputEvent) -> void:
 	if e.is_action_pressed("pause"): zu()
 	elif e is InputEventKey and (e as InputEventKey).pressed and not e.is_echo() and (e as InputEventKey).physical_keycode in [KEY_ENTER, KEY_KP_ENTER]: weiter()
-	else: for a: String in ["hieb", "sprung", "iai"]: if e.is_action_pressed(a): weiter(); return
+	elif Tasten.ja(e) or e.is_action_pressed("iai"): weiter()
 func _process(dt: float) -> void:
 	if not offen: return
 	var e := minf(dt / maxf(Engine.time_scale, .001), .05); t += e; zT += e; var L: Array = Stimmen.LEUTE[wer]
@@ -34,12 +34,13 @@ func _process(dt: float) -> void:
 	_setze(); var a := 1. - pow(1. - clampf(t / .18, 0., 1.), 3.); tafel.zeige(a, t * .25, Vector2(-260. * (1. - a) - 6. * minf(t, 4.), -26. + 4. * sin(t * 1.3))); text.queue_redraw()
 func _male() -> void:
 	if not offen: return
-	var a := 1. - pow(1. - clampf((t - .04) / .2, 0., 1.), 3.); var b := size.x - 250.; var o := Vector2(125. + (1. - a) * size.x, size.y - 268.); var L: Array = Stimmen.LEUTE[wer]; var ton: Color = L[2]
-	Bilder.kasten(text, Rect2(o + Vector2(12, 12), Vector2(b, 176)), ton, 0., ton, .2); Bilder.kasten(text, Rect2(o, Vector2(b, 176)), HELL, 6., SCHWARZ, .2)
+	var a := 1. - pow(1. - clampf((t - .04) / .2, 0., 1.), 3.); var b := size.x - 250.; var hoch := 176. + 130. * (Bilder.gross - 1.); var o := Vector2(125. + (1. - a) * size.x, size.y - 92. - hoch); var L: Array = Stimmen.LEUTE[wer]; var ton: Color = L[2]
+	Bilder.kasten(text, Rect2(o + Vector2(12, 12), Vector2(b, hoch)), ton, 0., ton, .2); Bilder.kasten(text, Rect2(o, Vector2(b, hoch)), HELL, 6., SCHWARZ, .2)
 	var s := (L[0] as String).to_upper(); var nb := laut.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x; Bilder.kasten(text, Rect2(o + Vector2(640., -38.), Vector2(nb + 56., 58.)), SCHWARZ, 5., HELL, .25); text.draw_string(laut, o + Vector2(668., 5.), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, ton.lightened(.25))
-	var z := zeilen[i]; var g := 35 if z.length() < 165 else 31; var absatz := TextParagraph.new(); absatz.add_string(z, wort, g); absatz.width = b - 150.; var rest := int(zT * TEMPO); var y := o.y + 62.
+	var z := zeilen[i]; var g := Bilder.g(35.); while g > 26 and wort.get_multiline_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, b - 150., g).y > hoch - 32.: g -= 1
+	var absatz := TextParagraph.new(); absatz.add_string(z, wort, g); absatz.width = b - 150.; var rest := int(zT * TEMPO); var y := o.y + 62.
 	for k in absatz.get_line_count():      # erst umbrechen, dann einlaufen lassen, sonst springen Woerter in die naechste Zeile
 		var r := absatz.get_line_range(k); var stueck := z.substr(r.x, r.y - r.x); text.draw_string(wort, Vector2(o.x + 62. - k * 8., y), stueck.substr(0, clampi(rest - r.x, 0, stueck.length())), HORIZONTAL_ALIGNMENT_LEFT, -1, g, SCHWARZ); y += g * 1.3
-	if _ganz(): var q := o + Vector2(b - 54., 142. + 5. * sin(t * 6.)); text.draw_colored_polygon(PackedVector2Array([q + Vector2(-13, -8), q + Vector2(13, -8), q + Vector2(0, 11)]), SCHWARZ)
+	if _ganz(): var q := o + Vector2(b - 54., hoch - 34. + 5. * sin(t * 6.)); text.draw_colored_polygon(PackedVector2Array([q + Vector2(-13, -8), q + Vector2(13, -8), q + Vector2(0, 11)]), SCHWARZ)
 	for k in zeilen.size(): if zeilen.size() > 1: Bilder.raute(text, o + Vector2(b - 60. - (zeilen.size() - 1 - k) * 24., 18.), 8., k <= i)
-	sp.anzeige.tasten(text, [[sp.anzeige.pad("X") if sp.stick else "Left mouse", "next"], [sp.anzeige.pad("Start") if sp.stick else "Esc", "skip"]], Vector2(size.x - 300., size.y - 42.), a)
+	sp.anzeige.tasten(text, [sp.anzeige._t("hieb", "next"), [sp.anzeige.pad("Start") if sp.stick else "Esc", "skip"]], Vector2(size.x - 300., size.y - 42.), a)

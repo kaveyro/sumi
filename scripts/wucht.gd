@@ -25,7 +25,7 @@ func _da(g: Samurai) -> bool: return is_instance_valid(g) and g.lebt() and g.zus
 # ---- Feuer
 func entfache(o: Vector3, gr: float, dauer: float) -> void:
 	o.y = 0.; feuer.append({"o": o, "r": gr * .85, "t": dauer}); sp.klang.spiel("hieb2", o, -5., .5); sp.funke(o + Vector3(0, .5, 0), 2., Vector3(1., .45, .05))
-	for i in 5: var w := TAU * i / 5. + randf(); _flamme(null, o + Vector3(cos(w), 0, sin(w)) * gr * (.3 if i == 0 else randf_range(.35, .8)), gr * randf_range(.55, .95), dauer)
+	for i in 8: var w := TAU * i / 7. + randf() * .5; _flamme(null, o + Vector3(cos(w), 0, sin(w)) * gr * (.0 if i == 7 else randf_range(.4, .75)), gr * (1.25 if i == 7 else randf_range(.6, 1.)), dauer)
 func _flamme(an: Samurai, o: Vector3, gr: float, dauer: float) -> void:
 	if flammen.size() > 40: return
 	if _q == null: _q = QuadMesh.new(); _q.material = Bilder.stoff("flamme", 9)

@@ -19,6 +19,9 @@ static func schrift(n: String) -> Font:
 		_s[n] = v
 	return _s[n]
 # Schraeger Kasten, wie die Textkaesten im Manga
+# Schriftgroesse der Saetze, einstellbar
+static var gross := 1.
+static func g(n: float) -> int: return roundi(n * gross)
 static func kasten(c: CanvasItem, r: Rect2, farbe: Color, saum := 0., saumfarbe := Color.WHITE, neig := .22) -> void:
 	var v := func(d: float) -> PackedVector2Array: var x := r.grow(d); var k := x.size.y * neig * .5; return PackedVector2Array([Vector2(x.position.x + k, x.position.y), Vector2(x.end.x + k, x.position.y), Vector2(x.end.x - k, x.end.y), Vector2(x.position.x - k, x.end.y)])
 	if r.size.x < 1. or r.size.y < 1.: return

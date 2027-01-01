@@ -10,7 +10,7 @@ var arenaM := MeshInstance3D.new(); var laubM := MeshInstance3D.new(); var lauf:
 func _ready() -> void:
 	process_mode = PROCESS_MODE_PAUSABLE
 	for a in OS.get_cmdline_user_args(): var kv := a.split("="); argumente[kv[0]] = kv[1] if kv.size() > 1 else "1"
-	pruefung = argumente.has("pruefung"); _tasten()
+	pruefung = argumente.has("pruefung"); Tasten.bau()
 	var u := WorldEnvironment.new(); var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color.WHITE; e.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED; e.tonemap_mode = Environment.TONE_MAPPER_LINEAR; e.glow_enabled = true; e.glow_hdr_threshold = 1.02; e.glow_bloom = 0.; e.glow_intensity = .9; e.glow_strength = 1.05; e.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE; u.environment = e; add_child(u)
 	var l := DirectionalLight3D.new(); l.rotation_degrees = Vector3(-47, -52, 0); l.shadow_enabled = true; l.directional_shadow_max_distance = 48.; l.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; l.shadow_blur = 2.2; l.shadow_bias = .03; l.shadow_normal_bias = 1.; add_child(l)
 	get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR; _fein(); get_window().size_changed.connect(_fein)
@@ -86,16 +86,6 @@ func _lagebild(q: MeshInstance3D, l: DirectionalLight3D) -> void:
 	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color.BLACK; e.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED; lageK.environment = e; lageK.cull_mask = 1 | 1 << 19; lageV.add_child(lageK); lageK.make_current(); lageK.near = kam.near; lageK.far = kam.far
 	kam.cull_mask = 0x7ffff; q.layers = 2; l.layers = 2; blatt.set_shader_parameter("nr", lageV.get_texture()); _fein()
 	RenderingServer.frame_pre_draw.connect(func() -> void: RenderingServer.camera_set_transform(lageK.get_camera_rid(), kam.get_camera_transform()); RenderingServer.camera_set_perspective(lageK.get_camera_rid(), kam.fov, kam.near, kam.far))
-
-func _tasten() -> void:
-	for a: Array in [["links", [KEY_A, KEY_LEFT], JOY_AXIS_LEFT_X, -1.], ["rechts", [KEY_D, KEY_RIGHT], JOY_AXIS_LEFT_X, 1.], ["vor", [KEY_W, KEY_UP], JOY_AXIS_LEFT_Y, -1.], ["zurueck", [KEY_S, KEY_DOWN], JOY_AXIS_LEFT_Y, 1.]]:
-		InputMap.add_action(a[0], .25); for k: int in a[1]: var e := InputEventKey.new(); e.device = -1; e.physical_keycode = k as Key; InputMap.action_add_event(a[0], e)
-		var j := InputEventJoypadMotion.new(); j.device = -1; j.axis = a[2]; j.axis_value = a[3]; InputMap.action_add_event(a[0], j)
-	for a: Array in [["hieb", [KEY_J], [MOUSE_BUTTON_LEFT], [JOY_BUTTON_X, JOY_BUTTON_RIGHT_SHOULDER]], ["sprung", [KEY_SPACE, KEY_SHIFT, KEY_K], [], [JOY_BUTTON_A, JOY_BUTTON_B]], ["wache", [KEY_CTRL, KEY_I], [MOUSE_BUTTON_RIGHT], [JOY_BUTTON_LEFT_SHOULDER]], ["trank", [KEY_R, KEY_Q], [], [JOY_BUTTON_DPAD_UP]], ["iai", [KEY_L, KEY_E], [MOUSE_BUTTON_MIDDLE], [JOY_BUTTON_Y]], ["wurf", [KEY_F, KEY_O], [MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2], [JOY_BUTTON_DPAD_RIGHT]], ["pause", [KEY_ESCAPE], [], [JOY_BUTTON_START]], ["rolle", [KEY_TAB, KEY_M], [], [JOY_BUTTON_BACK]]]:
-		InputMap.add_action(a[0]); for k: int in a[1]: var e := InputEventKey.new(); e.device = -1; e.physical_keycode = k as Key; InputMap.action_add_event(a[0], e)
-		for k: int in a[2]: var e := InputEventMouseButton.new(); e.device = -1; e.button_index = k as MouseButton; InputMap.action_add_event(a[0], e)
-		for k: int in a[3]: var e := InputEventJoypadButton.new(); e.device = -1; e.button_index = k as JoyButton; InputMap.action_add_event(a[0], e)
-	var rt := InputEventJoypadMotion.new(); rt.device = -1; rt.axis = JOY_AXIS_TRIGGER_RIGHT; rt.axis_value = 1.; InputMap.action_set_deadzone("wurf", .5); InputMap.action_add_event("wurf", rt)
 
 func _hindernisse() -> void:
 	if huelle != null: huelle.queue_free()
@@ -210,11 +200,22 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if _steht(): anzeige.wahl.ereignis(e); return
 	if e.is_action_pressed("iai") and lauf.benutze(): return
-	for a: String in ["hieb", "sprung", "iai", "wache", "trank"]: if e.is_action_pressed(a): ninja.druecke(a)      # die Nadel kommt aus _process: ein Trigger meldet sich mehrfach
+	for a: String in ["hieb", "sprung", "iai", "wache", "trank"]:
+		if not e.is_action(a): continue
+		var da := e.is_action_pressed(a); if e is InputEventJoypadMotion: var vor_: bool = abzug.get(a, false); abzug[a] = da; da = da and not vor_      # ein Abzug meldet sich bei jeder Bewegung
+		if da: wacheAn = a == "wache" and not wacheAn; ninja.druecke(a)      # die Nadel kommt aus _process: ein Trigger meldet sich mehrfach
 
 # ---- Parade und Finisher
 var wacheTest := false; var ohneTreffer := 0
-func haelt() -> bool: return not vorbei and (wacheTest or Input.is_action_pressed("wache"))
+func haelt() -> bool: return not vorbei and (wacheTest or Input.is_action_pressed("wache") or (wacheAn and Einst.w["halten"]))
+var wacheAn := false; var abzug := {}; var haut := 0.
+# Wie viel Spielzeit je echter Sekunde vergeht, wenn nichts gebremst ist (Einstellungen, Hilfen)
+func grundtempo() -> float: return [1., .9, .8, .7][int(Einst.w["hilf_tempo"])] if lauf.phase == Lauf.KAMPF else 1.
+# Ruhige Hand: jeder soundsovielte Treffer kostet nichts, mit jeder Niederlage etwas oefter
+func ruhige_hand() -> float: return minf(.2 + .04 * int(Einst.w["hilf_tode"]), .6) if Einst.w["hilf_haut"] else 0.
+func faengt_ab() -> bool:
+	haut += ruhige_hand(); if haut < .999: return false
+	haut -= 1.; druckwelle(ninja.global_position + Vector3(0, 1.1, 0), 1.2, Vector3.ONE * .9, .4); klang.spiel("parade", ninja.global_position, -4., .7); return true
 func naechster(n: Ninja, weit: float) -> Samurai:
 	var best: Samurai = null; var l := weit
 	for g in gegner: if is_instance_valid(g) and g.lebt() and g.zustand != Samurai.KOMMT: var d := g.global_position.distance_to(n.global_position) - (1.5 if g.zustand in [Samurai.AUS, Samurai.SCHLAG] else 0.); if d < l: l = d; best = g
@@ -599,7 +600,7 @@ func _process(dt: float) -> void:
 	if not pruefung or true:
 		stopp -= echt; lahm -= echt; klang.titel = titelbild; klang.dumpf = 1. if lahm > .25 or vorbei else 0.; klang.boss = 0
 		for g in gegner: if is_instance_valid(g) and g.boss and not vorbei: klang.boss = clampi(g.punkteMax + 1 - g.punkte, 1, 3); klang.bossart = "boss" if g is Waechter else (g as Reiherin).musik_
-		Engine.time_scale = .02 if stopp > 0 else (lahmF if lahm > 0 else (move_toward(maxf(Engine.time_scale, .2), 1., echt * 5.) if lahm > -.25 else 1.))
+		Engine.time_scale = .02 if stopp > 0 else (lahmF if lahm > 0 else (move_toward(maxf(Engine.time_scale, .2), grundtempo(), echt * 5.) if lahm > -.25 else grundtempo()))
 	for i in range(spaeter.size() - 1, -1, -1):
 		if i >= spaeter.size(): continue
 		spaeter[i][0] -= dt; if spaeter[i][0] <= 0: var x: Array = spaeter[i]; spaeter.remove_at(i); if x[2] == null or (x[2] as WeakRef).get_ref() != null: (x[1] as Callable).call()
@@ -626,7 +627,7 @@ func _process(dt: float) -> void:
 	ruettelAlt = ruettel; ruettel = maxf(0, ruettel - echt * 2.4); ruck = ruck.lerp(Vector3.ZERO, 1. - exp(-echt * 11.)); zoom = maxf(0., lerpf(zoom, 0., 1. - exp(-echt * (3.2 if lahm <= 0 else .9)))); umkehr -= echt; gefahr = maxf(0. if ninja.leben > 1 else .55, gefahr - echt * 1.3)
 	var zi_ := ninja.global_position + ninja.v * .16; var mi := Vector3.ZERO; var n := 0; for g in gegner: if is_instance_valid(g) and g.global_position.distance_to(ninja.global_position) < 8. + 8. * weiter: mi += g.global_position - ninja.global_position; n += 1
 	fernB = lerpf(fernB, clampf(absf(mi.z) + .5 * absf(mi.x) - 3.5, 0., 9.) * 1.1 * weiter, 1. - exp(-echt * 7.)); if n > 0: zi_ += (mi / n * (.34 + .18 * weiter)).limit_length(2.2 + 5. * weiter)      # im Duell beide im Bild halten
-	weitblick = lerpf(weitblick, 1. if lauf.phase == Lauf.TORE else (.45 if lauf.phase == Lauf.ORT else 0.), 1. - exp(-echt * 2.6)); if lauf.phase == Lauf.TORE: zi_ = Vector3(zi_.x * .45, 0, zi_.z * .45 - 3.9)      # bei offenen Toren den ganzen Hof zeigen
+	var laden := lauf.phase == Lauf.TORE and not lauf.orte.is_empty(); weitblick = lerpf(weitblick, .7 if laden else 1. if lauf.phase == Lauf.TORE else (.45 if lauf.phase == Lauf.ORT else 0.), 1. - exp(-echt * 2.6)); if lauf.phase == Lauf.TORE: zi_ = _torblick(zi_, laden)
 	blickT -= echt; blick = move_toward(blick, 1. if blickT > 0. else 0., echt * 1.7); if blick > 0.: zi_ = zi_.lerp(blickO, blick * blick * (3. - 2. * blick))      # Auftritt und Szenen
 	weiter = lerpf(weiter, 1. if gegner.any(func(x: Variant) -> bool: return is_instance_valid(x) and x.boss) else 0., 1. - exp(-echt * 1.5))
 	kamZiel = kamZiel.lerp(Vector3(clampf(zi_.x, -6.8, 6.8), 0, clampf(zi_.z, -6. - 3. * blick, 7.)), 1. - exp(-echt * (14. if ninja.zustand == Ninja.IAI else 5.))); var s2 := ruettel * ruettel * .055 * float(Einst.w["wackeln"]); var rt := zeit * 1. + Time.get_ticks_msec() * .001; var b := Basis(Vector3.RIGHT, deg_to_rad(-51)); var ver := b.x * sin(rt * 71.) * s2 + b.y * sin(rt * 83. + 1.) * s2
@@ -638,6 +639,11 @@ func _process(dt: float) -> void:
 	for v: ShaderMaterial in verdeck: v.set_shader_parameter("spieler", ninja.global_position + Vector3(0, .95, 0))
 	var hp := 1024. / 1080. * 2. * 14.2 * tan(deg_to_rad(13.5)); blatt.set_shader_parameter("schub", Vector2(kam.global_position.x, kam.global_position.z * sin(deg_to_rad(51))) / hp * Vector2(1, -1) * Vector2(1, -1) * 1.); if umkehr <= 0.: umkehrTon = Vector3.ONE
 	blatt.set_shader_parameter("umkehr", 1. if umkehr > 0 and Einst.w["blitze"] else 0.); blatt.set_shader_parameter("umkehrTon", umkehrTon); blatt.set_shader_parameter("gefahr", gefahr); blatt.set_shader_parameter("fokus", clampf((zoom - .95) * 1.8, 0., 1.) if ninja.leben > 0 else 0.); blatt.set_shader_parameter("takt", float(int(zeit * 9.) % 7))
+# Offene Tore: den ganzen Hof zeigen. Gibt es hier etwas zu kaufen oder zu nehmen, folgt das Bild dem Ninja und den Waren. Er selbst bleibt immer im Bild
+func _torblick(z: Vector3, laden: bool) -> Vector3:
+	var n := ninja.global_position; if not laden: return Vector3(z.x * .45, 0, maxf(z.z * .45 - 3.9, n.z - 4.))
+	var m := Vector3.ZERO; for x in lauf.orte: m += x["o"]
+	m /= lauf.orte.size(); var nah := 1. - smoothstep(3.5, 8., m.distance_to(n)); return n.lerp(m, .4 + .1 * nah) + Vector3(0, 0, .3)
 # Tief stehende Kamera, die langsam um den Ninja pendelt, dahinter die rote Sonne
 func _titelkamera(echt: float) -> void:
 	titelK += echt; var K: PackedStringArray = str(argumente.get("tk", "1.75,-0.1,1.12,7.6,1.6")).split(","); var w := deg_to_rad(9. * sin(titelK * .11)) + float(K[4]) * 0.; var z := ninja.position + Vector3(float(K[1]) - float(K[0]), float(K[2]), 0); var b := Basis(Vector3.UP, w) * Basis(Vector3.RIGHT, deg_to_rad(float(K[4])))

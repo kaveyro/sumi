@@ -20,7 +20,8 @@ func _feld(i: int) -> Rect2: return Rect2(size.x * .56, size.y * .24 + i * 190.,
 func ereignis(e: InputEvent) -> void:
 	if t < .35: return
 	if nur_sehen:
-		for a: String in ["hieb", "sprung", "iai", "pause"]: if e.is_action_pressed(a): zu(); return
+		if Tasten.ja(e): zu(); return
+		for a: String in ["iai", "pause"]: if e.is_action_pressed(a): zu(); return
 		return
 	if maltT >= 0.: return
 	if e is InputEventMouseButton:
@@ -37,7 +38,7 @@ func ereignis(e: InputEvent) -> void:
 		if k == KEY_ENTER: nimm(wahl); return
 	if e.is_action_pressed("vor"): _rueck(-1)
 	elif e.is_action_pressed("zurueck"): _rueck(1)
-	elif e.is_action_pressed("hieb") or e.is_action_pressed("sprung"): nimm(wahl)
+	elif Tasten.ja(e): nimm(wahl)
 func _rueck(d: int) -> void: wahl = posmod(wahl + d, 3); sp.klang.spiel("blink", Vector3.ZERO, -12.)
 func _process(dt: float) -> void:
 	if not offen: return
@@ -83,4 +84,4 @@ func _draw() -> void:
 		var r := _feld(i); r.position.x += (1. - a) * 900.; var an := i == wahl; if maltT >= 0. and not an: continue
 		Bilder.kasten(self, r, HELL if an else Color(.2, .2, .2), 5. if an else 0., ROT, .2); var ton := SCHWARZ if an else HELL; var E: Array = ZUEGE[nr][i]; for z: Array in E[2]: zug(self, z[0], z[1], r.position + Vector2(128., 86.), 320., -1. if nr == 0 else 1., 1., ton)
 		draw_string(laut, r.position + Vector2(250., 74.), (E[0] as String).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 42, ton); draw_multiline_string(wort, r.position + Vector2(246., 110.), E[1], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 290., 26, 2, ton)
-	if maltT < 0.: sp.anzeige.tasten(self, [[("Stick" if sp.stick else "W  S"), "choose"], [sp.anzeige.pad("X") if sp.stick else "Left mouse", "paint"]], Vector2(x0 + size.x * .18, size.y - 46.), a)
+	if maltT < 0.: sp.anzeige.tasten(self, [[("Stick" if sp.stick else "W  S"), "choose"], sp.anzeige._t("hieb", "paint")], Vector2(x0 + size.x * .18, size.y - 46.), a)

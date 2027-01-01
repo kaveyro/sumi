@@ -35,14 +35,15 @@ func _post(gr: Vector2) -> void:
 # Reihe aus Tastenkappen mit Erklaerung auf dunklem Grund, mittig um o
 func tasten(c: Control, L: Array, o: Vector2, a := 1.) -> void:
 	if a <= .01 or L.is_empty(): return
-	var f := Bilder.schrift("wort"); var g := 25; var br := 0.; var W: Array[float] = []; var V: Array[float] = []; var schwarz := Color(.03, .03, .03, a); var hell := Color(.96, .955, .945, a)
-	for x: Array in L: var w := Knopf.breite(x[0], 21.) if Knopf.kennt(x[0]) and sp.stick else maxf(38., f.get_string_size(x[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x + 24.); var v := f.get_string_size(x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; W.append(w); V.append(v); br += w + v + 50.
-	br -= 38.; var x0 := o.x - br * .5; Bilder.kasten(c, Rect2(x0 - 30., o.y - 31., br + 60., 62.), Color(schwarz, .9 * a), 3., hell, .3)
+	var f := Bilder.schrift("wort"); var q := Bilder.gross; var lang := 0.; for x: Array in L: lang += f.get_string_size(x[0] + x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x + 70.
+	q = clampf(minf(q, (c.size.x - 80.) / lang), 1., 2.); var g := roundi(25. * q); var kr := 21. * q; var br := 0.; var W: Array[float] = []; var V: Array[float] = []; var schwarz := Color(.03, .03, .03, a); var hell := Color(.96, .955, .945, a)
+	for x: Array in L: var w := Knopf.breite(x[0], kr) if Knopf.kennt(x[0]) and sp.stick else maxf(38., f.get_string_size(x[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x + 24.); var v := f.get_string_size(x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; W.append(w); V.append(v); br += w + v + 50.
+	br -= 38.; var x0 := o.x - br * .5; Bilder.kasten(c, Rect2(x0 - 30., o.y - 31. * q, br + 60., 62. * q), Color(schwarz, .9 * a), 3., hell, .3)
 	for i in L.size():
-		var s: String = L[i][0]; var r_ := Rect2(x0, o.y - 19., W[i], 38.); var ton := hell
-		if sp.stick and Knopf.kennt(s): Knopf.male(c, s, Vector2(x0 + W[i] * .5, o.y), 21., a); c.draw_string(f, Vector2(x0 + W[i] + 12., o.y + 9.), L[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, g, hell); x0 += W[i] + V[i] + 50.; continue
-		Bilder.kasten(c, r_, ton, 0., ton, .12); Bilder.kasten(c, Rect2(r_.position + Vector2(0, 33), Vector2(W[i], 5)), Color(ton.darkened(.35), a), 0., ton, .12); c.draw_string(f, Vector2(x0, o.y + 8.), s, HORIZONTAL_ALIGNMENT_CENTER, W[i], g, schwarz); c.draw_string(f, Vector2(x0 + W[i] + 12., o.y + 9.), L[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, g, hell); x0 += W[i] + V[i] + 50.
-const PSN := {"A": "Cross", "B": "Circle", "X": "Square", "Y": "Triangle", "LB": "L1", "RT": "R2", "Start": "Options", "View": "Create"}
+		var s: String = L[i][0]; var r_ := Rect2(x0, o.y - 19. * q, W[i], 38. * q); var ton := hell
+		if sp.stick and Knopf.kennt(s): Knopf.male(c, s, Vector2(x0 + W[i] * .5, o.y), kr, a); c.draw_string(f, Vector2(x0 + W[i] + 12., o.y + 9. * q), L[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, g, hell); x0 += W[i] + V[i] + 50.; continue
+		Bilder.kasten(c, r_, ton, 0., ton, .12); Bilder.kasten(c, Rect2(r_.position + Vector2(0, 33. * q), Vector2(W[i], 5. * q)), Color(ton.darkened(.35), a), 0., ton, .12); c.draw_string(f, Vector2(x0, o.y + 8. * q), s, HORIZONTAL_ALIGNMENT_CENTER, W[i], g, schwarz); c.draw_string(f, Vector2(x0 + W[i] + 12., o.y + 9. * q), L[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, g, hell); x0 += W[i] + V[i] + 50.
+const PSN := {"A": "Cross", "B": "Circle", "X": "Square", "Y": "Triangle", "LB": "L1", "RB": "R1", "LT": "L2", "RT": "R2", "LS": "L3", "RS": "R3", "Start": "Options", "View": "Create"}
 func pad(s: String) -> String: return PSN.get(s, s) if (sp.ps if int(Einst.w["knoepfe"]) == 0 else int(Einst.w["knoepfe"]) == 1) else s
 # Tusche laeuft uebers Blatt, dahinter wechselt der Raum
 func wische(f: Callable) -> void:
@@ -57,9 +58,9 @@ func _schilder() -> void:
 	if sp.lauf.phase not in [Lauf.TORE, Lauf.ORT]: _rede(); return
 	for t in sp.lauf.tore:
 		var p := sp.kam.unproject_position((t["o"] as Vector3) + Vector3(0, -.05, .55)); var S: Array = Lauf.SCHILD.get(t["art"], ["", ""]); var f := Bilder.schrift("laut"); var u := clampf(float(t["t"]) * 2.5 - .8, 0., 1.); if u <= 0.: continue
-		var nah := 1. - smoothstep(1.5, 4., sp.ninja.global_position.distance_to(t["o"])); var g := int(40 + 6 * nah); var b := f.get_string_size(S[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; var b2 := schrift.get_string_size(S[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x; p.x = clampf(p.x, 230., schilder.size.x - 230.); p.y = maxf(p.y, 190.); var heikel: bool = t["art"] in [Lauf.ONI, Lauf.KOENIG, Lauf.KRANICH, Lauf.GLOCKE, Lauf.DUELL, Lauf.FLUCH]
+		var nah := 1. - smoothstep(1.5, 4., sp.ninja.global_position.distance_to(t["o"])); var g := int(40 + 6 * nah); var b := f.get_string_size(S[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; var b2 := schrift.get_string_size(S[1], HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(24.)).x; p.x = clampf(p.x, 230., schilder.size.x - 230.); p.y = maxf(p.y, 190.); var heikel: bool = t["art"] in [Lauf.ONI, Lauf.KOENIG, Lauf.KRANICH, Lauf.GLOCKE, Lauf.DUELL, Lauf.FLUCH]
 		Bilder.kasten(schilder, Rect2(p.x - (b * .5 + 22.) * u, p.y - 30., (b + 44.) * u, 54.), Color(.8, .02, .04) if heikel else Color(.03, .03, .03), 4., Color(.96, .955, .945)); if u < 1.: continue
-		schilder.draw_string(f, Vector2(p.x - b * .5, p.y + g * .36 - 3.), S[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g, Color(.96, .955, .945)); Bilder.kasten(schilder, Rect2(p.x - b2 * .5 - 16., p.y + 30., b2 + 32., 36.), Color(.96, .955, .945), 3., Color(.03, .03, .03)); schilder.draw_string(schrift, Vector2(p.x - b2 * .5, p.y + 56.), S[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(.05, .05, .05))
+		schilder.draw_string(f, Vector2(p.x - b * .5, p.y + g * .36 - 3.), S[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g, Color(.96, .955, .945)); Bilder.kasten(schilder, Rect2(p.x - b2 * .5 - 16., p.y + 30., b2 + 32., 12. + Bilder.g(24.)), Color(.96, .955, .945), 3., Color(.03, .03, .03)); schilder.draw_string(schrift, Vector2(p.x - b2 * .5, p.y + 32. + Bilder.g(24.)), S[1], HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(24.), Color(.05, .05, .05))
 	_orte(); _rede()
 # Kleine Siegel ueber den Gegnern: was haftet an ihnen?
 func _leiden() -> void:
@@ -86,9 +87,9 @@ func _plaetze() -> void:
 func _rede() -> void:
 	for x in sp.lauf.extra:
 		if not x is Statist or (x as Statist).redeT <= 0. or rede.offen or gesicht.offen: continue
-		var s := x as Statist; var g := Bilder.schrift("wort"); var p := sp.kam.unproject_position(s.global_position + Vector3(0, s.hoehe, 0)); var u := clampf((5.5 - s.redeT) * 5., 0., 1.) * clampf(s.redeT * 4., 0., 1.); var b := (g.get_string_size(s.rede, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x + 44.) * u; if u < .05: continue
+		var s := x as Statist; var g := Bilder.schrift("wort"); var p := sp.kam.unproject_position(s.global_position + Vector3(0, s.hoehe, 0)); var u := clampf((5.5 - s.redeT) * 5., 0., 1.) * clampf(s.redeT * 4., 0., 1.); var b := (g.get_string_size(s.rede, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(27.)).x + 44.) * u; if u < .05: continue
 		if p.x < -40. or p.x > schilder.size.x + 40. or p.y < -60. or p.y > schilder.size.y + 120.: continue      # wer nicht im Bild ist, spricht nicht hinein
-		p.x = clampf(p.x, b * .5 + 30., schilder.size.x - b * .5 - 30.); p.y = maxf(p.y, 235.); Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y - 50., b, 46.), Color(.96, .955, .945), 4., Color(.03, .03, .03)); if u > .95: schilder.draw_string(g, Vector2(p.x - b * .5 + 22., p.y - 18.), s.rede, HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color(.04, .04, .04))
+		p.x = clampf(p.x, b * .5 + 30., schilder.size.x - b * .5 - 30.); p.y = maxf(p.y, 235.); Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y - 23. - Bilder.g(27.), b, 19. + Bilder.g(27.)), Color(.96, .955, .945), 4., Color(.03, .03, .03)); if u > .95: schilder.draw_string(g, Vector2(p.x - b * .5 + 22., p.y - 18.), s.rede, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(27.), Color(.04, .04, .04))
 # Preisschilder und die Tafel zur Stelle, an der man gerade steht
 func _orte() -> void:
 	var L := sp.lauf; var f := Bilder.schrift("laut"); var g := Bilder.schrift("wort"); var schwarz := Color(.03, .03, .03); var hell := Color(.96, .955, .945)
@@ -96,8 +97,8 @@ func _orte() -> void:
 		if is_same(x, L.nah) or int(x["preis"]) <= 0 or bT < 2.5: continue
 		var p := sp.kam.unproject_position((x["o"] as Vector3) + Vector3(0, .1, 0)); var s := str(x["preis"]); var b := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 26.; var arm: bool = (Werk.pigment if x["pigment"] else L.mon) < int(x["preis"]); Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y, b, 34.), hell if not arm else Color(.55, .55, .55), 3., schwarz); schilder.draw_string(f, Vector2(p.x - b * .5 + 13., p.y + 26.), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, schwarz)
 	if L.nah.is_empty() or bT < 1.6 or rede.offen or gesicht.offen: return
-	var n := L.nah; var pr: int = n["preis"]; var arm := (Werk.pigment if n["pigment"] else L.mon) < pr; var kopf := str(n["titel"]).to_upper(); var z: String = n["zeile"]; var b := maxf(f.get_string_size(kopf, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x, g.get_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x) + 56.; var p := sp.kam.unproject_position((n["o"] as Vector3) + Vector3(0, 1.9, 0))
-	p.x = clampf(p.x, b * .5 + 30., schilder.size.x - b * .5 - 30.); p.y = maxf(p.y, 270.); Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y - 112., b, 104.), schwarz, 5., hell); schilder.draw_string(f, Vector2(p.x - b * .5 + 28., p.y - 68.), kopf, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, hell); schilder.draw_string(g, Vector2(p.x - b * .5 + 28., p.y - 30.), z, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(.85, .84, .82))
+	var n := L.nah; var pr: int = n["preis"]; var arm := (Werk.pigment if n["pigment"] else L.mon) < pr; var kopf := str(n["titel"]).to_upper(); var z: String = n["zeile"]; var b := maxf(f.get_string_size(kopf, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x, g.get_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(25.)).x) + 56.; var mehr := Bilder.g(25.) - 25.; var p := sp.kam.unproject_position((n["o"] as Vector3) + Vector3(0, 1.9, 0))
+	p.x = clampf(p.x, b * .5 + 30., schilder.size.x - b * .5 - 30.); p.y = maxf(p.y, 270.); Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y - 112. - mehr, b, 104. + mehr), schwarz, 5., hell); schilder.draw_string(f, Vector2(p.x - b * .5 + 28., p.y - 68. - mehr), kopf, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, hell); schilder.draw_string(g, Vector2(p.x - b * .5 + 28., p.y - 30.), z, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(25.), Color(.85, .84, .82))
 	var tu: String = n["taste"]; if pr > 0: tu += "   %d %s" % [pr, "pigment" if n["pigment"] else "mon"]
 	tasten(schilder, [[_t("iai", "")[0], tu if not arm else "not enough:  %d %s" % [pr, "pigment" if n["pigment"] else "mon"]]], Vector2(p.x, p.y + 28.))
 # Der Weg durch den Lauf, oben rechts
@@ -118,8 +119,8 @@ func _weg(gr: Vector2, schwarz: Color, hell: Color) -> void:
 	if L.modus == "rolle": var f := Bilder.schrift("laut"); blatt.draw_string_outline(f, Vector2(gr.x - 700., 78.), "ROOM %d" % L.stufe, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, 10, hell); blatt.draw_string(f, Vector2(gr.x - 700., 78.), "ROOM %d" % L.stufe, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, schwarz)
 var kann := {}      # was der Spieler in dieser Sitzung schon gemacht hat
 func gelernt(w: String) -> void: kann[w] = int(kann.get(w, 0)) + 1
-var zeilen: Array = []; var zeilA := 0.; const ART := {"hieb": ["Left mouse", "X"], "wache": ["Right mouse", "LB"], "sprung": ["Space", "A"], "iai": ["E", "Y"], "wurf": ["F", "RT"], "trank": ["R", "D-pad up"], "laufen": ["WASD", "Stick"], "rolle": ["Tab", "View"]}
-func _t(a: String, s: String) -> Array: return [pad(ART[a][1]) if sp.stick else ART[a][0], s]
+var zeilen: Array = []; var zeilA := 0.; 
+func _t(a: String, s: String) -> Array: return [pad("Stick" if a == "laufen" else Tasten.name(a, 1)) if sp.stick else (Tasten.wege() if a == "laufen" else Tasten.name(a, 0)), s]
 func _lehre() -> Array:
 	if sp.lauf.modus == "lehre": return []
 	for g in sp.gegner:
@@ -230,10 +231,12 @@ func _menue_bau() -> void:
 	var regler := func(k: String) -> Callable: return func(d: int) -> void: Einst.setze(sp, k, clampi(int(Einst.w[k]) + d, 0, 10))
 	var rund := func(k: String) -> Callable: return func() -> void: Einst.setze(sp, k, (int(Einst.w[k]) + 1) % 11)
 	var zahl_ := func(k: String) -> Callable: return func() -> int: return int(Einst.w[k])
+	var stufe := func(k: String, n: int) -> Callable: return func(d := 1) -> void: Einst.setze(sp, k, posmod(int(Einst.w[k]) + d, n))
 	var wort := func(k: String, ja: String, nein: String) -> Callable: return func() -> String: return ja if Einst.w[k] else nein
 	m.sp = sp; m.seiten = {"pause": [["Resume", func() -> void: menue(false)], ["New run", func() -> void: menue(false); sp.neu()], ["The Studio", func() -> void: menue(false); sp.ins_atelier()], ["Settings", func() -> void: m.zeige("einst")], ["Title screen", func() -> void: menue(false); wische(sp.zum_titel)], ["Quit", func() -> void: get_tree().quit()]],
 		"einst": [["Music", rund.call("musik"), zahl_.call("musik"), regler.call("musik"), "Drums, flute and strings."], ["Effects", rund.call("effekte"), zahl_.call("effekte"), regler.call("effekte"), "Steel, steps and everything wet."], ["Screen shake", rund.call("wackeln"), zahl_.call("wackeln"), regler.call("wackeln"), "How hard the page shakes when a blow lands."],
-			["Flashes", schalter.call("blitze"), wort.call("blitze", "on", "off"), schalter.call("blitze"), "Inverted frames on heavy blows. Turn off if flicker bothers you."], ["Motion", schalter.call("bewegung"), wort.call("bewegung", "captured", "hand-made"), schalter.call("bewegung"), "Motion capture, or the poses drawn by hand."], ["Paper", schalter.call("pergament"), wort.call("pergament", "parchment", "white"), schalter.call("pergament"), "The sheet everything is drawn on."], ["Fullscreen", schalter.call("voll"), wort.call("voll", "on", "off"), schalter.call("voll"), "Fill the screen or play in a window."], ["Back", _zurueck, Callable(), Callable(), "Back to where you were."]]}
+			["Flashes", schalter.call("blitze"), wort.call("blitze", "on", "off"), schalter.call("blitze"), "Inverted frames on heavy blows. Turn off if flicker bothers you."], ["Controls", func() -> void: m.zeige("tasten"), func() -> String: return "%s, %s ..." % [Tasten.name("hieb", 0), Tasten.name("wache", 0)], Callable(), "Every key and button, yours to change."], ["Assists", func() -> void: m.zeige("hilfen"), func() -> String: return "on" if Einst.w["hilf_haut"] or Einst.w["halten"] or int(Einst.w["hilf_tempo"]) + int(Einst.w["hilf_fenster"]) > 0 else "off", Callable(), "More time, a wider guard, a softer road. Nothing is taken away for it."],
+			["Text size", stufe.call("schrift", 3), func() -> String: return ["normal", "large", "largest"][int(Einst.w["schrift"])], stufe.call("schrift", 3), "How big sentences are written: hints, cards and everyone who talks."], ["Motion", schalter.call("bewegung"), wort.call("bewegung", "captured", "hand-made"), schalter.call("bewegung"), "Motion capture, or the poses drawn by hand."], ["Paper", schalter.call("pergament"), wort.call("pergament", "parchment", "white"), schalter.call("pergament"), "The sheet everything is drawn on."], ["Fullscreen", schalter.call("voll"), wort.call("voll", "on", "off"), schalter.call("voll"), "Fill the screen or play in a window."], ["Back", _zurueck, Callable(), Callable(), "Back to where you were."]]}
 	var zu := ["Back", func() -> void: menue(false), Callable(), Callable(), "Back to where you were."]
 	# Werkstatt: Freischaltungen, Schwuere, Schals. Prueffungen auf dem Titelbild
 	var L: Array = []
@@ -249,9 +252,17 @@ func _menue_bau() -> void:
 		["The Long Scroll", _rolle, func() -> String: return "best room %d" % Werk.beste["rolle"] if Werk.hat.has("rolle") else "locked", Callable(), "Rooms without end, a master every sixth. Unlock it at the Grinding Stone."],
 		["Practice the Heron", los.call(true, Lauf.MITTE, ""), Callable(), Callable(), "Straight to the duel in the moonlit garden."], ["Practice the Gatekeeper", los.call(true, Lauf.TOR1, ""), Callable(), Callable(), "Straight to the duel in the Keep, with six gifts."], ["Practice the Bell", los.call(true, Lauf.LAENGE, ""), Callable(), Callable(), "Straight to the last duel, under water."], ["Learn the Blade", los.call(true, 1, "lehre"), Callable(), Callable(), "The first lesson again: strike, dash, deflect, seal, finish."], zu]
 	var art := func(d := 1) -> void: Einst.setze(sp, "knoepfe", posmod(int(Einst.w["knoepfe"]) + d, 3))
-	(m.seiten["einst"] as Array).insert(7, ["Button symbols", art, func() -> String: return ["automatic", "PlayStation", "Xbox"][int(Einst.w["knoepfe"])], art, "Steam can pass a PS5 controller off as an Xbox one. Pick yours here."])
+	var ein := ["Back", func() -> void: m.zeige("einst", 4), Callable(), Callable(), "Back to the settings."]; L = []
+	for a: String in Tasten.NAMEN: L.append([Tasten.NAMEN[a], func() -> void: m.hoert = a, func() -> String: return "..." if m.hoert == a else Tasten.name(a, 0) + "\t{%s}" % pad(Tasten.name(a, 1)), Callable(), "Press the key, mouse button or controller button you want. Esc keeps the old one." if Tasten.STICK.has(a) == false else "Press the key you want. The left stick always works too. Esc keeps the old one."])
+	m.seiten["tasten"] = L + [["Reset", func() -> void: Einst.setze(sp, "tasten", {}); Tasten.bau(), Callable(), Callable(), "Everything back to how it was."], ein]
+	m.seiten["hilfen"] = [["Game speed", stufe.call("hilf_tempo", 4), func() -> String: return ["100%", "90%", "80%", "70%"][int(Einst.w["hilf_tempo"])], stufe.call("hilf_tempo", 4), "How fast fights run, for you and for them."],
+		["Deflect window", stufe.call("hilf_fenster", 3), func() -> String: return ["normal", "wide", "very wide"][int(Einst.w["hilf_fenster"])], stufe.call("hilf_fenster", 3), "How early you may guard and still deflect."],
+		["Guard", schalter.call("halten"), wort.call("halten", "press once", "hold"), schalter.call("halten"), "Hold the button, or press once to raise and once to lower."],
+		["Steady hand", schalter.call("hilf_haut"), func() -> String: return "%d%% of hits" % roundi(sp.ruhige_hand() * 100.) if Einst.w["hilf_haut"] else "off", schalter.call("hilf_haut"), "Some hits cost nothing. Every defeat makes it a little more, up to 60%."],
+		["Back", func() -> void: m.zeige("einst", 5), Callable(), Callable(), "Back to the settings."]]
+	(m.seiten["tasten"] as Array).insert(11, ["Button symbols", art, func() -> String: return ["automatic", "PlayStation", "Xbox"][int(Einst.w["knoepfe"])], art, "Steam can pass a PS5 controller off as an Xbox one. Pick yours here."])
 	if OS.has_feature("web"):      # Quit gibt es im Browser nicht, dafuer die Freigabe fuer PS5-Controller, siehe web/quelle/ps5.js
-		(m.seiten["pause"] as Array).pop_back(); (m.seiten["einst"] as Array).insert(7, ["PS5 controller", func() -> void: JavaScriptBridge.eval("window.PS5()"), func() -> String: return "connect", Callable(), "If yours does not respond over Bluetooth. Chrome and Edge only."])
+		(m.seiten["pause"] as Array).pop_back(); (m.seiten["tasten"] as Array).insert(12, ["PS5 controller", func() -> void: JavaScriptBridge.eval("window.PS5()"), func() -> String: return "connect", Callable(), "If yours does not respond over Bluetooth. Chrome and Edge only."])
 	var c := CanvasLayer.new(); c.layer = 5; add_child(c); c.add_child(m)
 func _schleife(w: String) -> void:
 	sp.klang.spiel("bruch" if Werk.kaufe(w) else "leer", Vector3.ZERO, -5.); if sp.lauf.modus == "werk": sp.ninja.ruestung(Werk.waffe); sp.lauf._werkorte()
@@ -282,11 +293,13 @@ func _input(e: InputEvent) -> void:
 	if not m.visible and not redet() and not wisch.visible and e.is_action_pressed("rolle") and sp.lauf.lehre != null: sp.lauf.lehre.ueberspringe(); get_viewport().set_input_as_handled(); return
 	if not m.visible and e.is_action_pressed("rolle") and rolle.darf(): rolle.auf(); get_viewport().set_input_as_handled(); return
 	if not m.visible: return
+	if m.hoert != "": m.hoere(e); get_viewport().set_input_as_handled(); return
 	if e is InputEventJoypadButton and e.is_pressed() and (e as InputEventJoypadButton).button_index in [JOY_BUTTON_A, JOY_BUTTON_X]:      # Godots Bestaetigen kennt von sich aus keine Controllertaste
 		get_viewport().set_input_as_handled(); m.bestaetige(); return
 	var weg: bool = e.is_action_pressed("pause") or (e is InputEventJoypadButton and e.is_pressed() and (e as InputEventJoypadButton).button_index == JOY_BUTTON_B)
 	if weg:
 		get_viewport().set_input_as_handled()
 		if m.seite_ == "einst": _zurueck()
+		elif m.seite_ in ["tasten", "hilfen"]: m.zeige("einst", 4 if m.seite_ == "tasten" else 5)
 		else: menue(false)
 	if not weg and (e.is_action_pressed("ui_left") or e.is_action_pressed("ui_right")): if m.schiebe(-1 if e.is_action_pressed("ui_left") else 1): get_viewport().set_input_as_handled()

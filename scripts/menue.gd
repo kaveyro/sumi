@@ -1,7 +1,7 @@
 class_name Menue extends Control
 # Pausenmenue als Manga-Seite. Die Knoepfe sind unsichtbar und nur fuer Maus, Tasten und Stick da, gemalt wird alles in _male und _tinte.
 const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const OBEN := 366.
-const KOPF := {"einst": "SETTINGS", "werke": "THE GRINDING STONE", "schwuere": "THE OATH SCROLL", "schale": "THE DYE CHEST", "taten": "THE WALL OF DEEDS", "proben": "TRIALS"}
+const KOPF := {"einst": "SETTINGS", "tasten": "CONTROLS", "hilfen": "ASSISTS", "werke": "THE GRINDING STONE", "schwuere": "THE OATH SCROLL", "schale": "THE DYE CHEST", "taten": "THE WALL OF DEEDS", "proben": "TRIALS"}
 var ob := OBEN; var ZEILE := 62.; var seiten := {}; var seite_ := ""; var gemerkt := 0; var sp: Spiel; var eintraege: Array = []; var knopf: Array[Button] = []; var an: Array[float] = []; var seite := ColorRect.new(); var tinte := Control.new(); var text := Control.new(); var t := 0.; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort")
 
 func _ready() -> void:
@@ -10,7 +10,7 @@ func _ready() -> void:
 	tinte.draw.connect(_tinte); text.draw.connect(_male)
 # Seite wechseln: Eintrag = [Name, beim Druecken, Wert als Text oder Zahl 0..10, Schritt links/rechts, Erklaerung]
 func zeige(n: String, fokus := 0) -> void:
-	seite_ = n; eintraege = seiten[n]; ZEILE = 68. if eintraege.size() < 7 else (58. if eintraege.size() < 9 else (51. if eintraege.size() < 10 else 44.)); ob = OBEN + (480. if n == "taten" else 0.)
+	hoert = ""; seite_ = n; eintraege = seiten[n]; ZEILE = 68. if eintraege.size() < 7 else (58. if eintraege.size() < 9 else (51. if eintraege.size() < 10 else 446. / eintraege.size())); ob = OBEN + (480. if n == "taten" else 0.)
 	for b in knopf: b.queue_free(); remove_child(b)
 	knopf.clear(); an.clear()
 	for i in eintraege.size():
@@ -19,6 +19,13 @@ func zeige(n: String, fokus := 0) -> void:
 	for i in knopf.size(): var o := knopf[i].get_path_to(knopf[posmod(i - 1, knopf.size())]); var u := knopf[i].get_path_to(knopf[posmod(i + 1, knopf.size())]); knopf[i].focus_neighbor_top = o; knopf[i].focus_neighbor_bottom = u; knopf[i].focus_neighbor_left = NodePath("."); knopf[i].focus_neighbor_right = NodePath(".")
 	an[fokus] = 1.; knopf[fokus].grab_focus(); for i in knopf.size(): knopf[i].focus_entered.connect(func() -> void: sp.klang.spiel("blink", Vector3.ZERO, -12.))
 func _druck(i: int) -> void: sp.klang.spiel("ting", Vector3.ZERO, -14., 1.2); (eintraege[i][1] as Callable).call()
+# Auf eine neue Taste warten: hoert = Handlung
+var hoert := ""
+func hoere(e: InputEvent) -> void:
+	if e.is_action_pressed("pause"): hoert = ""; return
+	var x := Tasten.lies(e); if x.is_empty(): return
+	if x[0] == 1 and Tasten.STICK.has(hoert): return
+	Tasten.lege(hoert, x[0], x[1]); Einst.setze(sp, "tasten", Einst.w["tasten"]); hoert = ""; sp.klang.spiel("ting", Vector3.ZERO, -10., .9)
 func bestaetige() -> void: for i in knopf.size(): if knopf[i].has_focus(): _druck(i); return
 # Links und rechts verstellen den gewaehlten Regler
 func schiebe(d: int) -> bool:
@@ -58,7 +65,7 @@ func _male() -> void:
 	if seite_ == "taten": _taten(hoch)
 	if seite_ == "pause": _kasten_text(Vector2(784, 314 + hoch), "%d slain     best chain %d     runs %d, won %d" % [sp.getoetet_n, sp.besteKombo, L.rekord["laeufe"], L.rekord["siege"]], 21, wort, HELL, SCHWARZ)
 	for i in knopf.size():
-		var a := an[i]; var o := Vector2(_x(i) + 1500. * _ein(.1 + i * .018), ob + i * ZEILE); var s: String = (eintraege[i][0] as String).to_upper(); var g := 40 if ZEILE > 60. else (36 if ZEILE > 55. else 33); var mi := ZEILE * .5 + g * .36
+		var a := an[i]; var o := Vector2(_x(i) + 1500. * _ein(.1 + i * .018), ob + i * ZEILE); var s: String = (eintraege[i][0] as String).to_upper(); var g := 40 if ZEILE > 60. else (36 if ZEILE > 55. else (33 if ZEILE > 42. else (30 if ZEILE > 38. else 25))); var mi := ZEILE * .5 + g * .36
 		if a > 0.:
 			Bilder.kasten(text, Rect2(o + Vector2(4, 4), Vector2(720. * (1. - pow(1. - a, 3.)), ZEILE - 8.)), SCHWARZ, 5., HELL, .3)
 			if a > .1: for k in 4: var y := o.y + 14. + k * 11.; text.draw_colored_polygon(PackedVector2Array([Vector2(o.x + 742. * a - k * 4., y), Vector2(o.x + (800. + 46. * [1., 2.2, .6, 1.5][k]) * a, y + 2.), Vector2(o.x + 741. * a - k * 4., y + 5.)]), Color(SCHWARZ, a))
@@ -67,14 +74,16 @@ func _male() -> void:
 			var w: Variant = (eintraege[i][2] as Callable).call(); var f := HELL if a > .5 else SCHWARZ
 			if w is int:
 				for k in 10: var hk := 10. + k * 2.; var q := o + Vector2(470. + k * 21., ZEILE * .5 + 14.); Bilder.kasten(text, Rect2(q - Vector2(0, hk), Vector2(13, hk)), f if k < int(w) else Color(f, .22))
-			else: text.draw_string(wort, o + Vector2(330, mi - 2.), str(w), HORIZONTAL_ALIGNMENT_RIGHT, 350, 28, f)
+			elif str(w).contains("\t"): var T := str(w).split("\t"); var vg := 25; Knopf.satz(text, wort, o + Vector2(590. - Knopf.satzbreite(wort, T[0], vg), mi - 1.), T[0], vg, f); Knopf.satz(text, wort, o + Vector2(650. - Knopf.satzbreite(wort, T[1], vg) * .5, mi - 1.), T[1], vg, f)
+			else: var vg := 28 if ZEILE > 40. else 25; Knopf.satz(text, wort, o + Vector2(680. - Knopf.satzbreite(wort, str(w), vg), mi - 2.), str(w), vg, f)
 	var tief := 400. * _ein(.14)
 	if seite_ != "pause":
-		var hilfe := ("Left / right  change          " if seite_ in ["einst", "schwuere"] else "") + "Enter  choose          Esc  back" if not sp.stick else ("{D-pad side}  change          " if seite_ in ["einst", "schwuere"] else "") + "{%s}  choose          {%s}  back" % [sp.anzeige.pad("A"), sp.anzeige.pad("B")]
+		var hilfe := ("Left / right  change          " if seite_ in ["einst", "schwuere", "hilfen"] else "") + "Enter  choose          Esc  back" if not sp.stick else ("{D-pad side}  change          " if seite_ in ["einst", "schwuere", "hilfen"] else "") + "{%s}  choose          {%s}  back" % [sp.anzeige.pad("A"), sp.anzeige.pad("B")]
 		# Erklaerung und Tasten auf hellem Grund, auf dem Punktraster waeren sie kaum zu lesen
 		var was := ""; for i in knopf.size(): if knopf[i].has_focus() and seite_ != "taten": was = eintraege[i][4]
-		var gr := 34; while gr > 24 and wort.get_string_size(was, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > size.x - 830.: gr -= 1
-		if was != "": Bilder.kasten(text, Rect2(Vector2(746, 894 + tief), Vector2(wort.get_string_size(was, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x + 52., 60)), HELL, 4., SCHWARZ); text.draw_string(wort, Vector2(772, 936 + tief), was, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, SCHWARZ)
+		if hoert != "": was = "Press it now.  Esc keeps the old one."
+		var gr := Bilder.g(34.); while gr > 24 and wort.get_string_size(was, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > size.x - 830.: gr -= 1
+		if was != "": Bilder.kasten(text, Rect2(Vector2(746, 936. - gr * 1.24 + tief), Vector2(wort.get_string_size(was, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x + 52., gr * 1.76)), HELL, 4., SCHWARZ); text.draw_string(wort, Vector2(772, 936 + tief), was, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, SCHWARZ)
 		Bilder.kasten(text, Rect2(Vector2(736, 976 + tief), Vector2(Knopf.satzbreite(wort, hilfe, 27) + 48., 52)), HELL, 3., SCHWARZ); Knopf.satz(text, wort, Vector2(760, 1012 + tief), hilfe, 27, SCHWARZ); return
 	_kasten_text(Vector2(776, 896 + tief), "GIFTS", 25, laut, SCHWARZ, HELL)
 	if L.gaben.is_empty(): text.draw_string(wort, Vector2(752, 962 + tief), "None yet. Clear the room to earn one.", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(.2, .2, .2))

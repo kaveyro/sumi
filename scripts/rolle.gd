@@ -11,7 +11,8 @@ func darf() -> bool: return not sp.titelbild and not sp.vorbei and not sp.anzeig
 func auf() -> void: offen = true; visible = true; t = 0.; seite = 0; _stand = get_tree().paused; get_tree().paused = true; sp.klang.spiel("zieh", Vector3.ZERO, -9., .8)
 func zu() -> void: if offen: offen = false; visible = false; get_tree().paused = _stand; sp.klang.spiel("blink", Vector3.ZERO, -14.)
 func ereignis(e: InputEvent) -> void:
-	for a: String in ["rolle", "pause", "hieb", "sprung"]: if e.is_action_pressed(a): zu(); return
+	if Tasten.ja(e): zu(); return
+	for a: String in ["rolle", "pause"]: if e.is_action_pressed(a): zu(); return
 	if Knopf.seitlich(e) != 0: _blaettere(Knopf.seitlich(e))
 	elif e.is_action_pressed("links"): _blaettere(-1)
 	elif e.is_action_pressed("rechts"): _blaettere(1)
@@ -77,7 +78,7 @@ func _draw() -> void:
 		draw_string(laut, o + Vector2(84., 25.), (G[1] as String).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, HELL); var nb := laut.get_string_size((G[1] as String).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 		if int(G[2]) > 1: for k in int(G[2]): Bilder.raute(self, o + Vector2(104. + nb + k * 21., 17.), 8.5, k < L.hat(ids[i]), f.lightened(.25), Color(.11, .11, .11))
 		if Platz.WO.has(id): var pn: String = Platz.NAMEN[Platz.WO[id]]; var pb := laut.get_string_size(pn, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 18.; draw_rect(Rect2(o + Vector2(br - 26. - pb, 6.), Vector2(pb, 22.)), HELL); draw_string(laut, o + Vector2(br - 17. - pb, 23.), pn, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, SCHWARZ)
-		var gr := 19; var z: String = G[3]; while gr > 15 and wort.get_multiline_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, br - 118., gr).y > 48.: gr -= 1
+		var gr := Bilder.g(19.); var z: String = G[3]; while gr > 15 and wort.get_multiline_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, br - 118., gr).y > 48.: gr -= 1
 		draw_multiline_string(wort, o + Vector2(84., 45.), z, HORIZONTAL_ALIGNMENT_LEFT, br - 118., gr, 2, Color(.8, .79, .77))
-	var T := [[sp.anzeige.pad("B") if sp.stick else "Tab", "close"]]; if _seiten() > 1: T.append(["Stick" if sp.stick else "A  D", "turn the page"])
+	var T := [[sp.anzeige.pad("B") if sp.stick else Tasten.name("rolle", 0), "close"]]; if _seiten() > 1: T.append(["Stick" if sp.stick else "A  D", "turn the page"])
 	sp.anzeige.tasten(self, T, Vector2(W * .5, size.y - 34.), a)

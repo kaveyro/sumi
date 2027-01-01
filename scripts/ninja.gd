@@ -23,7 +23,7 @@ func druecke(a: String) -> void:
 		"hieb": if zustand in [FREI, HIEB, PARADE, WACHE] and vollstrecke(): return
 		"wache":
 			# Volles Fenster nur fuer den, der nicht haemmert. Eine gelungene Parade macht es wieder frei
-			var ab := sp.uhr - letzter; letzter = sp.uhr; fenster = FENSTER * float(W["fenster"]) * (1.3 + .2 * sp.hat("geduld") if sp.hat("geduld") > 0 else 1.) * (.67 if sp.hat("f_blind") > 0 else 1.) if ab > .28 or gelungen else 0.; gelungen = false; wacheT = 0.
+			var ab := sp.uhr - letzter; letzter = sp.uhr; fenster = FENSTER * float(W["fenster"]) * (1.3 + .2 * sp.hat("geduld") if sp.hat("geduld") > 0 else 1.) * float([1., 1.5, 2.2][int(Einst.w["hilf_fenster"])]) * (.67 if sp.hat("f_blind") > 0 else 1.) if ab > .28 or gelungen else 0.; gelungen = false; wacheT = 0.
 			if zustand in [FREI, HIEB, PARADE, WACHE, TRINK] or (zustand == SPRUNG and t > .15): _wache(); return
 	puffer = a; pufferT = .3
 func _wache() -> void:
@@ -201,6 +201,7 @@ func treffer(von: Vector3, schaden := 1) -> bool:
 		return false
 	if sp.umbau.steht(self, schaden): return false
 	sp.lauf.bossOhne = false; schaden += int(Werk.schwur.has("gnadenlos")) + sp.hat("f_schwur"); schaden += clampi(floori(innen), 0, maxi(0, leben - schaden - 1))
+	if not wachs and schaden > 0 and sp.ruhige_hand() > 0. and sp.faengt_ab(): schaden = 0
 	if wachs: wachs = false; schaden = 0; sp.druckwelle(global_position + Vector3(0, 1.1, 0), 1.1, Vector3(1., .8, .5), .4)
 	innen = 0.; leben -= schaden; erlitten += 1; if leben <= 0 and sp.rette(): leben = 1
 	var r := (global_position - von); r.y = 0; r = r.normalized(); _merke(); v = r * 7.; t = 0; unverwundbar = .7; sp.blut.spritz(global_position + Vector3(0, 1.15, 0), r, .7); setze("blut", .55 * (1. - float(leben) / maxLeben)); sp.ninja_verletzt()

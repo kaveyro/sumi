@@ -522,6 +522,7 @@ func _lohn() -> int:
 func _merke() -> void:
 	neu_rekord = false; lohn = _lohn(); if sp.uebung: return
 	Werk.pigment += lohn; Werk.summe["tote"] += sp.getoetet_n; Werk.summe["paraden"] += sp.ninja.paraden; Werk.summe["finisher"] += sp.ninja.finisher
+	if Einst.w["hilf_haut"] and not sieg: Einst.setze(sp, "hilf_tode", int(Einst.w["hilf_tode"]) + 1)
 	if int(Werk.summe["tote"]) >= 100: sp.tat("hundert")
 	if int(Werk.summe["tote"]) >= 1000: sp.tat("tausend")
 	match modus:

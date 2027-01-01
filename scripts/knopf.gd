@@ -6,7 +6,7 @@ const TON := {"A": Color(.5, .86, .38), "B": Color(1., .4, .35), "X": Color(.42,
 static func seitlich(e: InputEvent) -> int:
 	if not e is InputEventJoypadButton or not e.is_pressed(): return 0
 	return {JOY_BUTTON_DPAD_LEFT: -1, JOY_BUTTON_DPAD_RIGHT: 1}.get((e as InputEventJoypadButton).button_index, 0)
-const SCHULTER := ["L1", "R1", "LB", "RB", "L2", "R2", "LT", "RT"]; const KREUZ := ["D-pad", "D-pad up", "D-pad side"]; const SONST := ["Stick", "Start", "View", "Options", "Create"]
+const SCHULTER := ["L1", "R1", "LB", "RB", "L2", "R2", "LT", "RT", "L3", "R3", "LS", "RS"]; const KREUZ := ["D-pad", "D-pad up", "D-pad down", "D-pad left", "D-pad right", "D-pad side"]; const SONST := ["Stick", "Start", "View", "Options", "Create"]
 static func kennt(s: String) -> bool: return TON.has(s) or s in SCHULTER or s in KREUZ or s in SONST
 static func breite(s: String, g: float) -> float: return g * (2.7 if s in SCHULTER else 2.)
 # o = Mitte, g = halbe Hoehe
@@ -33,7 +33,7 @@ static func male(c: CanvasItem, s: String, o: Vector2, g: float, a := 1.) -> voi
 		var w := g * .4; var kreuz := func(x: float) -> void: var f := h if x > 0. else d; var y := maxf(x, 0.); c.draw_rect(Rect2(o - Vector2(w + y, g - 2. + y), Vector2(w + y, g - 2. + y) * 2.), f); c.draw_rect(Rect2(o - Vector2(g - 2. + y, w + y), Vector2(g - 2. + y, w + y) * 2.), f)
 		kreuz.call(2.); kreuz.call(0.)
 		for k: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-			var an := s == "D-pad" or (s == "D-pad up" and k == Vector2.UP) or (s == "D-pad side" and k.y == 0.); var q := k.orthogonal()
+			var an := s == "D-pad" or (s == "D-pad up" and k == Vector2.UP) or (s == "D-pad down" and k == Vector2.DOWN) or (s == "D-pad left" and k == Vector2.LEFT) or (s == "D-pad right" and k == Vector2.RIGHT) or (s == "D-pad side" and k.y == 0.); var q := k.orthogonal()
 			c.draw_colored_polygon(PackedVector2Array([o + k * g * .84, o + k * g * .42 + q * g * .32, o + k * g * .42 - q * g * .32]), h if an else Color(HELL, .16 * a))
 	elif s == "Stick":
 		_scheibe(c, o, g, d, h); c.draw_circle(o, g * .44, h)
