@@ -171,8 +171,12 @@ var sp: Spiel; var phase := KAMPF; var stufe := 0; var art := 0; var gaben := {}
 var rekord := {"laeufe": 0, "siege": 0, "raum": 0, "tote": 0}; const DATEI := Werk.DATEI
 var modus := ""; var mon := 0; var monGesamt := 0; var lohn := 0; var orte: Array[Dictionary] = []; var wurf := RandomNumberGenerator.new(); var blicke := 0; var vorab := false; var doppelt := false; var bossOhne := true; var getrunken := false; var nah: Dictionary = {}; var extra: Array[Node3D] = []; var tagName := ""
 
+var gerettet := false
 func _ready() -> void:
-	var c := ConfigFile.new()
+	if not sp.pruefung: gerettet = Sicherung.start()
+	lies_ein()
+func lies_ein() -> void:
+	var c := ConfigFile.new(); for k: String in rekord: rekord[k] = 0
 	if not sp.pruefung and c.load(DATEI) == OK: for k: String in rekord: rekord[k] = int(c.get_value("rekord", k, 0))
 	Werk.lade(sp.pruefung); Stimmen.lade(sp.pruefung); if sp.argumente.has("stimmen"): Stimmen.stumm = false
 # Eigene Wuerfel fuer Tore und Gaben, damit die Tagesrolle fuer alle gleich faellt
@@ -713,5 +717,5 @@ func _merke() -> void:
 	rekord["laeufe"] += 1; rekord["siege"] += 1 if sieg else 0; rekord["raum"] = maxi(rekord["raum"], stufe); rekord["tote"] = maxi(rekord["tote"], sp.getoetet_n)
 	if sp.pruefung: return
 	var c := ConfigFile.new(); c.load(DATEI); for k: String in rekord: c.set_value("rekord", k, rekord[k])
-	c.save(DATEI)
+	Sicherung.schreibe(c, DATEI); Sicherung.merke()
 static func roem(n: int) -> String: return ["", "I", "II", "III", "IV"][clampi(n, 0, 4)]

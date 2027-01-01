@@ -99,4 +99,4 @@ static func sichere() -> void:
 	if Werk.fest: return
 	var c := ConfigFile.new(); c.load(Werk.DATEI)
 	for x: Array in [["tode", tode], ["enden", enden], ["raum", raum], ["letzter", letzter], ["kommt", kommt], ["treffen", treffen], ["verloren", verloren], ["gewonnen", gewonnen], ["striche", striche], ["kennt", kennt.keys()]]: c.set_value("stimmen", x[0], x[1])
-	c.save(Werk.DATEI)
+	Sicherung.schreibe(c, Werk.DATEI)

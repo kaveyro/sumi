@@ -5,7 +5,7 @@ var ninja: Ninja; var gegner: Array[Samurai] = []; var blut: Blut; var schnitt: 
 var zeit := 0.; var kombo := 0; var komboT := 0.; var besteKombo := 0; var getoetet_n := 0; var welle := 0; var pause := 0.; var zuSpawnen := 0; var spawnT := 0.; var vorbei := false; var vorbeiT := 0.
 var stopp := 0.; var lahm := 0.; var lahmF := 1.; var ruettel := 0.; var ruck := Vector3.ZERO; var zoom := 0.; var kamZiel := Vector3.ZERO; var umkehr := 0.; var gefahr := 0.
 var umkehrTon := Vector3.ONE; var blueten: ShaderMaterial; var zettel := MultiMeshInstance3D.new(); var schrittmass := 1.; var iai_opfer: Array[Samurai] = []; var spaeter: Array = []; var unsterblich := false; var frei_wellen := true; var stick := false; var angriffT := 0.; var zeichenpool: Array[MeshInstance3D] = []; var zi := 0; var pruefung := false; var nassF := {}; var warnpool: Array[MeshInstance3D] = []
-var arenaM := MeshInstance3D.new(); var laubM := MeshInstance3D.new(); var lauf: Lauf; var platz := Platz.new(self); var umbau := Umbau.new(self); var linien := Linien.new(self); var begleiter := Begleiter.new(self); var raetsel := Raetsel.new(self); var film := Film.new(self); var welt := Welt.new(self); var wucht := Wucht.new(self); var lichtP := PackedVector4Array(); var huelle: StaticBody3D; var sicheln: Array[Dictionary] = []; var weitblick := 0.; var uhr := 0.; var funken: Array[MeshInstance3D] = []; var fi := 0; var kamF := 0.; var kamSoll := 0.; var kamYaw := 0.; var kamMitte := Vector3.ZERO; var ruettelAlt := 0.; var titelbild := false; var titelK := 0.; var uebung := false; var uebungRaum := Lauf.LAENGE; var argumente := {}; var verdeck: Array = []
+var arenaM := MeshInstance3D.new(); var laubM := MeshInstance3D.new(); var lauf: Lauf; var platz := Platz.new(self); var umbau := Umbau.new(self); var linien := Linien.new(self); var begleiter := Begleiter.new(self); var raetsel := Raetsel.new(self); var film := Film.new(self); var frisch := Auffrischung.new(); var welt := Welt.new(self); var wucht := Wucht.new(self); var lichtP := PackedVector4Array(); var huelle: StaticBody3D; var sicheln: Array[Dictionary] = []; var weitblick := 0.; var uhr := 0.; var funken: Array[MeshInstance3D] = []; var fi := 0; var kamF := 0.; var kamSoll := 0.; var kamYaw := 0.; var kamMitte := Vector3.ZERO; var ruettelAlt := 0.; var titelbild := false; var titelK := 0.; var uebung := false; var uebungRaum := Lauf.LAENGE; var argumente := {}; var verdeck: Array = []
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_PAUSABLE
@@ -31,7 +31,7 @@ func _ready() -> void:
 	var bi := MultiMeshInstance3D.new(); bi.multimesh = bm; bi.custom_aabb = AABB(Vector3(-40, -5, -40), Vector3(80, 20, 80)); bi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(bi)
 	var mn := MultiMesh.new(); mn.transform_format = MultiMesh.TRANSFORM_3D; mn.mesh = Modell.netz("muenze", Modell.lade("muenze")) if Modell.gibt("muenze") else _ersatzmuenze(); mn.instance_count = 60; mn.visible_instance_count = 0; muenzM.multimesh = mn; muenzM.material_override = Koerper.material() if Modell.gibt("muenze") else null; muenzM.custom_aabb = AABB(Vector3(-40, -5, -40), Vector3(80, 20, 80)); add_child(muenzM)
 	regen = _schwarm("regen", 420, Vector2(2, 2)); flocken = _schwarm("schnee", 420, Vector2.ONE); glimm = _schwarm("glimm", 70, Vector2.ONE)
-	Finisher.bereite(); lauf = Lauf.new(); lauf.sp = self; add_child(lauf); anzeige = Anzeige.new(); anzeige.sp = self; add_child(anzeige)
+	Finisher.bereite(); lauf = Lauf.new(); lauf.sp = self; add_child(lauf); anzeige = Anzeige.new(); anzeige.sp = self; add_child(anzeige); frisch.sp = self; add_child(frisch)
 	if argumente.has("pergament"): RenderingServer.global_shader_parameter_set("farbe", 1.)
 	if pruefung: get_window().mode = Window.MODE_WINDOWED; get_window().size = Vector2i(int(argumente.get("breite", "1920")), int(argumente.get("hoehe", "1080"))); var p: Node = (load("res://tests/pruefung.gd") as GDScript).new(); p.set("sp", self); add_child(p)
 	elif not OS.has_feature("web"): Input.mouse_mode = Input.MOUSE_MODE_CONFINED
@@ -39,6 +39,7 @@ func _ready() -> void:
 	Einst.lade(self); if argumente.has("alt"): Bewegung.an = false
 	if pruefung and not argumente.has("titel"): neu()
 	else: zum_titel()
+	if lauf.gerettet: anzeige.meldung("Progress restored", "The save file was damaged. The last copy is back.")
 	_aufwaermen()
 
 # Alle Effekte einmal unter der Abdeckung zeichnen, damit im Kampf nichts nachgeladen wird
@@ -93,6 +94,9 @@ func _hindernisse() -> void:
 	for k: Array in kreise: var c := CollisionShape3D.new(); var z := CylinderShape3D.new(); z.radius = k[2]; z.height = 2.4; c.shape = z; c.position = Vector3(k[0], 1.2, k[1]); b.add_child(c)
 
 # Titelbild: der Friedhof als Buehne, der Ninja wartet
+# Ein anderes Profil wurde eingespielt: alles neu lesen und von vorn
+func profil_neu() -> void:
+	lauf.lies_ein(); Einst.lade(self); anzeige.menue(false); ninja.ruestung(Werk.waffe); ninja.farbe(); anzeige.wische(zum_titel)
 func zum_titel() -> void:
 	titelbild = true; uebung = false; lauf.modus = ""; neu(); lauf.phase = Lauf.TITEL; lauf._tore_weg(); raum(TITELRAUM); ninja.position = Vector3(1.1, 0, 0); ninja.yaw = 2.5; klang.ziel = 0.; anzeige.visible = false; anzeige.titelseite.auf(); titelK = 0.; nach(.1, _titelblut)
 func _titelblut() -> void:

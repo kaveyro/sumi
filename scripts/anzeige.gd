@@ -66,11 +66,12 @@ func _schilder() -> void:
 	_post(schilder.size); _bildfund(schilder.size); if sp.lauf.auftrag != null and sp.lauf.phase in [Lauf.KAMPF, Lauf.FERTIG]: sp.lauf.auftrag.male(schilder)
 	if sp.lauf.ring != null: sp.lauf.ring.male(schilder)
 	if sp.lauf.phase not in [Lauf.TORE, Lauf.ORT]: _rede(); return
+	_belegt.assign([Rect2(0, 0, 560, 190), Rect2(schilder.size.x * .5 - 330., schilder.size.y - 104., 660., 104.)])
 	for t in sp.lauf.tore:
 		var p := sp.kam.unproject_position((t["o"] as Vector3) + Vector3(0, -.05, .55)); var S: Array = Lauf.SCHILD.get(t["art"], ["", ""]); var f := Bilder.schrift("laut"); var u := clampf(float(t["t"]) * 2.5 - .8, 0., 1.); if u <= 0. or p.y < 120. and sp.lauf.unten(): continue
-		var nah := 1. - smoothstep(1.5, 4., sp.ninja.global_position.distance_to(t["o"])); var g := int(40 + 6 * nah); var b := f.get_string_size(S[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; var b2 := schrift.get_string_size(S[1], HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(24.)).x; p.x = clampf(p.x, 230., schilder.size.x - 230.); p.y = maxf(p.y, 190.); var heikel: bool = t["art"] in [Lauf.ONI, Lauf.KOENIG, Lauf.KRANICH, Lauf.GLOCKE, Lauf.WEISS, Lauf.DUELL, Lauf.FLUCH]
-		Bilder.kasten(schilder, Rect2(p.x - (b * .5 + 22.) * u, p.y - 30., (b + 44.) * u, 54.), Color(.8, .02, .04) if heikel else Color(.03, .03, .03), 4., Color(.96, .955, .945)); if u < 1.: continue
-		schilder.draw_string(f, Vector2(p.x - b * .5, p.y + g * .36 - 3.), S[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g, Color(.96, .955, .945)); Bilder.kasten(schilder, Rect2(p.x - b2 * .5 - 16., p.y + 30., b2 + 32., 12. + Bilder.g(24.)), Color(.96, .955, .945), 3., Color(.03, .03, .03)); schilder.draw_string(schrift, Vector2(p.x - b2 * .5, p.y + 32. + Bilder.g(24.)), S[1], HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(24.), Color(.05, .05, .05))
+		var nah := 1. - smoothstep(1.5, 4., sp.ninja.global_position.distance_to(t["o"])); var g := int(42 + 6 * nah); var b := f.get_string_size(S[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; var b2 := schrift.get_string_size(S[1], HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(28.)).x; p.x = clampf(p.x, 230., schilder.size.x - 230.); p.y = maxf(p.y, 190.); var heikel: bool = t["art"] in [Lauf.ONI, Lauf.KOENIG, Lauf.KRANICH, Lauf.GLOCKE, Lauf.WEISS, Lauf.DUELL, Lauf.FLUCH]
+		Bilder.kasten(schilder, Rect2(p.x - (b * .5 + 22.) * u, p.y - 30., (b + 44.) * u, 54.), Color(.8, .02, .04) if heikel else Color(.03, .03, .03), 4., Color(.96, .955, .945)); _belegt.append(Rect2(p.x - maxf(b, b2) * .5 - 24., p.y - 34., maxf(b, b2) + 48., 64. + Bilder.g(28.) + 14.)); if u < 1.: continue
+		schilder.draw_string(f, Vector2(p.x - b * .5, p.y + g * .36 - 3.), S[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g, Color(.96, .955, .945)); Bilder.kasten(schilder, Rect2(p.x - b2 * .5 - 16., p.y + 30., b2 + 32., 12. + Bilder.g(28.)), Color(.96, .955, .945), 3., Color(.03, .03, .03)); schilder.draw_string(schrift, Vector2(p.x - b2 * .5, p.y + 32. + Bilder.g(28.)), S[1], HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(28.), Color(.05, .05, .05))
 	_orte(); _rede()
 # Kleine Siegel ueber den Gegnern: was haftet an ihnen?
 func _leiden() -> void:
@@ -97,19 +98,33 @@ func _plaetze() -> void:
 func _rede() -> void:
 	for x in sp.lauf.extra:
 		if not x is Statist or (x as Statist).redeT <= 0. or rede.offen or gesicht.offen: continue
-		var s := x as Statist; var g := Bilder.schrift("wort"); var p := sp.kam.unproject_position(s.global_position + Vector3(0, s.hoehe, 0)); var u := clampf((5.5 - s.redeT) * 5., 0., 1.) * clampf(s.redeT * 4., 0., 1.); var b := (g.get_string_size(s.rede, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(27.)).x + 44.) * u; if u < .05: continue
+		var s := x as Statist; var g := Bilder.schrift("wort"); var p := sp.kam.unproject_position(s.global_position + Vector3(0, s.hoehe, 0)); var u := clampf((5.5 - s.redeT) * 5., 0., 1.) * clampf(s.redeT * 4., 0., 1.); var b := (g.get_string_size(s.rede, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(30.)).x + 44.) * u; if u < .05: continue
 		if p.x < -40. or p.x > schilder.size.x + 40. or p.y < -60. or p.y > schilder.size.y + 120.: continue      # wer nicht im Bild ist, spricht nicht hinein
-		p.x = clampf(p.x, b * .5 + 30., schilder.size.x - b * .5 - 30.); p.y = maxf(p.y, 235.); Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y - 23. - Bilder.g(27.), b, 19. + Bilder.g(27.)), Color(.96, .955, .945), 4., Color(.03, .03, .03)); if u > .95: schilder.draw_string(g, Vector2(p.x - b * .5 + 22., p.y - 18.), s.rede, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(27.), Color(.04, .04, .04))
+		p.x = clampf(p.x, b * .5 + 30., schilder.size.x - b * .5 - 30.); p.y = maxf(p.y, 235.); Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y - 23. - Bilder.g(30.), b, 19. + Bilder.g(30.)), Color(.96, .955, .945), 4., Color(.03, .03, .03)); if u > .95: schilder.draw_string(g, Vector2(p.x - b * .5 + 22., p.y - 18.), s.rede, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(30.), Color(.04, .04, .04))
+# Name und Preis jeder Stelle, die naechsten zuerst. Was sich ueberdecken wuerde, rueckt nach unten oder wartet, bis man naeher kommt
+var _belegt: Array[Rect2] = []
+func _namen() -> void:
+	var L := sp.lauf; var f := Bilder.schrift("laut"); var O := L.orte.filter(func(x: Dictionary) -> bool: return not is_same(x, L.nah)); var n := sp.ninja.global_position; O.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return n.distance_squared_to(a["o"]) < n.distance_squared_to(b["o"]))
+	if not L.nah.is_empty(): var q := sp.kam.unproject_position((L.nah["o"] as Vector3) + Vector3(0, 1.9, 0)); _belegt.append(Rect2(q.x - 260., q.y - 130., 520., 220.))
+	for x: Dictionary in O:
+		var d := n.distance_to(x["o"]); var a := 1. - smoothstep(9.6, 10., d); if a <= .02: continue
+		var p := sp.kam.unproject_position((x["o"] as Vector3) + Vector3(0, .1, 0)); var gr := Bilder.g(25. if d > 4. else 29.); var s := str(x["titel"]).to_upper(); var b := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x; var pr: int = x["preis"]; var ps := str(pr) if pr > 0 else ""; var pb := f.get_string_size(ps, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x + 26. if pr > 0 else 0.
+		var r := Rect2(p.x - (b + pb + 32.) * .5, p.y + 4., b + pb + 32., gr + 16.); if r.end.x < 0. or r.position.x > schilder.size.x or r.position.y > schilder.size.y or r.end.y < 0.: continue
+		r.position.x = clampf(r.position.x, 24., schilder.size.x - r.size.x - 24.); var frei := false
+		for i in 3:
+			if not _belegt.any(func(y: Rect2) -> bool: return y.grow(5.).intersects(r)): frei = true; break
+			r.position.y += r.size.y + 9.
+		if not frei: continue
+		_belegt.append(r); var arm: bool = pr > 0 and (Werk.pigment if x["pigment"] else L.mon) < pr; Bilder.kasten(schilder, r, Color(.03, .03, .03, .94 * a), 3.5, Color(.96, .955, .945, a), .2); schilder.draw_string(f, Vector2(r.position.x + 16., r.end.y - 11.), s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(.97, .965, .955, a))
+		if pr > 0: Bilder.kasten(schilder, Rect2(r.end.x - pb - 2., r.position.y + 4., pb - 4., r.size.y - 8.), Color(.45, .45, .45, a) if arm else Color(.95, .72, .2, a), 0., Color.WHITE, .2); schilder.draw_string(f, Vector2(r.end.x - pb + 9., r.end.y - 11.), ps, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(.03, .03, .03, a))
 # Preisschilder und die Tafel zur Stelle, an der man gerade steht
 func _orte() -> void:
 	var L := sp.lauf; var f := Bilder.schrift("laut"); var g := Bilder.schrift("wort"); var schwarz := Color(.03, .03, .03); var hell := Color(.96, .955, .945)
-	for x in L.orte:
-		if is_same(x, L.nah) or int(x["preis"]) <= 0 or bT < 2.5: continue
-		var p := sp.kam.unproject_position((x["o"] as Vector3) + Vector3(0, .1, 0)); var s := str(x["preis"]); var b := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 26.; var arm: bool = (Werk.pigment if x["pigment"] else L.mon) < int(x["preis"]); Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y, b, 34.), hell if not arm else Color(.55, .55, .55), 3., schwarz); schilder.draw_string(f, Vector2(p.x - b * .5 + 13., p.y + 26.), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, schwarz)
+	if bT >= 1.2 and not rede.offen and not gesicht.offen: _namen()
 	if L.nah.is_empty() or bT < 1.6 or rede.offen or gesicht.offen: return
-	var n := L.nah; var pr: int = n["preis"]; var arm := (Werk.pigment if n["pigment"] else L.mon) < pr; var kopf := str(n["titel"]).to_upper(); var z: String = n["zeile"]; var b := maxf(f.get_string_size(kopf, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x, g.get_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(25.)).x) + 56.; var mehr := Bilder.g(25.) - 25.; var p := sp.kam.unproject_position((n["o"] as Vector3) + Vector3(0, 1.9, 0))
+	var n := L.nah; var pr: int = n["preis"]; var arm := (Werk.pigment if n["pigment"] else L.mon) < pr; var kopf := str(n["titel"]).to_upper(); var z: String = n["zeile"]; var b := maxf(f.get_string_size(kopf, HORIZONTAL_ALIGNMENT_LEFT, -1, 42).x, g.get_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(30.)).x) + 56.; var mehr := Bilder.g(30.) - 25.; var p := sp.kam.unproject_position((n["o"] as Vector3) + Vector3(0, 1.9, 0))
 	p.x = clampf(p.x, b * .5 + 30., schilder.size.x - b * .5 - 30.); p.y = maxf(p.y, 270.); if L.unten(): p.y = minf(sp.kam.unproject_position((n["o"] as Vector3) + Vector3(0, 0, .7)).y + 190. + mehr, schilder.size.y - 90.)
-	Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y - 112. - mehr, b, 104. + mehr), schwarz, 5., hell); schilder.draw_string(f, Vector2(p.x - b * .5 + 28., p.y - 68. - mehr), kopf, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, hell); schilder.draw_string(g, Vector2(p.x - b * .5 + 28., p.y - 30.), z, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(25.), Color(.85, .84, .82))
+	Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y - 116. - mehr, b, 108. + mehr), schwarz, 5., hell); schilder.draw_string(f, Vector2(p.x - b * .5 + 28., p.y - 68. - mehr), kopf, HORIZONTAL_ALIGNMENT_LEFT, -1, 42, hell); schilder.draw_string(g, Vector2(p.x - b * .5 + 28., p.y - 30.), z, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(30.), Color(.96, .955, .945))
 	var tu: String = n["taste"]; if pr > 0: tu += "   %d %s" % [pr, "pigment" if n["pigment"] else "mon"]
 	tasten(schilder, [[_t("iai", "")[0], tu if not arm else "not enough:  %d %s" % [pr, "pigment" if n["pigment"] else "mon"]]], Vector2(p.x, p.y + 28.))
 # Der Weg durch den Lauf, oben rechts
@@ -260,6 +275,7 @@ func _menue_bau() -> void:
 	m.sp = sp; m.seiten = {"pause": [["Resume", func() -> void: menue(false)], ["New run", func() -> void: menue(false); sp.neu()], ["The Studio", func() -> void: menue(false); sp.ins_atelier()], ["Settings", func() -> void: m.zeige("einst")], ["Title screen", func() -> void: menue(false); wische(sp.zum_titel)], ["Photo mode", func() -> void: menue(false); foto.auf()], ["Last finisher", func() -> void: if sp.film.da(): menue(false); foto.auf(true), func() -> String: return "again, slowly" if sp.film.da() else "none in this room"], ["Quit", func() -> void: get_tree().quit()]],
 		"einst": [["Music", rund.call("musik"), zahl_.call("musik"), regler.call("musik"), "Drums, flute and strings."], ["Effects", rund.call("effekte"), zahl_.call("effekte"), regler.call("effekte"), "Steel, steps and everything wet."], ["Screen shake", rund.call("wackeln"), zahl_.call("wackeln"), regler.call("wackeln"), "How hard the page shakes when a blow lands."],
 			["Flashes", schalter.call("blitze"), wort.call("blitze", "on", "off"), schalter.call("blitze"), "Inverted frames on heavy blows. Turn off if flicker bothers you."], ["Controls", func() -> void: m.zeige("tasten"), func() -> String: return "%s, %s ..." % [Tasten.name("hieb", 0), Tasten.name("wache", 0)], Callable(), "Every key and button, yours to change."], ["Assists", func() -> void: m.zeige("hilfen"), func() -> String: return "on" if Einst.w["hilf_haut"] or Einst.w["halten"] or int(Einst.w["hilf_tempo"]) + int(Einst.w["hilf_fenster"]) > 0 else "off", Callable(), "More time, a wider guard, a softer road. Nothing is taken away for it."],
+			["Profile", func() -> void: sicher = ""; profilWort = ""; _profil_bau(); m.zeige("profil"), func() -> String: return "copies, updates", Callable(), "Automatic copies of your progress, a file to take along, and new versions."],
 			["Text size", stufe.call("schrift", 3), func() -> String: return ["normal", "large", "largest"][int(Einst.w["schrift"])], stufe.call("schrift", 3), "How big sentences are written: hints, cards and everyone who talks."], ["Motion", schalter.call("bewegung"), wort.call("bewegung", "captured", "hand-made"), schalter.call("bewegung"), "Motion capture, or the poses drawn by hand."], ["Paper", schalter.call("pergament"), wort.call("pergament", "parchment", "white"), schalter.call("pergament"), "The sheet everything is drawn on."], ["Fullscreen", schalter.call("voll"), wort.call("voll", "on", "off"), schalter.call("voll"), "Fill the screen or play in a window."], ["Back", _zurueck, Callable(), Callable(), "Back to where you were."]]}
 	var zu := ["Back", func() -> void: menue(false), Callable(), Callable(), "Back to where you were."]
 	# Werkstatt: Freischaltungen, Schwuere, Schals. Prueffungen auf dem Titelbild
@@ -286,6 +302,7 @@ func _menue_bau() -> void:
 	L = []
 	for x: Array in [["Foe", "gegner"], ["Guise", "fassung"], ["How many", "zahl"], ["Only this blow", "hieb"], ["Weapon", "waffe"], ["Stance", "form"], ["Reforging", "umbau"], ["Seal", "siegel"], ["On your strike", "p0"], ["On your deflect", "p1"], ["On your dash", "p2"], ["On your seal", "p3"], ["On your needle", "p4"], ["Speed", "tempo"], ["Wounds", "wund"]]: L.append([x[0], Uebung.dreh.bind(x[1], 1), Uebung.wert.bind(x[1]), func(d: int) -> void: Uebung.dreh(x[1], d), Uebung.satz.bind(x[1])])
 	m.seiten["ring"] = [["Begin", func() -> void: menue(false); sp.beginne(true, 99, "ring"), Callable(), Callable(), "Step out. Pause to change your mind or go home."]] + L + [zu]
+	_profil_bau()
 	m.seiten["hilfen"] = [["Game speed", stufe.call("hilf_tempo", 4), func() -> String: return ["100%", "90%", "80%", "70%"][int(Einst.w["hilf_tempo"])], stufe.call("hilf_tempo", 4), "How fast fights run, for you and for them."],
 		["Deflect window", stufe.call("hilf_fenster", 3), func() -> String: return ["normal", "wide", "very wide"][int(Einst.w["hilf_fenster"])], stufe.call("hilf_fenster", 3), "How early you may guard and still deflect."],
 		["Guard", schalter.call("halten"), wort.call("halten", "press once", "hold"), schalter.call("halten"), "Hold the button, or press once to raise and once to lower."],
@@ -310,6 +327,31 @@ func _faerbe(w: String) -> void:
 func _rolle() -> void:
 	if Werk.hat.has("rolle"): menue(false); sp.beginne(false, 999, "rolle")
 	else: sp.klang.spiel("leer", Vector3.ZERO, -5.)
+# Kopien des Profils und neue Fassungen
+var sicher := ""; var profilWort := ""
+func _profil_bau() -> void:
+	var L: Array = [["Copy to a file", func() -> void: var p := Sicherung.ausgabe(); profilWort = "nothing to copy yet" if p == "" else ("saved to your downloads" if OS.has_feature("web") else "saved to Documents / Sumi"); _profil_bau(), func() -> String: return profilWort, Callable(), "Everything you own in one file: save it, move it to another computer, or to the browser version."],
+		["Load from a file", _lade_kopie, Callable(), Callable(), "Replaces this profile. The one you have now is copied first, so nothing is lost."]]
+	var K := Sicherung.liste() if not sp.pruefung or Sicherung.ordner != "user://sicherung" else ([] as Array[String])
+	for p in K.slice(0, 5): L.append([Sicherung.wann(p), _spiele_ein.bind(p), func() -> String: return "press again to return to it" if sicher == p else Sicherung.inhalt(p), Callable(), "An automatic copy. One is made at every start and after every run."])
+	if K.is_empty(): L.append(["Automatic copies", func() -> void: pass, func() -> String: return "none yet", Callable(), "One is made at every start and after every run. The last twelve are kept."])
+	if not OS.has_feature("web"):
+		L.append(["Look for updates", func() -> void: Einst.setze(sp, "auffrischen", not Einst.w["auffrischen"]), func() -> String: return "at every start" if Einst.w["auffrischen"] else "only when asked", func(_d: int) -> void: Einst.setze(sp, "auffrischen", not Einst.w["auffrischen"]), "Asks GitHub once whether there is a newer version. Nothing about you is sent."])
+		L.append(["Version " + Auffrischung.version(), func() -> void: sp.frisch.druecke(), func() -> String: return sp.frisch.satz(), Callable(), "Press to look, press again to install. The game starts again by itself, your profile stays."])
+	L.append(["Back", func() -> void: m.zeige("einst", 6), Callable(), Callable(), "Back to the settings."]); m.seiten["profil"] = L;
+	if m.visible and m.seite_ == "profil": m.zeige("profil", 0)
+func _spiele_ein(p: String) -> void:
+	if sicher != p: sicher = p; return
+	sicher = ""; _uebernimm(FileAccess.get_file_as_string(p))
+func _uebernimm(t: String) -> void:
+	if Sicherung.lies(t): sp.profil_neu(); meldung("Profile loaded", "The one before it was copied first.")
+	else: profilWort = "that is not a Sumi profile"; _profil_bau()
+var _rueckruf: JavaScriptObject
+func _lade_kopie() -> void:
+	if OS.has_feature("web"):
+		_rueckruf = JavaScriptBridge.create_callback(func(a: Array) -> void: _uebernimm(str(a[0]))); JavaScriptBridge.get_interface("window").SUMI_KOPIE = _rueckruf
+		JavaScriptBridge.eval("(() => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.sumi'; i.onchange = async () => { const f = i.files[0]; if (f && f.size < 4194304) window.SUMI_KOPIE(await f.text()); }; i.click(); })()"); return
+	if DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE): DisplayServer.file_dialog_show("Load a Sumi profile", OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS) + "/Sumi", "", false, DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, PackedStringArray(["*.sumi;Sumi profile"]), func(ja: bool, P: PackedStringArray, _f: int) -> void: if ja and not P.is_empty(): _uebernimm(FileAccess.get_file_as_string(P[0])))
 func _zurueck() -> void:
 	if sp.titelbild: menue(false)
 	else: m.zeige("pause", 3)
@@ -337,6 +379,6 @@ func _input(e: InputEvent) -> void:
 	if weg:
 		get_viewport().set_input_as_handled()
 		if m.seite_ == "einst": _zurueck()
-		elif m.seite_ in ["tasten", "hilfen"]: m.zeige("einst", 4 if m.seite_ == "tasten" else 5)
+		elif m.seite_ in ["tasten", "hilfen", "profil"]: m.zeige("einst", {"tasten": 4, "hilfen": 5, "profil": 6}[m.seite_])
 		else: menue(false)
 	if not weg and (e.is_action_pressed("ui_left") or e.is_action_pressed("ui_right")): if m.schiebe(-1 if e.is_action_pressed("ui_left") else 1): get_viewport().set_input_as_handled()

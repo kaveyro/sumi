@@ -85,7 +85,7 @@ static func sichere() -> void:
 	c.set_value("chronik", "laeufe", chronik); c.set_value("chronik", "bilder", bilder.keys())
 	for k: String in summe: c.set_value("summe", k, summe[k])
 	for k: String in beste: c.set_value("beste", k, beste[k])
-	c.save(DATEI)
+	Sicherung.schreibe(c, DATEI)
 
 static func darf(w: String) -> bool: return w == "katana" or hat.has(w)
 static func traegt(s: String) -> bool: return SCHALE[s][2] == "" or taten.has(SCHALE[s][2])

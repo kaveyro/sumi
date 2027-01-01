@@ -18,10 +18,17 @@ func nimm(i: int) -> void:
 	if weg >= 0. or t < .5: return
 	wahl = i
 	if i in [2, 3]: sp.klang.spiel("zieh", Vector3.ZERO, -8.); sp.anzeige.menue(true, "einst" if i == 3 else "proben"); return
+	if eintraege[i].size() > 3: sp.klang.spiel("ting", Vector3.ZERO, -8.); (eintraege[i][2] as Callable).call(); return
 	weg = 0.; danach = eintraege[i][2]; sp.klang.spiel("iai", Vector3.ZERO, -2.); sp.klang.spiel("gong", Vector3.ZERO, -8.); danach.call()
+# Liegt eine neue Fassung bereit, steht sie als letzter Eintrag da
+func frische() -> void:
+	var F := sp.frisch; var da := F.zustand in [Auffrischung.NEU, Auffrischung.LAEDT, Auffrischung.BEREIT] or (F.zustand == Auffrischung.FEHLER and F.adresse != ""); var hat: bool = not eintraege.is_empty() and (eintraege[-1] as Array).size() > 3
+	if da and not hat: eintraege.append(["", "", func() -> void: F.druecke(), true]); an.append(0.)
+	elif hat and not da: eintraege.pop_back(); an.pop_back(); wahl = mini(wahl, eintraege.size() - 1)
+	if da: eintraege[-1][0] = "Update to %s" % F.neu if F.zustand == Auffrischung.NEU else ("Update failed: " + F.grund if F.zustand == Auffrischung.FEHLER else F.satz())
 func _rueck(d: int) -> void: wahl = posmod(wahl + d, eintraege.size()); sp.klang.spiel("blink", Vector3.ZERO, -10.)
 func _feld(i: int) -> Rect2: return Rect2(LINKS - 30., _oben() + i * ZEILE, 700., ZEILE)
-func _oben() -> float: return size.y - (1080. - OBEN)
+func _oben() -> float: return size.y - (1080. - OBEN) - ZEILE * maxi(0, eintraege.size() - 5)
 func ereignis(e: InputEvent) -> void:
 	if weg >= 0.: return
 	if e.is_action_pressed("vor") and stickT <= 0.: _rueck(-1); stickT = .16
@@ -34,6 +41,7 @@ func _process(dt: float) -> void:
 	if not visible: return
 	var e := minf(dt / maxf(Engine.time_scale, .001), .05); t += e; stickT -= e; if weg >= 0.: weg += e * 2.4; if weg > 1.: zu(); return
 	if offen and weg < 0. and not sp.stick and not get_tree().paused: var p := get_local_mouse_position(); if p.distance_to(maus) > 2.: maus = p; regung += 1; if regung > 1: for i in eintraege.size(): if _feld(i).has_point(p) and wahl != i: wahl = i; sp.klang.spiel("blink", Vector3.ZERO, -12.)
+	if weg < 0.: frische()
 	for i in an.size(): an[i] = move_toward(an[i], 1. if i == wahl else 0., e * 9.)
 	for z: TextureRect in [saum, zug]: var m := z.material as ShaderMaterial; m.set_shader_parameter("t", clampf((t - .5) / 1.5, 0., 1.)); m.set_shader_parameter("weg", clampf(weg, 0., 1.)); z.position = Vector2(LINKS - 62., size.y * .165); z.size = Vector2(1154, 355)
 	tinte.queue_redraw(); text.queue_redraw()

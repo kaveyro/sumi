@@ -1,7 +1,7 @@
 class_name Menue extends Control
 # Pausenmenue als Manga-Seite. Die Knoepfe sind unsichtbar und nur fuer Maus, Tasten und Stick da, gemalt wird alles in _male und _tinte.
 const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const OBEN := 366.
-const KOPF := {"einst": "SETTINGS", "tasten": "CONTROLS", "hilfen": "ASSISTS", "werke": "THE GRINDING STONE", "schwuere": "THE OATH SCROLL", "schale": "THE DYE CHEST", "netsuke": "THE CORD BOX", "freunde": "THE LOW DOOR", "taten": "THE WALL OF DEEDS", "proben": "TRIALS", "ring": "THE EMPTY COURT"}
+const KOPF := {"einst": "SETTINGS", "tasten": "CONTROLS", "hilfen": "ASSISTS", "profil": "PROFILE AND UPDATES", "werke": "THE GRINDING STONE", "schwuere": "THE OATH SCROLL", "schale": "THE DYE CHEST", "netsuke": "THE CORD BOX", "freunde": "THE LOW DOOR", "taten": "THE WALL OF DEEDS", "proben": "TRIALS", "ring": "THE EMPTY COURT"}
 var ob := OBEN; var ZEILE := 62.; var seiten := {}; var seite_ := ""; var gemerkt := 0; var sp: Spiel; var eintraege: Array = []; var knopf: Array[Button] = []; var an: Array[float] = []; var seite := ColorRect.new(); var tinte := Control.new(); var text := Control.new(); var t := 0.; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort")
 
 func _ready() -> void:
