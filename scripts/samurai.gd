@@ -78,7 +78,7 @@ func _process(dt: float) -> void:
 		SCHLAG:
 			dreh = 0; soll = Ninja.richt(yaw) * (ausfall / .1 if t < .1 else 0.)      # Ausfallschritt
 			if t > float(art["treffer"]) and not getan:
-				getan = true; var w := absf(angle_difference(Ninja.winkel(r), yaw)); if ab < float(art["radius"]) + .25 and w < deg_to_rad(float(art["winkel"])): _trifft(n)
+				getan = true; var w := absf(angle_difference(Ninja.winkel(r), yaw)); if ab < float(art["radius"]) + .25 and (w < deg_to_rad(float(art["winkel"])) or ab < .75): _trifft(n)      # wer in ihm steht, entgeht ihm nicht
 			if getan and kettenI + 1 < kette.size() and t > .24: kettenI += 1; _hole_aus()
 			elif getan and abgelenkt_ and t > .1 and kettenI + 1 >= kette.size(): zustand = PRALL; t = 0; start = p.duplicate(); mische = 0
 			elif t > float(art["ende"]): _los()
@@ -96,6 +96,7 @@ func _process(dt: float) -> void:
 			t = nt; v = Vector3.ZERO; dreh = 0.; soll = Vector3.ZERO; global_position = sp.halte(finO + finD * Finisher.spur(fin.get("G", []), t, 1), .38); yaw = lerp_angle(yaw, Ninja.winkel(finD if finH else -finD), 1. - exp(-dt * 24.))
 		TOT: return
 	v = v.lerp(soll, 1. - exp(-dt * (9. if zustand not in [WEH, PRALL, BLOCK] else 5.))) if zustand not in [SCHLAG, EIGEN] and not direkt else soll
+	if ab < .85 and zustand in [NAH, KREIS, AUS] and n.zustand not in [Ninja.SPRUNG, Ninja.IAI, Ninja.FINAL, Ninja.TOT]: global_position -= (r if ab > .02 else Ninja.richt(yaw)) * minf(.85 - ab, 3.5 * dt)      # nie ineinander stehen
 	global_position = sp.halte(global_position + v * dt, dick) + Vector3(0, luft, 0)
 	if dreh > 0 and zustand != KOMMT: yaw = lerp_angle(yaw, Ninja.winkel(r), 1. - exp(-dt * dreh * wende))
 	rotation.y = yaw; var te := v.length(); var ri := (Basis(Vector3.UP, -yaw) * v).normalized() if te > .05 else Vector3.ZERO; var echt := Bewegung.an; kreis = echt

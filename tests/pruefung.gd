@@ -209,7 +209,7 @@ func _eingabe() -> void:
 			"parade": await _parade_pruefen()
 			"lauf": await _lauf_pruefen()
 			"werk": await _werk_pruefen()
-			"modi": await _modi_pruefen()
+			"modi": await _modi_pruefen(); await _nah_pruefen()
 			"stimmen": await _stimmen_pruefen()
 		print("ERGEBNIS Eingabe %d/%d" % [gut, soll]); get_tree().quit(); return
 	sp.frei_wellen = false; var N_ := sp.ninja
@@ -294,6 +294,13 @@ func _lehre_pruefen() -> void:
 	sp.beginne(true, 1, "lehre"); await _warte(130); await _klick_mit(_taste(KEY_TAB)); await _warte(70); _ok("Tab ueberspringt die Uebung", sp.lauf.modus == "werk" and not sp.uebung)
 var geredet := 0
 func _klick_mit(e: InputEvent) -> void: await _druck(e); await _los(e)
+
+# Gegner steht genau auf dem Ninja: er weicht, und sein Schlag kommt an
+func _nah_pruefen() -> void:
+	sp.neu(); await _warte(20); sp.frei_wellen = false; var gut_ := true
+	for w: String in ["hoch", "quer", "stich", "feger"]:
+		var g := _feind(Vector3(.02, 0, 0), false); sp.ninja.leben = 5; g.kette = [[w, .5]]; g._hole_aus(); g.yaw = 2.5; g.t = g.ausT - .02; await _warte(40); if sp.ninja.leben == 5: gut_ = false; print("ERGEBNIS daneben: ", w)
+	_ok("Auch direkt im Gegner trifft jeder Schlag", gut_); var h := _feind(Vector3(.05, 0, 0), false); h.warte = 99.; await _warte(40); _ok("Gegner und Ninja stehen nicht ineinander", h.global_position.distance_to(sp.ninja.position) > .7)
 
 # Menue mit echten Tasten und Klicks
 func _menue_pruefen() -> void:
