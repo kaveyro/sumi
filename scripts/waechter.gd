@@ -39,7 +39,7 @@ func _szene(dt: float) -> Vector3:
 			setze("da", clampf(t / .5, 0., 1.)); zeigt = t > 1.25
 			if _bei(.95): _stampf(3.4)
 			if _bei(1.): sp.anzeige.boss("THE GATEKEEPER", "No one leaves the yard unwritten."); sp.anzeige.einbl.zeige(4, false, true); sp.klang.spiel("gong", o, 1., .62); sp.klang.ziel = 1.
-			if t > 2.9: _los()
+			if t > 2.9: _los(); sp.vor("gate")
 		"torschnitt":
 			hin = von + ziel * 1.7 * (1. - exp(-t * 5.))
 			if t > .95: var u := clampf((t - 1.2) / .62, 0., 1.); hin = (von + ziel * 1.7).lerp(TOR, u); luft = 14. * u * (1. - u); yaw = lerp_angle(yaw, PI if u > .4 else Ninja.winkel(TOR - o), 1. - exp(-dt * 12.))

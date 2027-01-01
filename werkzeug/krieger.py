@@ -362,7 +362,7 @@ def glockenkopf2(B, J):
     pocken(NurKopf(H), (-.07, .085, -.03), (-.7, .7, 0), 7, 0, None, .03, .011)
 
 # ---------- The Ink Seller
-def haendler(B, J):
+def haendler(B, J, kiste=True):
     dk = .2; beine(B, J, .96, .3, 6, .42, .12)
     for n, s in SEITEN: k, f = J["schien" + n], J["fuss" + n]; fuss(B, J, n, s, .9, .5); wickel(B, k, f, .4, 1.0, .06, .042, .9, GR["bein" + n], fest("schien" + n), 6)
     W = rumpf(B, J, .56, 1.0); kragen(B, W, .93, .024, .42, None); kragen(B, W, dk, .04, .5, .62); bandring(B, 1.02, (.156, .13), .12, .62, W); B.teil(rohr([(0, 0, 1.015), (0, 0, 1.03)], [(.168, .142)] * 2, 26), .16, 0, 0, W)
@@ -371,6 +371,7 @@ def haendler(B, J):
     for x, z, r in ((-.06, .74, .03), (.05, .66, .042), (.0, .84, .02), (.08, .78, .016), (-.09, .62, .02)): t = (1. - z) / .5; q = .168 + .102 * t ** .85; B.teil(kugel((x, math.sqrt(max(0, 1 - (x / (q * 1.08)) ** 2)) * q * .94 + .006, z), (r, .006, r * 1.2), 12, 7), .07, 0, 0, SCH("V", 1.), winkel=60)
     B.teil(kugel((0, -.1, 1.38), (.17, .12, .15), 20, 12), .56, .3, 0, fest("brust"))      # krummer Ruecken
     for n, s in SEITEN: lumpen(B, J, n, s, .54, .66, .0, tropf=0); aermel(B, J, n, s, .93, (.04, .05, .046, .042, .04, .036, .03), 1., .04, 0); faust(B, J, n, s, .9, .84); a = J["arm" + n]; B.teil(platte([[V(s * (.112 + d), y, z) for d in (-.02, 0, .02)] for y, z in ((.13, 1.2), (.155, 1.32), (.125, 1.45), (.03, 1.515), (-.08, 1.5), (-.17, 1.44))], .016), .16, 0, 0, fest("brust"), winkel=30)
+    if not kiste: return
     # Rueckenkiste mit Schubladen, Rollen, Pinseln, Toepfen und Laterne
     K = fest("brust"); C = Lage(B, None, None, (0, -.36, 1.2), rot((1, 0, 0), .1)); k = dict(gruppe=0, gew=K); C.teil(quader((0, 0, .06), (.46, .3, .74)), .3, .35, fase=.01, **k)
     for x in (-1, 1):

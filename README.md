@@ -18,12 +18,13 @@ A ninja, a brush of blood, fourteen gates. Sumi is a top-down action roguelite a
 - **Seals.** Dash through an enemy, leave a talisman on their back, watch it burst. After the first room you choose how yours works: bursting, binding or linked.
 - **Three weapons.** The balanced katana, the huge Nodachi, and the Twin Kodachi for five fast cuts up close. Throwing needles break a bowman's draw.
 - **Two regions, three masters.** The Heron in the moonlit garden, the Gatekeeper in his keep, and The Drowned Bell at the bottom of a flooded village. In between: The Shade, who fights like you do.
-- **Eight kinds of enemies, more than fifty gifts**, some of them born from two schools at once. Eight finishers that cut exactly where the blade passes.
+- **Eight kinds of enemies, more than fifty gifts**, some of them born from two schools at once. Fifteen finishers, two of them for a single weapon, that cut exactly where the blade passes.
 - **The Ink Seller, duels and black shrines** wait behind the gates. A shrine gives power and takes something for it.
-- **The Studio** between runs: unlock weapons and gift schools, swear vows that make the road harder, dye your scarf.
+- **People with opinions.** Six masters bring the gifts, a rival waits by the road, and after every death the Inkstone draws you again and has something to say about it. Win, and you paint the first strokes of your own face.
+- **The Studio** between runs, where everyone lives: unlock weapons and gift schools, swear vows that make the road harder, dye your scarf.
 - **Trials.** A daily scroll that is the same for everyone, all three masters in a row, and a road without end.
 
-Fourteen rooms make a run, and death starts a new one. What you unlocked in the Studio stays. Everything you see and hear is generated: models, textures, faces, music and sound come from the scripts in `werkzeug/`.
+Fourteen rooms make a run, and death brings you back to the Studio. The first start begins with a short, skippable lesson. What you unlocked in the Studio stays. Everything you see and hear is generated: models, textures, faces, music and sound come from the scripts in `werkzeug/`.
 
 ## Controls
 | | Keyboard and mouse | Xbox | PlayStation |
@@ -36,6 +37,7 @@ Fourteen rooms make a run, and death starts a new one. What you unlocked in the 
 | Throw a needle | F | RT | R2 |
 | Buy, kneel, choose at a place | E | Y | △ |
 | Drink | R, Q | D-pad up | D-pad up |
+| Map and gifts of this run | Tab, M | View | Create |
 | Menu | Esc | Start | Options |
 
 In the browser, F11 or the start button switches to fullscreen. A PS5 controller connected over Bluetooth sometimes stays silent while Steam is running; the start page has a link that fixes this in Chrome and Edge.

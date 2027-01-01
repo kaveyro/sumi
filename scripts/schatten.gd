@@ -23,7 +23,7 @@ func _szene(dt: float) -> Vector3:
 		"auftritt":
 			setze("da", smoothstep(.3, 1., t)); zeigt = t > .8; if _bei(.3): _stiebe(o + Vector3(0, .9, 0), 24, 1.2); sp.klang.spiel("einzug", o, -2., .8)
 			if _bei(.9): sp.anzeige.boss("THE SHADE", "A sketch he threw away."); sp.anzeige.einbl.zeige(13, false, true); sp.klang.spiel("gong", o, -1., 1.1); sp.klang.ziel = 1.
-			if t > 2.3: _los()
+			if t > 2.3: _los(); sp.vor("shade")
 		"maske":
 			hin = von + ziel * 1.6 * (1. - exp(-t * 4.)); if _bei(.9): sp.druckwelle(o, 3.2, ton_, .5, true); sp.klang.spiel("welle", o, 0., 1.3); _stiebe(o + Vector3(0, 1.2, 0), 24, 1.6)
 			if t > 1.3: _los(); warte = .2

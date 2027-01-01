@@ -12,7 +12,7 @@ Hades wirkt nicht wegen seiner Raumzahl groß. Es hat nur vier Gebiete. Groß wi
 | **Sterben bringt die Geschichte voran** | du landest im Menü oder fängst neu an | **sehr groß** |
 | **Gaben kommen von jemandem** | Karten ohne Absender | **sehr groß** |
 | Gaben verändern, *wie* du spielst | 54 Gaben, viele erhöhen nur Werte | groß |
-| Ein Zuhause mit Bewohnern | The Studio (**steht**), aber leer | groß |
+| Ein Zuhause mit Bewohnern | The Studio mit Bewohnern (**steht**) | groß |
 | Ein Grund, nach dem Sieg weiterzuspielen | Schwüre, Tageslauf, endlose Rolle (**steht**) | mittel |
 | Abwechslung auf dem Weg | 2 Gebiete, 8 Gegnerarten, 4 große Duelle (**steht**) | mittel |
 
@@ -180,7 +180,7 @@ Jede Version ist spielbar und wird veröffentlicht.
 
 | Version | Inhalt | Fertig, wenn |
 |---|---|---|
-| **2.1 Stimmen im Studio** | Gesprächssystem, sechs Meister mit Bild und Sätzen, The Inkstone, The Ink Seller, The Shade als Rivale, Ankunft im Studio nach jedem Tod, die ersten zwei Striche, etwa 400 Zeilen | du nach einer Niederlage zuerst wissen willst, was sie dazu sagen |
+| **2.1 Stimmen im Studio** (**steht**, dazu Karte und Gabenübersicht, Übung, sieben neue Finisher) | Gesprächssystem, sechs Meister mit Bild und Sätzen, The Inkstone, The Ink Seller, The Shade als Rivale, Ankunft im Studio nach jedem Tod, die ersten zwei Striche, etwa 400 Zeilen | du nach einer Niederlage zuerst wissen willst, was sie dazu sagen |
 | **2.2 Fünf Plätze** | Platzgaben, Zustände, 15 Paar-Gaben, Hämmer, Netsuke, Code zerlegt | zwei Läufe mit derselben Waffe sich klar anders spielen |
 | **Halt: Fremde spielen** | 5 bis 10 Leute ohne Hilfe, ich werte aus, wo sie sterben und aufhören | die gröbsten Punkte behoben sind |
 | **2.3 The White Pass** | Gebiet, Wegwahl, The Pale Twin, Kusarigama, Begegnungen und Prüfungen | der Weg durch den Schnee ein echter Grund für einen neuen Lauf ist |

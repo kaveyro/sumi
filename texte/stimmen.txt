@@ -1,0 +1,582 @@
+# Alle Gespraeche. Gelesen von scripts/stimmen.gd, geprueft von tests (teil=stimmen).
+# = kennung | wer | anlass | vorrang | bedingungen        ein Gespraech, kommt genau einmal
+# + wer | anlass                                          kurze Saetze, duerfen wiederkommen; [bedingung] davor moeglich
+# Anlass: gabe (vor den Karten), studio (ansprechen), ankunft (nach Tod oder Sieg), vor und nach (Duell), begegnung (The Shade unterwegs), strich, gemalt
+# Bedingungen mit Komma: tode laeufe enden raum leben waffe mit striche schwur treffen_<wer> t_<meister> s_<meister> letzter kennt:<kennung>
+
+# ================= THE INKSTONE: zeichnet dich neu =================
+= ink_1 | inkstone | ankunft | 90 | tode>=1
+There you are. Hold still, the hat is not dry yet.
+You died. It happens. You are ink, and ink runs.
+I am the Inkstone. I keep what runs off the scroll, and I draw it again.
+There is a door behind me. You will want to go through it. You always do.
+= ink_2 | inkstone | ankunft | 80 | tode>=2,kennt:ink_1
+Twice now. You lean to the left when you are afraid. I drew it in. It suits you.
+You have not asked about the mask. Good. I was not going to answer.
+= ink_3 | inkstone | ankunft | 78 | tode>=3,kennt:ink_2
+He made all of this, you know. The courtyards, the village, the rain.
+One scroll, forty years. He began with a heron and he ended with you.
+Began you, I should say.
+= ink_4 | inkstone | ankunft | 76 | tode>=5,kennt:ink_3
+You put your hand under the mask last night. I saw.
+There is no wound there. There is nothing there. White paper, and a little glue.
+He died before he got to your face. I am sorry. I thought someone should say it.
+= ink_5 | inkstone | ankunft | 74 | tode>=7,kennt:ink_4
+The others in the box think the scroll must be finished. Or must not be. They will each tell you why.
+Take their gifts. Be slower with their reasons.
+= ink_6 | inkstone | ankunft | 72 | tode>=10,kennt:ink_5
+Ten times I have drawn you. Your hands are better than his now.
+Do not tell the Brush I said that.
+= ink_heron | inkstone | ankunft | 60 | letzter=reiher,t_reiher>=1
+The Heron. She was the first thing he ever painted that looked back at him.
+She does not hate you. She is only very good at standing where she was put.
+= ink_heron3 | inkstone | ankunft | 61 | letzter=reiher,t_reiher>=3
+Three times the Heron. You watch her sword. Everyone does.
+Watch her foot. It comes down before she does.
+= ink_gate | inkstone | ankunft | 60 | letzter=tor,t_tor>=1
+He cut the courtyard in half again? I have to draw that, you know. Every stone.
+= ink_gate3 | inkstone | ankunft | 61 | letzter=tor,t_tor>=3
+The Gatekeeper has one order. Nobody passes. Nobody ever told him what is behind the gate.
+I think he would like to ask you. I think he does not know how.
+= ink_bell | inkstone | ankunft | 60 | letzter=glocke,t_glocke>=1
+You came back wet. So it is still tolling down there.
+He painted that village in one night, in the last winter. He was not well. It shows.
+= ink_bell3 | inkstone | ankunft | 61 | letzter=glocke,t_glocke>=3
+When the ring comes, you run from it. Of course you do. It is faster.
+Go through. Most things are thinner than they look.
+= ink_shade | inkstone | ankunft | 65 | letzter=schatten,t_schatten>=1
+You met the other one.
+I hoped the damp had got to that drawing. I hoped it every spring.
+= ink_room1 | inkstone | ankunft | 50 | raum<=1,tode>=4
+The first courtyard. We need not discuss it.
+= ink_far | inkstone | ankunft | 55 | raum>=9,tode>=2
+You got past the Keep. There is river in your sleeves.
+I have not smelled the river since he opened the window to paint it.
+= ink_nodachi | inkstone | ankunft | 40 | mit=nodachi
+You took the long one. He painted that for a giant, and then he had no room left for the giant.
+= ink_kodachi | inkstone | ankunft | 40 | mit=kodachi
+Two blades. He could never decide which hand was the good one either.
+= ink_schwur | inkstone | ankunft | 42 | schwur>=3
+Three oaths. Nobody asked you for three oaths.
+He was like that. If a thing was easy he would sharpen the pencil the wrong way.
+= ink_end1 | inkstone | ankunft | 95 | enden>=1,striche=0
+You reached the end.
+And past the last room there was white. And you walked into it, and you came apart.
+Of course you did. You cannot stand on bare paper without a face. The paper does not know who is standing.
+Sit down. There is a thing I was told never to do.
+= ink_end2 | inkstone | ankunft | 95 | enden>=2,striche=1
+Again to the white. How far this time?
+Three steps. That is two more than last time. The one eye helps.
+Sit. Let us do the other.
+= ink_end3 | inkstone | ankunft | 70 | enden>=3,striche>=2
+You see it now, don't you. The white past the Bell Hall. It goes on.
+There is more road under there. I can feel the lines through the paper. I cannot bring them up yet.
+Keep walking to the edge. Edges get tired.
+= ink_end4 | inkstone | ankunft | 45 | enden>=5
+I have stopped counting. That is a lie. Ink stones are very good at counting.
+= ink_strich1 | inkstone | strich | 90 | striche=0
+He left the brush wet. That is not an accident, I have decided.
+One stroke. Your hand, not mine. I will hold the paper.
+= ink_strich2 | inkstone | strich | 90 | striche=1
+The other eye. It need not match. Nobody's do.
+= ink_gemalt1 | inkstone | gemalt | 90 | striche=1
+Oh.
+No, no. It is good. I had forgotten what it is like when one of you looks back.
+Seven strokes make a face. He told me that. You have six to go.
+= ink_gemalt2 | inkstone | gemalt | 90 | striche=2
+Two. Now you will start seeing things. I apologise in advance.
+Look at the red on your sleeve. Look properly. That is not ink, little one.
+He ran out of ink in the last winter. He did not run out of things to paint.
+= ink_s1 | inkstone | studio | 60 | tode>=1
+This was his room. The box, the scroll, the bad chair.
+I came with the box. So did the others. We were tools. Then he died, and it was very quiet, and one of us said something.
+It was the Brush. It is always the Brush.
+= ink_s2 | inkstone | studio | 55 | tode>=3,kennt:ink_s1
+You may touch things. He never minded. He minded people who did not touch things.
+= ink_s3 | inkstone | studio | 54 | tode>=5,kennt:ink_4
+Yes, I could have drawn you a face. I have the hand for it.
+But then it would be mine. I have seen what happens to drawings that belong to somebody else.
+= ink_s4 | inkstone | studio | 53 | tode>=8
+The Shogun in the scroll sent them. The swords, the bows, all of them.
+He says that when the picture is finished, the ink dries, and everything in it stops. For good.
+I have been with ink a long time. I do not know that he is wrong.
+= ink_s5 | inkstone | studio | 70 | striche>=1
+How does it look from in there?
+He used to close one eye to measure things. You do it too now. I am going to pretend to wash something.
+= ink_s6 | inkstone | studio | 69 | striche>=2,kennt:ink_gemalt2
+You want to know how he died.
+I was there. I was under his hand. I am going to tell you, and it will not be today.
+= ink_s7 | inkstone | studio | 50 | treffen_heron>=1
+The Heron by the window. I did not invite her. I also did not put out fewer cups.
+= ink_s8 | inkstone | studio | 48 | tode>=4
+The cat was going to be in the corner of the last panel. He got as far as the hips.
+It does not seem to have noticed.
++ inkstone | ankunft
+Back again. Mind the hat.
+There. Good as new. Newer.
+You ran a little at the edges. I fixed it.
+Sit, breathe, go. In that order.
+[raum>=12] So close I could hear the bell through the paper.
+[raum<=3] That was quick. Never mind. I had the ink out anyway.
+[letzter=reiher] One leg, and still she wins. Annoying, isn't it.
+[letzter=tor] The gate held. Gates do that.
+[letzter=glocke] Let me wring you out.
++ inkstone | studio
+Go on. The door is not going to open itself. It did once. We had it looked at.
+Your scarf is the best line he ever drew. I will deny saying it.
+I am listening. I am also grinding. I can do both.
+Eat something. I know. But it is what one says.
+
+# ================= THE INK SELLER =================
+= sel_1 | seller | studio | 60 | tode>=1
+Ah! The faceless one. My favourite sort of customer. No expression, so no haggling.
+I sell on the road. In here I only talk. Talking is free. That should worry you.
+= sel_2 | seller | studio | 58 | tode>=3,kennt:sel_1
+You wonder how I walk in and out of the scroll. Everyone wonders. Nobody buys anything while wondering.
+There are places where he painted over things. The paint is thin there. That is all. A badger can get through.
+= sel_3 | seller | studio | 56 | tode>=6,kennt:sel_2
+I was in the middle once. Did you know? Centre of the picture. Big mountain behind me. Very good light.
+Then he wanted a river there.
+It is a nice river.
+= sel_4 | seller | studio | 54 | tode>=9,kennt:sel_3
+Underneath the village, if you scrape, there is a mountain. And on the mountain there is half of me.
+Do not scrape.
+= sel_5 | seller | studio | 52 | mit=nodachi
+That sword is taller than my shop. If you swing it near my shop I will charge you for the shop.
+= sel_6 | seller | studio | 52 | schwur>=1
+You swore an oath? For more pigment? Hm. And they call me a merchant.
+= sel_7 | seller | studio | 70 | striche>=1
+An eye! Look at that. Now I have to be honest with half of you.
+= sel_8 | seller | studio | 72 | striche>=2
+Two. Well. There goes the haggling.
+You know what people do with the red, faceless one? They ask me for it. And I say nobody sells the red.
+Now you know why I say it.
+= sel_9 | seller | studio | 50 | s_tor>=1
+You beat the Gatekeeper. He never bought a thing from me. Eleven years. Not even a candle.
+I asked him once if he was lonely. He said, that is not in the order.
++ seller | studio
+Prices are only feelings with numbers on.
+Bring me news. News keeps better than fish.
+I have a thing for everything. Nothing for nothing.
+The cat owes me money.
+Out there I am on your left, if the left is dry.
+
+# ================= THE HERON =================
+= her_v1 | heron | vor | 80 | t_reiher=0,s_reiher=0
+You are not finished.
+He told me one would come who was not finished. I have been standing since.
+I am told to stop you. I would also like to. It has been a long time on one leg.
+= her_v2 | heron | vor | 70 | t_reiher>=1,s_reiher=0
+Again. Good. I was beginning to think I had imagined you.
+= her_v3 | heron | vor | 72 | t_reiher>=3,s_reiher=0
+You are learning to wait. That is the whole art. The rest is only cutting.
+= her_v4 | heron | vor | 74 | s_reiher>=1
+Last time you broke my mask. I have put it back on. I find I do not like who is under it.
+= her_v5 | heron | vor | 75 | s_reiher>=3
+We could simply not. Have you thought about that? You walk past, I look at the moon.
+No. My feet are already moving. Forgive me. It is how I was drawn.
+= her_v6 | heron | vor | 78 | striche>=1
+You have an eye.
+He painted mine first too. He said, now you can see what I do wrong.
+= her_v7 | heron | vor | 60 | mit=kodachi
+Two blades. How rude. I shall need both feet.
+= her_n1 | heron | nach | 80 | s_reiher=1
+Oh. So that is what sitting down is like.
+Go on. The moon stays. I will be drawn again, and so will you. We might speak, in between.
+= her_n2 | heron | nach | 70 | s_reiher>=2
+Better. You did not look at my sword once.
+= her_n3 | heron | nach | 71 | s_reiher>=4
+I am going to start keeping score. I am going to start lying about it.
+= her_s1 | heron | studio | 80 | s_reiher>=1
+You did say, or rather you did not say anything, so I came.
+I have never seen the garden from the outside. It is smaller than it feels.
+= her_s2 | heron | studio | 70 | kennt:her_s1,s_reiher>=2
+He used to talk to me while he worked. About the soup. About his knees.
+Forty years of knees. I miss them terribly.
+= her_s3 | heron | studio | 68 | kennt:her_s2,s_reiher>=3
+I was his favourite. I say it without pride. It is heavy, being the one he looked at when the others went wrong.
+I think you were going to be the one he looked at last.
+= her_s4 | heron | studio | 66 | kennt:her_s3,striche>=1
+Whatever they ask of you in there, about finishing it: I was finished. On the first day.
+I have been the same ever since. Consider that.
+= her_s5 | heron | studio | 64 | kennt:her_s1,letzter=reiher
+I am sorry about the neck.
+= her_s6 | heron | studio | 62 | kennt:her_s1,t_glocke>=1
+You went under the village. Is the red boat still tied to the third post? He painted it for me. I asked for a boat.
+I do not know what I thought I would do with it.
++ heron | studio
+Sit, if you like. I am practising it.
+The light is good today. It is always the same light. It is still good.
+Your left guard drops when you are tired. I only mention it because I will use it.
+I have been counting your steps. Fewer is better.
++ heron | vor
+Again, then.
+Come. The moon is waiting.
+Mind the gravel. I raked it.
+
+# ================= THE GATEKEEPER =================
+= gat_v1 | gate | vor | 80 | t_tor=0,s_tor=0
+Halt.
+Nobody passes. That is the order.
+You do not have to have a face to understand an order.
+= gat_v2 | gate | vor | 70 | t_tor>=1,s_tor=0
+You were told. I was certain I had told you.
+= gat_v3 | gate | vor | 72 | t_tor>=3,s_tor=0
+You keep coming. Is that your order?
+Mine is shorter.
+= gat_v4 | gate | vor | 74 | s_tor>=1
+You passed. I have reported it. Nobody answered. Nobody has ever answered.
+Nobody passes.
+= gat_v5 | gate | vor | 75 | s_tor>=3
+There is a village behind me. You told me. I had thought perhaps a wall.
+Raise your sword. I am thinking, and I would rather not.
+= gat_v6 | gate | vor | 78 | striche>=1
+You are looking at me. With an eye. That is not in the order either.
+= gat_v7 | gate | vor | 60 | mit=nodachi
+That is a proper weapon. Hold it lower. Why am I telling you this.
+= gat_n1 | gate | nach | 80 | s_tor=1
+The gate. Is open.
+Tell me what is behind it. Nobody ever. Tell me when you come back.
+= gat_n2 | gate | nach | 70 | s_tor>=2
+Acknowledged.
+= gat_n3 | gate | nach | 71 | s_tor>=4
+It rained through the gate this time. I felt it. I did not report it.
+= gat_s1 | gate | studio | 80 | s_tor>=3
+I am not here. I am at the gate. If anyone asks.
+What is this. This is a cushion.
+= gat_s2 | gate | studio | 70 | kennt:gat_s1,s_tor>=4
+You said there is water behind the gate. And people in the water.
+I kept them in. I thought I was keeping you out. It is the same gate. It works in both directions.
+I had never considered that.
+= gat_s3 | gate | studio | 68 | kennt:gat_s2,s_tor>=5
+The order is signed by the Shogun. I have read it many times. Yesterday I read the back.
+On the back it says: please.
++ gate | studio
+Acknowledged.
+I am guarding this cushion.
+You favour the right. I have reported it to myself.
+All quiet. I do not like it. I like it a little.
++ gate | vor
+Halt.
+Nobody passes.
+The order stands. So do I.
+
+# ================= THE DROWNED BELL =================
+= bel_v1 | bell | vor | 80 | t_glocke=0,s_glocke=0
+One for the ferryman. One for his boy. One for the woman who went back for the boy.
+Who comes walking? Nobody walks here. Here they float.
+One for you.
+= bel_v2 | bell | vor | 70 | t_glocke>=1,s_glocke=0
+I rang for you already. You did not stay rung.
+= bel_v3 | bell | vor | 74 | s_glocke>=1
+It was quiet for a while. I heard them breathing. Then somebody had to start again.
+= bel_v4 | bell | vor | 78 | striche>=2
+You see them now. Behind me. All the way down.
+He painted the water in one night. He did not paint anyone a way out. I ring so that they know somebody noticed.
+= bel_n1 | bell | nach | 80 | s_glocke=1
+Listen.
+Listen. That is what it sounds like when it stops.
+= bel_n2 | bell | nach | 70 | s_glocke>=2
+Go. I will hold the quiet as long as I can. It is heavier than the bell.
++ bell | vor
+One for the ferryman. One for you.
+Deep water. Come in.
+Again the feet. Again the bell.
+
+# ================= THE SHADE: der erste Entwurf =================
+= sha_b1 | shade | begegnung | 90 | tode>=1
+Nice hat.
+I had that hat. Same tear in the brim. Did you think the tear was yours?
+Keep walking. I only wanted to see what he kept.
+= sha_b2 | shade | begegnung | 80 | tode>=3,kennt:sha_b1
+You hold it in the left first and then you change. Every time. I do it too. I hate that.
+= sha_b3 | shade | begegnung | 78 | tode>=5,kennt:sha_b2
+She draws you again every night, the old stone. Warm room. Kind words about your sleeves.
+I was behind the cupboard. Nobody grinds ink for what is behind the cupboard.
+= sha_b4 | shade | begegnung | 76 | kennt:sha_n1
+You won. Congratulations. You have beaten a sketch.
+I have been thinking about your elbow. It is better than mine. He learned it on me.
+= sha_b5 | shade | begegnung | 82 | striche>=1
+What is that.
+On your face. What is that.
+You painted it yourself. You are allowed to do that?
+= sha_b6 | shade | begegnung | 77 | t_schatten>=2
+You fall the same way I do. Forward. He thought it looked brave.
+= sha_b7 | shade | begegnung | 75 | s_tor>=2
+The big one at the gate lets me by. I told him I was a shadow. He checked his order. It says nothing about shadows.
+= sha_b8 | shade | begegnung | 84 | striche>=2
+Two eyes. And you still do not know why it was you and not me. I do. I was there. I was the same paper.
+He was not unhappy with me. He was frightened. I came out too quickly. I looked at him before he had drawn the eyes.
+= sha_v1 | shade | vor | 80 | t_schatten=0,s_schatten=0
+Here is good. Nobody comes here.
+I want to know something, and you cannot talk, so we will do it like this.
+Show me what he saw in you.
+= sha_v2 | shade | vor | 70 | t_schatten>=1,s_schatten=0
+Still you. Still not me. Draw.
+= sha_v3 | shade | vor | 74 | s_schatten>=1
+I watched you the whole way. You have got quieter. It is unbearable. Draw.
+= sha_v4 | shade | vor | 78 | striche>=1
+Close the eye. Go on. Make it fair.
+No? No. I would not either.
+= sha_v5 | shade | vor | 76 | s_schatten>=3
+One day one of us will not want to. I keep checking if it is today.
+It is not today.
+= sha_n1 | shade | nach | 80 | s_schatten=1
+So that is it. That is what he saw.
+I do not see it.
+= sha_n2 | shade | nach | 70 | s_schatten>=2
+Fine. Fine. Your elbow.
+= sha_n3 | shade | nach | 72 | s_schatten>=4
+You could have finished that sooner. You waited for me to get up. Do not do that again.
+Do it a little.
+= sha_s1 | shade | studio | 90 | s_schatten>=2,enden>=1
+Do not say anything. Well.
+I wanted to see the room from the front. That is my cupboard. It is smaller than I remember.
+= sha_s2 | shade | studio | 80 | kennt:sha_s1,s_schatten>=3
+She asked me if my hat was dry. The stone. She just asked, like it was nothing.
+I said it was fine. It was not. I did not know it was a thing you could say no to.
+= sha_s3 | shade | studio | 78 | kennt:sha_s2,striche>=2
+If I asked for a turn with that brush. I am not asking. What would you do.
+You nodded. I did not ask, and you nodded.
+I am going to go and hit something.
++ shade | studio
+I am leaving soon. I am only waiting for the cat to move.
+Nice hat.
+You breathe loudly for somebody with no nose.
+If you tell anyone I was here I will tell them how you hold your sword.
++ shade | begegnung
+Still walking.
+You missed a parry back there. I counted.
+Do not wait for me. I am faster.
++ shade | vor
+Draw.
+You and me, then. Me and me.
+Same paper. Let us see.
+
+# ================= THE PAPER KNIFE: Blade =================
+= kni_1 | knife | gabe | 90 | treffen_knife=0
+Stand straight.
+I am the Paper Knife. I cut the edges. A picture without an edge is a stain.
+You will do, if somebody takes off what is too much. Here. Start with them.
+= kni_2 | knife | gabe | 70 | treffen_knife>=1,tode>=2
+You hesitated before the third cut. I felt it from the box.
+Hesitation is a kind of decoration. Remove it.
+= kni_3 | knife | gabe | 68 | treffen_knife>=2,tode>=4
+He asked me to open letters. Forty years a blade, and letters.
+I do not complain. I state it.
+= kni_4 | knife | gabe | 66 | treffen_knife>=4,kennt:ink_5
+The scroll is too long. There. Somebody has said it.
+Cut it after the Keep, trim the village, and it is finished, and it is good. The others cry when I say this.
+= kni_5 | knife | gabe | 60 | mit=nodachi
+That is not a sword. That is an argument. I approve.
+= kni_6 | knife | gabe | 60 | mit=kodachi
+Twice as many cuts, half as deep. Arithmetic. Fine.
+= kni_7 | knife | gabe | 72 | leben<=1,treffen_knife>=1
+You are nearly gone. Good. Nothing left to trim.
+= kni_8 | knife | gabe | 74 | striche>=1
+One line, and it is the right one. I looked for something to take away. I did not find it.
+Do not expect me to say that again.
+= kni_9 | knife | gabe | 64 | kennt:kni_4,treffen_knife>=6
+I cut him, once. His thumb. He said, never mind, and used it.
+That mark is in the sky above the garden. I have asked the others not to look at it.
+= kni_10 | knife | gabe | 62 | s_reiher>=2,treffen_knife>=2
+The Heron leaves her guard open for a blink after the feathers. I am not telling you as a favour. It offends me.
+= kni_brush | knife | gabe | 58 | treffen_brush>=2,treffen_knife>=3
+You have been with the Brush. You smell of adjectives.
++ knife | gabe
+Less.
+Cut once.
+Shorter is better. Except swords.
+Straight. Straighter.
+No flourish.
+[leben<=2] You are losing pieces. Lose theirs.
+[leben>=6] Too healthy. You will get careless.
+[mit=nodachi] Swing it as if you meant it. You only get the one.
+[letzter=reiher] You died to a bird.
+[raum>=10] Wet ground. Short steps.
+
+# ================= THE BRUSH: Wind =================
+= bru_1 | brush | gabe | 90 | treffen_brush=0
+Oh, look at you! Look at the scarf! I did that. One breath, one line, he did not even look down.
+I am the Brush, darling. Everything you have ever seen was me.
+Take something. Take something quick. Standing still makes me ill.
+= bru_2 | brush | gabe | 70 | treffen_brush>=1,tode>=2
+You died! How was it? Was it fast? The good ones are fast.
+= bru_3 | brush | gabe | 72 | t_reiher>=3,s_reiher=0
+Three times on one leg. She is not even trying, darling. Here. Be quicker.
+= bru_4 | brush | gabe | 66 | treffen_brush>=3,kennt:ink_5
+They want it finished, you know. Signed, dried, rolled up in a box.
+I have been in a box. I would rather be in a fire.
+Do not finish it. Promise me. You cannot promise, you have no mouth. How convenient for everyone.
+= bru_5 | brush | gabe | 64 | treffen_brush>=5,kennt:bru_4
+His hand shook, towards the end. I never told the others. I made it look like wind.
+All that grass leaning in the graveyard? That was not wind.
+= bru_6 | brush | gabe | 74 | striche>=1
+You USED me! You held me! How did it feel? You were a little stiff in the wrist. We will work on it.
+= bru_7 | brush | gabe | 75 | striche>=2
+Two strokes and no lessons. I am so proud I could shed.
+= bru_8 | brush | gabe | 60 | mit=nodachi
+That thing? Darling. You look like a gate with legs.
+= bru_9 | brush | gabe | 61 | mit=kodachi
+Two! Left, right, left, oh, now that is calligraphy.
+= bru_10 | brush | gabe | 62 | s_schatten>=1,treffen_brush>=2
+You met the early one. I remember that night. Fastest line I ever made. I frightened us both.
+= bru_knife | brush | gabe | 58 | treffen_knife>=2,treffen_brush>=2
+The Knife says I talk too much. The Knife has said eleven words since spring and nine of them were no.
+= bru_11 | brush | gabe | 63 | s_glocke>=1,treffen_brush>=3
+You have been all the way down. I do not go there. I painted it, I do not go there.
+He would not let me stop that night. Ask the Stone. No. Do not ask the Stone.
++ brush | gabe
+Faster, darling.
+Ooh, for me? No, for you. Go on.
+Do not think. It shows in the line.
+If they can see you, you are late.
+I had a thought but it blew away. Take this.
+Do the thing with the scarf again.
+[leben<=1] One breath left! That is plenty. I have done mountains with less.
+[leben<=2] You are dripping, darling.
+[letzter=tor] The big one catches you because you stop to admire him. I understand. Stop it.
+[mit=katana] The classic. A little beige. Lovely.
+[raum>=10] It is so damp down here. My hair.
+
+# ================= THE STAMP: Seal =================
+= sta_1 | stamp | gabe | 90 | treffen_stamp=0
+Name?
+No name. No face. No papers. This is highly irregular.
+I am the Seal. What I press is valid. What I do not press did not happen.
+I shall issue you something provisional.
+= sta_2 | stamp | gabe | 70 | treffen_stamp>=1,tode>=2
+You are listed here as deceased. Twice now you have failed to remain so. I have opened a second column.
+= sta_3 | stamp | gabe | 68 | treffen_stamp>=2,tode>=4
+Form: a talisman goes on the back, pressed flat, corner upwards. You are putting them on crooked.
+They explode regardless. That is not the point.
+= sta_4 | stamp | gabe | 66 | treffen_stamp>=3,kennt:ink_5
+A work without a signature belongs to no one. Anyone may take it. Anyone may burn it.
+It must be finished, and it must be signed. It is the only protection I know of. I am not being petty. I am frightened.
+= sta_5 | stamp | gabe | 64 | treffen_stamp>=5,kennt:sta_4
+He reached for me, at the very end. I want that noted. He had me in his hand.
+I do not know if he meant to sign, or if he only wanted something to hold.
+= sta_6 | stamp | gabe | 74 | striche>=1
+One eye, self-applied. There is no form for this.
+I have made a form for this. Well done.
+= sta_7 | stamp | gabe | 62 | schwur>=1
+An oath! Properly sworn, in writing! At last, somebody in this box behaves like an adult.
+= sta_8 | stamp | gabe | 61 | s_tor>=1,treffen_stamp>=2
+You passed the Gatekeeper without a permit. I have written you one. I have dated it last week.
+= sta_9 | stamp | gabe | 60 | verflucht>=1
+There is a curse on you. I can see it. It is countersigned. By whom? I do not recognise the hand.
+= sta_brush | stamp | gabe | 58 | treffen_brush>=2,treffen_stamp>=2
+If the Brush asks, I did not say so. But the seal on your sash was the first one he was proud of.
++ stamp | gabe
+Approved.
+Sign here. You cannot. Never mind. Approved.
+In triplicate, if possible.
+One seal per foe. Two if they are rude.
+Press firmly.
+Noted.
+[leben<=2] Your condition is not in order.
+[verflucht>=1] That curse still has not been filed correctly.
+[raum>=10] Everything down here is wet. Everything is smudged. I cannot work like this.
+[letzter=glocke] Cause of last death: a bell. I have written weather.
+
+# ================= THE CINNABAR: Blood =================
+= cin_1 | cinnabar | gabe | 90 | treffen_cinnabar=0
+Shh. Come here. You are spilling.
+I am the Cinnabar. They keep me in the smallest pot, because I am the one you notice.
+Every one of them you open has a little of me inside. Bring it back, will you? I will make it worth it.
+= cin_2 | cinnabar | gabe | 70 | treffen_cinnabar>=1,tode>=2
+You came apart so beautifully last time. I am not being cruel. I am red. It is what I notice.
+= cin_3 | cinnabar | gabe | 76 | leben<=1
+You are spilling him everywhere. Come here. Hold still.
+= cin_4 | cinnabar | gabe | 66 | treffen_cinnabar>=3,tode>=5
+Do you know what I cost? More than gold, by weight. He bought me once. Once.
+So you tell me how there came to be so much red in this picture.
+= cin_5 | cinnabar | gabe | 72 | kennt:ink_gemalt2
+She told you. Good. I am tired of carrying it by myself.
+It was not sudden. It was a little every night. For the sunset. For the maples. For you, a great deal for you.
+He said it was only until the merchant came.
+= cin_6 | cinnabar | gabe | 64 | kennt:cin_5,treffen_cinnabar>=4
+I do not want it finished and I do not want it burned. I want all of it back. Every drop. In one place.
+And then I want to see if it gets up.
+= cin_7 | cinnabar | gabe | 74 | striche>=1
+You have a look about you today. Ah. You have a look.
+= cin_8 | cinnabar | gabe | 60 | mit=nodachi
+Oh, that one opens them all the way. Yes. Take that one more often.
+= cin_9 | cinnabar | gabe | 62 | s_glocke>=1
+The drowned do not bleed much. Have you noticed? He was running low.
+= cin_paper | cinnabar | gabe | 58 | treffen_paper>=1,treffen_cinnabar>=2
+The Paper flinches when I come near. I have never once meant to go through.
++ cinnabar | gabe
+Closer.
+Do not waste any.
+Warm. Stay warm.
+It is only red. It is only ever red.
+More of them, love. Less of you.
+[leben<=2] You look lovely. You look dreadful. Sit.
+[leben>=6] So full. You could spare some.
+[letzter=schatten] You two bleed the same. I checked.
+[raum>=10] The river thins me. Hurry.
+[verflucht>=1] Somebody has been at you. I could taste it from the pot.
+
+# ================= THE PAPER: Heart =================
+= pap_1 | paper | gabe | 90 | treffen_paper=0
+Sit. You are heavy today. No, I do not mind. I am what you are standing on.
+I am the Paper. Everyone who was ever painted here is lying on me. It is a great deal of people.
+Rest. I will hold this room still for as long as you need.
+= pap_2 | paper | gabe | 70 | treffen_paper>=1,tode>=3
+When you fall, I feel where. I could draw a map of it. Mostly it is in the same four places.
+I have made them a little softer.
+= pap_3 | paper | gabe | 68 | treffen_paper>=2,kennt:ink_5
+Finish it, do not finish it. They argue across me all night.
+Nobody has asked what I would like. I would like to be rolled up. I would like it to be dark and quiet, and to hold all of you very close.
+= pap_4 | paper | gabe | 74 | striche>=1
+I felt that. One stroke, here. You pressed too hard. It went through a little.
+Leave it. I like to know where you are.
+= pap_5 | paper | gabe | 76 | kennt:ink_gemalt2
+I knew. Of course I knew. It soaks in differently.
+I did not tell you, because you walked so lightly then.
+= pap_6 | paper | gabe | 62 | s_schatten>=1
+The other one is on the back of you. Did they tell you? Same sheet. He turned me over and began again.
+When one of you is cut, I have to be very careful.
+= pap_7 | paper | gabe | 64 | treffen_paper>=3,tode>=6
+There is white in me still. Past the village, past the bell. More than they think.
+I am not hiding it. I am only not ready to be walked on there.
++ paper | gabe
+Rest. I have you.
+Breathe. There is no hurry in this room.
+Softly.
+It will hold. I will hold.
+You may lean.
+[leben<=2] So many tears in you. I know how that is.
+[raum>=10] I am wet through. It is all right. It is all right.
+[tode>=15] You always come back to the same crease.
+
+# ================= THE BINDING NEEDLE: Needle =================
+= nee_1 | needle | gabe | 90 | treffen_needle=0
+Boo.
+I am the Needle! I did the back. Nobody ever looks at the back. It is ALL holding together because of me.
+You throw little sharp things at people. We are going to be best friends.
+= nee_2 | needle | gabe | 70 | treffen_needle>=1,tode>=2
+You died, but I had a thread on you, so it was fine. You did not notice? That is how good I am.
+= nee_3 | needle | gabe | 66 | treffen_needle>=2,kennt:ink_5
+If it gets finished, they will take it off the table. And then it gets hung up. And then nobody is in the same room any more.
+So I keep making one more stitch. Do not tell.
+= nee_4 | needle | gabe | 64 | treffen_needle>=4,kennt:nee_3
+I sewed the Shade in once. In the back. So he would not fall out. He thinks it was glue.
+= nee_5 | needle | gabe | 74 | striche>=1
+You have got an EYE! I have got an eye! That is the best part of both of us!
+= nee_6 | needle | gabe | 60 | mit=kodachi
+Two big needles! You were listening!
+= nee_7 | needle | gabe | 62 | t_glocke>=1
+I tried to sew the river shut. It does not hold a knot. I was up to here in it.
+= nee_paper | needle | gabe | 58 | treffen_paper>=1,treffen_needle>=2
+The Paper says it does not hurt. The Paper says that about everything.
++ needle | gabe
+Poke!
+In, out, in, out, done.
+I counted your needles. You dropped one. I have got it. You cannot have it.
+Everything is just holes and string.
+Pin them, then win them. I made that up.
+[leben<=2] You are coming undone! Stay there! Stay THERE!
+[letzter=reiher] She threw feathers at you? Throw worse things.
+[raum>=10] Rust. I hate it here. Quick quick quick.

@@ -8,10 +8,11 @@ func _ready() -> void:
 	for z: TextureRect in [saum, zug]: z.texture = Bilder.hol("titel"); z.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; z.material = Bilder.stoff("schriftzug", 0, {"rausch": Bilder.hol("rausch"), "saum": 1. if z == saum else 0., "ton": Vector3(.955, .95, .94) if z == saum else Vector3(.02, .02, .02)}); z.mouse_filter = MOUSE_FILTER_IGNORE
 	for c: Control in [tinte, text]: c.set_anchors_and_offsets_preset(PRESET_FULL_RECT); c.mouse_filter = MOUSE_FILTER_IGNORE
 	for c: Control in [saum, tinte, zug, text]: add_child(c)
-	tinte.draw.connect(_tinte); text.draw.connect(_male); eintraege = [["Begin", "Fourteen rooms, down to the Bell", func() -> void: sp.beginne(false)], ["The Studio", "Weapons, oaths and colours", func() -> void: sp.beginne(false, Lauf.LAENGE, "werk")], ["Trials", "Daily scroll, masters, practice", Callable()], ["Settings", "Sound, screen and motion", Callable()], ["Quit", "Leave the road", func() -> void: get_tree().quit()]]; if OS.has_feature("web"): eintraege.pop_back()
+	tinte.draw.connect(_tinte); text.draw.connect(_male); eintraege = [["Begin", "The studio, then the road", func() -> void: sp.anfang()], ["Straight In", "Skip the studio, take the road", func() -> void: sp.beginne(false)], ["Trials", "Daily scroll, masters, practice", Callable()], ["Settings", "Sound, screen and motion", Callable()], ["Quit", "Leave the road", func() -> void: get_tree().quit()]]; if OS.has_feature("web"): eintraege.pop_back()
 	if sp.argumente.has("nurtitel"): eintraege.clear()      # Titelbild der Webseite und der README
 	for i in eintraege.size(): an.append(0.)
-func auf() -> void: offen = true; visible = true; t = 0.; weg = -1.; wahl = 0; an.fill(0.); maus = get_local_mouse_position()
+var regung := 0      # die erste Meldung ist oft nur der ruhende Zeiger, etwa nach der Startseite im Browser
+func auf() -> void: regung = 0; offen = true; visible = true; t = 0.; weg = -1.; wahl = 0; an.fill(0.); maus = get_local_mouse_position()
 func zu() -> void: offen = false; visible = false
 func nimm(i: int) -> void:
 	if weg >= 0. or t < .5: return
@@ -32,7 +33,7 @@ func ereignis(e: InputEvent) -> void:
 func _process(dt: float) -> void:
 	if not visible: return
 	var e := minf(dt / maxf(Engine.time_scale, .001), .05); t += e; stickT -= e; if weg >= 0.: weg += e * 2.4; if weg > 1.: zu(); return
-	if offen and weg < 0. and not sp.stick and not get_tree().paused: var p := get_local_mouse_position(); if p.distance_to(maus) > 2.: maus = p; for i in eintraege.size(): if _feld(i).has_point(p) and wahl != i: wahl = i; sp.klang.spiel("blink", Vector3.ZERO, -12.)
+	if offen and weg < 0. and not sp.stick and not get_tree().paused: var p := get_local_mouse_position(); if p.distance_to(maus) > 2.: maus = p; regung += 1; if regung > 1: for i in eintraege.size(): if _feld(i).has_point(p) and wahl != i: wahl = i; sp.klang.spiel("blink", Vector3.ZERO, -12.)
 	for i in an.size(): an[i] = move_toward(an[i], 1. if i == wahl else 0., e * 9.)
 	for z: TextureRect in [saum, zug]: var m := z.material as ShaderMaterial; m.set_shader_parameter("t", clampf((t - .5) / 1.5, 0., 1.)); m.set_shader_parameter("weg", clampf(weg, 0., 1.)); z.position = Vector2(LINKS - 62., size.y * .165); z.size = Vector2(1154, 355)
 	tinte.queue_redraw(); text.queue_redraw()

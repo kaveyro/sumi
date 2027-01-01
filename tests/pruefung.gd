@@ -20,6 +20,7 @@ func _process(_d: float) -> void:
 			var abn := int(sp.argumente.get("ab", "0")); if n == 4 and abn in [5, 9, 11, 14]: sp.lauf.stufe = abn - 1; sp.lauf.route.resize(abn - 1); sp.lauf.betrete({5: Lauf.KRANICH, 9: Lauf.DORF, 11: Lauf.DUELL, 14: Lauf.GLOCKE}[abn])
 			if sp.argumente.has("spur") and n % 30 == 0: for g in sp.gegner: print("ERGEBNIS ", n, " ", g.titel, " zust ", g.zustand, " ", g.schlagart, " leben %.1f innen %.1f haltung %.1f punkte %d" % [g.leben, g.innen, g.haltung, g.punkte], "  ninja ", sp.ninja.leben, " tinte %.1f" % sp.ninja.tinte)
 			_bossphase(); if sp.argumente.has("sicht"): _sicht()
+			if n % 15 == 0 and sp.anzeige.rede.offen: sp.anzeige.rede.weiter(); geredet += 1; if geredet % 10 == 1: print("ERGEBNIS Gespraech mit ", sp.anzeige.rede.wer, " Raum ", sp.lauf.stufe)
 			_kampf(n % 700 < 350); if sp.vorbei and maxZ == 0.: maxZ = n; bilder = [n + 90]
 		"ort":      # art=32 Haendler, 34 Schrein, 33 Duell, werk = Werkstatt;  geh=x,z stellt den Ninja hin, kauf=1 nimmt dort etwas, seite=werke oeffnet eine Menueseite
 			if n == 3: Werk.pigment = 100; Werk.hat = {"laden": true, "nadeln": true, "paare": true, "nodachi": true}; sp.lauf.modus = "werk" if sp.argumente.has("werk") else ""; sp.neu()
@@ -28,6 +29,7 @@ func _process(_d: float) -> void:
 			if n == 60 and sp.argumente.has("platz"): sp.ninja.position = sp.lauf.orte[int(sp.argumente["platz"])]["o"] + Vector3(0, 0, .5)
 			if n == 100 and sp.argumente.has("kauf"): print("ERGEBNIS kauf ", sp.lauf.benutze(), " mon ", sp.lauf.mon, " pigment ", Werk.pigment, " gaben ", sp.lauf.gaben, " waffe ", sp.ninja.waffe)
 			if n == 90 and sp.argumente.has("seite"): sp.get_tree().paused = false; sp.anzeige.menue(true, sp.argumente["seite"])
+		"stimmen": _stimmen_zeigen()      # zeig=studio | rede:wer:anlass | karten:art | maler:nr | spiegel | shade | ankunft
 		"iai": _kampf(true); if sp.umkehr > 0 and bilder.size() < 9 and not n in bilder and n % 3 == 0: bilder.push_front(n)
 		"tod": if n == 200: for i in 6: sp.ninja.unverwundbar = 0; sp.ninja.treffer(sp.ninja.global_position + Vector3(1, 0, 0))
 		"lauf": Input.action_press("rechts" if n % 160 < 80 else "links"); if n % 55 == 0: sp.ninja.druecke("sprung")
@@ -83,12 +85,12 @@ func _process(_d: float) -> void:
 		"eingabe": _eingabe()
 		"parade", "finisher":
 			if n == 2: sp.frei_wellen = false; sp.unsterblich = szene == "finisher"
-			var alle := Finisher.alle.keys(); var i := (n - 60) / 170
+			var alle: Array = Finisher.alle.keys() if not sp.argumente.has("nur") else Array(str(sp.argumente["nur"]).split(",")); var i := (n - 60) / 170
 			if n >= 60 and (n - 60) % 170 == 0 and i < alle.size():
 				for g in sp.gegner: g.queue_free()
 				sp.gegner.clear(); sp.schnitt.leere(); if szene == "finisher": sp.argumente["finisher"] = alle[i]
 				var w := deg_to_rad(float(sp.argumente.get("achse", "90"))); sp._spawne(); var g: Samurai = sp.gegner[0]; sp.ninja.zustand = Ninja.FREI; sp.ninja.position = Vector3.ZERO; sp.lahm = 0.; g.global_position = Ninja.richt(w) * 1.7; g.zustand = Samurai.NAH; g.setze("da", 1.); g.warte = 9.; g.yaw = w + PI; sp.ninja.yaw = w
-				if szene == "finisher": g.brich(); if alle[i] == "ruecken": g.yaw = w
+				if szene == "finisher": g.brich(); if Finisher.alle[alle[i]].has("hinten"): g.yaw = w
 			if szene == "finisher" and n >= 60 and (n - 60) % 170 == 45: sp.ninja.druecke("hieb")
 			if szene == "parade" and not sp.gegner.is_empty() and is_instance_valid(sp.gegner[0]):
 				var g := sp.gegner[0]; if (n - 60) % 170 == 10: g._hole_aus()
@@ -98,6 +100,27 @@ func _process(_d: float) -> void:
 	if n > int(bilder.back()) + 3:
 		lang.sort(); if lang.size() > 10: print("Bildzeit ms: Mittel %.1f  Median %.1f  95%% %.1f  max %.1f" % [sumZ / lang.size(), lang[lang.size() / 2], lang[int(lang.size() * .95)], lang.back()])
 		print("Stand: tot %d  Raum %d  Kombo %d  Stuecke %d  Tropfen %d  Leben %d  Hiebe %d" % [sp.getoetet_n, sp.lauf.stufe, sp.besteKombo, sp.schnitt.stuecke.size(), sp.blut.tropfen_gesamt, sp.ninja.leben, sp.ninja.hiebe]); print("Erlitten: %d Treffer in %.0f s%s  Kampfzeit %.0f s  Paraden %d  Geblockt %d  Finisher %d" % [sp.ninja.erlitten, n / 60., "  SIEG" if sp.lauf.sieg else "", sp.lauf.zeit, sp.ninja.paraden, sp.ninja.geblockt_n, sp.ninja.finisher]); Engine.time_scale = 1.; get_tree().quit()
+func _stimmen_zeigen() -> void:
+	var z: PackedStringArray = str(sp.argumente.get("zeig", "studio")).split(":"); var L := sp.lauf
+	if n == 3:
+		Stimmen.stumm = false; Stimmen.gewonnen = {"reiher": 2, "tor": 4, "glocke": 1, "schatten": 3}; Stimmen.enden = int(sp.argumente.get("enden", "2")); Stimmen.tode = 6; Stimmen.striche.assign([1, 1].slice(0, int(sp.argumente.get("striche", "2")))); sp.frei_wellen = false
+		if z[0] in ["studio", "spiegel", "maler", "ankunft", "rede"]: Stimmen.kommt = z[0] == "ankunft"; L.modus = "werk"; sp.neu()
+		if z[0] == "maler": Stimmen.striche.assign([1].slice(0, int(z[1])))
+		if z[0] == "karten": L.stufe = 3; L.route.resize(3); L.gaben = {"bersten": 1}; L.betrete(int(z[1]))
+		if z[0] == "shade": L.stufe = 3; L.route.resize(3); L.gaben = {"bersten": 1}; L.betrete(Lauf.KLINGE); L.wurf_s.seed = 5
+	if n == 30: Stimmen.lies()
+	if n == 30 and sp.argumente.has("kurz"): for x in Stimmen.G: Stimmen.kennt[x["id"]] = true
+	if n == 40 and z[0] == "maler": sp.anzeige.gesicht.auf()
+	if n == 40 and z[0] == "spiegel": sp.anzeige.gesicht.auf(Callable(), true)
+	if n == 40 and z[0] == "karten": L._wahl()
+	if n == 20 and z[0] == "rolle": L.stufe = 9; L.route.assign([0, 16, 17, 32, 30, 19, 22, 23, 36]); L.gaben = {"bersten": 2, "schaerfe": 3, "laenge": 1, "konter": 2, "windklinge": 1, "donner": 2, "platzen": 1, "herz": 2, "m_klinge": 1, "p_stahl": 1, "gift": 1, "f_glas": 1, "schliff": 2}; L._tore_auf()
+	if n == 60 and z[0] == "rolle": sp.anzeige.rolle.auf()
+	if n == 20 and z[0] == "lehre": Stimmen.stumm = true; sp.beginne(true, 1, "lehre")
+	if n == 120 and z[0] == "lehre": sp.lauf.lehre.i = int(z[1]) - 1; sp.lauf.lehre._naechster()
+	if n == 40 and z[0] == "shade": L._tore_auf(); print("ERGEBNIS Orte ", L.orte.size())
+	if n == 40 and z[0] == "rede": for x in Stimmen.G: if x["wer"] == z[1] and x["anlass"] == z[2]: sp.anzeige.rede.auf(z[1], x["zeilen"]); break
+	if n == 60 and sp.argumente.has("geh"): var g: PackedStringArray = str(sp.argumente["geh"]).split(","); sp.ninja.position = Vector3(float(g[0]), 0, float(g[1]))
+	if n == 150 and sp.argumente.has("nimm"): sp.anzeige.gesicht.nimm(int(sp.argumente["nimm"]))
 func _bild() -> void:
 	if DisplayServer.get_name() == "headless": return
 	await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.save_png("res://bilder/%s_%04d.png" % [nam, n])
@@ -179,7 +202,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -187,6 +210,7 @@ func _eingabe() -> void:
 			"lauf": await _lauf_pruefen()
 			"werk": await _werk_pruefen()
 			"modi": await _modi_pruefen()
+			"stimmen": await _stimmen_pruefen()
 		print("ERGEBNIS Eingabe %d/%d" % [gut, soll]); get_tree().quit(); return
 	sp.frei_wellen = false; var N_ := sp.ninja
 	for x: Array in [["Maus links: Hieb", _maus(1), Ninja.HIEB], ["Leertaste: Sprung", _taste(KEY_SPACE), Ninja.SPRUNG], ["Maus rechts: Wache", _maus(2), Ninja.WACHE], ["E: Siegel", _taste(KEY_E), Ninja.IAI], ["Maus Mitte: Siegel", _maus(3), Ninja.IAI], ["Controller X: Hieb", _pad(JOY_BUTTON_X), Ninja.HIEB], ["Controller A: Sprung", _pad(JOY_BUTTON_A), Ninja.SPRUNG], ["Controller Y: Siegel", _pad(JOY_BUTTON_Y), Ninja.IAI], ["Controller LB: Wache", _pad(JOY_BUTTON_LEFT_SHOULDER), Ninja.WACHE]]:
@@ -200,7 +224,7 @@ func _eingabe() -> void:
 	_ok("Dreimal klicken: dritter Schlag der Combo", N_.kombo == 3); for i in 60: await get_tree().process_frame
 	await _druck(_taste(KEY_ESCAPE)); _ok("Esc: Pause", get_tree().paused); sp.anzeige.m.zeige("einst"); var bk := sp.anzeige.m.knopf[4]; var war := Bewegung.an; bk.pressed.emit(); var anders: bool = Bewegung.an != war and sp.anzeige.m.eintraege[4][2].call() == "hand-made"; bk.pressed.emit(); _ok("Menue: Bewegungen umschalten und zurueck", anders and Bewegung.an == war and sp.anzeige.m.eintraege[4][2].call() == "captured"); sp.anzeige.m.zeige("pause"); await _los(_taste(KEY_ESCAPE)); await _druck(_taste(KEY_ESCAPE)); _ok("Esc: weiter", not get_tree().paused); await _los(_taste(KEY_ESCAPE))
 	N_.leben = 1; N_.unverwundbar = 0; N_.treffer(N_.position + Vector3.RIGHT); _ok("letzter Treffer: tot", sp.vorbei); for i in 130: await get_tree().process_frame
-	await _druck(_maus(1)); _ok("Klick nach dem Tod: neuer Anfang", not sp.vorbei and N_.leben == Ninja.LEBEN); if teil == "grund": print("ERGEBNIS Eingabe %d/%d" % [gut, soll]); get_tree().quit(); return
+	await _druck(_taste(KEY_E)); await _los(_taste(KEY_E)); _ok("E nach dem Tod: sofort neuer Anfang", not sp.vorbei and N_.leben == Ninja.LEBEN); if teil == "grund": print("ERGEBNIS Eingabe %d/%d" % [gut, soll]); get_tree().quit(); return
 	await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen(); await _parade_pruefen(); await _lauf_pruefen(); print("ERGEBNIS Eingabe %d/%d" % [gut, soll]); get_tree().quit()
 
 # Ein angeschlossener Controller soll Testlaeufe nicht stoeren
@@ -244,7 +268,32 @@ func _titel_pruefen() -> void:
 	sp.frei_wellen = true; await tipp.call(KEY_UP); await tipp.call(KEY_ENTER); _ok("Trials oeffnet die Pruefungen", sp.anzeige.m.visible and sp.anzeige.m.seite_ == "proben"); for i in 4: await tipp.call(KEY_DOWN)
 	await tipp.call(KEY_ENTER); await _warte(70); _ok("Uebung: Burg, Torwaechter, Gaben dabei", sp.uebung and not sp.titelbild and sp.lauf.raum == "burg" and sp.lauf.stufe == Lauf.TOR1 and sp.lauf.gaben.size() == 6 and sp.anzeige.visible and not T.visible); await _warte(150); var lief: int = sp.lauf.rekord["laeufe"]
 	_ok("Uebung: der Torwaechter ist da", sp.gegner.size() == 1 and sp.gegner[0] is Waechter); sp.frei_wellen = false; sp.ninja.leben = 1; sp.ninja.unverwundbar = 0; sp.ninja.zustand = Ninja.FREI; sp.ninja.treffer(sp.ninja.position + Vector3.RIGHT); await _warte(130); _ok("Tod in der Uebung zaehlt nicht als Lauf", sp.vorbei and sp.lauf.rekord["laeufe"] == lief and sp.anzeige.ende_.visible); await _druck(_maus(1)); await _los(_maus(1)); _ok("Noch einmal: wieder beim Torwaechter", not sp.vorbei and sp.lauf.stufe == Lauf.TOR1 and sp.uebung)
-	await _druck(_taste(KEY_ESCAPE)); await _los(_taste(KEY_ESCAPE)); await _warte(4); sp.anzeige.m.knopf[4].pressed.emit(); await _warte(70); _ok("Pause: zurueck zum Titelbild", sp.titelbild and T.visible and sp.gegner.is_empty()); await _warte(60); T.nimm(0); await _warte(70); _ok("Begin startet einen echten Lauf", not sp.titelbild and not sp.uebung and sp.lauf.stufe == 1 and sp.lauf.gaben.is_empty()); await _warte(40)
+	await _druck(_taste(KEY_ESCAPE)); await _los(_taste(KEY_ESCAPE)); await _warte(4); sp.anzeige.m.knopf[4].pressed.emit(); await _warte(70); _ok("Pause: zurueck zum Titelbild", sp.titelbild and T.visible and sp.gegner.is_empty()); await _warte(60); await _lehre_pruefen(); sp.zum_titel(); await _warte(60); T.nimm(0); await _warte(70); _ok("Begin fuehrt ins Studio", not sp.titelbild and not sp.uebung and sp.lauf.modus == "werk"); sp.zum_titel(); await _warte(60); T.nimm(1); await _warte(70); _ok("Straight In startet einen echten Lauf", not sp.titelbild and not sp.uebung and sp.lauf.stufe == 1 and sp.lauf.gaben.is_empty()); await _warte(40)
+
+# Der allererste Start: alle acht Schritte der Uebung mit echten Tasten, danach steht man im Studio
+func _lehre_pruefen() -> void:
+	Stimmen.leere(); sp.anzeige.titelseite.nimm(0); await _warte(130); var S := sp.lauf.lehre; var N_ := sp.ninja; _ok("Erster Start: Uebung", S != null and S.i == 0 and sp.uebung); if S == null: return
+	var s := -1; var rest := 0
+	for k in 5200:
+		if sp.lauf.modus != "lehre": break
+		if S.i != s: s = S.i; rest = 0
+		rest += 1; if rest > 1400: print("ERGEBNIS haengt bei Schritt ", s, " n=", S.n); break
+		var g: Samurai = S._gegner()
+		if g != null: N_.yaw = Ninja.winkel(g.global_position - N_.position)
+		match s:
+			0: N_.position.x += .06 * (1. if k % 200 < 100 else -1.)
+			1: if k % 22 == 0 and g != null: N_.position = g.global_position + Vector3(0, 0, 1.5); await _klick_mit(_maus(1))
+			2: if k % 50 == 0: await _klick_mit(_taste(KEY_SPACE))
+			3: if g != null and g.zustand == Samurai.AUS and g.t > g.ausT - .05 and N_.zustand == Ninja.FREI: N_.druecke("wache")
+			4: if g != null and g.zustand == Samurai.AUS and g.t > g.ausT - .1 and N_.zustand == Ninja.FREI: await _klick_mit(_taste(KEY_SPACE))
+			5: if k % 60 == 0: await _klick_mit(_taste(KEY_E))
+			6: if g != null and g.zustand == Samurai.OFFEN and g.t > .3 and k % 12 == 0: N_.position = g.global_position + Vector3(0, 0, 1.5) if N_.zustand == Ninja.FREI else N_.position; await _klick_mit(_maus(1))
+			7: if k % 40 == 0: await _klick_mit(_taste(KEY_R))
+		await _warte(1)
+	await _warte(70); _ok("Uebung geschafft, dann ins Studio", sp.lauf.modus == "werk" and not sp.uebung and Stimmen.kennt.has("_geuebt") and sp.lauf.lehre == null)
+	sp.beginne(true, 1, "lehre"); await _warte(130); await _klick_mit(_taste(KEY_TAB)); await _warte(70); _ok("Tab ueberspringt die Uebung", sp.lauf.modus == "werk" and not sp.uebung)
+var geredet := 0
+func _klick_mit(e: InputEvent) -> void: await _druck(e); await _los(e)
 
 # Menue mit echten Tasten und Klicks
 func _menue_pruefen() -> void:
@@ -269,7 +318,7 @@ func _pad_pruefen() -> void:
 		var bl: bool = Einst.w["blitze"]; await tipp.call(b); _ok("Controller %s: Schalter umlegen" % n_, Einst.w["blitze"] != bl); await tipp.call(b); await tipp.call(JOY_BUTTON_B); await tipp.call(JOY_BUTTON_B); _ok("Controller B fuehrt zurueck", not M.visible)
 		sp.zum_titel(); await _warte(60); for i in 3: await tipp.call(JOY_BUTTON_DPAD_DOWN)
 		await tipp.call(b); _ok("Controller %s: Einstellungen vom Titelbild" % n_, M.visible and M.seite_ == "einst"); await tipp.call(JOY_BUTTON_B); for i in 3: await tipp.call(JOY_BUTTON_DPAD_UP)
-		await tipp.call(b); await _warte(70); _ok("Controller %s: Begin" % n_, not sp.titelbild and sp.lauf.stufe == 1); geraet = 1
+		await tipp.call(b); await _warte(70); _ok("Controller %s: Begin" % n_, not sp.titelbild and sp.lauf.modus == "werk"); geraet = 1
 
 # Kartenwahl und Tore mit echten Eingaben, dazu jede Gabe einmal
 func _warte(k: int) -> void: for i in k: await get_tree().process_frame
@@ -280,7 +329,7 @@ func _lauf_pruefen() -> void:
 	_ok("Zwei Tore stehen offen", L.tore.size() == 2); sp.ninja.position = (L.tore[0]["o"] as Vector3) * .75; await _warte(50); sp.ninja.position = L.tore[0]["o"]; await _warte(60); _ok("Durchs Tor: Raum 2", L.stufe == 2 and L.phase == Lauf.KAMPF); await _warte(60)
 	L.wellen.clear(); L.raum_fertig(); await _warte(170); id = sp.anzeige.wahl.karten[0]; var vor := L.hat(id); await _druck(_taste(KEY_1)); await _los(_taste(KEY_1)); await _warte(40); _ok("Taste 1 nimmt die erste Karte", L.hat(id) == vor + 1)
 	L.stufe = 7; L.route.resize(7); L._durch({"o": Vector3.ZERO, "art": Lauf.KOENIG}); await _warte(100); _ok("Raum 8 ist die Burg", L.raum == "burg" and L.wellen == [Lauf.GENERAL]); L.wellen.clear(); L.raum_fertig(); await _warte(150); _ok("Burg geschafft: es geht weiter, mit Meistergabe", not L.sieg and L.phase == Lauf.WAHL); await _druck(_taste(KEY_1)); await _los(_taste(KEY_1)); await _warte(60); _ok("Nur das Tor ins Dorf", L.tore.size() == 1 and int(L.tore[0]["art"]) == Lauf.DORF); L._durch(L.tore[0]); await _warte(110); _ok("Zweites Gebiet", L.gebiet() == 1 and L.raum in Lauf.GEBIETE[1][3])
-	L.stufe = 13; L.route.resize(13); L._durch({"o": Vector3.ZERO, "art": Lauf.GLOCKE}); await _warte(110); _ok("Raum 14 ist die Glocke", L.raum == "glocke" and L.wellen == [Lauf.TIEFE]); L.wellen.clear(); L.raum_fertig(); await _warte(140); _ok("Glocke geschafft: Sieg", L.sieg and sp.vorbei); await _warte(100); await _druck(_maus(1)); await _los(_maus(1)); _ok("Nach dem Sieg: neuer Lauf ohne Gaben", L.stufe == 1 and L.gaben.is_empty() and not sp.vorbei)
+	L.stufe = 13; L.route.resize(13); L._durch({"o": Vector3.ZERO, "art": Lauf.GLOCKE}); await _warte(110); _ok("Raum 14 ist die Glocke", L.raum == "glocke" and L.wellen == [Lauf.TIEFE]); L.wellen.clear(); L.raum_fertig(); await _warte(140); _ok("Glocke geschafft: Sieg", L.sieg and sp.vorbei); await _warte(100); await _druck(_taste(KEY_E)); await _los(_taste(KEY_E)); _ok("Nach dem Sieg: neuer Lauf ohne Gaben", L.stufe == 1 and L.gaben.is_empty() and not sp.vorbei)
 	sp.frei_wellen = false; var kaputt := PackedStringArray()
 	for k: String in Lauf.GABEN: for i in int(Lauf.GABEN[k][2]): L.noch = 9; L.gaben[k] = L.hat(k) + 1
 	L.phase = Lauf.KAMPF; sp.ninja.maxLeben = 8; sp.ninja.leben = 1; sp.ninja.maxTinte = 5.
@@ -314,6 +363,85 @@ func _werk_pruefen() -> void:
 	# Schwuere wirken
 	Werk.waffe = "katana"; Werk.schwur = {}; sp.neu(); await _warte(5); var a := _feind(Vector3(0, 0, -4), false); sp.gegner.clear(); a.queue_free(); sp.argumente["typ"] = "S"; sp._spawne(); var l0: float = sp.gegner[-1].lebenMax; Werk.schwur = {"zaeh": true, "durst": true, "blind": true, "gnadenlos": true}; sp.neu(); await _warte(5); sp._spawne(); sp.argumente["typ"] = ""; print("ERGEBNIS Leben ", l0, " -> ", sp.gegner[-1].lebenMax); _ok("Thick Ink: ein Drittel mehr Leben", is_equal_approx(sp.gegner[-1].lebenMax, l0 * 1.33)); _ok("Dry Gourd: ein Schluck", N_.maxFlaschen == 1)
 	N_.unverwundbar = 0.; N_.zustand = Ninja.FREI; var le := N_.leben; N_.treffer(Vector3(1, 0, 0)); _ok("No Mercy: zwei Wunden", N_.leben == le - 2); L.gaben["bersten"] = 1; L.wellen.clear(); L.raum_fertig(); await _warte(170); _ok("Blind Choice: zwei Karten", sp.anzeige.wahl.karten.size() == 2); Werk.schwur = {}
+# Texte: Aufbau stimmt, jede Zeile passt, und in genug gespielten Laeufen kommt jedes Gespraech einmal dran. Danach die Wege mit echten Tasten
+func _stimmen_pruefen() -> void:
+	var L := sp.lauf; var R := sp.anzeige.rede; Stimmen.lies(); var ids := {}; var fehler: Array[String] = []; var zeilen := 0
+	for x in Stimmen.G:
+		zeilen += (x["zeilen"] as PackedStringArray).size()
+		if ids.has(x["id"]): fehler.append("doppelt " + x["id"])
+		ids[x["id"]] = true
+		if not Stimmen.LEUTE.has(x["wer"]) or not x["anlass"] in Stimmen.ANLAESSE or (x["zeilen"] as PackedStringArray).is_empty(): fehler.append("unbekannt " + x["id"])
+	var f0 := Stimmen.fakten(sp, true)
+	for x in Stimmen.G: for w: Array in x["wenn"]: if (w[1] == ":" and not ids.has(w[2])) or (w[1] != ":" and not f0.has(w[0])): fehler.append("Bedingung %s in %s" % [w, x["id"]])
+	for k: String in Stimmen.K:
+		zeilen += (Stimmen.K[k] as Array).size()
+		if not (Stimmen.K[k] as Array).any(func(x: Array) -> bool: return (x[0] as Array).is_empty()): fehler.append("nur bedingte Saetze: " + k)
+		for x: Array in Stimmen.K[k]:
+			for w: Array in x[0]: if not f0.has(w[0]): fehler.append("Bedingung %s in %s" % [w, k])
+			if k.ends_with("|gabe") and Bilder.schrift("wort").get_string_size(x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x > 1500.: fehler.append("zu lang: " + x[1])
+	for x in Stimmen.G: for z: String in x["zeilen"]: if z.length() > 230: fehler.append("zu lang: " + z)
+	print("ERGEBNIS %d Gespraeche, %d Zeilen  %s" % [Stimmen.G.size(), zeilen, fehler]); _ok("Texte sind in Ordnung", fehler.is_empty() and zeilen >= 380)
+	var nie := ids.duplicate()
+	for s in 40: for id: String in _leben_spielen(s): nie.erase(id)
+	print("ERGEBNIS nie gehoert: ", nie.keys()); _ok("Jedes Gespraech ist erreichbar", nie.is_empty())
+	var a := _leben_spielen(99); var b := {}; for id: String in a: b[id] = true
+	_ok("Kein Gespraech kommt zweimal", a.size() == b.size() and a.size() > 60); print("ERGEBNIS ein Spieler hoert in 30 Laeufen ", a.size())
+	# Mit echten Tasten: sterben, ins Studio, zuhoeren, ansprechen
+	Stimmen.leere(); Stimmen.stumm = false; sp.beginne(false); await _warte(90); sp.ninja.leben = 1; sp.ninja.unverwundbar = 0.; sp.ninja.wachs = false; sp.ninja.treffer(Vector3(1, 0, 0)); await _warte(130); _ok("Tod gezaehlt", Stimmen.tode == 1 and sp.vorbei)
+	await _tipp(_taste(KEY_J)); await _warte(170); _ok("Nach dem Tod ins Studio, The Inkstone spricht", L.modus == "werk" and R.offen and R.wer == "inkstone"); var o := sp.ninja.position; await _druck(_taste(KEY_D)); await _warte(20); await _los(_taste(KEY_D)); _ok("Waehrend des Gespraechs steht der Ninja", sp.ninja.position.distance_to(o) < .05)
+	R.zT = .1; R.t = 1.; await _tipp(_pad(JOY_BUTTON_X)); _ok("Erste Taste zeigt die ganze Zeile", R.offen and R.i == 0 and R._ganz()); await _tipp(_pad(JOY_BUTTON_A)); _ok("Naechste Taste blaettert", R.i == 1); for i in 12: if R.offen: await _tipp(_taste(KEY_SPACE)); await _warte(14)
+	_ok("Gespraech zu Ende, Studio frei", not R.offen and L.phase == Lauf.ORT and not get_tree().paused); await _warte(6)
+	var wo := L.orte.filter(func(x: Dictionary) -> bool: return x["titel"] == "The Ink Seller"); sp.ninja.position = wo[0]["o"]; await _warte(8); await _tipp(_taste(KEY_E)); await _warte(4); _ok("E spricht den Haendler an", R.offen and R.wer == "seller"); await _tipp(_taste(KEY_ESCAPE)); await _warte(4); _ok("Esc ueberspringt", not R.offen and not sp.anzeige.m.visible)
+	for z: String in ["The Mirror", "Half a Cat"]:
+		wo = L.orte.filter(func(x: Dictionary) -> bool: return x["titel"] == z); _ok(z + " ist da", wo.size() == 1); if wo.is_empty(): continue
+		sp.ninja.position = wo[0]["o"]; await _warte(8); await _tipp(_taste(KEY_E)); await _warte(30); if z == "The Mirror": _ok("Spiegel offen", sp.anzeige.gesicht.offen); await _tipp(_taste(KEY_SPACE)); await _warte(4); _ok("Spiegel zu", not sp.anzeige.gesicht.offen)
+	# Ende erreicht: erst Worte, dann der Strich
+	for k in 2:
+		sp.beginne(false); await _warte(90); L.stufe = Lauf.LAENGE; L.art = Lauf.GLOCKE; for g in sp.gegner: g.queue_free()
+		sp.gegner.clear(); L.wellen.clear(); L.raum_fertig(); await _warte(135); for i in 9: if R.offen: await _tipp(_taste(KEY_ENTER)); await _warte(14)
+		await _warte(110); _ok("Ende %d erreicht" % (k + 1), L.sieg and Stimmen.enden == k + 1); await _tipp(_pad(JOY_BUTTON_X)); await _warte(170)
+		for i in 24: if R.offen: await _tipp(_pad(JOY_BUTTON_X)); await _warte(14)
+		_ok("Strich %d steht zur Wahl" % (k + 1), sp.anzeige.gesicht.offen and not sp.anzeige.gesicht.nur_sehen); await _warte(30); await _tipp(_taste(KEY_S)); await _tipp(_taste(KEY_SPACE)); await _warte(175); _ok("Strich %d gemalt: %s" % [k + 1, Stimmen.striche], Stimmen.striche.size() == k + 1 and Stimmen.striche[k] == 2 and not sp.anzeige.gesicht.offen)
+		for i in 9: if R.offen: await _tipp(_taste(KEY_SPACE)); await _warte(14)
+		_ok("Danach ist das Studio frei", L.phase == Lauf.ORT and not sp.anzeige.redet())
+	# Meister vor den Karten, Duellworte im Stillstand
+	sp.beginne(false); await _warte(90); L.stufe = 3; L.route.resize(3); L.gaben = {"bersten": 1}; L.art = Lauf.WIND; L.phase = Lauf.FERTIG; L._wahl(); await _warte(20); _ok("The Brush stellt sich vor", R.offen and R.wer == "brush" and L.phase == Lauf.REDE); for i in 12: if R.offen: await _tipp(_maus(1)); await _warte(14)
+	_ok("Dann liegen die Karten", L.phase == Lauf.WAHL and sp.anzeige.wahl.meister == "brush"); await _warte(40); await _tipp(_taste(KEY_1)); await _warte(60); _ok("Gabe genommen", L.gaben.size() >= 2 or int(L.gaben.values().max()) > 1)
+	sp.frei_wellen = true; L.stufe = 4; L.route.resize(4); L.betrete(Lauf.KRANICH); await _warte(330); _ok("The Heron spricht, der Kampf steht", R.offen and R.wer == "heron" and get_tree().paused); for i in 9: if R.offen: await _tipp(_taste(KEY_J)); await _warte(14)
+	_ok("Danach laeuft der Kampf", not get_tree().paused and L.phase == Lauf.KAMPF and sp.gegner.size() == 1); sp.frei_wellen = false
+	sp.beginne(false); await _warte(90); await _tipp(_taste(KEY_TAB)); await _warte(20); _ok("Tab oeffnet die Rolle, das Spiel steht", sp.anzeige.rolle.offen and get_tree().paused and sp.anzeige.rolle.stationen().size() == 14); await _tipp(_taste(KEY_M)); _ok("und schliesst sie", not sp.anzeige.rolle.offen and not get_tree().paused)
+	L.art = Lauf.WIND; L.gaben = {"bersten": 1}; Stimmen.traf("brush"); L.redeStufe = L.stufe; L._wahl(); await _warte(40); await _tipp(_pad(JOY_BUTTON_BACK)); await _warte(5); _ok("Auch vor den Karten", sp.anzeige.rolle.offen); await _tipp(_pad(JOY_BUTTON_B)); await _warte(5); _ok("Zurueck zu den Karten", not sp.anzeige.rolle.offen and sp.anzeige.wahl.offen and sp.anzeige.wahl.genommen < 0)
+	# The Shade unterwegs
+	var da := false
+	for s in 12:
+		Stimmen.kennt.erase("sha_b1"); L.traf = 0; L.stufe = 3; L.route.resize(3); L.betrete(Lauf.KLINGE); L.wurf_s.seed = s; for g in sp.gegner: g.queue_free()
+		sp.gegner.clear(); L.phase = Lauf.FERTIG; L.warteT = 99.; L._tore_auf(); await _warte(5); if L.orte.size() > 0: da = true; break
+	_ok("The Shade wartet am Rand", da)
+	if da: sp.ninja.position = L.orte[0]["o"]; await _warte(8); await _tipp(_taste(KEY_E)); await _warte(4); _ok("The Shade spricht", R.offen and R.wer == "shade"); for i in 9: if R.offen: await _tipp(_taste(KEY_SPACE)); await _warte(14)
+	_ok("und verschwindet, das Tor bleibt", L.orte.is_empty() and L.extra.is_empty() and L.tore.size() > 0 and L.phase == Lauf.TORE)
+func _tipp(e: InputEvent) -> void: await _druck(e); await _los(e)
+# Ein Spielerleben im Zeitraffer, ohne Bild: 30 Laeufe mit wachsendem Koennen. Liefert alle gehoerten Gespraeche
+func _leben_spielen(saat: int) -> Array[String]:
+	var z := RandomNumberGenerator.new(); z.seed = saat; var aus: Array[String] = []; Stimmen.leere(); var w := ["katana", "nodachi", "kodachi"]
+	var hoere := func(wer: String, anlass: String, mehr: Dictionary) -> bool:
+		var f := Stimmen.fakten(sp, false); f.merge(mehr, true); var x := Stimmen.gespraech(wer, anlass, f); if x.is_empty(): return false
+		Stimmen.kennt[x["id"]] = true; aus.append(x["id"]); return true
+	for lauf in 30:
+		var m := {"mit": w[z.randi() % 3], "schwur": z.randi() % 4, "verflucht": z.randi() % 2}; var koennen: float = [.05, .25, .45, .6][saat % 4] + lauf * .02 + z.randf() * .12; var rede := -9; var traf := 0
+		for r in range(1, 15):
+			m["raum"] = r; m["leben"] = z.randi_range(1, 6); var d: String = {5: "reiher", 8: "tor", 11: "schatten", 14: "glocke"}.get(r, ""); var wer: String = {"reiher": "heron", "tor": "gate", "glocke": "bell", "schatten": "shade"}.get(d, ""); if d != "": hoere.call(wer, "vor", m)
+			if z.randf() > (.1 if d == "tor" and saat % 4 == 3 and lauf < 15 else koennen ** (.16 if d == "" else .7)) : Stimmen.tode += 1; Stimmen.raum = r; Stimmen.letzter = d; if d != "": Stimmen.verloren[d] = int(Stimmen.verloren.get(d, 0)) + 1
+			if Stimmen.raum == r: break
+			if d != "": Stimmen.gewonnen[d] = int(Stimmen.gewonnen.get(d, 0)) + 1; hoere.call(wer, "nach", m)
+			elif r in [3, 4, 6, 9, 10] and traf < 2 and Stimmen.tode > 0 and z.randf() < .6: traf += 1; hoere.call("shade", "begegnung", m)
+			var me: String = ["knife", "brush", "stamp", "cinnabar", "paper", "needle"][z.randi() % 6]; if r - rede >= 2 or not Stimmen.treffen.has(me): if hoere.call(me, "gabe", m): rede = r
+			Stimmen.traf(me); if r == 14: Stimmen.enden += 1; Stimmen.letzter = ""
+		if Stimmen.raum == 0 or Stimmen.letzter == "": Stimmen.raum = maxi(Stimmen.raum, 1)
+		var n_ := {"mit": m["mit"], "schwur": m["schwur"], "raum": Stimmen.raum}; hoere.call("inkstone", "ankunft", n_)
+		if Stimmen.strich_offen(): hoere.call("inkstone", "strich", n_); Stimmen.striche.append(0); hoere.call("inkstone", "gemalt", n_)
+		for wer: String in Lauf.WOHNT: if sp.lauf._da(wer): hoere.call(wer, "studio", n_); Stimmen.traf(wer)
+		Stimmen.raum = 0
+	return aus
 # Tageslauf, Boss-Rush, endlose Rolle und die drei Uebungen
 func _modi_pruefen() -> void:
 	var L := sp.lauf; Werk.hat = {"rolle": true, "paare": true, "nadeln": true}
@@ -398,7 +526,7 @@ func _parade_pruefen() -> void:
 		await _warte(150)
 	_ok("Finisher trifft den Gebrochenen unter der Maus", treffer_ == 2)
 	for n_: String in Finisher.alle: g = _feind(Vector3(1.6, 0, 0), true); sp.argumente["finisher"] = n_; tot = sp.getoetet_n; g.brich(); await _warte(8); N_.yaw = -PI / 2.; N_.vollstrecke(); await _warte(170); if sp.getoetet_n != tot + 1: _ok("Finisher " + n_, false)
-	sp.argumente.erase("finisher"); _ok("Alle acht Finisher einzeln", true); sp.unsterblich = false
+	sp.argumente.erase("finisher"); _ok("Alle %d Finisher einzeln" % Finisher.alle.size(), true); sp.unsterblich = false
 # Alle Gegner in Blickrichtung hintereinander, damit der Iai-Test nicht vom Zufall abhaengt
 func _reihe() -> void:
 	var N_ := sp.ninja; N_.position = Vector3.ZERO; N_.zustand = Ninja.FREI; N_.puffer = ""; var i := 0

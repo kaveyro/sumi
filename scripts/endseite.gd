@@ -28,7 +28,7 @@ func _titel() -> Array:
 	if sp.uebung and sp.uebungRaum == Lauf.LAENGE: return ["THE BELL IS SILENT", "Now do it with the road behind you."] if sp.lauf.sieg else ["IT STILL TOLLS", "Watch the rings on the water. Dash through, not away."]
 	if sp.uebung and sp.uebungRaum < Lauf.TOR1: return ["THE HERON HAS FALLEN", "The garden is quiet again."] if sp.lauf.sieg else ["SHE STANDS ALONE", "Watch her feet. Deflect the feathers."]
 	if sp.uebung: return ["THE GATE IS OPEN", "You are ready for the road."] if sp.lauf.sieg else ["THE GATE HOLDS", "Watch the gold. Deflect the rest."]
-	return ["THE BELL IS SILENT", "Fourteen rooms, one brush. The river may leave now."] if sp.lauf.sieg else ["YOUR INK RAN DRY", "Fell in %s, room %d of %d." % [Lauf.RAEUME[sp.lauf.raum][1], sp.lauf.stufe, Lauf.LAENGE]]
+	return ["THE BELL IS SILENT", "Past the last room there is only white. You walked into it."] if sp.lauf.sieg else ["YOUR INK RAN DRY", "Fell in %s, room %d of %d." % [Lauf.RAEUME[sp.lauf.raum][1], sp.lauf.stufe, Lauf.LAENGE]]
 static func uhr(x: float) -> String: return "%d:%02d" % [int(x) / 60, int(x) % 60]
 func _zeilen() -> Array: return ([["Pigment", "+%d" % sp.lauf.lohn, ""]] if not sp.uebung else []) + [["Slain", str(sp.getoetet_n), "tote"], ["Best chain", str(sp.besteKombo), ""], ["Deflections", str(sp.ninja.paraden), ""], ["Finishers", str(sp.ninja.finisher), ""], ["Hits taken", str(sp.ninja.erlitten), ""], ["Time in battle", uhr(sp.lauf.zeit), ""]]
 func G_n() -> int: return sp.lauf.gaben.size()
@@ -45,4 +45,4 @@ func _male() -> void:
 		var i := 0
 		for id: String in G:
 			var ort := Vector2(_kante(yg) + 96. + (i % sp_n) * ab, yg + (i / sp_n) * ab * .82 + 14.); text.draw_colored_polygon(PackedVector2Array([ort + Vector2(0, -36) * ma, ort + Vector2(36, 0) * ma, ort + Vector2(0, 36) * ma, ort + Vector2(-36, 0) * ma]), Color(SCHWARZ, ug)); var nr: int = Lauf.GABEN[id][0]; text.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(ort - Vector2(20, 20) * ma, Vector2(40, 40) * ma), Rect2((nr % 4) * 256, (nr / 4) * 256, 256, 256), Color(HELL, ug)); i += 1
-	if t > .6: sp.anzeige.tasten(text, [[sp.anzeige.pad("X") if sp.stick else "Left mouse", "try again" if not sp.lauf.sieg else "once more"], [sp.anzeige.pad("Start") if sp.stick else "Esc", "menu"]] + ([[sp.anzeige.pad("Y") if sp.stick else "E", "the studio"]] if not sp.uebung else []), Vector2(size.x * .74, size.y - 70.), _raus(.6, .4))
+	if t > .6: sp.anzeige.tasten(text, [[sp.anzeige.pad("X") if sp.stick else "Left mouse", "the studio" if sp.lauf.heim() else ("try again" if not sp.lauf.sieg else "once more")], [sp.anzeige.pad("Start") if sp.stick else "Esc", "menu"]] + ([[sp.anzeige.pad("Y") if sp.stick else "E", "straight back in" if sp.lauf.heim() else "the studio"]] if not sp.uebung else []), Vector2(size.x * .74, size.y - 70.), _raus(.6, .4))

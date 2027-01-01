@@ -45,7 +45,7 @@ func _ready() -> void:
 func _aufwaermen() -> void:
 	var d := ColorRect.new(); d.color = Color(.93, .925, .91); d.mouse_filter = Control.MOUSE_FILTER_IGNORE; d.set_anchors_preset(Control.PRESET_FULL_RECT); var c := CanvasLayer.new(); c.layer = 20; c.add_child(d); add_child(c)
 	var s := Samurai.new(); s.sp = self; add_child(s); s.global_position = Vector3(1.5, 0, 0); s.todgeweiht = true; s.setze("da", 1.); var w_ := Waechter.new(); w_.sp = self; add_child(w_); w_.global_position = Vector3(-1.5, 0, 0); w_.todgeweiht = true; w_.setze("da", 1.); w_.linie(Vector3.ZERO, Vector3.RIGHT); s.vorschau = true; var sl := MeshInstance3D.new(); sl.mesh = w_.schatten.mesh; w_.add_child(sl); w_.tausche("samurai_waechter", "kopf_waechter2", "naginata_kurz")
-	for F: Array in Krieger.FIGUR + [["samurai_reiher", "kopf_reiher", "nodachi"], ["samurai_ertrunken", "kopf_ertrunken", "katana"], ["samurai_moench", "kopf_moench", "wanderstab"], ["samurai_schatten", "kopf_schatten", "kodachi"], ["samurai_glocke", "kopf_glocke", "glockenhammer"], ["samurai_haendler", "kopf_haendler", "kunai"]]: Modell.netz(F[0] + "+" + F[1], Modell.misch(F[0], F[1]), true); Modell.netz(F[2], Modell.lade(F[2]))
+	for F: Array in Krieger.FIGUR + [["samurai_reiher", "kopf_reiher", "nodachi"], ["samurai_ertrunken", "kopf_ertrunken", "katana"], ["samurai_moench", "kopf_moench", "wanderstab"], ["samurai_schatten", "kopf_schatten", "kodachi"], ["samurai_glocke", "kopf_glocke", "glockenhammer"], ["samurai_haendler", "kopf_haendler", "kunai"], ["samurai_alte", "kopf_tuschstein", "kunai"]]: Modell.netz(F[0] + "+" + F[1], Modell.misch(F[0], F[1]), true); Modell.netz(F[2], Modell.lade(F[2]))
 	for n: String in ["pfeil", "feder", "torschild"]: Modell.netz(n, Modell.lade(n))
 	# Uebersetzt wird erst beim ersten Zeichnen: jeden Shader einmal klein vor die Kamera und unter die Abdeckung legen
 	var vp := Node3D.new(); var vk := Control.new(); vk.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(vp); c.add_child(vk); c.move_child(vk, 0); var pn := 0
@@ -91,7 +91,7 @@ func _tasten() -> void:
 	for a: Array in [["links", [KEY_A, KEY_LEFT], JOY_AXIS_LEFT_X, -1.], ["rechts", [KEY_D, KEY_RIGHT], JOY_AXIS_LEFT_X, 1.], ["vor", [KEY_W, KEY_UP], JOY_AXIS_LEFT_Y, -1.], ["zurueck", [KEY_S, KEY_DOWN], JOY_AXIS_LEFT_Y, 1.]]:
 		InputMap.add_action(a[0], .25); for k: int in a[1]: var e := InputEventKey.new(); e.device = -1; e.physical_keycode = k as Key; InputMap.action_add_event(a[0], e)
 		var j := InputEventJoypadMotion.new(); j.device = -1; j.axis = a[2]; j.axis_value = a[3]; InputMap.action_add_event(a[0], j)
-	for a: Array in [["hieb", [KEY_J], [MOUSE_BUTTON_LEFT], [JOY_BUTTON_X, JOY_BUTTON_RIGHT_SHOULDER]], ["sprung", [KEY_SPACE, KEY_SHIFT, KEY_K], [], [JOY_BUTTON_A, JOY_BUTTON_B]], ["wache", [KEY_CTRL, KEY_I], [MOUSE_BUTTON_RIGHT], [JOY_BUTTON_LEFT_SHOULDER]], ["trank", [KEY_R, KEY_Q], [], [JOY_BUTTON_DPAD_UP]], ["iai", [KEY_L, KEY_E], [MOUSE_BUTTON_MIDDLE], [JOY_BUTTON_Y]], ["wurf", [KEY_F, KEY_O], [MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2], [JOY_BUTTON_DPAD_RIGHT]], ["pause", [KEY_ESCAPE], [], [JOY_BUTTON_START]]]:
+	for a: Array in [["hieb", [KEY_J], [MOUSE_BUTTON_LEFT], [JOY_BUTTON_X, JOY_BUTTON_RIGHT_SHOULDER]], ["sprung", [KEY_SPACE, KEY_SHIFT, KEY_K], [], [JOY_BUTTON_A, JOY_BUTTON_B]], ["wache", [KEY_CTRL, KEY_I], [MOUSE_BUTTON_RIGHT], [JOY_BUTTON_LEFT_SHOULDER]], ["trank", [KEY_R, KEY_Q], [], [JOY_BUTTON_DPAD_UP]], ["iai", [KEY_L, KEY_E], [MOUSE_BUTTON_MIDDLE], [JOY_BUTTON_Y]], ["wurf", [KEY_F, KEY_O], [MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2], [JOY_BUTTON_DPAD_RIGHT]], ["pause", [KEY_ESCAPE], [], [JOY_BUTTON_START]], ["rolle", [KEY_TAB, KEY_M], [], [JOY_BUTTON_BACK]]]:
 		InputMap.add_action(a[0]); for k: int in a[1]: var e := InputEventKey.new(); e.device = -1; e.physical_keycode = k as Key; InputMap.action_add_event(a[0], e)
 		for k: int in a[2]: var e := InputEventMouseButton.new(); e.device = -1; e.button_index = k as MouseButton; InputMap.action_add_event(a[0], e)
 		for k: int in a[3]: var e := InputEventJoypadButton.new(); e.device = -1; e.button_index = k as JoyButton; InputMap.action_add_event(a[0], e)
@@ -109,6 +109,10 @@ func _titelblut() -> void:
 	for i in 7: blut.fleck(ninja.position + Vector3(randf_range(-3.2, 1.), 0, randf_range(-.6, 1.6)), Vector2.ONE * randf_range(1.2, 2.4), randi() % 8, randf() * TAU, .7, randf() * .4)
 const TITELRAUM := "graeber"
 func ins_atelier() -> void: anzeige.wische(func() -> void: lauf.modus = "werk"; neu())
+# Wer noch nie gespielt hat, uebt zuerst. Alle anderen stehen im Studio
+func anfang() -> void:
+	if Stimmen.kennt.has("_geuebt") or Stimmen.tode + Stimmen.enden > 0: beginne(false, Lauf.LAENGE, "werk")
+	else: beginne(true, 1, "lehre")
 func beginne(ueb: bool, wo := Lauf.LAENGE, modus := "") -> void:
 	uebungRaum = wo; lauf.modus = modus
 	anzeige.wische(func() -> void: titelbild = false; uebung = ueb; anzeige.titelseite.zu(); anzeige.visible = true; blatt.set_shader_parameter("sonne", Vector3.ZERO); neu())
@@ -161,7 +165,9 @@ func _farben(name: String) -> void:
 func hat(id: String) -> int: return lauf.hat(id)
 func haerte() -> float: return lauf.haerte()
 func reichweite() -> float: return 1. + .15 * hat("laenge")
-func _steht() -> bool: return lauf.phase in [Lauf.WAHL, Lauf.WECHSEL, Lauf.TITEL]
+func _steht() -> bool: return lauf.phase in [Lauf.WAHL, Lauf.WECHSEL, Lauf.TITEL, Lauf.REDE] or anzeige.redet()
+# Worte vor einem Duell, das Bild steht dabei still
+func vor(wer: String) -> void: lauf.worte(wer, "vor", Callable(), true)
 
 # Kreise und Rand des Platzes
 func halte(o: Vector3, r: float) -> Vector3:
@@ -188,8 +194,13 @@ func _unhandled_input(e: InputEvent) -> void:
 	if titelbild: anzeige.titelseite.ereignis(e); return
 	if e.is_action_pressed("pause"): anzeige.menue(true); return
 	if vorbei:
-		if vorbeiT > 1.4 and (e.is_action_pressed("hieb") or e.is_action_pressed("sprung")): neu()
-		elif vorbeiT > 1.4 and e.is_action_pressed("iai") and not uebung: ins_atelier()
+		var heim := lauf.heim(); if vorbeiT <= 1.4: return      # nach einem richtigen Lauf geht es zuerst ins Studio
+		if e.is_action_pressed("hieb") or e.is_action_pressed("sprung"):
+			if heim: ins_atelier()
+			else: neu()
+		elif e.is_action_pressed("iai") and not uebung:
+			if heim: neu()
+			else: ins_atelier()
 		return
 	if _steht(): anzeige.wahl.ereignis(e); return
 	if e.is_action_pressed("iai") and lauf.benutze(): return
@@ -238,7 +249,7 @@ func waehle_finisher(hinten: bool, helm: bool) -> Dictionary:
 	if argumente.has("finisher"): return Finisher.alle[argumente["finisher"]]
 	if naechstesOpfer is Waechter: return Finisher.alle[["tor", "schaft", "stich"][naechstesOpfer.punkte - 1]]
 	if naechstesOpfer != null and naechstesOpfer.punkte > 1: return Finisher.alle["stich"]      # der General steht danach wieder auf, also nichts, was ihn zerteilt
-	return Finisher.waehle(hinten, helm)
+	return Finisher.waehle(hinten, helm, ninja.waffe)
 # Beim letzten Gegner eines Raums geht die Kamera auf Schulterhoehe
 func finisher_beginn(n: Ninja, g: Samurai) -> bool:
 	for m in zeichenpool: if m.has_meta("an") and m.get_meta("an") == g: m.visible = false
@@ -340,7 +351,7 @@ func getoetet(g: Samurai) -> void:
 	if hat("platzen") + hat("m_blut") > 0: nach(.09, func() -> void: _platzen(o))
 	if gegner.is_empty() and zuSpawnen == 0 and iai_opfer.is_empty(): _welle_ende()
 func _welle_ende() -> void:
-	if not frei_wellen or lauf.phase != Lauf.KAMPF or vorbei: return
+	if not frei_wellen or lauf.phase != Lauf.KAMPF or vorbei or lauf.modus == "lehre": return
 	if lauf.wellen.is_empty(): lahm = 1.1; lahmF = .22; zoom = 1.3; umkehr = maxf(umkehr, .06); klang.spiel("gong", Vector3.ZERO, -5.); lauf.raum_fertig()
 	else: lahm = .35; lahmF = .35; zoom = .7; pause = 1.
 
@@ -575,7 +586,7 @@ func _process(dt: float) -> void:
 		spaeter[i][0] -= dt; if spaeter[i][0] <= 0: var x: Array = spaeter[i]; spaeter.remove_at(i); if x[2] == null or (x[2] as WeakRef).get_ref() != null: (x[1] as Callable).call()
 	if kombo > 0 and not vorbei: komboT -= dt; if komboT <= 0: kombo = 0
 	if vorbei: vorbeiT += echt
-	elif frei_wellen and lauf.phase == Lauf.KAMPF:
+	elif frei_wellen and lauf.phase == Lauf.KAMPF and lauf.modus != "lehre":
 		if pause > 0 and gegner.is_empty() and zuSpawnen == 0:
 			pause -= dt; if pause <= 0: lauf.naechste_welle()
 		if zuSpawnen > 0:

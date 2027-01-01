@@ -2,8 +2,10 @@
 import numpy as np, wave, os
 O = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "klang"); SR = 44100; Z = np.random.default_rng(3); T = lambda d: np.arange(int(d * SR)) / SR; R = lambda n: Z.standard_normal(n)
 def schreib(n, x, spitze=.85):
+    if NUR and not n.startswith("laut_"): return
     x = np.atleast_2d(x); x = np.vstack([x, x]) if len(x) == 1 else x; x = np.tanh(x / np.abs(x).max() * 1.3) / np.tanh(1.3) * spitze
     with wave.open(os.path.join(O, n + ".wav"), "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x.T * 32767).astype("<i2").tobytes())
+NUR = "laute" in __import__("sys").argv      # dann nur die Laute am Ende schreiben
 def filt(x, lo=0, hi=SR / 2, k=4):
     f = np.fft.rfftfreq(x.shape[-1], 1 / SR) + 1e-6; g = (1 / (1 + (lo / f) ** k) if lo else 1) / (1 + (f / hi) ** k); return np.fft.irfft(np.fft.rfft(x) * g, x.shape[-1])
 def hall(x, s=1.6, m=.25, hell=5000, rund=False):
@@ -73,3 +75,14 @@ schreib("glocke", hall(sum(a * np.sin(TAU * f * T(5.) + 1.1 * np.sin(TAU * f * .
 schreib("muenze", hall(misch(.5, (metall(2640, .4, 11), 0, 1), (metall(3520, .4, 10), .055, .8)), .8, .2, 11000), .4)
 schreib("nadel", hall(misch(.4, (zisch(.13, 2200, 8200, .5, .2), 0, 1), (metall(4600, .2, 20), 0, .12)), .5, .12, 11000), .45)
 print("Glocke fertig")
+
+# Wortlose Laute der Figuren und die Katze (eigener Zufall).  Nur diese:  ... -P werkzeug/klang.py -- laute
+Z = np.random.default_rng(37)
+schreib("laut_stein", hall(misch(.16, (schlagk(310, .12, 42, .5, .15), 0, 1), (filt(R(int(.05 * SR)), 400, 1800) * np.exp(-T(.05) * 90), 0, .8)), .3, .12), .4)
+schreib("laut_glas", hall(misch(.3, (metall(1180, .26, 15), 0, 1), (metall(1770, .2, 20), .004, .3)), .6, .2, 9000), .22)
+schreib("laut_papier", hall(misch(.14, (filt(R(int(.1 * SR)), 1400, 6500) * np.exp(-T(.1) * 34) * (.5 + .5 * np.abs(np.sin(T(.1) * 190))), 0, 1), (np.sin(TAU * 260 * T(.07)) * np.exp(-T(.07) * 50), 0, .5)), .3, .1), .32)
+schreib("laut_tief", hall(misch(.3, (np.sin(TAU * 118 * T(.26) + .9 * np.sin(TAU * 59 * T(.26))) * np.sin(np.pi * T(.26) / .26) ** .6, 0, 1), (filt(R(int(.26 * SR)), 90, 420) * np.sin(np.pi * T(.26) / .26), 0, .5)), .6, .2, 2200), .5)
+schreib("laut_atem", hall(misch(.2, (filt(R(int(.16 * SR)), 500, 2400) * np.sin(np.pi * T(.16) / .16) ** 1.4, 0, 1), (np.sin(TAU * (330 * T(.14) + 260 * T(.14) ** 2)) * np.sin(np.pi * T(.14) / .14), .01, .32)), .4, .18), .34)
+schreib("laut_tropf", hall(misch(.24, (np.sin(TAU * (420 * T(.16) + 1500 * T(.16) ** 2)) * np.exp(-T(.16) * 24), 0, 1), (np.sin(TAU * 210 * T(.1)) * np.exp(-T(.1) * 40), 0, .6)), .6, .22), .38)
+t = T(2.2); schreib("laut_schnurr", hall(filt(R(len(t)), 60, 520) * (.25 + np.maximum(0, np.sin(TAU * 25 * t)) ** 2) * (np.sin(np.pi * t / 2.2) ** .5) * (.7 + .3 * np.sin(TAU * .9 * t)), .5, .1, 1500), .5)
+print("Laute fertig")

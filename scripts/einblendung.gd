@@ -8,7 +8,7 @@ var S: Array[Dictionary] = []; var nr := 0
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT); mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for i in 2: var c := ColorRect.new(); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.visible = false; c.material = Bilder.stoff("einblendung", 0, {"rausch": Bilder.hol("rausch"), "spritzer": Bilder.hol("spritzer")}); add_child(c); S.append({"c": c, "t": 9., "cut": -1., "ende": 0., "opfer": false, "sd": SCHNITT})
-	for b: String in BILD: if ResourceLoader.exists("res://texturen/gesicht_%s.png" % b): Bilder.hol("gesicht_" + b)      # fehlen nur beim ersten Backen
+	for b: String in BILD + ["tuschstein", "messer", "pinselin", "stempel", "zinnober", "papierne", "nadel"]: if ResourceLoader.exists("res://texturen/gesicht_%s.png" % b): Bilder.hol("gesicht_" + b)      # fehlen nur beim ersten Backen
 func sichtbar() -> bool: return S.any(func(s: Dictionary) -> bool: return s["c"].visible)
 func leere() -> void: for s in S: s["c"].visible = false; s["t"] = 9.
 

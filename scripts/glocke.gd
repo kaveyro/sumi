@@ -28,7 +28,7 @@ func _szene(dt: float) -> Vector3:
 			luft = -3.4 * (1. - smoothstep(.9, 2., t)); for x: float in [.1, .5]: if _bei(x): sp.druckwelle(o, 3.4, NASS, .8, true); sp.klang.spiel("gong", o, -6., .7)
 			if _bei(.9): sp.fontaene(o, 1.6); sp.ruettel = .5
 			zeigt = t > 1.9; if _bei(1.9): sp.anzeige.boss("THE DROWNED BELL", "Every toll is a name."); sp.anzeige.einbl.zeige(14, false, true); _toent(o); sp.klang.ziel = 1.
-			if t > 3.6: luft = 0.; _los()
+			if t > 3.6: luft = 0.; _los(); sp.vor("bell")
 			var fr := n.global_position - von + Vector3(-.02, 0, .05); fr.y = 0.; if fr.length() < 4.2: n.global_position = sp.halte(n.global_position + fr.normalized() * minf(4.2 - fr.length(), dt * 9.), .4)
 		"maske":      # die Glocke springt
 			hin = von + ziel * 1.8 * (1. - exp(-t * 4.)); luft = 0.; if _bei(.4): sp.blicke(Vector3(o.x, 0, o.z + .3), 2.2, -26., 11.)

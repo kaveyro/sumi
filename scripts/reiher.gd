@@ -47,7 +47,7 @@ func _szene(dt: float) -> Vector3:
 			if _bei(.36): _stiebe(o + Vector3(0, 4., 0), 10, .5)
 			if _bei(.57): sp.klang.spiel("wumm", o, 0., .9); sp.druckwelle(o, 2.6, TON, .6, true); sp.ruettel = .7; _stiebe(o + Vector3(0, .5, 0), 26, 1.2)
 			if _bei(1.1): sp.anzeige.boss("THE HERON", "She only strikes what moves."); sp.anzeige.einbl.zeige(9, false, true); sp.klang.spiel("gong", o, 0., .9); sp.klang.ziel = 1.
-			if t > 3.: _los()
+			if t > 3.: _los(); sp.vor("heron")
 		"maske":
 			hin = von + ziel * 2.2 * (1. - exp(-t * 4.))
 			if _bei(.5): sp.blicke(Vector3(o.x, 0, o.z + .3), 1.9, -24., 9.5)

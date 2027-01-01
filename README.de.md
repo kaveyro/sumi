@@ -20,6 +20,7 @@ Start aus dem Quelltext: `Sumi starten.bat` (Godot 4.8 unter C:/Godot), nach dem
 | Wurfnadel | F | RT |
 | Kaufen, Niederknien, Auswählen | E | Y |
 | Trinken, heilt 2 Leben | R, Q | Steuerkreuz hoch |
+| Karte und Gaben dieses Laufs | Tab, M | View / Create |
 | Menü | Esc | Start |
 
 ## Kampf
@@ -27,7 +28,7 @@ Start aus dem Quelltext: `Sumi starten.bat` (Godot 4.8 unter C:/Godot), nach dem
 - **Block:** gehaltene Wache. Kostet nur inneren Schaden (orange im Lebensbalken), der sich nach 1,6 s erholt. Deckt er das ganze Leben, taumelt der Ninja. Ein echter Treffer macht ihn echt.
 - **Goldene Angriffe** (危, Stoß und Feger) lassen sich weder blocken noch parieren: wegdashen. Umriss und Klinge leuchten gold, ein Stoß zeigt zusätzlich eine dünne Ziellinie. Einen Bodenkegel gibt es nicht mehr (`_drohe()` in `samurai.gd`, `umriss.gdshader`, `klinge.gdshader`).
 - **Siegel:** Der Dash trägt immer durch den Gegner und endet hinter ihm (`iai_ziel()` in `spiel.gd`; ist dort kein Platz, schräg dahinter oder beide tauschen die Seite). Es haftet 0,55 s, dann sprengt es. Schaden je Ladung, dazu wird aller innerer Schaden des Gegners echt.
-- **Innerer Schaden beim Gegner:** jadegrüner Teil seines Balkens. Erreicht er das ganze Restleben, bricht er zusammen (破, 2,6 s): Schlagtaste = einer von acht Finishern. Der dritte Hieb der Combo macht die Hälfte davon echt.
+- **Innerer Schaden beim Gegner:** jadegrüner Teil seines Balkens. Erreicht er das ganze Restleben, bricht er zusammen (破, 2,6 s): Schlagtaste = einer von fünfzehn Finishern. Der dritte Hieb der Combo macht die Hälfte davon echt.
 - Gegner heben gegen Schläge von vorn die Klinge und schlagen nach ein bis drei Blocks sofort zurück. Ein begonnener Angriff lässt sich nicht unterbrechen. Helmträger fallen nur durch Siegel-Zusammenbruch und Finisher, The Gatekeeper braucht drei Finisher.
 - Goldene Angriffe kommen erst ab dem zweiten Raum. Werte: `KETTEN`, `lebenMax` in `samurai.gd`, `FENSTER` in `ninja.gd`, `WELLEN` in `lauf.gd`, `parade()` und `sprengen()` in `spiel.gd`
 
@@ -69,10 +70,14 @@ Jade = du (Schal, Parade, Siegel), Blau = Angriff, den man pariert, Gold = Angri
 ## Ein Lauf
 Raum leeren, eine von drei Gaben wählen (Klick, 1 bis 3 oder Stick und Schlag), durch eines der Tore gehen. Das Zeichen über dem Tor zeigt, was dort wartet: 刀 Blade, 風 Wind, 光 Seal, 血 Blood, 心 Heart (Schule der nächsten Gabe), 休 Rast, 鬼 härterer Raum mit zwei Gaben, 店 Händler, 決 Duell, 呪 schwarzer Schrein (Macht gegen Fluch), 王 die Burg, 水 das Dorf, 鐘 die Glocke als letzter Raum. Jeder geschaffte Raum heilt ein Leben und füllt eine Flasche. Nach dem Tod beginnt alles von vorn, Freischaltungen, Taten und Rekorde bleiben (`user://sumi.cfg`).
 
+**Gespräche (2.1):** Alle Zeilen stehen in `texte/stimmen.txt`, der Aufbau ist oben in der Datei erklärt. `scripts/stimmen.gd` liest sie und merkt sich, was war (Abschnitt „stimmen“ im Spielstand), `gespraech.gd` zeigt sie, `gesicht.gd` malt die Striche. `tests/… teil=stimmen` spielt 40 Spielerleben im Zeitraffer und meldet jede Zeile, die niemand zu hören bekäme.
+
+**Übersicht und Übung (2.1):** `scripts/rolle.gd` zeigt auf Tab Weg und Gaben, `scripts/schule.gd` ist die Übung in acht Schritten.
+
 **Werkstatt und Prüfungen:** `scripts/werk.gd` enthält Freischaltungen (`WERKE`, bezahlt mit Pigment), Schwüre, Schals und Taten. `modus` in `lauf.gd` schaltet um: `tag` (Daily Scroll, täglich gleich für alle), `bosse` (Trial of Masters), `rolle` (The Long Scroll, ohne Ende), `werk` (The Studio).
 
 ## Titel, Übung, Einstellungen
-- Titelbild mit Begin, The Studio, Trials (Tageslauf, Meister, endlose Rolle, Übung gegen jeden der drei Meister), Settings, Quit: `scripts/titel.gd`, Schriftzug `texturen/titel.png`, `shader/schriftzug.gdshader`
+- Titelbild mit Begin (führt ins Studio, beim allerersten Start in die Übung), Straight In, Trials (Tageslauf, Meister, endlose Rolle, Übung gegen jeden der drei Meister), Settings, Quit: `scripts/titel.gd`, Schriftzug `texturen/titel.png`, `shader/schriftzug.gdshader`
 - Einstellungen (Musik, Effekte, Wackeln, Blitze, Vollbild, Pergament, Bewegungen): `scripts/einst.gd`, gespeichert in `user://einstellungen.cfg`. Wackeln regelt auch die Vibration des Controllers
 - Tod und Sieg: `scripts/endseite.gd`
 
@@ -88,7 +93,7 @@ Raum leeren, eine von drei Gaben wählen (Klick, 1 bis 3 oder Stick und Schlag),
 - `werkzeug/gesichter.gd`: backt die Nahaufnahmen aus den Modellen nach `texturen/gesicht_*.png`. Nach Änderungen an den Köpfen neu backen: `bash tests/bild.sh 30 szene=gesichter` (`nur=gabe`, `nur=menue` oder `nur=gesicht_` backt nur diesen Teil, dazu kommen `gabe_*.png` und `menue.png`), dann Godot einmal mit `--headless --import` starten
 - `scripts/posen.gd`: alle Haltungen und Schläge als Zahlen, `koerper.gd` löst sie per IK. Hier wird am Kampfgefühl gedreht. Das Nachschwingen (Federn je Körperteil) steht in `folge()` in `koerper.gd`.
 - `scripts/bewegung.gd`: spielt aufgenommene Bewegungen ab (Ninja: Laufen, Combo, Iai, Treffer, Tod. Samurai: Gehen, Laufen, beide Schläge, Treffer, Abprall), im Menü unter „Motion“ umschaltbar. Welche Stelle der Aufnahme wann im Spiel läuft, steht in `PLAN`. `node werkzeug/bewegung.mjs` rechnet sie aus `werkzeug/quellen/` um (Universal Animation Library 1 und 2 von Quaternius, CC0)
-- `scripts/finisher.gd`: die acht Finisher als Daten (Wege, Haltungen beider Figuren, Hiebe, Blut, Schnittebenen, Zeiten)
+- `scripts/finisher.gd`: fünfzehn Finisher als Daten, `waffe` = nur mit dieser Waffe, `mag` = mit ihr öfter (Wege, Haltungen beider Figuren, Hiebe, Blut, Schnittebenen, Zeiten)
 - `scripts/schnitt.gd`: zerteilt Figuren entlang einer oder mehrerer Ebenen im Hintergrund, `blut.gd`: Blutkarte (4096²), Tropfen, Fontänen
 - `shader/tusche.gdshader`: flache Töne mit harter Schattenkante, Rasterpunkte am Schattenrand, Glanz und Lichtkante auf Figuren, ziehende Wolkenschatten. `hieb.gdshader`: Sichel mit glühendem Kern, `bluete.gdshader`: treibende Blütenblätter
 - Werte über 1 leuchten (Glow in `spiel.gd`). Farben im Shader deshalb immer nach unten auf 0 begrenzen, ungültige Zahlen werden sonst zu weißen Flecken. Gerechnet wird bei 1080 Zeilen 1,5-fach aufgelöst (`_fein`), mit `fein=1` abschaltbar

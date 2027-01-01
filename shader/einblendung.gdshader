@@ -17,6 +17,7 @@ uniform float spiegel = 1.0;
 uniform float t = 0.0;
 uniform vec2 ort = vec2(0.0);
 uniform vec2 bild = vec2(1800.0, 720.0);
+uniform vec3 rahmen = vec3(-1.0);      // eigene Farbe der aeusseren Linie, sonst Papier
 
 float zufall(float x) { return fract(sin(x * 91.7) * 4375.5); }
 
@@ -38,7 +39,7 @@ vec4 tafel(vec2 p) {
 		vec2 b1 = vec2(q.x / 620.0 + 0.5, q.y / 230.0 + 0.5); float s = all(greaterThan(b1, vec2(0.02))) && all(lessThan(b1, vec2(0.98))) ? texture(spritzer, (b1 + vec2(1.0, 0.0)) / vec2(4.0, 2.0)).r : 0.0;
 		s = max(s * smoothstep(0.0, 0.12, cut), 1.0 - smoothstep(0.0, 1.0, abs(q.y) / (7.0 + 18.0 * texture(rausch, vec2(q.x / 200.0, 0.3)).g))); c = mix(c, vec3(0.8, 0.02, 0.035), smoothstep(0.38, 0.46, s));
 	}
-	c = mix(schwarz, c, smoothstep(5.0, 6.5, d)); c = mix(papier, c, smoothstep(-0.8, 0.8, d));
+	c = mix(schwarz, c, smoothstep(5.0, 6.5, d)); c = mix(rahmen.x < 0.0 ? papier : rahmen * rahmen, c, smoothstep(-0.8, 0.8, d));
 	return vec4(c, smoothstep(-9.5, -8.0, d));
 }
 
