@@ -9,16 +9,17 @@ func hat(k: String) -> bool: return sp.hat(k) > 0
 func anzahl() -> int: return sp.lauf.gaben.keys().filter(func(k: String) -> bool: return Lauf.GABEN[k][0] == Lauf.UMBAU).size()
 func fuer(w: String) -> Array: return Lauf.GABEN.keys().filter(func(k: String) -> bool: return Lauf.GABEN[k][0] == Lauf.UMBAU and Lauf.GABEN[k][5] == w and sp.hat(k) == 0)
 func neu() -> void:
-	ruhe = 0.; bereit = false; zieht = false; spiegel = 0.; mahl = 0.; amboss = 0.; tanz = 0; weg(); for b in blaetter: (b["m"] as Node).queue_free()
+	sp.linien.neu(); ruhe = 0.; bereit = false; zieht = false; spiegel = 0.; mahl = 0.; amboss = 0.; tanz = 0; weg(); for b in blaetter: (b["m"] as Node).queue_free()
 	blaetter.clear()
 func weg() -> void:
 	if not klinge.is_empty(): (klinge["m"] as Node).queue_free(); klinge = {}; sp.ninja.schwert.visible = true
 # Schlagwerte der umgebauten Waffe
 func werte(w: String) -> Dictionary:
 	var W: Dictionary = Werk.WAFFEN[w].duplicate(true); if sp == null or sp.lauf == null: return W
-	if w == "katana" and hat("u_vier"): W["folge"] = ["h1", "h2", "h3", "h3"]
+	if sp.ninja.form == 1: W.merge(Formen.HALTUNG[w], true)
+	var F: Array = W["folge"]; if w == "katana" and hat("u_vier"): W["folge"] = F + [F[-1]]
 	if w == "nodachi" and hat("u_halb"): W["tempo"] *= 1.42; W["weite"] *= .8; W["schaden"] *= .84
-	if w == "kodachi" and hat("u_haspel"): W["folge"] = ["h1", "h2", "h1", "h2", "h1", "h2", "h1", "h2", "h3"]
+	if w == "kodachi" and hat("u_haspel"): W["folge"] = F.slice(0, 2) + F.slice(0, 2) + F.slice(0, 2) + F.slice(0, 2) + [F[-1]]
 	if w == "kodachi" and hat("u_kreuz"): W["fenster"] = 1.15
 	return W
 func tempo(n: Ninja) -> float: return 1. + .05 * (n.kombo - 1) if hat("u_haspel") and n.zustand == Ninja.HIEB else (1.34 if nah_ and n.zustand == Ninja.HIEB else 1.)
@@ -31,7 +32,7 @@ func takt(dt: float) -> void:
 	bereit = da
 	if not klinge.is_empty(): _fliege(dt)
 	if n.waffe == "faecher" and n.zustand == Ninja.HIEB and n.t < .26: faechle(n)
-	_blaetter(dt)
+	_blaetter(dt); sp.linien.takt(dt); Formen.takt(sp, n)
 	if kreist():
 		mond -= dt; if mond <= 0.:
 			for g in sp.platz.nahe(n.global_position, 2.6): mond = .62; sp.platz._stoss(g, .5 * sp.macht(), g.global_position - n.global_position, .5); sp.klang.spiel("hieb2", n.global_position, -9., .8)
@@ -50,21 +51,26 @@ func hieb(n: Ninja, f: float, letzt: bool, schaden: float) -> void:
 	var o := n.global_position
 	if zieht: zieht = false; _linie(n, 5.2, schaden * f)
 	elif n.ausDash and hat("u_stoss"): _linie(n, 4.8, schaden * f)
+	if n.waffe == "pinsel": sp.linien.male(n, n.schlag, letzt, schaden * f)
+	Formen.hieb(sp, n, f, letzt)
 	if hat("u_wellen"): sp._sichel(o, n.ziel, .28 * f, .62, .3)
 	if not letzt: return
 	if hat("u_wurf"): _wirf(n, 1.3 * f)
 	if n.waffe == "faecher":
-		_wirf(n, .7 * f)
-		if hat("u_boe"):
-			var d := n.ziel; sp.klang.spiel("wirbel", o, -2., .6); for i in 3: sp.blut.stoss(o + d * (1.2 + 1.3 * i) + Vector3(0, .8, 0), d * 7., 1.6, false, .5)
-			sp.nach(.2, func() -> void:      # erst Hieb und Faecher, dann der Wind, sonst nimmt ihm der Treffer den Schwung
-				for g in sp.platz.nahe(o, 5.4):
-					var r := g.global_position - o; r.y = 0.; if r.length() > .1 and d.dot(r.normalized()) > .55 and not g.boss: g.haltung -= 1.; g.umgeworfen(r.normalized(), 15., 1., false))
+		if n.form == 0: _wirf(n, .7 * f)
+		if hat("u_boe"): boe(n)
 	if hat("u_beben"):
 		sp.druckwelle(o, 5.6, Vector3(1., .72, .35), .5, true); sp.klang.spiel("wumm", o, 1., .7); sp.ruettel = minf(sp.ruettel + .4, 1.)
 		for g in sp.platz.nahe(o, 5.6): g.haltung -= 2.2; g.haltungT = 2.2; sp.platz._stoss(g, .8 * f, g.global_position - o, 1.2); if is_instance_valid(g) and g.lebt() and g.haltung <= 0. and g.zustand not in [Samurai.PRALL, Samurai.OFFEN]: g.brich()
 	if hat("u_muehle"):
 		mahl = .62; for i in 2: sp.nach(.3 + .28 * i, func() -> void: if not sp.vorbei and n.zustand == Ninja.HIEB: sp.rundhieb(n.global_position, 3.4, .75 * f))
+# Windstoss nach vorn, der umwirft
+func boe(n: Ninja) -> void:
+	var o := n.global_position
+	var d := n.ziel; sp.klang.spiel("wirbel", o, -2., .6); for i in 3: sp.blut.stoss(o + d * (1.2 + 1.3 * i) + Vector3(0, .8, 0), d * 7., 1.6, false, .5)
+	sp.nach(.2, func() -> void:      # erst Hieb und Faecher, dann der Wind, sonst nimmt ihm der Treffer den Schwung
+		for g in sp.platz.nahe(o, 5.4):
+			var r := g.global_position - o; r.y = 0.; if r.length() > .1 and d.dot(r.normalized()) > .55 and not g.boss: g.haltung -= 1.; g.umgeworfen(r.normalized(), 15., 1., false))
 # Gerader Schnitt weit nach vorn. Wen der Hieb selbst schon erreicht, trifft er nicht doppelt
 func _linie(n: Ninja, weit: float, s: float) -> void:
 	var o := n.global_position; var d := n.ziel; var h := Hieb.neu(sp, n, Basis(Vector3.UP, Ninja.winkel(d)), 1.05, 0, 0, 1, .45, .42, weit); h.wer = null; h.faerbe(STAHL); h.global_position = o + Vector3(0, 1.05, 0); sp.klang.spiel("iai", o, -4., 1.1)
@@ -77,13 +83,13 @@ func faktor(n: Ninja, g: Samurai) -> float:
 		var r := n.global_position - g.global_position; r.y = 0.
 		if r.length() > .05 and Ninja.richt(g.yaw).dot(r.normalized()) < -.25: n.dashs = 0; sp.klang.spiel("stich", g.global_position, -5., 1.2); return 2.
 	if n.waffe == "kusarigama":      # das Gewicht am Ende der Kette trifft am haertesten
-		var l := n.global_position.distance_to(g.global_position); return (1.5 if nah_ else .85) if l < 2.2 else (1.3 if l > 2.9 else 1.)
-	return 1.
+		var l := n.global_position.distance_to(g.global_position); return (1.5 if nah_ else .85) if l < 2.2 else (1.3 if l > 2.9 else 1.) * Formen.faktor(n, g)
+	return Formen.faktor(n, g)
 # Die Kette zieht heran, wen sie trifft. Meister bleiben stehen
 func _zieh(g: Samurai, letzt: bool) -> void:
 	var n := sp.ninja; var r := n.global_position - g.global_position; r.y = 0.; var l := r.length()
 	if hat("u_anker") and l > 2.9: g.haltung -= 1.5; g.haltungT = 2.4; if g.haltung <= 0. and g.zustand not in [Samurai.PRALL, Samurai.OFFEN]: g.brich()
-	if not (letzt or hat("u_leine")) or g.boss or g.luft > 0. or l < 1.5: return
+	if not (letzt or hat("u_leine")) or (n.form == 1 and not hat("u_leine")) or g.boss or g.luft > 0. or l < 1.5: return
 	g.v = r / l * (l - 1.25) * (6. if g.rang == 0 else 3.); sp.platz._strich(g.global_position + Vector3(0, 1., 0), n.global_position + Vector3(0, 1., 0), STAHL, .3); sp.klang.spiel("laut_glas", g.global_position, -8., 1.6)
 	if hat("u_haken"): sp.platz.riss(g, 4.)
 func getroffen(g: Samurai, letzt: bool) -> void:
@@ -103,7 +109,7 @@ func steht(n: Ninja, schaden: int) -> bool:
 	if not hat("u_fels") or n.zustand != Ninja.HIEB or n.innen + 1.6 * schaden >= n.leben: return false
 	n.innen += 1.6 * schaden; n.innenT = 1.8; n.unverwundbar = .35; n.zitter = .12; sp.funke(n.global_position + Vector3(0, 1.2, 0), 1.3); sp.klang.spiel("parade", n.global_position, -7., .6); sp.ruettel = minf(sp.ruettel + .3, .8); return true
 func parade(n: Ninja, g: Samurai) -> void:
-	if hat("u_tanz"): _tanze(n)
+	sp.linien.punkt(); if hat("u_tanz"): _tanze(n)
 	if hat("u_spiegel"): spiegel = 1.6
 	if hat("u_kreuz"): for i in 2: sp.nach(.07 + .1 * i, func() -> void:
 		if not is_instance_valid(g) or not g.lebt() or sp.vorbei or g.global_position.distance_to(n.global_position) > 4.: return

@@ -252,7 +252,7 @@ func _menue_bau() -> void:
 	var zu := ["Back", func() -> void: menue(false), Callable(), Callable(), "Back to where you were."]
 	# Werkstatt: Freischaltungen, Schwuere, Schals. Prueffungen auf dem Titelbild
 	var L: Array = []
-	for w: String in Werk.WERKE: L.append([Werk.WERKE[w][0], _schleife.bind(w), func() -> String: return "yours" if Werk.hat.has(w) else ("needs " + str(Werk.WERKE[Werk.WERKE[w][3]][0]) if Werk.WERKE[w][3] != "" and not Werk.hat.has(Werk.WERKE[w][3]) else "%d pigment" % Werk.WERKE[w][2]), Callable(), Werk.WERKE[w][1]])
+	for w: String in Werk.WERKE: L.append([Werk.WERKE[w][0], _schleife.bind(w), func() -> String: return "yours" if Werk.hat.has(w) else ("needs " + Werk.braucht(w) if not Werk.offen(w) else "%d pigment" % Werk.WERKE[w][2]), Callable(), Werk.WERKE[w][1]])
 	m.seiten["werke"] = L + [zu]; L = []
 	for w: String in Werk.SCHWUERE: L.append([Werk.SCHWUERE[w][0], _schwoere.bind(0, w), func() -> String: return "sworn" if Werk.schwur.has(w) else "-" if Werk.schwoerbar(w) else "sealed", _schwoere.bind(w), func() -> String: return Werk.SCHWUERE[w][1] if Werk.schwoerbar(w) else "Win a run to break this seal."])
 	m.seiten["schwuere"] = L + [zu]; L = []
@@ -270,7 +270,7 @@ func _menue_bau() -> void:
 	for a: String in Tasten.NAMEN: L.append([Tasten.NAMEN[a], func() -> void: m.hoert = a, func() -> String: return "..." if m.hoert == a else Tasten.name(a, 0) + "\t{%s}" % pad(Tasten.name(a, 1)), Callable(), "Press the key, mouse button or controller button you want. Esc keeps the old one." if Tasten.STICK.has(a) == false else "Press the key you want. The left stick always works too. Esc keeps the old one."])
 	m.seiten["tasten"] = L + [["Reset", func() -> void: Einst.setze(sp, "tasten", {}); Tasten.bau(), Callable(), Callable(), "Everything back to how it was."], ein]
 	L = []
-	for x: Array in [["Foe", "gegner"], ["Guise", "fassung"], ["How many", "zahl"], ["Only this blow", "hieb"], ["Weapon", "waffe"], ["Reforging", "umbau"], ["Seal", "siegel"], ["On your strike", "p0"], ["On your deflect", "p1"], ["On your dash", "p2"], ["On your seal", "p3"], ["On your needle", "p4"], ["Speed", "tempo"], ["Wounds", "wund"]]: L.append([x[0], Uebung.dreh.bind(x[1], 1), Uebung.wert.bind(x[1]), func(d: int) -> void: Uebung.dreh(x[1], d), Uebung.satz.bind(x[1])])
+	for x: Array in [["Foe", "gegner"], ["Guise", "fassung"], ["How many", "zahl"], ["Only this blow", "hieb"], ["Weapon", "waffe"], ["Stance", "form"], ["Reforging", "umbau"], ["Seal", "siegel"], ["On your strike", "p0"], ["On your deflect", "p1"], ["On your dash", "p2"], ["On your seal", "p3"], ["On your needle", "p4"], ["Speed", "tempo"], ["Wounds", "wund"]]: L.append([x[0], Uebung.dreh.bind(x[1], 1), Uebung.wert.bind(x[1]), func(d: int) -> void: Uebung.dreh(x[1], d), Uebung.satz.bind(x[1])])
 	m.seiten["ring"] = [["Begin", func() -> void: menue(false); sp.beginne(true, 99, "ring"), Callable(), Callable(), "Step out. Pause to change your mind or go home."]] + L + [zu]
 	m.seiten["hilfen"] = [["Game speed", stufe.call("hilf_tempo", 4), func() -> String: return ["100%", "90%", "80%", "70%"][int(Einst.w["hilf_tempo"])], stufe.call("hilf_tempo", 4), "How fast fights run, for you and for them."],
 		["Deflect window", stufe.call("hilf_fenster", 3), func() -> String: return ["normal", "wide", "very wide"][int(Einst.w["hilf_fenster"])], stufe.call("hilf_fenster", 3), "How early you may guard and still deflect."],

@@ -118,6 +118,11 @@ const GABEN := {
 	"p_rache": [PAAR, "Scar Tissue", 1, "Finish a foe within six seconds of a wound, and it closes.", 26, [BLUT, HERZ]],
 	"p_faden": [PAAR, "Red Thread", 1, "When a Bleeding foe dies, three needles fly from them to the others.", 15, [BLUT, NADEL]],
 	"p_buch": [PAAR, "Bookbinding", 1, "Whoever strikes your guard is Pinned for a moment.", 31, [HERZ, NADEL]],
+	"u_nass": [UMBAU, "Wet Ink", 1, "Your strokes stand twice as long, and more of them at once.", 10, "pinsel"],
+	"u_enso": [UMBAU, "Enso", 1, "Your last stroke closes a circle around you.", 14, "pinsel"],
+	"u_zug": [UMBAU, "Pull the Thread", 1, "Dash through a stroke of yours and it flies ahead of you.", 17, "pinsel"],
+	"u_rot": [UMBAU, "Red Ink", 1, "Whoever touches your strokes starts Bleeding.", 15, "pinsel"],
+	"u_punkt": [UMBAU, "Full Stop", 1, "A deflection bursts every stroke still standing.", 46, "pinsel"],
 	# Umbauten der Waffe, ein Platz je Waffe steht als letzter Wert (Umbau)
 	"u_scheide": [UMBAU, "Sheathed Edge", 1, "Hold back for a second, and your next strike cuts in a line across the field, twice as hard.", 16, "katana"],
 	"u_spiegel": [UMBAU, "Mirror Polish", 1, "After a deflection, your next strike is the last of your chain.", 26, "katana"],
@@ -315,7 +320,7 @@ func raum_fertig() -> void:
 func _meister_besiegt() -> void:
 	sp.tat({KRANICH: "reiher", KOENIG: "tor", GLOCKE: "glocke", WEISS: "weiss", SPIELER: "spieler", SHOGUN: "shogun", MALER: "maler"}[art]); if Werk.taten.has("glocke") and Werk.taten.has("weiss"): sp.tat("beide")
 	if Werk.taten.has("beide") and Werk.taten.has("spieler"): sp.tat("dreiwege")
-	if Werk.taten.has(sp.ninja.waffe) == false and sp.ninja.waffe != "katana": sp.tat(sp.ninja.waffe)
+	if not Werk.taten.has(sp.ninja.waffe): sp.tat(sp.ninja.waffe)
 	if bossOhne: sp.tat("rein")
 	if verflucht(): sp.tat("fluch")
 	if art == KOENIG and not sp.uebung:
@@ -602,7 +607,12 @@ func _sprich(wer: String) -> bool:
 const KORDEL := Vector3(2.1, 0, -6.6); const KATZE := Vector3(1.7, 0, 3.4)
 func _streichle() -> bool: sp.klang.spiel("laut_schnurr", KATZE, 2.); sp.zeichen(KATZE + Vector3(0, 1.1, 0), 20); Stimmen.treffen["katze"] = int(Stimmen.treffen.get("katze", 0)) + 1; Stimmen.sichere(); return false
 func _nimm_waffe(w: String, o: Vector3) -> bool:
-	if not Werk.darf(w) and not Werk.kaufe(w): sp.klang.spiel("leer", o, -4.); sp.anzeige.meldung("Locked", "Unlock the %s first." % Werk.WERKE[Werk.WERKE[w][3]][0]); return false
+	if not Werk.darf(w) and not Werk.kaufe(w): sp.klang.spiel("leer", o, -4.); sp.anzeige.meldung("Locked", "Unlock the %s first." % Werk.braucht(w) if Werk.WERKE.has(Werk.WERKE[w][3]) else "The Painter still holds it. Bring him to his knees."); return false
+	if sp.ninja.waffe == w:      # schon in der Hand: andere Haltung
+		if not Werk.form_frei(w): sp.klang.spiel("leer", o, -4.); sp.anzeige.meldung("One stance", "Win a boss duel with it to learn the second."); return false
+		if Werk.formen.has(w): Werk.formen.erase(w)
+		else: Werk.formen[w] = true
+		sp.anzeige.meldung(Formen.HALTUNG[w]["haltung"] if Werk.form(w) == 1 else "First Stance", Formen.HALTUNG[w]["satz"] if Werk.form(w) == 1 else Werk.WAFFEN[w]["zeile"])
 	Werk.waffe = w; Werk.sichere(); sp.ninja.ruestung(w); sp.klang.spiel("zieh", o); sp.funke(o + Vector3(0, 1.2, 0), 1.6, Spiel.JADE); _werkorte.call_deferred(); return false
 func _oeffne(seite: String, o: Vector3) -> bool:
 	if seite == "schwuere" and not Werk.taten.has("tor"): sp.klang.spiel("leer", o, -4.)
@@ -614,7 +624,8 @@ func _werkorte() -> void:
 	orte.clear(); nah = {}; var i := 0
 	for w: String in Werk.WAFFEN:
 		var W: Dictionary = Werk.WAFFEN[w]; var da := Werk.darf(w); var o: Vector3 = WAFFENPLATZ[i]; i += 1; var tr := sp.ninja.waffe == w; var preis := 0 if da else int(Werk.WERKE[w][2])
-		ort(o, W["zeichen"], W["name"], "in your hand" if tr else str(W["zeile"]), "take" if da else "unlock", _nimm_waffe.bind(w, o), preis, {"pigment": true, "still": true, "ton": Spiel.JADE * 1.2 if tr else (Vector3.ONE * .95 if da else Vector3.ONE * .4)})
+		var hn: String = Formen.HALTUNG[w]["haltung"] if Werk.form(w) == 1 else ""; var fr := Werk.form_frei(w)
+		ort(o, W["zeichen"], W["name"], ("in your hand" + ("" if hn == "" else "  -  " + hn) if tr else str(W["zeile"]) if hn == "" else hn) if da or Werk.offen(w) else ("The Painter still holds it" if w == "pinsel" else str(W["zeile"])), ("change stance" if fr and tr else "take") if da else "unlock", _nimm_waffe.bind(w, o), preis, {"pigment": true, "still": true, "ton": Spiel.JADE * 1.2 if tr else (Vector3.ONE * .95 if da else Vector3.ONE * .4)})
 	i = 0; for x: Array in [[WERKSTATT, "The Grinding Stone", "turn pigment into new possibilities", "werke"], [41, "The Oath Scroll", "make the road harder, and richer" if Werk.taten.has("tor") else "defeat the Gatekeeper to swear an oath", "schwuere"], [WIND, "The Dye Chest", "choose the colour of your scarf", "schale"], [24, "The Wall of Deeds", "%d of %d done" % [Werk.taten.size(), Werk.TATEN.size()], "taten"], [12, "The Empty Court", "choose a foe and practice, nothing counts", "ring"], [41, "The Logbook", "your last runs, and what you found on the way", "chronik"]]:
 		ort(WERKPLATZ[i], x[0], x[1], x[2], "open", _oeffne.bind(x[3], WERKPLATZ[i]), 0, {"still": true}); i += 1
 	var f := Stimmen.fakten(sp, false)
@@ -623,7 +634,7 @@ func _werkorte() -> void:
 	var nh := Netsuke.haengt; ort(KORDEL, 51, "The Cord Box", "nothing hangs from your belt" if nh == "" else "%s %s hangs from your belt" % [Netsuke.WERT[nh][0], roem(Netsuke.stufe(nh))], "open", _oeffne.bind("netsuke", KORDEL), 0, {"still": true, "ton": Spiel.JADE * 1.1 if nh != "" else Vector3.ONE * .95})
 	ort(Vector3(3.6, 0, 5.4), 26, "The Mirror", "look under the mask", "look", func() -> bool: sp.anzeige.gesicht.auf(Callable(), true); return false, 0, {"still": true})
 	if Modell.gibt("katze"): ort(KATZE + Vector3(0, 0, .5), 20, "Half a Cat", "the rest was never painted", "pet", _streichle, 0, {"still": true, "ton": Vector3.ONE * .7})
-const WAFFENPLATZ := [Vector3(-5.2, 0, -2.4), Vector3(-5.9, 0, .2), Vector3(-5.2, 0, 2.8), Vector3(-3.9, 0, -4.7), Vector3(-7.5, 0, -1.2)]
+const WAFFENPLATZ := [Vector3(-5.2, 0, -2.4), Vector3(-5.9, 0, .2), Vector3(-5.2, 0, 2.8), Vector3(-3.9, 0, -4.7), Vector3(-7.5, 0, -1.2), Vector3(-7.6, 0, 1.7)]
 const WERKPLATZ := [Vector3(5.3, 0, -1.6), Vector3(5.9, 0, 1.2), Vector3(4.9, 0, 3.9), Vector3(-3.2, 0, 5.2), Vector3(-5.6, 0, 5.1), Vector3(-2.3, 0, -6.5)]
 
 

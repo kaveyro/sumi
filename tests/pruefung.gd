@@ -47,6 +47,7 @@ func _process(_d: float) -> void:
 		"boss": _boss()
 		"krieger": _krieger()
 		"angriff": _angriff()
+		"form": _form()
 		"neu": _neu()
 		"aufnahme": _aufnahme()
 		"kunst":      # kunst=bersten|bannen|faden: drei Gegner, der Ninja siegelt den ersten bei Bild 70
@@ -224,7 +225,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -242,6 +243,7 @@ func _eingabe() -> void:
 			"ende": await _ende_pruefen()
 			"maler": await _maler_pruefen()
 			"fassung": await _fassung_pruefen()
+			"formen": await _formen_pruefen()
 		print("ERGEBNIS Eingabe %d/%d" % [gut, soll]); get_tree().quit(); return
 	sp.frei_wellen = false; var N_ := sp.ninja
 	for x: Array in [["Maus links: Hieb", _maus(1), Ninja.HIEB], ["Leertaste: Sprung", _taste(KEY_SPACE), Ninja.SPRUNG], ["Maus rechts: Wache", _maus(2), Ninja.WACHE], ["E: Siegel", _taste(KEY_E), Ninja.IAI], ["Maus Mitte: Siegel", _maus(3), Ninja.IAI], ["Controller X: Hieb", _pad(JOY_BUTTON_X), Ninja.HIEB], ["Controller A: Sprung", _pad(JOY_BUTTON_A), Ninja.SPRUNG], ["Controller Y: Siegel", _pad(JOY_BUTTON_Y), Ninja.IAI], ["Controller LB: Wache", _pad(JOY_BUTTON_LEFT_SHOULDER), Ninja.WACHE]]:
@@ -418,7 +420,7 @@ func _werk_pruefen() -> void:
 	Werk.pigment = 0; _ok("Ohne Pigment keine Freischaltung", not Werk.kaufe("rolle") and not Werk.hat.has("rolle")); Werk.pigment = 500
 	for w: String in Werk.WERKE: if not Werk.hat.has(w): Werk.kaufe(w)
 	for w: String in Werk.WERKE: if not Werk.hat.has(w): Werk.kaufe(w)
-	_ok("Alles freigeschaltet", Werk.hat.size() == Werk.WERKE.size())
+	_ok("Alles freigeschaltet, nur The Brush wartet auf den Maler", Werk.hat.size() == Werk.WERKE.size() - 1); Werk.taten["maler"] = true; Werk.pigment += 200; Werk.kaufe("pinsel"); Werk.taten.erase("maler"); _ok("dann auch er", Werk.hat.size() == Werk.WERKE.size())
 	# Netsuke: haengen, wachsen, wirken
 	for w: String in Netsuke.WERT:
 		for r in 3: _ok("Netsuke %s, Rang %d hat einen Text" % [w, r + 1], Netsuke.text(w, r + 1).length() > 20 and not Netsuke.text(w, r + 1).contains("%d"))
@@ -582,6 +584,51 @@ func _hin_zu(a: int, n_ := 6, wer := "") -> void:
 func _leeren() -> void: for g in sp.gegner.duplicate(): g.leben = 0.; g.punkte = 1; g.stirb(Basis(), 1.1, Vector3.RIGHT, .4, 0.)
 func _einer(typ: String, o: Vector3) -> Samurai:
 	_stelle([]); sp.argumente["typ"] = typ; sp._spawne(); sp.argumente.erase("typ"); var g: Samurai = sp.gegner.back(); g.global_position = o; g.zustand = Samurai.NAH; g.t = 0.; g.warte = 99.; g.setze("da", 1.); g.yaw = Ninja.winkel(-o); return g
+# Waffe und Haltung im Bild: drei Stehende, der Ninja schlaegt seine ganze Kette (waffe= form= gabe= alle=)
+func _form() -> void:
+	if n == 2: sp.frei_wellen = false; sp.anzeige.hinweis = 0.; sp.unsterblich = true; sp.raum(sp.argumente.get("raum", "hain"))
+	if n == 5: _stelle([Vector3(0, 0, -2.4), Vector3(-2.2, 0, -3.2), Vector3(2.1, 0, -4.4)], 400.); sp.lauf.gaben = {"bersten": 1}; if sp.argumente.has("gabe"): sp.lauf.gaben[sp.argumente["gabe"]] = 1
+	if n == 6: sp.ninja.ruestung(sp.argumente["waffe"]); sp.ninja.yaw = 0.; for g in sp.gegner: g.riss = 99.
+	if n > 160 and (n - 160) % int(sp.argumente.get("alle", "18")) == 0: sp.ninja.druecke("hieb")
+# The Brush und die zweite Haltung jeder Waffe
+func _formen_pruefen() -> void:
+	sp.neu(); sp.frei_wellen = false; await _warte(70); var N_ := sp.ninja; var L := sp.lauf; var P := sp.linien; var v := Vector3(0, 0, -1.6)
+	var bau := func(w: String, f: int, orte: Array, k := "") -> Array[Samurai]:
+		L.gaben = {"bersten": 1}; if k != "": L.gaben[k] = 1
+		sp.argumente["form"] = str(f); var r := _stelle(orte); sp.umbau.neu(); N_.ruestung(w); N_.yaw = 0.; for x in r: x.riss = 30.; x.fern = 1.5
+		return r
+	# The Brush: Striche bleiben stehen
+	var g: Array[Samurai] = bau.call("pinsel", 0, []); N_.druecke("hieb"); await _warte(20); _ok("Der Strich steht", P.alle.size() == 1); await _warte(60); _ok("noch nach einer Sekunde", P.alle.size() == 1 and is_instance_valid(P.alle[0]["h"])); await _warte(60); _ok("dann vergeht er", P.alle.is_empty())
+	g = bau.call("pinsel", 0, [Vector3(0, 0, -7.)]); N_.druecke("hieb"); await _warte(20); g[0].fern = 9.; var P0: PackedVector3Array = P.alle[0]["p"]; var l0 := g[0].leben; g[0].global_position = P0[4]; await _warte(12); _ok("Wer hineinlaeuft, wird geschnitten", g[0].leben < l0)
+	g = bau.call("pinsel", 0, []); N_.druecke("hieb"); await _warte(20); var b := _einer("B", Vector3(0, 0, -7.)) as Krieger; N_.ruestung("pinsel"); N_.position = Vector3(0, 0, 2.4); N_.leben = 5; P.neu(); P.male(N_, Formen.hol("h1"), false, 1.); b.schiesse(Vector3(0, 1.2, -5.), Vector3(0, 0, 1), 14., "pfeil"); await _warte(60); _ok("Pfeile bleiben im Strich haengen", N_.leben == 5 and b.geschosse.is_empty())
+	g = bau.call("pinsel", 0, []); for i in 9: N_.druecke("hieb"); await _warte(18)
+	_ok("Nie mehr als fuenf Striche", P.alle.size() > 1 and P.alle.size() <= 5)
+	g = bau.call("pinsel", 0, [], "u_nass"); N_.druecke("hieb"); await _warte(150); _ok("Wet Ink: steht doppelt so lang", P.alle.size() == 1)
+	for an: bool in [false, true]:
+		var ja := func(t: String, w: bool) -> void: _ok(("" if an else "ohne Umbau nicht: ") + t, w == an)
+		g = bau.call("pinsel", 0, [Vector3(0, 0, 8.)], "u_enso" if an else ""); N_.kombo = 2; N_.sperre = 1.; N_.druecke("hieb"); await _warte(26); g[0].fern = 9.; l0 = g[0].leben; g[0].global_position = (P.alle[-1]["p"] as PackedVector3Array)[8] if an else N_.position + Vector3(0, 0, 2.1); await _warte(14); ja.call("Enso: Kreis auch im Ruecken", g[0].leben < l0)
+		g = bau.call("pinsel", 0, [Vector3(0, 0, -6.5)], "u_zug" if an else ""); g[0].fern = 6.; N_.druecke("hieb"); await _warte(24); l0 = g[0].leben; N_.druecke("sprung"); await _warte(50); ja.call("Pull the Thread: Strich fliegt los", g[0].leben < l0)
+		g = bau.call("pinsel", 0, [Vector3(0, 0, -7.)], "u_rot" if an else ""); N_.druecke("hieb"); await _warte(20); P0 = P.alle[0]["p"]; g[0].fern = 9.; g[0].global_position = P0[4]; await _warte(10); ja.call("Red Ink: Blutung", g[0].wund > 0)
+		g = bau.call("pinsel", 0, [v, Vector3(0, 0, -7.)], "u_punkt" if an else ""); for i in 2: N_.druecke("hieb"); await _warte(18)
+		await _warte(20); N_.position = Vector3.ZERO; _schlag(g[0], [["quer", .5]]); await _kurz_vor(g[0], .12); N_.letzter = -9.; N_.druecke("wache"); await _warte(10); ja.call("Full Stop: Striche platzen bei der Parade", N_.paraden > 0 and P.alle.is_empty())
+	# Zweite Haltung: jede Waffe schlaegt ihre Kette, trifft und hat ihren Kniff
+	for w: String in Werk.WAFFEN:
+		g = bau.call(w, 1, [v]); var F: Array = Formen.HALTUNG[w]["folge"]; _ok("%s: %s hat eine eigene Kette" % [w, Formen.HALTUNG[w]["haltung"]], N_.form == 1 and N_.W["folge"] == F and F != Werk.WAFFEN[w]["folge"]); var hoch := 0
+		for i in F.size():
+			N_.position = Vector3.ZERO; g[0].global_position = v; N_.druecke("hieb"); for j in 40: await _warte(1); hoch = maxi(hoch, N_.kombo); if N_.zustand == Ninja.HIEB and N_.getroffen and N_.t > float(N_.schlag["kette"]): break
+		_ok("%s: ganze Kette %d von %d, trifft" % [w, hoch, F.size()], hoch == F.size() and g[0].leben < 58.); await _warte(60)
+		g[0].global_position = N_.position + Vector3(0, 0, -3.6); N_.yaw = 0.; g[0].warte = 99.; g[0].zustand = Samurai.NAH; N_.unverwundbar = 9.; l0 = g[0].leben; N_.druecke("sprung"); await _warte(5); N_.druecke("hieb"); await _warte(50); _ok("%s: Hieb aus dem Dash" % w, g[0].leben < l0)
+	g = bau.call("katana", 1, [Vector3(0, 0, -4.)]); g[0].fern = 4.; N_.druecke("hieb"); await _warte(20); var weit := g[0].leben; g = bau.call("katana", 0, [Vector3(0, 0, -4.)]); g[0].fern = 4.; N_.druecke("hieb"); await _warte(20); _ok("Crane Stance reicht weiter", weit < 60. and g[0].leben == 60.)
+	g = bau.call("nodachi", 1, [Vector3(0, 0, -5.)]); g[0].fern = 5.; N_.druecke("hieb"); await _warte(40); _ok("Falling Tree: der Boden reisst bis zum Zweiten", g[0].leben < 60.)
+	g = bau.call("kodachi", 1, [Vector3(0, 0, 1.7)]); N_.ziel = Vector3.FORWARD; g[0].riss = 99.; N_.druecke("hieb"); await _warte(30); _ok("Two Wheels trifft rundum", g[0].leben < 60.)
+	g = bau.call("kodachi", 1, []); b = _einer("B", Vector3(0, 0, -6.)) as Krieger; sp.argumente["form"] = "1"; N_.ruestung("kodachi"); N_.leben = 5; N_.yaw = 0.; b.schiesse(Vector3(0, 1.2, -4.), Vector3(0, 0, 1), 11., "pfeil"); await _warte(8); N_.druecke("hieb"); await _warte(40); _ok("Two Wheels schlaegt Pfeile aus der Luft", N_.leben == 5)
+	g = bau.call("kusarigama", 1, [Vector3(0, 0, -5.)]); g[0].fern = 5.; N_.druecke("hieb"); await _warte(40); _ok("The Weight trifft auf fuenf Meter und drueckt die Haltung", g[0].leben < 60. and g[0].haltung < 49.)
+	g = bau.call("faecher", 1, [v]); for i in 4: N_.druecke("hieb"); await _warte(18)
+	await _warte(50); _ok("Storm Fan: schleudert, der Faecher bleibt", g[0].global_position.distance_to(N_.position) > 3.4 and sp.umbau.klinge.is_empty())
+	g = bau.call("pinsel", 1, [Vector3(0, 0, -6.)]); g[0].fern = 6.; N_.druecke("hieb"); await _warte(60); _ok("Dry Brush: der Strich fliegt", g[0].leben < 60.)
+	# Am Staender: erst nach dem Sieg, dann hin und zurueck
+	sp.argumente.erase("form"); Werk.taten.erase("katana"); Werk.formen = {}; _stelle([]); N_.ruestung("katana"); L._nimm_waffe("katana", Vector3.ZERO); _ok("Ohne Sieg keine zweite Haltung", N_.form == 0); Werk.taten["katana"] = true; L._nimm_waffe("katana", Vector3.ZERO); _ok("Mit Sieg schon", N_.form == 1); L._nimm_waffe("katana", Vector3.ZERO); _ok("und wieder zurueck", N_.form == 0)
+	var ht := Werk.hat.duplicate(); var tt := Werk.taten.duplicate(); var pg := Werk.pigment; Werk.pigment = 900; Werk.hat.erase("pinsel"); Werk.taten.erase("maler"); _ok("The Brush: erst nach dem Maler", not Werk.kaufbar("pinsel") and Werk.braucht("pinsel") != ""); Werk.taten["maler"] = true; _ok("dann zu haben", Werk.kaufe("pinsel") and Werk.darf("pinsel")); Werk.hat = ht; Werk.taten = tt; Werk.pigment = pg; Werk.waffe = "katana"; Werk.formen = {}; _stelle([])
 # The Unpainted: das leere Blatt, Entwuerfe, Shogun, Maler und die drei Enden
 func _ende_pruefen() -> void:
 	var L := sp.lauf; var N_ := sp.ninja; var v := Vector3(0, 0, -2.6); var tr := func(g: Samurai, s: float) -> void: g.treffer(s, Vector3.FORWARD, Vector3.RIGHT, Basis(), 1.2, .3)

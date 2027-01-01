@@ -54,6 +54,9 @@ You got past the Keep. There is river in your sleeves.
 I have not smelled the river since he opened the window to paint it.
 = ink_nodachi | inkstone | ankunft | 40 | mit=nodachi
 You took the long one. He painted that for a giant, and then he had no room left for the giant.
+= ink_pinsel | inkstone | ankunft | 44 | mit=pinsel
+That is his. That is HIS. Do you have any idea how long he held it?
+Dip it properly. All the way. I have waited such a long time for somebody to dip it properly.
 = ink_kodachi | inkstone | ankunft | 40 | mit=kodachi
 Two blades. He could never decide which hand was the good one either.
 = ink_schwur | inkstone | ankunft | 42 | schwur>=3
@@ -417,6 +420,9 @@ You USED me! You held me! How did it feel? You were a little stiff in the wrist.
 Two strokes and no lessons. I am so proud I could shed.
 = bru_8 | brush | gabe | 60 | mit=nodachi
 That thing? Darling. You look like a gate with legs.
+= bru_14 | brush | gabe | 64 | mit=pinsel
+Oh, this is awkward. That is my older sister.
+Hold her loosely, darling. She bites when she is gripped.
 = bru_9 | brush | gabe | 61 | mit=kodachi
 Two! Left, right, left, oh, now that is calligraphy.
 = bru_10 | brush | gabe | 62 | s_schatten>=1,treffen_brush>=2
@@ -597,6 +603,8 @@ The other one is angry because he was thrown away. I was not thrown away. I was 
 = twi_v6 | twin | vor | 78 | striche>=2
 You have lines under the mask now. May I look?
 No. Later. If you win.
+= twi_v9 | twin | vor | 62 | mit=pinsel
+You brought the thing that forgot to draw me. Good. Do it now, then. Draw me.
 = twi_v7 | twin | vor | 60 | mit=kusarigama
 That is a long way to keep somebody from you.
 = twi_n1 | twin | nach | 80 | s_weiss=1
@@ -634,6 +642,8 @@ I took the liberty of borrowing The Heron. You leave her lying around so often.
 The one he threw away moves very well on strings. Better than it did on its own.
 = pup_v7 | puppeteer | vor | 78 | striche>=2
 Half a face. In my trade we would not let you on stage yet. In mine we also would not let you leave.
+= pup_v9 | puppeteer | vor | 62 | mit=pinsel
+A brush! And who, I wonder, is holding you?
 = pup_v8 | puppeteer | vor | 60 | mit=faecher
 Ah. A fan. At last somebody brings their own prop.
 = pup_n1 | puppeteer | nach | 80 | s_spieler=1

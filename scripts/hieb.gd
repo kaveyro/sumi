@@ -1,6 +1,6 @@
 class_name Hieb extends MeshInstance3D
 static var _netz: ArrayMesh
-var t := 0.; var dauer := .3; var wer: Node3D; var m: ShaderMaterial; var ab := Vector3.ZERO; var flug := Vector3.ZERO
+var t := 0.; var dauer := .3; var wer: Node3D; var m: ShaderMaterial; var ab := Vector3.ZERO; var flug := Vector3.ZERO; var halt := 0.
 static func netz_() -> ArrayMesh:
 	if _netz == null:
 		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var N_ := 96
@@ -14,6 +14,7 @@ static func neu(eltern: Node, w: Node3D, basis_: Basis, hoehe: float, von: float
 func faerbe(c: Vector3) -> void: m.set_shader_parameter("ton", c); m.set_shader_parameter("gefaerbt", 1.)
 func blutig() -> void: m.set_shader_parameter("rot", 1.)
 func _process(dt: float) -> void:
-	t += dt / dauer; global_position += flug * dt; m.set_shader_parameter("t", t)
+	t += dt / dauer; if halt > 0. and t > .28: halt -= dt; t = .28      # bleibt stehen, bis ihn jemand loslaesst
+	global_position += flug * dt; m.set_shader_parameter("t", t)
 	if t < .35 and is_instance_valid(wer) and float(m.get_shader_parameter("gerade")) <= 0.: global_position = wer.global_position + ab
 	if t >= 1.: queue_free()
