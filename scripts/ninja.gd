@@ -22,6 +22,7 @@ func druecke(a: String) -> void:
 	match a:
 		"hieb": if zustand in [FREI, HIEB, PARADE, WACHE] and vollstrecke(): return
 		"wache":
+			if sp.lauf.ring != null: sp.lauf.ring.gedrueckt()
 			# Volles Fenster nur fuer den, der nicht haemmert. Eine gelungene Parade macht es wieder frei
 			var ab := sp.uhr - letzter; letzter = sp.uhr; fenster = FENSTER * float(W["fenster"]) * (1.3 + .2 * sp.hat("geduld") if sp.hat("geduld") > 0 else 1.) * float([1., 1.5, 2.2][int(Einst.w["hilf_fenster"])]) * (.67 if sp.hat("f_blind") > 0 else 1.) * (1. + .01 * Netsuke.wert(sp.lauf, "heron")) if ab > .28 or gelungen else 0.; gelungen = false; wacheT = 0.
 			if zustand in [FREI, HIEB, PARADE, WACHE, TRINK] or (zustand == SPRUNG and t > .15): _wache(); return
@@ -41,9 +42,9 @@ func wehrt(g: Samurai) -> int:
 	return 2 if wacheT <= fenster else 1
 func pariert(g: Samurai) -> void:
 	var d := g.global_position - global_position; d.y = 0; ziel = d.normalized(); yaw = winkel(ziel); parArt = "hoch" if float(g.art["kipp"]) > 45. else "quer"
-	_merke(); zustand = PARADE; t = 0; pariertT = 0.; gelungen = true; unverwundbar = .1; v = -ziel * 2.6; paraden += 1; sp.parade(self, g)
+	_merke(); zustand = PARADE; t = 0; pariertT = 0.; gelungen = true; unverwundbar = .1; v = -ziel * 2.6; paraden += 1; sp.parade(self, g); if sp.lauf.ring != null: sp.lauf.ring.pariert(wacheT, fenster)
 func geblockt(g: Samurai) -> void:
-	var d := g.global_position - global_position; d.y = 0; ziel = d.normalized(); yaw = winkel(ziel); geblockt_n += 1; unverwundbar = .06; v = -ziel * 4.; ruckeln(-ziel, .7); innenT = 1.6; innen += (1.3 if g.helm else 1.) * (1. - .3 * sp.hat("fels")); sp.block_klang(self, g); sp.platz.block(g)
+	var d := g.global_position - global_position; d.y = 0; ziel = d.normalized(); yaw = winkel(ziel); geblockt_n += 1; unverwundbar = .06; v = -ziel * 4.; ruckeln(-ziel, .7); innenT = 1.6; innen += (1.3 if g.helm else 1.) * (1. - .3 * sp.hat("fels")); sp.block_klang(self, g); sp.platz.block(g); if sp.lauf.ring != null: sp.lauf.ring.geblockt(wacheT, fenster)
 	if innen >= leben: innen = leben * .6; _merke(); zustand = WANK; t = 0; v = -ziel * 6.; puffer = ""; sp.ninja_gebrochen()
 # Eigener Schlag vom Gegner abgelenkt: kurz aus dem Tritt
 func abgelenkt(d: Vector3) -> void: _merke(); zustand = WACHE; t = -.02; wacheT = 9.; puffer = ""; kombo = 0; v = -d * 4.5; ruckeln(-d, .9); innen = minf(innen + .4, leben * .9); innenT = 1.2
@@ -202,6 +203,8 @@ func treffer(von: Vector3, schaden := 1) -> bool:
 		if zustand == SPRUNG: sp.knapp()
 		return false
 	if sp.umbau.steht(self, schaden): return false
+	sp.taeter = Chronik.taeter(sp, von)
+	if sp.lauf.ring != null: sp.lauf.ring.getroffen(schaden > 1); schaden = schaden if int(Uebung.w["wund"]) == 1 else 0
 	sp.lauf.bossOhne = false; schaden += int(Werk.schwur.has("gnadenlos")) + sp.hat("f_schwur"); schaden += clampi(floori(innen), 0, maxi(0, leben - schaden - 1))
 	if not wachs and schaden > 0 and sp.ruhige_hand() > 0. and sp.faengt_ab(): schaden = 0
 	if wachs: wachs = false; schaden = 0; sp.druckwelle(global_position + Vector3(0, 1.1, 0), 1.1, Vector3(1., .8, .5), .4)

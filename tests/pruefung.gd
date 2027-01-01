@@ -29,6 +29,10 @@ func _process(_d: float) -> void:
 			if n == 60 and sp.argumente.has("geh"): var g: PackedStringArray = str(sp.argumente["geh"]).split(","); sp.ninja.position = Vector3(float(g[0]), 0, float(g[1]))
 			if n == 60 and sp.argumente.has("platz"): sp.ninja.position = sp.lauf.orte[int(sp.argumente["platz"])]["o"] + Vector3(0, 0, .5)
 			if n == 100 and sp.argumente.has("kauf"): print("ERGEBNIS kauf ", sp.lauf.benutze(), " mon ", sp.lauf.mon, " pigment ", Werk.pigment, " gaben ", sp.lauf.gaben, " waffe ", sp.ninja.waffe)
+			if n == 90 and sp.argumente.has("buch"):
+				for i in 14: Werk.chronik.append({"tag": "2027-01-%02d" % (14 - i), "modus": ["", "", "", "rolle", "tag"][i % 5], "weg": [0, 1, -1][i % 3], "sieg": i % 4 == 2, "stufe": [14, 9, 14, 11][i % 4], "raum": ["glocke", "hang", "gipfel", "burg"][i % 4], "durch": ["The Drowned Bell", "a Wolf", "", "The Shade"][i % 4], "waffe": Werk.WAFFEN.keys()[i % 4], "netsuke": Netsuke.WERT.keys()[i % 5], "gaben": Lauf.GABEN.keys().slice(i, i + 9 + i * 2).reduce(func(a: Dictionary, k: String) -> Dictionary: a[k] = 1; return a, {}), "tote": 31 + i, "paraden": 44, "finisher": 12, "erlitten": 9, "kette": 27, "zeit": 611. + i * 9, "schwur": i % 3, "lohn": 30})
+				for i in 9: Werk.bilder[Bildrolle.ALLE[i * 2 % 16][0]] = true
+				sp.anzeige.chronik.auf(int(sp.argumente["buch"]))
 			if n == 90 and sp.argumente.has("seite"): sp.get_tree().paused = false; sp.anzeige.menue(true, sp.argumente["seite"])
 		"stimmen": _stimmen_zeigen()      # zeig=studio | rede:wer:anlass | karten:art | maler:nr | spiegel | shade | ankunft
 		"iai": _kampf(true); if sp.umkehr > 0 and bilder.size() < 9 and not n in bilder and n % 3 == 0: bilder.push_front(n)
@@ -211,7 +215,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -223,6 +227,7 @@ func _eingabe() -> void:
 			"platz": await _platz_pruefen()
 			"umbau": await _umbau_pruefen()
 			"welt": await _welt_pruefen()
+			"neues": await _neues_pruefen()
 		print("ERGEBNIS Eingabe %d/%d" % [gut, soll]); get_tree().quit(); return
 	sp.frei_wellen = false; var N_ := sp.ninja
 	for x: Array in [["Maus links: Hieb", _maus(1), Ninja.HIEB], ["Leertaste: Sprung", _taste(KEY_SPACE), Ninja.SPRUNG], ["Maus rechts: Wache", _maus(2), Ninja.WACHE], ["E: Siegel", _taste(KEY_E), Ninja.IAI], ["Maus Mitte: Siegel", _maus(3), Ninja.IAI], ["Controller X: Hieb", _pad(JOY_BUTTON_X), Ninja.HIEB], ["Controller A: Sprung", _pad(JOY_BUTTON_A), Ninja.SPRUNG], ["Controller Y: Siegel", _pad(JOY_BUTTON_Y), Ninja.IAI], ["Controller LB: Wache", _pad(JOY_BUTTON_LEFT_SHOULDER), Ninja.WACHE]]:
@@ -503,6 +508,23 @@ func _leben_spielen(saat: int) -> Array[String]:
 		Stimmen.raum = 0
 	return aus
 # Tageslauf, Boss-Rush, endlose Rolle und die drei Uebungen
+# Chronik, Uebungsraum und was nach 2.3 dazukam
+func _neues_pruefen() -> void:
+	var L := sp.lauf; var N_ := sp.ninja; var A := sp.anzeige
+	sp.beginne(true, 99, "ring"); await _warte(200); _ok("Uebungsraum: ein Gegner steht da", sp.gegner.size() == 1 and L.ring != null and L.phase == Lauf.KAMPF)
+	for i in sp.gegner.duplicate(): i.queue_free()
+	sp.gegner.clear(); Uebung.w["zahl"] = 2; Uebung.w["p0"] = 1; Uebung.w["hieb"] = 1; await _warte(140); _ok("Uebungsraum: die Naechsten kommen nach", sp.gegner.size() == 3 and sp.gegner[0].probe == "hoch")
+	var l0 := N_.leben; N_.unverwundbar = 0.; N_.treffer(Vector3(1, 0, 0), 1); _ok("Uebungsraum: Treffer kosten nichts", N_.leben == l0); await _druck(_maus(2)); await _los(_maus(2)); _ok("Uebungsraum: sagt, wie spaet die Parade kam", L.ring.marken.any(func(m: Dictionary) -> bool: return str(m["s"]).begins_with("too late")))
+	for i in Uebung.GEGNER.size():
+		Uebung.w["gegner"] = i; Uebung.w["zahl"] = 0; for g in sp.gegner: g.queue_free()
+		sp.gegner.clear(); await _warte(130); _ok("Uebungsraum: %s" % Uebung.GEGNER[i][0], sp.gegner.size() == 1)
+	for k: String in Uebung.w: for d: int in [1, 1, -1]: Uebung.dreh(k, d); Uebung.wert(k); Uebung.satz(k)
+	A.menue(true, "ring"); await _warte(3); await _tipp(_taste(KEY_DOWN)); var vor := Uebung.wert("gegner"); await _tipp(_taste(KEY_RIGHT)); _ok("Uebungsraum: Pfeil stellt den Gegner um", Uebung.wert("gegner") != vor); await _tipp(_taste(KEY_ESCAPE)); _ok("Uebungsraum: Esc schliesst", not A.m.visible)
+	_ok("Uebungsraum schreibt nichts in die Chronik", Werk.chronik.is_empty()); for k: String in Uebung.w: Uebung.w[k] = "" if k == "waffe" else 0
+	sp.ins_atelier(); await _warte(90); sp.frei_wellen = true; _ok("Aus der Uebung ins Studio: der naechste Lauf zaehlt", not sp.uebung); L.modus = ""; sp.neu(); await _warte(150); if sp.gegner.is_empty(): await _da()
+	L.gaben = {"bersten": 2, "wucht": 1}; N_.leben = 1; N_.unverwundbar = 0.; N_.wachs = false; N_.treffer(sp.gegner[0].global_position, 1); await _warte(3); _ok("Chronik: der Lauf steht drin", Werk.chronik.size() == 1 and Werk.chronik[0]["gaben"].size() == 2); print("  Ende: ", Chronik.ende(Werk.chronik[0])); _ok("Chronik: mit dem Gegner", str(Werk.chronik[0]["durch"]).begins_with("a"))
+	for i in 25: Chronik.merke(L)
+	_ok("Chronik: hoechstens zwanzig", Werk.chronik.size() == 20); sp.ins_atelier(); await _warte(90); A.chronik.auf(); await _warte(20); await _tipp(_taste(KEY_DOWN)); _ok("Chronik: Pfeil waehlt", A.chronik.wahl == 1); await _tipp(_pad(JOY_BUTTON_DPAD_DOWN)); _ok("Chronik: Steuerkreuz waehlt", A.chronik.wahl == 2); await _tipp(_taste(KEY_TAB)); _ok("Chronik: Tab blaettert zu den Bildern", A.chronik.blatt == 1); await _warte(20); await _tipp(_taste(KEY_ESCAPE)); _ok("Chronik: Esc schliesst, das Spiel laeuft weiter", not A.chronik.offen and not get_tree().paused)
 func _modi_pruefen() -> void:
 	var L := sp.lauf; Werk.hat = {"rolle": true, "paare": true, "nadeln": true}
 	var weiter := func() -> void:

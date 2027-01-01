@@ -1,7 +1,7 @@
 class_name Menue extends Control
 # Pausenmenue als Manga-Seite. Die Knoepfe sind unsichtbar und nur fuer Maus, Tasten und Stick da, gemalt wird alles in _male und _tinte.
 const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const OBEN := 366.
-const KOPF := {"einst": "SETTINGS", "tasten": "CONTROLS", "hilfen": "ASSISTS", "werke": "THE GRINDING STONE", "schwuere": "THE OATH SCROLL", "schale": "THE DYE CHEST", "netsuke": "THE CORD BOX", "taten": "THE WALL OF DEEDS", "proben": "TRIALS"}
+const KOPF := {"einst": "SETTINGS", "tasten": "CONTROLS", "hilfen": "ASSISTS", "werke": "THE GRINDING STONE", "schwuere": "THE OATH SCROLL", "schale": "THE DYE CHEST", "netsuke": "THE CORD BOX", "taten": "THE WALL OF DEEDS", "proben": "TRIALS", "ring": "THE EMPTY COURT"}
 var ob := OBEN; var ZEILE := 62.; var seiten := {}; var seite_ := ""; var gemerkt := 0; var sp: Spiel; var eintraege: Array = []; var knopf: Array[Button] = []; var an: Array[float] = []; var seite := ColorRect.new(); var tinte := Control.new(); var text := Control.new(); var t := 0.; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort")
 
 func _ready() -> void:
@@ -59,7 +59,7 @@ func _tinte() -> void:
 	for id: String in sp.lauf.gaben: _glyph(Lauf.bild(id), _gaben_ort(k) + Vector2(18, 0), 42. if sp.lauf.gaben.size() < 10 else 30., SCHWARZ); k += 1
 func _kasten_text(o: Vector2, s: String, g: int, f: Font, grund: Color, farbe: Color) -> float: var b := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; Bilder.kasten(text, Rect2(o + Vector2(-16, -g * 1.08), Vector2(b + 32, g * 1.45)), grund, 4., HELL if grund == SCHWARZ else SCHWARZ); text.draw_string(f, o, s, HORIZONTAL_ALIGNMENT_LEFT, -1, g, farbe); return b + 32.
 func _male() -> void:
-	var L := sp.lauf; var hoch := -500. * _ein(.05); var kopf: String = KOPF[seite_] if seite_ != "pause" else ("PRACTICE  -  " + str({Lauf.MITTE: "THE HERON", Lauf.TOR1: "THE GATEKEEPER"}.get(sp.uebungRaum, "THE DROWNED BELL" if sp.uebungWeg == 0 else "THE PALE TWIN")) if sp.uebung else ("ROOM %d" % maxi(L.stufe, 1) if L.modus != "werk" else "BETWEEN RUNS") + "  -  " + (Lauf.RAEUME[L.raum][1] as String).to_upper()); _kasten_text(Vector2(790, 268 + hoch), kopf, 27, laut, SCHWARZ, HELL)
+	var L := sp.lauf; var hoch := -500. * _ein(.05); var kopf: String = KOPF[seite_] if seite_ != "pause" else ("PRACTICE  -  " + str({Lauf.MITTE: "THE HERON", Lauf.TOR1: "THE GATEKEEPER"}.get(sp.uebungRaum, "THE DROWNED BELL" if sp.uebungWeg == 0 else "THE PALE TWIN")) if sp.uebung and L.modus != "ring" else "THE EMPTY COURT" if L.modus == "ring" else ("ROOM %d" % maxi(L.stufe, 1) if L.modus != "werk" else "BETWEEN RUNS") + "  -  " + (Lauf.RAEUME[L.raum][1] as String).to_upper()); _kasten_text(Vector2(790, 268 + hoch), kopf, 27, laut, SCHWARZ, HELL)
 	if seite_ == "werke": _kasten_text(Vector2(784, 314 + hoch), "%d pigment. Every run brings some, every deed eight." % Werk.pigment, 21, wort, HELL, SCHWARZ)
 	if seite_ == "schwuere": _kasten_text(Vector2(784, 314 + hoch), "%d sworn     pigment x %.1f" % [Werk.schwur.size(), Werk.faktor()], 21, wort, HELL, SCHWARZ)
 	if seite_ == "netsuke": _kasten_text(Vector2(784, 314 + hoch), "One charm per run. It grows while you wear it.", 21, wort, HELL, SCHWARZ)
@@ -79,7 +79,7 @@ func _male() -> void:
 			else: var vg := 28 if ZEILE > 40. else 25; Knopf.satz(text, wort, o + Vector2(680. - Knopf.satzbreite(wort, str(w), vg), mi - 2.), str(w), vg, f)
 	var tief := 400. * _ein(.14)
 	if seite_ != "pause":
-		var hilfe := ("Left / right  change          " if seite_ in ["einst", "schwuere", "hilfen"] else "") + "Enter  choose          Esc  back" if not sp.stick else ("{D-pad side}  change          " if seite_ in ["einst", "schwuere", "hilfen"] else "") + "{%s}  choose          {%s}  back" % [sp.anzeige.pad("A"), sp.anzeige.pad("B")]
+		var hilfe := ("Left / right  change          " if seite_ in ["einst", "schwuere", "hilfen", "ring"] else "") + "Enter  choose          Esc  back" if not sp.stick else ("{D-pad side}  change          " if seite_ in ["einst", "schwuere", "hilfen", "ring"] else "") + "{%s}  choose          {%s}  back" % [sp.anzeige.pad("A"), sp.anzeige.pad("B")]
 		# Erklaerung und Tasten auf hellem Grund, auf dem Punktraster waeren sie kaum zu lesen
 		var was := ""; for i in knopf.size(): if knopf[i].has_focus() and seite_ != "taten": was = eintraege[i][4] if eintraege[i][4] is String else str((eintraege[i][4] as Callable).call())
 		if hoert != "": was = "Press it now.  Esc keeps the old one."

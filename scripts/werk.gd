@@ -41,12 +41,12 @@ const TATEN := {
 	"alle": ["Six Oaths", "Defeat the Gatekeeper with all six vows."], "reich": ["Heavy Purse", "Carry 150 mon at once."], "fluch": ["Black Ink", "Beat a boss while cursed."], "pfeil": ["Return to Sender", "Slay a foe with their own arrow."],
 	"bosse": ["Three Doors", "Finish the Trial of Masters."], "tag": ["Today's Page", "Finish a Daily Scroll."], "weit": ["Past the Edge", "Reach room 20 of the Long Scroll."], "trocken": ["Dry Lips", "Defeat the Gatekeeper without a drink."]}
 
-static var pigment := 0; static var hat := {}; static var taten := {}; static var schwur := {}; static var waffe := "katana"; static var schal := "jade"; static var summe := {"tote": 0, "paraden": 0, "finisher": 0}; static var beste := {"tag": "", "tagRaum": 0, "rolle": 0, "bosse": 0.}; static var fest := false; static var frisch: Array[String] = []; static var letzte := {}      # Schulen und Raenge des letzten Laufs, damit kommt The Pale Twin zurueck
+static var pigment := 0; static var hat := {}; static var taten := {}; static var schwur := {}; static var waffe := "katana"; static var schal := "jade"; static var summe := {"tote": 0, "paraden": 0, "finisher": 0}; static var beste := {"tag": "", "tagRaum": 0, "rolle": 0, "bosse": 0.}; static var fest := false; static var frisch: Array[String] = []; static var chronik: Array[Dictionary] = []; static var bilder := {}; static var letzte := {}      # Schulen und Raenge des letzten Laufs, damit kommt The Pale Twin zurueck
 static func erinnere(gaben: Dictionary) -> void:
 	letzte = {}; for k: String in gaben: var s: int = Lauf.GABEN[k][0]; s = Lauf.LICHT if s == Lauf.SIEGELART else s; if s in Lauf.SCHULEN: letzte[s] = int(letzte.get(s, 0)) + int(gaben[k])
 
 static func lade(pruefung: bool) -> void:
-	fest = pruefung; pigment = 0; hat = {}; taten = {}; schwur = {}; waffe = "katana"; schal = "jade"; frisch = []; letzte = {}; Netsuke.raeume = {}; Netsuke.haengt = ""; if fest: return
+	fest = pruefung; pigment = 0; hat = {}; taten = {}; schwur = {}; waffe = "katana"; schal = "jade"; frisch = []; letzte = {}; chronik = []; bilder = {}; Netsuke.raeume = {}; Netsuke.haengt = ""; if fest: return
 	var c := ConfigFile.new(); if c.load(DATEI) != OK: return
 	pigment = int(c.get_value("werk", "pigment", 0)); waffe = str(c.get_value("werk", "waffe", "katana")); schal = str(c.get_value("werk", "schal", "jade"))
 	for x: String in c.get_value("werk", "hat", []): if WERKE.has(x): hat[x] = true
@@ -57,12 +57,15 @@ static func lade(pruefung: bool) -> void:
 	var le: Dictionary = c.get_value("werk", "letzte", {}); for s: int in le: if s in Lauf.SCHULEN: letzte[s] = int(le[s])
 	for k: String in summe: summe[k] = int(c.get_value("summe", k, 0))
 	for k: String in beste: beste[k] = c.get_value("beste", k, beste[k])
+	for x: Variant in c.get_value("chronik", "laeufe", []): if x is Dictionary and (x as Dictionary).has_all(["tag", "waffe", "gaben", "sieg", "stufe"]) and WAFFEN.has(x["waffe"]): chronik.append(x)
+	for x: String in c.get_value("chronik", "bilder", []): bilder[x] = true
 	if not darf(waffe): waffe = "katana"
 	if not SCHALE.has(schal) or not traegt(schal): schal = "jade"
 static func sichere() -> void:
 	if fest: return
 	var c := ConfigFile.new(); c.load(DATEI); c.set_value("werk", "pigment", pigment); c.set_value("werk", "waffe", waffe); c.set_value("werk", "schal", schal); c.set_value("werk", "hat", hat.keys()); c.set_value("werk", "taten", taten.keys()); c.set_value("werk", "schwur", schwur.keys())
 	c.set_value("werk", "letzte", letzte); c.set_value("netsuke", "raeume", Netsuke.raeume); c.set_value("netsuke", "haengt", Netsuke.haengt)
+	c.set_value("chronik", "laeufe", chronik); c.set_value("chronik", "bilder", bilder.keys())
 	for k: String in summe: c.set_value("summe", k, summe[k])
 	for k: String in beste: c.set_value("beste", k, beste[k])
 	c.save(DATEI)

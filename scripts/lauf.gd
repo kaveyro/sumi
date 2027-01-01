@@ -158,7 +158,7 @@ func _ready() -> void:
 	Werk.lade(sp.pruefung); Stimmen.lade(sp.pruefung); if sp.argumente.has("stimmen"): Stimmen.stumm = false
 # Eigene Wuerfel fuer Tore und Gaben, damit die Tagesrolle fuer alle gleich faellt
 func mische(a: Array) -> void: for i in range(a.size() - 1, 0, -1): var j := wurf.randi_range(0, i); var x: Variant = a[i]; a[i] = a[j]; a[j] = x
-func ziel() -> int: return {"bosse": 3, "rolle": 999, "werk": 0}.get(modus, LAENGE)
+func ziel() -> int: return {"bosse": 3, "rolle": 999, "werk": 0, "ring": 999}.get(modus, LAENGE)
 var weg := 0      # welcher Weg hinter dem Tor: 0 das Dorf, 1 der Pass
 func gebiet() -> int: return 1 + weg if stufe > TOR1 and modus in ["", "tag"] else 0
 func ende() -> int: return WEISS if weg == 1 else GLOCKE
@@ -167,13 +167,14 @@ func duell() -> String: return "The Landslide" if weg == 1 else "The Shade"
 func st() -> float:
 	if modus == "bosse": return 3. + stufe
 	var x := stufe * .8 if modus == "rolle" else float(stufe); return minf(x - 1., 7.) + maxf(0., x - 8.) * .5
-var lehre: Schule
+var lehre: Schule; var ring: Uebung; var ausgang := ""
 func neu() -> void:
 	stufe = 0; weg = 0; gaben = {}; sp.ninja.ruestung(sp.ninja.waffe); route.clear(); sieg = false; atemWeg = false; zeit = 0.; mon = 0; monGesamt = 0; lohn = 0; blicke = 0; vorab = false; doppelt = false; getrunken = false; redeStufe = -9; traf = 0; _orte_weg()
 	if modus == "tag": var d := Time.get_date_dict_from_system(); tagName = "%04d-%02d-%02d" % [d["year"], d["month"], d["day"]]; wurf.seed = hash("sumi" + tagName)
 	elif sp.pruefung and sp.argumente.has("saat"): wurf.seed = int(sp.argumente["saat"])
 	else: wurf.randomize()
-	beutel = ["hain", "graeber", "garten"]; mische(beutel); var n := sp.ninja; Netsuke.neu(self)
+	beutel = ["hain", "graeber", "garten"]; mische(beutel); var n := sp.ninja; Netsuke.neu(self); ring = null; ausgang = ""
+	if modus == "ring": ring = Uebung.new(sp); ring.bereite(self); return
 	if lehre != null: lehre.queue_free(); lehre = null
 	if modus == "lehre": raum = "arena"; stufe = 1; art = 0; route.append(0); wellen.clear(); folge = ""; sp.raum(raum); phase = KAMPF; sp.anzeige.hinweis = 0.; lehre = Schule.new(); lehre.sp = sp; add_child(lehre); sp.nach(.9, lehre.los, lehre); return
 	if modus == "werk": stufe = -1; betrete(WERKSTATT, "werkstatt"); return
@@ -415,7 +416,7 @@ func _process(dt: float) -> void:
 func _durch(t: Dictionary) -> void:
 	phase = WECHSEL; sp.klang.spiel("sprung", t["o"], -3., .7); var a: int = t["art"]; sp.anzeige.wische(_hinein.bind(a))
 func _hinein(a: int) -> void:
-	if a == AUFBRUCH: modus = ""; sp.neu()
+	if a == AUFBRUCH: sp.uebung = false; modus = ""; sp.neu()
 	else: betrete(a)
 
 # ---- Orte: Stellen, an denen man etwas nehmen, kaufen oder aufschlagen kann. Taste wie beim Siegel
@@ -516,6 +517,7 @@ func _nimm_waffe(w: String, o: Vector3) -> bool:
 	Werk.waffe = w; Werk.sichere(); sp.ninja.ruestung(w); sp.klang.spiel("zieh", o); sp.funke(o + Vector3(0, 1.2, 0), 1.6, Spiel.JADE); _werkorte.call_deferred(); return false
 func _oeffne(seite: String, o: Vector3) -> bool:
 	if seite == "schwuere" and not Werk.taten.has("tor"): sp.klang.spiel("leer", o, -4.)
+	elif seite == "chronik": sp.anzeige.chronik.auf()
 	else: sp.anzeige.menue(true, seite)
 	return false
 func _werkorte() -> void:
@@ -524,7 +526,7 @@ func _werkorte() -> void:
 	for w: String in Werk.WAFFEN:
 		var W: Dictionary = Werk.WAFFEN[w]; var da := Werk.darf(w); var o: Vector3 = WERKPLATZ[i]; i += 1; var tr := sp.ninja.waffe == w; var preis := 0 if da else int(Werk.WERKE[w][2])
 		ort(o, W["zeichen"], W["name"], "in your hand" if tr else str(W["zeile"]), "take" if da else "unlock", _nimm_waffe.bind(w, o), preis, {"pigment": true, "still": true, "ton": Spiel.JADE * 1.2 if tr else (Vector3.ONE * .95 if da else Vector3.ONE * .4)})
-	for x: Array in [[WERKSTATT, "The Grinding Stone", "turn pigment into new possibilities", "werke"], [41, "The Oath Scroll", "make the road harder, and richer" if Werk.taten.has("tor") else "defeat the Gatekeeper to swear an oath", "schwuere"], [WIND, "The Dye Chest", "choose the colour of your scarf", "schale"], [24, "The Wall of Deeds", "%d of %d done" % [Werk.taten.size(), Werk.TATEN.size()], "taten"]]:
+	for x: Array in [[WERKSTATT, "The Grinding Stone", "turn pigment into new possibilities", "werke"], [41, "The Oath Scroll", "make the road harder, and richer" if Werk.taten.has("tor") else "defeat the Gatekeeper to swear an oath", "schwuere"], [WIND, "The Dye Chest", "choose the colour of your scarf", "schale"], [24, "The Wall of Deeds", "%d of %d done" % [Werk.taten.size(), Werk.TATEN.size()], "taten"], [12, "The Empty Court", "choose a foe and practice, nothing counts", "ring"], [41, "The Logbook", "your last runs, and what you found on the way", "chronik"]]:
 		ort(WERKPLATZ[i], x[0], x[1], x[2], "open", _oeffne.bind(x[3], WERKPLATZ[i]), 0, {"still": true}); i += 1
 	var f := Stimmen.fakten(sp, false)
 	for wer: String in leute:      # wer Neues zu sagen hat, leuchtet
@@ -532,7 +534,7 @@ func _werkorte() -> void:
 	var nh := Netsuke.haengt; ort(KORDEL, 51, "The Cord Box", "nothing hangs from your belt" if nh == "" else "%s %s hangs from your belt" % [Netsuke.WERT[nh][0], roem(Netsuke.stufe(nh))], "open", _oeffne.bind("netsuke", KORDEL), 0, {"still": true, "ton": Spiel.JADE * 1.1 if nh != "" else Vector3.ONE * .95})
 	ort(Vector3(3.6, 0, 5.4), 26, "The Mirror", "look under the mask", "look", func() -> bool: sp.anzeige.gesicht.auf(Callable(), true); return false, 0, {"still": true})
 	if Modell.gibt("katze"): ort(KATZE + Vector3(0, 0, .5), 20, "Half a Cat", "the rest was never painted", "pet", _streichle, 0, {"still": true, "ton": Vector3.ONE * .7})
-const WERKPLATZ := [Vector3(-5.2, 0, -2.4), Vector3(-5.9, 0, .2), Vector3(-5.2, 0, 2.8), Vector3(-3.9, 0, -4.7), Vector3(5.3, 0, -1.6), Vector3(5.9, 0, 1.2), Vector3(4.9, 0, 3.9), Vector3(-3.2, 0, 5.2)]
+const WERKPLATZ := [Vector3(-5.2, 0, -2.4), Vector3(-5.9, 0, .2), Vector3(-5.2, 0, 2.8), Vector3(-3.9, 0, -4.7), Vector3(5.3, 0, -1.6), Vector3(5.9, 0, 1.2), Vector3(4.9, 0, 3.9), Vector3(-3.2, 0, 5.2), Vector3(-5.6, 0, 5.1), Vector3(-2.3, 0, -6.5)]
 
 
 # ---- Ende
@@ -546,6 +548,7 @@ func _lohn() -> int:
 func _merke() -> void:
 	neu_rekord = false; lohn = _lohn(); if sp.uebung: return
 	if zaehlt(): Werk.erinnere(gaben)
+	Chronik.merke(self)
 	Werk.pigment += lohn; Werk.summe["tote"] += sp.getoetet_n; Werk.summe["paraden"] += sp.ninja.paraden; Werk.summe["finisher"] += sp.ninja.finisher
 	if Einst.w["hilf_haut"] and not sieg: Einst.setze(sp, "hilf_tode", int(Einst.w["hilf_tode"]) + 1)
 	if int(Werk.summe["tote"]) >= 100: sp.tat("hundert")

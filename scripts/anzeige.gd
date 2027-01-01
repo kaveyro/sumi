@@ -7,11 +7,11 @@ func _ready() -> void:
 	tusche = Bilder.stoff("tusche2d", 0, {"rausch": Bilder.hol("rausch")}); blatt.set_anchors_preset(Control.PRESET_FULL_RECT); blatt.mouse_filter = Control.MOUSE_FILTER_IGNORE; blatt.material = tusche; blatt.draw.connect(_male); add_child(einbl); wahl.sp = sp; wahl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(wahl); schilder.set_anchors_preset(Control.PRESET_FULL_RECT); schilder.mouse_filter = Control.MOUSE_FILTER_IGNORE; schilder.draw.connect(_schilder); add_child(schilder); add_child(blatt); ende_.sp = sp; ende_.z_index = 5; add_child(ende_)
 	for x: Array in [[Rect2(30, 22, 530, 100), .62], [Rect2(40, 88, 350, 52), .33]]: rahmen.append(_balken(x[0], x[1])); (rahmen.back().material as ShaderMaterial).set_shader_parameter("farbton", Vector3(.95, .945, .935))
 	bl = _balken(Rect2(54, 44, 470, 58), .1); for i in 5: tropfen_.append(_balken(Rect2(64 + i * 104, 100, 96, 30), .3 + i * .23))
-	wisch.set_anchors_preset(Control.PRESET_FULL_RECT); wisch.mouse_filter = Control.MOUSE_FILTER_IGNORE; wisch.visible = false; wisch.material = Bilder.stoff("wische", 0, {"rausch": Bilder.hol("rausch"), "pinsel": Bilder.hol("pinsel")}); var cw := CanvasLayer.new(); cw.layer = 4; add_child(cw); cw.add_child(wisch); var ct := CanvasLayer.new(); ct.layer = 2; add_child(ct); titelseite.sp = sp; ct.add_child(titelseite); rede.sp = sp; add_child(rede); gesicht.sp = sp; add_child(gesicht); rolle.sp = sp; add_child(rolle); _menue_bau()
+	wisch.set_anchors_preset(Control.PRESET_FULL_RECT); wisch.mouse_filter = Control.MOUSE_FILTER_IGNORE; wisch.visible = false; wisch.material = Bilder.stoff("wische", 0, {"rausch": Bilder.hol("rausch"), "pinsel": Bilder.hol("pinsel")}); var cw := CanvasLayer.new(); cw.layer = 4; add_child(cw); cw.add_child(wisch); var ct := CanvasLayer.new(); ct.layer = 2; add_child(ct); titelseite.sp = sp; ct.add_child(titelseite); rede.sp = sp; add_child(rede); gesicht.sp = sp; add_child(gesicht); rolle.sp = sp; add_child(rolle); chronik.sp = sp; add_child(chronik); _menue_bau()
 func _balken(r: Rect2, saat: float) -> ColorRect: var c := ColorRect.new(); c.position = r.position; c.size = r.size; c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.material = Bilder.stoff("balken", 0, {"pinsel": Bilder.hol("pinsel"), "saat": saat}); add_child(c); return c
 
-var rede := Gespraech.new(); var gesicht := Gesicht.new(); var rolle := Rolle.new()
-func redet() -> bool: return rede.offen or gesicht.offen
+var rede := Gespraech.new(); var gesicht := Gesicht.new(); var rolle := Rolle.new(); var chronik := Chronik.new()
+func redet() -> bool: return rede.offen or gesicht.offen or chronik.offen
 
 # Banner quer ueber die Seite: Boss (gross, gold) und Raumname (kleiner, Farbe des Schauplatzes)
 var bT := 99.; var bName := ""; var bZeile := ""; var bTon := Color.WHITE; var bG := 118; var bVor := ""
@@ -22,7 +22,7 @@ func _banner(gr: Vector2) -> void:
 	if bVor != "": var v := f.get_string_size(bVor, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x; Bilder.kasten(schilder, Rect2(x + 8., y - 108. * m - 32., v + 36., 40.), Color(.8, .02, .04), 4., hell, .5); schilder.draw_string(f, Vector2(x + 26., y - 108. * m - 2.), bVor, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, hell)
 func neu() -> void: rede.leere(); gesicht.leere(); bT = 99.; wahl.zu(); einbl.leere(); eT = -1; kT = 9; hinweis = 1.; nach = 1.
 func kombo_an() -> void: kT = 0; dreh = randf_range(-.05, .05)
-func raum(n: int, name: String, zeile := "", ton := Color.WHITE) -> void: bT = 0.; bName = name.to_upper(); bZeile = zeile; bTon = ton; bG = 84; bVor = {"werk": "BETWEEN RUNS", "rolle": "ROOM %d" % n, "bosse": "MASTER %d OF 3" % n}.get(sp.lauf.modus, "ROOM %d OF %d" % [n, Lauf.LAENGE])
+func raum(n: int, name: String, zeile := "", ton := Color.WHITE) -> void: bT = 0.; bName = name.to_upper(); bZeile = zeile; bTon = ton; bG = 84; bVor = {"werk": "BETWEEN RUNS", "rolle": "ROOM %d" % n, "ring": "PRACTICE", "bosse": "MASTER %d OF 3" % n}.get(sp.lauf.modus, "ROOM %d OF %d" % [n, Lauf.LAENGE])
 # Kurze Nachricht rechts oben: Taten und Hinweise
 var post: Array[Dictionary] = []
 func meldung(titel: String, text: String, tat := false) -> void: if post.size() < 6 and not post.any(func(x: Dictionary) -> bool: return x["titel"] == titel): post.append({"titel": titel.to_upper(), "text": text, "tat": tat, "t": 0.})
@@ -50,11 +50,12 @@ func wische(f: Callable) -> void:
 	wisch.visible = true; var w := func(x: float) -> void: (wisch.material as ShaderMaterial).set_shader_parameter("t", x)
 	var t := create_tween().set_ignore_time_scale(); t.tween_method(w, 0., 1., .5); t.tween_callback(f); t.tween_interval(.12); t.tween_method(w, 1., 2., .65); t.tween_callback(func() -> void: wisch.visible = false)
 func _schilder() -> void:
-	if redet() or rolle.offen: return
+	if redet() or rolle.offen or chronik.offen: return
 	_leiden(); _plaetze()
 	if sp.kamF * 1.6 < .6 or sp.kamSoll < .5: _flaschen(Color(.03, .03, .03), Color(.96, .955, .945)); _gross(schilder.size)
 	if bT < 2.8: _banner(schilder.size)
-	tasten(schilder, zeilen, Vector2(schilder.size.x * .5, schilder.size.y - (62. if zeilen.size() < 5 else 160.)), zeilA)      # die lange Hilfszeile steht ueber den Gabenplaetzen; _post(schilder.size)
+	tasten(schilder, zeilen, Vector2(schilder.size.x * .5, schilder.size.y - (62. if zeilen.size() < 5 else 160.)), zeilA)      # die lange Hilfszeile steht ueber den Gabenplaetzen
+	_post(schilder.size); if sp.lauf.ring != null: sp.lauf.ring.male(schilder)
 	if sp.lauf.phase not in [Lauf.TORE, Lauf.ORT]: _rede(); return
 	for t in sp.lauf.tore:
 		var p := sp.kam.unproject_position((t["o"] as Vector3) + Vector3(0, -.05, .55)); var S: Array = Lauf.SCHILD.get(t["art"], ["", ""]); var f := Bilder.schrift("laut"); var u := clampf(float(t["t"]) * 2.5 - .8, 0., 1.); if u <= 0.: continue
@@ -103,7 +104,7 @@ func _orte() -> void:
 	tasten(schilder, [[_t("iai", "")[0], tu if not arm else "not enough:  %d %s" % [pr, "pigment" if n["pigment"] else "mon"]]], Vector2(p.x, p.y + 28.))
 # Der Weg durch den Lauf, oben rechts
 func _weg(gr: Vector2, schwarz: Color, hell: Color) -> void:
-	if sp.lauf.modus == "lehre": return
+	if sp.lauf.modus in ["lehre", "ring"]: return
 	var L := sp.lauf; var n := mini(L.ziel(), Lauf.LAENGE); var ab := 0; if L.modus == "rolle": n = 10; ab = maxi(0, L.stufe - 8)
 	var w := 62. if n < 9 else 45.; var gg := 1. if n < 9 else .8; var kommt := {Lauf.MITTE - 1: Lauf.KRANICH, Lauf.TOR1 - 1: Lauf.KOENIG, Lauf.MITTE2 - 1: Lauf.DUELL, Lauf.LAENGE - 1: L.ende() if L.stufe > Lauf.TOR1 else 0} if L.modus in ["", "tag"] else ({0: Lauf.KRANICH, 1: Lauf.KOENIG, 2: Lauf.GLOCKE} if L.modus == "bosse" else {})
 	for k in n:
@@ -257,6 +258,9 @@ func _menue_bau() -> void:
 	var ein := ["Back", func() -> void: m.zeige("einst", 4), Callable(), Callable(), "Back to the settings."]; L = []
 	for a: String in Tasten.NAMEN: L.append([Tasten.NAMEN[a], func() -> void: m.hoert = a, func() -> String: return "..." if m.hoert == a else Tasten.name(a, 0) + "\t{%s}" % pad(Tasten.name(a, 1)), Callable(), "Press the key, mouse button or controller button you want. Esc keeps the old one." if Tasten.STICK.has(a) == false else "Press the key you want. The left stick always works too. Esc keeps the old one."])
 	m.seiten["tasten"] = L + [["Reset", func() -> void: Einst.setze(sp, "tasten", {}); Tasten.bau(), Callable(), Callable(), "Everything back to how it was."], ein]
+	L = []
+	for x: Array in [["Foe", "gegner"], ["How many", "zahl"], ["Only this blow", "hieb"], ["Weapon", "waffe"], ["Reforging", "umbau"], ["Seal", "siegel"], ["On your strike", "p0"], ["On your deflect", "p1"], ["On your dash", "p2"], ["On your seal", "p3"], ["On your needle", "p4"], ["Speed", "tempo"], ["Wounds", "wund"]]: L.append([x[0], Uebung.dreh.bind(x[1], 1), Uebung.wert.bind(x[1]), func(d: int) -> void: Uebung.dreh(x[1], d), Uebung.satz.bind(x[1])])
+	m.seiten["ring"] = [["Begin", func() -> void: menue(false); sp.beginne(true, 99, "ring"), Callable(), Callable(), "Step out. Pause to change your mind or go home."]] + L + [zu]
 	m.seiten["hilfen"] = [["Game speed", stufe.call("hilf_tempo", 4), func() -> String: return ["100%", "90%", "80%", "70%"][int(Einst.w["hilf_tempo"])], stufe.call("hilf_tempo", 4), "How fast fights run, for you and for them."],
 		["Deflect window", stufe.call("hilf_fenster", 3), func() -> String: return ["normal", "wide", "very wide"][int(Einst.w["hilf_fenster"])], stufe.call("hilf_fenster", 3), "How early you may guard and still deflect."],
 		["Guard", schalter.call("halten"), wort.call("halten", "press once", "hold"), schalter.call("halten"), "Hold the button, or press once to raise and once to lower."],
@@ -289,6 +293,7 @@ func menue(auf: bool, blatt_ := "pause") -> void:
 	get_tree().paused = auf; visible = not auf and not sp.titelbild; titelseite.visible = not auf and titelseite.offen; m.visible = auf; if auf: m.auf(blatt_); sp.klang.spiel("zieh", Vector3.ZERO, -9.)
 func _input(e: InputEvent) -> void:
 	sp.geraet(e)
+	if chronik.offen: chronik.ereignis(e); get_viewport().set_input_as_handled(); return
 	if (rede.offen or gesicht.offen) and not m.visible:      # wer redet, bekommt alle Tasten
 		if rede.offen: rede.ereignis(e)
 		else: gesicht.ereignis(e)

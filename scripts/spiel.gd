@@ -98,18 +98,18 @@ func zum_titel() -> void:
 func _titelblut() -> void:
 	for i in 7: blut.fleck(ninja.position + Vector3(randf_range(-3.2, 1.), 0, randf_range(-.6, 1.6)), Vector2.ONE * randf_range(1.2, 2.4), randi() % 8, randf() * TAU, .7, randf() * .4)
 const TITELRAUM := "graeber"
-func ins_atelier() -> void: anzeige.wische(func() -> void: lauf.modus = "werk"; neu())
+func ins_atelier() -> void: anzeige.wische(func() -> void: uebung = false; lauf.modus = "werk"; neu())
 # Wer noch nie gespielt hat, uebt zuerst. Alle anderen stehen im Studio
 func anfang() -> void:
 	if Stimmen.kennt.has("_geuebt") or Stimmen.tode + Stimmen.enden > 0: beginne(false, Lauf.LAENGE, "werk")
 	else: beginne(true, 1, "lehre")
-var uebungWeg := 0
+var uebungWeg := 0; var taeter := ""
 func beginne(ueb: bool, wo := Lauf.LAENGE, modus := "", weg := 0) -> void:
 	uebungRaum = wo; uebungWeg = weg; lauf.modus = modus
 	anzeige.wische(func() -> void: titelbild = false; uebung = ueb; anzeige.titelseite.zu(); anzeige.visible = true; blatt.set_shader_parameter("sonne", Vector3.ZERO); neu())
 func neu() -> void:
 	for g in gegner: if is_instance_valid(g): g.queue_free()
-	gegner.clear(); schnitt.leere(); blut.leere(); spaeter.clear(); iai_opfer.clear(); _wuerfe_weg(); kombo = 0; besteKombo = 0; getoetet_n = 0; vorbei = false; gefahr = 0; stopp = 0; lahm = 0; platz.neu(); umbau.neu(); ninja.neu_anfang(); anzeige.neu(); klang.ziel = 0.; lauf.neu()
+	gegner.clear(); schnitt.leere(); blut.leere(); spaeter.clear(); iai_opfer.clear(); _wuerfe_weg(); kombo = 0; besteKombo = 0; getoetet_n = 0; taeter = ""; vorbei = false; gefahr = 0; stopp = 0; lahm = 0; platz.neu(); umbau.neu(); ninja.neu_anfang(); anzeige.neu(); klang.ziel = 0.; lauf.neu()
 
 # Anderer Raum: Netze, Hindernisse, sauberes Blatt, Ninja am Eingang
 func raum(name: String) -> void:
@@ -216,7 +216,7 @@ var wacheTest := false; var ohneTreffer := 0
 func haelt() -> bool: return not vorbei and (wacheTest or Input.is_action_pressed("wache") or (wacheAn and Einst.w["halten"]))
 var wacheAn := false; var abzug := {}; var haut := 0.
 # Wie viel Spielzeit je echter Sekunde vergeht, wenn nichts gebremst ist (Einstellungen, Hilfen)
-func grundtempo() -> float: return [1., .9, .8, .7][int(Einst.w["hilf_tempo"])] if lauf.phase == Lauf.KAMPF else 1.
+func grundtempo() -> float: return [1., .9, .8, .7][int(Einst.w["hilf_tempo"])] * (lauf.ring.tempo() if lauf.ring != null else 1.) if lauf.phase == Lauf.KAMPF else 1.
 # Ruhige Hand: jeder soundsovielte Treffer kostet nichts, mit jeder Niederlage etwas oefter
 func ruhige_hand() -> float: return minf(.2 + .04 * int(Einst.w["hilf_tode"]), .6) if Einst.w["hilf_haut"] else 0.
 func faengt_ab() -> bool:
@@ -369,6 +369,7 @@ func getoetet(g: Samurai) -> void:
 	if hat("platzen") + hat("m_blut") > 0: nach(.09, func() -> void: _platzen(o))
 	if gegner.is_empty() and zuSpawnen == 0 and iai_opfer.is_empty(): _welle_ende()
 func _welle_ende() -> void:
+	if lauf.ring != null: return
 	if not frei_wellen or lauf.phase != Lauf.KAMPF or vorbei or lauf.modus == "lehre": return
 	if lauf.wellen.is_empty(): lahm = 1.1; lahmF = .22; zoom = 1.3; umkehr = maxf(umkehr, .06); klang.spiel("gong", Vector3.ZERO, -5.); lauf.raum_fertig()
 	else: lahm = .35; lahmF = .35; zoom = .7; pause = 1.
@@ -620,9 +621,10 @@ func _process(dt: float) -> void:
 	for i in range(spaeter.size() - 1, -1, -1):
 		if i >= spaeter.size(): continue
 		spaeter[i][0] -= dt; if spaeter[i][0] <= 0: var x: Array = spaeter[i]; spaeter.remove_at(i); if x[2] == null or (x[2] as WeakRef).get_ref() != null: (x[1] as Callable).call()
+	if lauf.ring != null and not vorbei: lauf.ring.takt(dt)
 	if kombo > 0 and not vorbei: komboT -= dt; if komboT <= 0: kombo = 0
 	if vorbei: vorbeiT += echt
-	elif frei_wellen and lauf.phase == Lauf.KAMPF and lauf.modus != "lehre":
+	elif frei_wellen and lauf.phase == Lauf.KAMPF and lauf.modus not in ["lehre", "ring"]:
 		if pause > 0 and gegner.is_empty() and zuSpawnen == 0:
 			pause -= dt; if pause <= 0: lauf.naechste_welle()
 		if zuSpawnen > 0:
