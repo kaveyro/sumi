@@ -5,7 +5,7 @@ var ninja: Ninja; var gegner: Array[Samurai] = []; var blut: Blut; var schnitt: 
 var zeit := 0.; var kombo := 0; var komboT := 0.; var besteKombo := 0; var getoetet_n := 0; var welle := 0; var pause := 0.; var zuSpawnen := 0; var spawnT := 0.; var vorbei := false; var vorbeiT := 0.
 var stopp := 0.; var lahm := 0.; var lahmF := 1.; var ruettel := 0.; var ruck := Vector3.ZERO; var zoom := 0.; var kamZiel := Vector3.ZERO; var umkehr := 0.; var gefahr := 0.
 var umkehrTon := Vector3.ONE; var blueten: ShaderMaterial; var zettel := MultiMeshInstance3D.new(); var schrittmass := 1.; var iai_opfer: Array[Samurai] = []; var spaeter: Array = []; var unsterblich := false; var frei_wellen := true; var stick := false; var angriffT := 0.; var zeichenpool: Array[MeshInstance3D] = []; var zi := 0; var pruefung := false; var nassF := {}; var warnpool: Array[MeshInstance3D] = []
-var arenaM := MeshInstance3D.new(); var laubM := MeshInstance3D.new(); var lauf: Lauf; var platz := Platz.new(self); var umbau := Umbau.new(self); var welt := Welt.new(self); var lichtP := PackedVector4Array(); var huelle: StaticBody3D; var sicheln: Array[Dictionary] = []; var weitblick := 0.; var uhr := 0.; var funken: Array[MeshInstance3D] = []; var fi := 0; var kamF := 0.; var kamSoll := 0.; var kamYaw := 0.; var kamMitte := Vector3.ZERO; var ruettelAlt := 0.; var titelbild := false; var titelK := 0.; var uebung := false; var uebungRaum := Lauf.LAENGE; var argumente := {}; var verdeck: Array = []
+var arenaM := MeshInstance3D.new(); var laubM := MeshInstance3D.new(); var lauf: Lauf; var platz := Platz.new(self); var umbau := Umbau.new(self); var welt := Welt.new(self); var wucht := Wucht.new(self); var lichtP := PackedVector4Array(); var huelle: StaticBody3D; var sicheln: Array[Dictionary] = []; var weitblick := 0.; var uhr := 0.; var funken: Array[MeshInstance3D] = []; var fi := 0; var kamF := 0.; var kamSoll := 0.; var kamYaw := 0.; var kamMitte := Vector3.ZERO; var ruettelAlt := 0.; var titelbild := false; var titelK := 0.; var uebung := false; var uebungRaum := Lauf.LAENGE; var argumente := {}; var verdeck: Array = []
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_PAUSABLE
@@ -329,7 +329,7 @@ func ninja_trifft(n: Ninja, s: Dictionary) -> void:
 			var om := n.global_position.lerp(g.global_position, .6) + Vector3(0, 1.25, 0); funke(om, .9); klang.spiel("parade", om, -9., .85); stopp = maxf(stopp, .04); ruettel = minf(ruettel + .15, .7); if g.blockt(float(s["schaden"]) * f * float(n.W["bruch"]) / float(n.W["schaden"]), r): funke(om, 1.9); klang.spiel("parade", om, -1., 1.1); stopp = .09; n.abgelenkt(r); return
 			n.v = -r * 1.5; continue
 		var echt_ := g.innen * .5 if letzt else 0.; g.innen -= echt_; var erst := 1. + .6 * hat("erster") if g.leben >= g.lebenMax else 1.; erst *= platz.hiebfaktor(g) * umbau.faktor(n, g)      # der dritte Hieb macht die Haelfte des inneren Schadens echt
-		g.treffer(float(s["schaden"]) * f * erst + echt_, r, hd, kb, h, float(s["wucht"])); z += 1; tote += 1 if not g.lebt() else 0
+		g.treffer(float(s["schaden"]) * f * erst + echt_, r, hd, kb, h, float(s["wucht"]) * (1.35 if letzt and g.rang == 0 else 1.)); z += 1; tote += 1 if not g.lebt() else 0
 		if hat("doppel") > 0 and randf() < [0., .167, .333][hat("doppel")]: var sd := float(s["schaden"]) * f; nach(.09, func() -> void: if is_instance_valid(g) and g.lebt(): klang.spiel("schnitt2", g.global_position, -4., 1.2); trifft(g, sd * .6, r), g)
 		if letzt and hat("p_stahl") > 0 and g.lebt() and g.siegel == 0: _siegle(g, 1, .55)
 		platz.hieb(n, g, letzt); umbau.getroffen(g, letzt)
@@ -611,7 +611,7 @@ func _process(dt: float) -> void:
 		if zuSpawnen > 0:
 			spawnT -= dt; if spawnT <= 0 and gegner.size() < 11: spawnT = .28; zuSpawnen -= 1; _spawne()
 	if Input.is_action_just_pressed("wurf") and not vorbei and not titelbild and not _steht(): ninja.druecke("wurf")
-	platz.takt(dt); umbau.takt(dt); _wuerfe_lauf(dt); _ringe_lauf(dt); _muenzen_lauf(echt)
+	platz.takt(dt); umbau.takt(dt); wucht.takt(dt); _wuerfe_lauf(dt); _ringe_lauf(dt); _muenzen_lauf(echt)
 	for i in range(sicheln.size() - 1, -1, -1):
 		var c := sicheln[i]; c["t"] += dt; var vor: Vector3 = c["o"]; c["o"] += (c["d"] as Vector3) * 13. * dt; welt.bahn(vor, c["o"], .9 * float(c["gr"]))
 		for g: Samurai in gegner.duplicate(): if is_instance_valid(g) and not g in c["g"] and streift(vor + (c["d"] as Vector3) * .3, (c["o"] as Vector3) + (c["d"] as Vector3) * 1.1, g.global_position, 1.3 * float(c["gr"])): c["g"].append(g); (c["h"] as Hieb).blutig(); trifft(g, c["s"], c["d"])

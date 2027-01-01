@@ -519,6 +519,13 @@ func _welt_pruefen() -> void:
 		var t := 0; while W.arbeitet and t < 900: t += 1; await _warte(1)
 		await _warte(30); _ok("%s: %d Dinge zerschlagen (%d Bilder, %d Stuecke, tiefstes %.1f)" % [r, W.dinge.size(), t, W.stuecke.size(), W.stuecke.reduce(func(a: float, b: RigidBody3D) -> float: return minf(a, b.position.y), 9.)], not W.arbeitet and W.stuecke.size() <= W.maxst + 8 and W.stuecke.all(func(b: RigidBody3D) -> bool: return b.position.is_finite() and b.position.y > -1.))
 	sp.raum("hain"); _ok("zuletzt alles heil", W.spuren.is_empty())
+	# Umgebung als Waffe
+	i = _welt_bei("bambus"); var p0: Vector3 = W.zustand[i]["o"]; var g1 := _stelle([p0 - p0.normalized() * 1.4])[0]; var l1 := g1.leben; var wz := sp.wucht.zahl; W.brich(i, -p0.normalized()); await _warte(30); _ok("Bambus faellt auf den Gegner", g1.leben < l1 and sp.wucht.zahl > wz and g1.zustand in [Samurai.PRALL, Samurai.NAH, Samurai.KREIS])
+	g1 = _stelle([p0 + p0.normalized().cross(Vector3.UP) * 3.])[0]; l1 = g1.leben; i = _welt_bei("bambus"); W.brich(i, -p0.normalized()); await _warte(30); _ok("  wer daneben steht, bleibt heil", g1.leben == l1)
+	sp.raum("burg"); i = _welt_bei("holz"); p0 = W.zustand[i]["o"]; g1 = _stelle([p0 - p0.normalized() * 1.3])[0]; l1 = g1.leben; W.brich(i, -p0.normalized()); await _warte(20); _ok("Feuerkorb steckt an", g1.brand > 0. and not sp.wucht.flammen.is_empty()); await _warte(150); _ok("  und brennt herunter", g1.leben < l1 - 1.); var h1 := N_.leben; N_.position = sp.wucht.feuer[0]["o"] if not sp.wucht.feuer.is_empty() else Vector3.ZERO; await _warte(40); _ok("  dem Ninja tut es nichts", N_.leben == h1)
+	await _warte(420); _ok("  und geht wieder aus", sp.wucht.feuer.is_empty() and sp.wucht.flammen.is_empty() and g1.brand <= 0.)
+	g1 = _stelle([Vector3(0, 0, 2)], 1.)[0]; sp.wucht.zuende(g1); await _warte(90); _ok("  schwache sterben daran", not is_instance_valid(g1) or not g1.lebt())
+	sp.raum("graeber"); i = _welt_bei("stein"); p0 = W.zustand[i]["o"]; var r1 := p0.normalized(); g1 = _stelle([p0 - r1 * (float(W.dinge[i]["r"]) + .9)])[0]; l1 = g1.leben; g1.treffer(.1, r1, r1.cross(Vector3.UP), Basis(), 1.1, 1.3); await _warte(25); _ok("Gegen den Grabstein geschleudert", g1.leben < l1 - 1.5 and W.zustand[i]["weg"])
 # was=welt:raum:art[:weg]  ein Hieb auf das naechste Ding dieser Art
 func _platz_zeigen() -> void:
 	if str(sp.argumente.get("was", "")).begins_with("welt"):

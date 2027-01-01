@@ -18,7 +18,7 @@ const KETTEN := [
 var rang := 0      # 0 Samurai, 1 Hauptmann, 2 General
 var kette: Array = []; var kettenI := 0; var lebenMax := 5.; var punkte := 1; var serie := 0; var serieT := 0.; var blockN := 0; var blockMax := 3; var abgelenkt_ := false; var amEnde := false; var wild := 1.;
 # Haken fuer Bosse und Krieger mit eigenen Angriffen, siehe waechter.gd, krieger.gd und reiher.gd
-var satz := {}; var halt := 1.1; var wende := 1.; var sicht := 6.; var zaeh := .55; var boss := false; var bann := 0.; var hetze := 0.; var geerbt := false; var riss := 0.; var wisch := 0.; var falt := 0.; var tusch := 0; var tuschT := 0.; var wund := 0; var wundT := 0.; var festT := 0.; var nagelT := 0.; var zaehl := 0; var holte := false; var siegelF := 1.
+var satz := {}; var halt := 1.1; var wende := 1.; var sicht := 6.; var zaeh := .55; var boss := false; var bann := 0.; var hetze := 0.; var geerbt := false; var riss := 0.; var wisch := 0.; var falt := 0.; var tusch := 0; var tuschT := 0.; var wund := 0; var wundT := 0.; var festT := 0.; var nagelT := 0.; var zaehl := 0; var holte := false; var siegelF := 1.; var brand := 0.; var brandT := 0.; var wuchtT := 0.
 func gerade() -> bool: return schlagart in ["stich", "stoss"]
 func _fein(q: PackedFloat32Array) -> PackedFloat32Array: return q
 var S_ := {}; var eigen := false; var auf := true; var direkt := false; var luft := 0.; var dick := .38; var dreh_ := 0.; var tempo_ := 4.6; var spitze := .72; var titel := "ONI CAPTAIN"; var punkteMax := 1; var zeigt := false
@@ -98,7 +98,7 @@ func _process(dt: float) -> void:
 		TOT: return
 	v = v.lerp(soll, 1. - exp(-dt * (9. if zustand not in [WEH, PRALL, BLOCK] else 5.))) if zustand not in [SCHLAG, EIGEN] and not direkt else soll
 	if ab < .85 and zustand in [NAH, KREIS, AUS] and n.zustand not in [Ninja.SPRUNG, Ninja.IAI, Ninja.FINAL, Ninja.TOT]: global_position -= (r if ab > .02 else Ninja.richt(yaw)) * minf(.85 - ab, 3.5 * dt)      # nie ineinander stehen
-	global_position = sp.halte(global_position + v * dt, dick) + Vector3(0, luft, 0)
+	var hin := global_position + v * dt; global_position = sp.halte(hin, dick) + Vector3(0, luft, 0); if zustand in [WEH, PRALL] and luft <= 0. and not boss and v.length() > Wucht.TEMPO and Vector2(hin.x - global_position.x, hin.z - global_position.z).length() > .01: sp.wucht.prallt(self, hin)
 	if dreh > 0 and zustand != KOMMT: yaw = lerp_angle(yaw, Ninja.winkel(r), 1. - exp(-dt * dreh * wende))
 	rotation.y = yaw; var te := v.length(); var ri := (Basis(Vector3.UP, -yaw) * v).normalized() if te > .05 else Vector3.ZERO; var echt := Bewegung.an; kreis = echt
 	var at := sin(sp.zeit * 2.1 + saat); var ru := Posen.h(S[ruhe], {"HY": S[ruhe][Posen.HY] + at * .02, "BN": S[ruhe][Posen.BN] + at * 2.8, "HX": sin(sp.zeit * .9 + saat) * .04, "HR": sin(sp.zeit * .9 + saat) * 3., "HW": S[ruhe][Posen.HW] + sin(sp.zeit * .6 + saat * 2.) * 7., "KS": S[ruhe][Posen.KS] + sin(sp.zeit * 1.4 + saat) * 5., "GH": S[ruhe][Posen.GH] + at * .02})
@@ -184,6 +184,12 @@ func banne(d: float) -> void:
 func abgeprallt(d: Vector3, kraft: float) -> void:
 	haltung -= kraft; haltungT = 2.6; abgelenkt_ = true; ruckeln(d, .7); zitter = .14
 	if haltung <= 0.: v = d * 4.6; brich()
+# Von einem Baum erwischt oder gegen eine Wand geflogen: er taumelt, auch mitten im Angriff. Hauptleute nur, wenn es schwer ist, Meister nie
+func umgeworfen(d: Vector3, kraft: float, last: float, schwer: bool) -> void:
+	haltung -= last; haltungT = 2.6; ruckeln(d, .8); if zustand in [PRALL, OFFEN, FINAL, EIGEN]: return
+	if haltung <= 0.: v = d * kraft; brich(); return
+	if boss or luft > 0. or (rang > 0 and not schwer) or eigen: return
+	marke = false; kette = []; kettenI = 0; start = p.duplicate(); zustand = PRALL; t = 0; mische = 0; v = d * kraft
 # Die erste Vollstreckung uebersteht der General: er kommt wilder zurueck
 func steht_auf(d: Vector3) -> void:
 	punkte -= 1; zustand = WEH; t = -1.1; weh = 2; start = p.duplicate(); mische = 0; v = d * 9.; leben = lebenMax * .75; innen = 0.; amEnde = false; wild = .6; serie = 0; blockN = 0; marke = false; kette = []; bl = .3; setze("blut", bl)

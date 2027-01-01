@@ -16,7 +16,7 @@ func raum(netz: String, laub: String) -> void:
 	for x: Dictionary in dinge: zustand.append({"leben": (2 if x["art"] == "holz" and float(x["r"]) > .65 else int(HALT[x["art"]])), "weg": false, "o": Vector3(x["p"][0], x["p"][1], x["p"][2])})
 # Alles wieder ganz, Stuecke fort
 func heile() -> void:
-	nr += 1; reihe.clear(); arbeitet = false; for b in stuecke: if is_instance_valid(b): b.queue_free()
+	nr += 1; sp.wucht.neu(); reihe.clear(); arbeitet = false; for b in stuecke: if is_instance_valid(b): b.queue_free()
 	stuecke.clear(); teilchen.clear(); spaene.multimesh.visible_instance_count = 0
 	for x: Array in spuren: (x[0] as ArrayMesh).surface_update_vertex_region(0, int(x[2]) * 12, (x[1]["pos"] as PackedVector3Array).slice(x[2], x[3]).to_byte_array())
 	spuren.clear()
@@ -66,7 +66,7 @@ func brich(i: int, r: Vector3) -> void:
 		if Vector2(p.x - float(k[0]), p.z - float(k[1])).length() > float(k[2]) + .35: continue
 		var noch := false; for j in zustand.size(): if not zustand[j]["weg"] and not dinge[j]["art"] in ["schilf", "schnur"] and Vector2(zustand[j]["o"].x - float(k[0]), zustand[j]["o"].z - float(k[1])).length() < float(k[2]) + .35: noch = true; break
 		if not noch: _frei(k); haufen.erase(k)
-	for l: float in x["licht"]: sp.loesche(int(l))
+	sp.wucht.bricht(x, p, r); for l: float in x["licht"]: sp.loesche(int(l))
 	for m: float in x["mit"]: brich(int(m), r)
 	reihe.append({"i": i, "r": r}); if not arbeitet: _arbeite()
 func _frei(k: Array) -> void: if k in sp.kreise: sp.kreise.erase(k); umbauen = true; sp.zettel_ab(Vector3(k[0], 0, k[1]), float(k[2]))
