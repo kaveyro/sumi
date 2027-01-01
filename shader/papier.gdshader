@@ -19,6 +19,7 @@ uniform float gefahr = 0.0;
 uniform float takt = 0.0;
 uniform float fokus = 0.0;
 uniform vec3 sonne = vec3(0.0);      // Titelbild: Ort im Bild und Halbmesser, 0 = keine
+uniform float dunstig = 1.0;      // Bodennebel, in der Werkstatt aus
 uniform float fett = 1.25;      // Strichstaerke, groesser fuer Nahaufnahmen
 
 void vertex() { POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0); }
@@ -67,7 +68,7 @@ void fragment() {
 	float figur = step(0.49, nrm(uv).a);
 	// Bodennebel in zwei klaren Stufen, zum Rand des Hofs hin dichter
 	float nb = texture(rausch, wp.xz * vec2(0.022, 0.035) + vec2(TIME * 0.004, 0.0)).r * 0.65 + texture(rausch, wp.xz * 0.06 - vec2(TIME * 0.006, 0.0)).g * 0.35 + smoothstep(7.0, 13.0, fern) * 0.34 - 0.1 - smoothstep(0.2, 1.8, wp.y) * 0.3;
-	float dunst = (smoothstep(0.6, 0.64, nb) * 0.3 + smoothstep(0.7, 0.74, nb) * 0.3) * smoothstep(5.0, 8.0, fern); dk *= 1.0 - dunst * (1.0 - figur) * (1.0 - rot);
+	float dunst = (smoothstep(0.6, 0.64, nb) * 0.3 + smoothstep(0.7, 0.74, nb) * 0.3) * smoothstep(5.0, 8.0, fern) * dunstig; dk *= 1.0 - dunst * (1.0 - figur) * (1.0 - rot);
 	// Lichtbahnen schraeg durchs Bild
 	float qs = (uv.x * 1.78 * 0.82 + uv.y * 0.57) * 0.55 + schub.x * 0.25; float ls = smoothstep(0.54, 0.6, texture(rausch, vec2(qs, 0.31 + TIME * 0.002)).r) * smoothstep(1.1, 0.0, uv.y + uv.x * 0.3); dk *= 1.0 - 0.3 * ls * (1.0 - figur * 0.7);
 	vec3 weiss = mix(vec3(0.955, 0.95, 0.94), vec3(0.88, 0.8, 0.66), farbe) * (1.0 - 0.025 * pf.r - 0.02 * pa.b);

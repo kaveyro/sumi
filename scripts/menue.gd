@@ -10,7 +10,7 @@ func _ready() -> void:
 	tinte.draw.connect(_tinte); text.draw.connect(_male)
 # Seite wechseln: Eintrag = [Name, beim Druecken, Wert als Text oder Zahl 0..10, Schritt links/rechts, Erklaerung]
 func zeige(n: String, fokus := 0) -> void:
-	seite_ = n; eintraege = seiten[n]; ZEILE = 68. if eintraege.size() < 7 else (58. if eintraege.size() < 9 else (51. if eintraege.size() < 10 else 47.)); ob = OBEN + (480. if n == "taten" else 0.)
+	seite_ = n; eintraege = seiten[n]; ZEILE = 68. if eintraege.size() < 7 else (58. if eintraege.size() < 9 else (51. if eintraege.size() < 10 else 44.)); ob = OBEN + (480. if n == "taten" else 0.)
 	for b in knopf: b.queue_free(); remove_child(b)
 	knopf.clear(); an.clear()
 	for i in eintraege.size():
@@ -71,7 +71,7 @@ func _male() -> void:
 	var tief := 400. * _ein(.14)
 	if seite_ != "pause":
 		for i in knopf.size(): if knopf[i].has_focus() and seite_ != "taten": text.draw_string(wort, Vector2(752, 926 + tief), eintraege[i][4], HORIZONTAL_ALIGNMENT_LEFT, -1, 28, SCHWARZ)
-		text.draw_string(wort, Vector2(744, 978 + tief), "Left / right  change          Enter  choose          Esc  back" if not sp.stick else "D-pad  change          %s  choose          %s  back" % [sp.anzeige.pad("A"), sp.anzeige.pad("B")], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(.35, .35, .35)); return
+		text.draw_string(wort, Vector2(744, 978 + tief), ("Left / right  change          " if seite_ in ["einst", "schwuere"] else "") + "Enter  choose          Esc  back" if not sp.stick else ("D-pad  change          " if seite_ in ["einst", "schwuere"] else "") + "%s  choose          %s  back" % [sp.anzeige.pad("A"), sp.anzeige.pad("B")], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(.35, .35, .35)); return
 	_kasten_text(Vector2(776, 896 + tief), "GIFTS", 25, laut, SCHWARZ, HELL)
 	if L.gaben.is_empty(): text.draw_string(wort, Vector2(752, 962 + tief), "None yet. Clear the room to earn one.", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(.2, .2, .2))
 	var k := 0

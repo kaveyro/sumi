@@ -6,7 +6,7 @@
 
 ![Ein Ninja in Tusche und Jade vor roter Sonne](docs/title.jpg)
 
-Roguelite von oben, im Prinzip „Nine Sols top-down“ mit eigenen Figuren und eigener Welt: wenige, gefährliche Gegner, Paraden, Siegel und Finisher. Comic-Konturen und Tusche, dazu gezielte Farbe. Acht Räume, sechs Schauplätze, sechs Gegnerarten (Oni im Helm, Ronin, Tengu, Speerträger, Bogenschütze, Torschild), drei Siegelarten, The Heron als Boss zur Laufmitte und The Gatekeeper am Burgtor. Wie es weitergeht, steht in `PLAN.md`.
+Roguelite von oben, im Prinzip „Nine Sols top-down“ mit eigenen Figuren und eigener Welt: wenige, gefährliche Gegner, Paraden, Siegel und Finisher. Comic-Konturen und Tusche, dazu gezielte Farbe. Vierzehn Räume in zwei Gebieten, elf Schauplätze mit Werkstatt, acht Gegnerarten (Oni im Helm, Ronin, Tengu, Speerträger, Bogenschütze, Torschild, Ertrunkener, Glockenmönch), drei Waffen, drei Siegelarten, über 50 Gaben, die Meister The Heron, The Gatekeeper und The Drowned Bell, dazu das Duell mit The Shade. Wie es weitergeht, steht in `PLAN.md`.
 
 Start aus dem Quelltext: `Sumi starten.bat` (Godot 4.8 unter C:/Godot), nach dem Klonen vorher einmal `Godot --headless --path . --import`
 
@@ -17,6 +17,8 @@ Start aus dem Quelltext: `Sumi starten.bat` (Godot 4.8 unter C:/Godot), nach dem
 | Wache: tippen = Parade, halten = Block | rechte Maustaste, Strg, I | LB |
 | Dash, kurz unverwundbar | Leertaste, Umschalt, K | A, B |
 | Siegel: Dash durch den Gegner, verbraucht alle Tusche | E, L, mittlere Maustaste | Y |
+| Wurfnadel | F | RT |
+| Kaufen, Niederknien, Auswählen | E | Y |
 | Trinken, heilt 2 Leben | R, Q | Steuerkreuz hoch |
 | Menü | Esc | Start |
 
@@ -35,6 +37,14 @@ Start aus dem Quelltext: `Sumi starten.bat` (Godot 4.8 unter C:/Godot), nach dem
 - **Bogenschütze:** Einzelne Pfeile lassen sich parieren und fliegen zurück, goldene Salven fallen auf markierte Stellen.
 - **Torschild:** deckt alles von vorn. Umgehen, Siegel setzen oder den Rammstoß ins Leere laufen lassen.
 
+## Ertrunkener und Glockenmönch
+Ab Raum 9 (`scripts/ertrunkener.gd`, `scripts/moench.gd`).
+- **Ertrunkener:** deckt nie, taucht unter und steigt golden unter dem Ninja auf.
+- **Glockenmönch:** macht die anderen schneller und heilt sie. Jeder Treffer, auch eine Nadel, bricht das Gebet. Allein schickt er einen goldenen Ring über den Boden: hindurchdashen (`ring()` in `spiel.gd`).
+
+## Waffen
+`waffe` in `ninja.gd`: **Katana** (ausgewogen), **Nodachi** (langsam, weit, bricht Deckung), **Twin Kodachi** (fünf schnelle Schnitte). Dazu drei Wurfnadeln je Raum und der Hieb aus dem Dash. Geschosse prüfen den ganzen Weg ab der Körpermitte (`streift()` in `spiel.gd`), damit sie auch aus nächster Nähe treffen.
+
 ## Siegelarten
 Die erste Wahl nach Raum 1: **Bursting** (sprengt schneller und trifft Umstehende), **Binding** (hält den Gegner fest), **Linked** (springt weiter). `siegelart()` in `lauf.gd`, `sprengen()` und `_faden()` in `spiel.gd`.
 
@@ -49,14 +59,20 @@ Raum 8, allein im Burghof (`scripts/waechter.gd`, erbt von `samurai.gd`). Jede P
 
 Werte: `LEBEN_`, `REIHEN` (Ketten je Phase), `NAH_` (Abstand, ab dem er angreift). Haltungen in `posen.gd` (`wae`), Finisher „schaft“ und „tor“ in `finisher.gd`, Figur und Lanze in `werkzeug/waechter.py`.
 
+## The Shade und The Drowned Bell
+- **The Shade** (`scripts/schatten.gd`), Raum 11 und in Duellräumen: kämpft mit zwei Klingen und weicht aus wie der Spieler.
+- **The Drowned Bell** (`scripts/glocke.gd`), Raum 14, zwei Phasen: Glockenhammer, goldene Ringe, Untertauchen, Flut. Beide erben von `reiher.gd`.
+
 ## Farbe
 Jade = du (Schal, Parade, Siegel), Blau = Angriff, den man pariert, Gold = Angriff, dem man ausweicht, Rot = nur Blut. Jeder Schauplatz hat einen eigenen Klang aus Licht, Schatten, Laub und Leuchtlinien (`FARBEN` in `spiel.gd`). Die Linien im Boden rechnet `tusche.gdshader`, die Talismane `talisman.gdshader`, die Sprengung `siegel.gdshader`. Farbwerte im Skript sind linear.
 
 ## Ein Lauf
-Raum leeren, eine von drei Gaben wählen (Klick, 1 bis 3 oder Stick und Schlag), durch eines der Tore gehen. Das Zeichen über dem Tor zeigt, was dort wartet: 刀 Blade, 風 Wind, 光 Seal, 血 Blood, 心 Heart (Schule der nächsten Gabe), 休 Rast, 鬼 härterer Raum mit zwei Gaben, 王 die Burg als letzter Raum. Jeder geschaffte Raum heilt ein Leben und füllt eine Flasche. Nach dem Tod beginnt alles von vorn, nur Rekorde bleiben (`user://sumi.cfg`).
+Raum leeren, eine von drei Gaben wählen (Klick, 1 bis 3 oder Stick und Schlag), durch eines der Tore gehen. Das Zeichen über dem Tor zeigt, was dort wartet: 刀 Blade, 風 Wind, 光 Seal, 血 Blood, 心 Heart (Schule der nächsten Gabe), 休 Rast, 鬼 härterer Raum mit zwei Gaben, 店 Händler, 決 Duell, 呪 schwarzer Schrein (Macht gegen Fluch), 王 die Burg, 水 das Dorf, 鐘 die Glocke als letzter Raum. Jeder geschaffte Raum heilt ein Leben und füllt eine Flasche. Nach dem Tod beginnt alles von vorn, Freischaltungen, Taten und Rekorde bleiben (`user://sumi.cfg`).
+
+**Werkstatt und Prüfungen:** `scripts/werk.gd` enthält Freischaltungen (`WERKE`, bezahlt mit Pigment), Schwüre, Schals und Taten. `modus` in `lauf.gd` schaltet um: `tag` (Daily Scroll, täglich gleich für alle), `bosse` (Trial of Masters), `rolle` (The Long Scroll, ohne Ende), `werk` (The Studio).
 
 ## Titel, Übung, Einstellungen
-- Titelbild mit Begin, **Practice the Heron** und **Practice the Gatekeeper** (direkt vor den Boss, mit sechs Gaben, zählt nicht als Lauf), Settings, Quit: `scripts/titel.gd`, Schriftzug `texturen/titel.png`, `shader/schriftzug.gdshader`
+- Titelbild mit Begin, The Studio, Trials (Tageslauf, Meister, endlose Rolle, Übung gegen jeden der drei Meister), Settings, Quit: `scripts/titel.gd`, Schriftzug `texturen/titel.png`, `shader/schriftzug.gdshader`
 - Einstellungen (Musik, Effekte, Wackeln, Blitze, Vollbild, Pergament, Bewegungen): `scripts/einst.gd`, gespeichert in `user://einstellungen.cfg`. Wackeln regelt auch die Vibration des Controllers
 - Tod und Sieg: `scripts/endseite.gd`
 
@@ -84,13 +100,13 @@ Raum leeren, eine von drei Gaben wählen (Klick, 1 bis 3 oder Stick und Schlag),
 - Nach einer neuen `class_name` einmal `Godot --headless --path . --import`
 
 ## Browserfassung
-- `bash web/bauen.sh` baut nach `web/seite` (rund 38 MB), `node web/dienen.mjs` zeigt die Seite auf Port 8437. `web/packen.py` macht aus 110 MB Modellen 6 MB (16-Bit-Punkte als Unterschiede), `web/quelle/entpacken.js` stellt sie beim Laden wieder her.
+- `bash web/bauen.sh` baut nach `web/seite` (rund 55 MB, das Spielpaket in Stücken unter 25 MB), `node web/dienen.mjs` zeigt die Seite auf Port 8437. `web/packen.py` macht aus 110 MB Modellen 6 MB (16-Bit-Punkte als Unterschiede), `web/quelle/entpacken.js` stellt sie beim Laden wieder her.
 - Der Browser rechnet mit Godots Compatibility-Renderer. Dem fehlt das Normalenbild für die Konturen, deshalb zeichnet eine zweite Kamera eines (`_lagebild()` in `spiel.gd`, `shader/lage.gdshaderinc`). Unbeleuchtete Shader enden mit `ALBEDO = zeige(ALBEDO);`, sonst sind sie im Browser zu dunkel. Vorab ansehen ohne Browser: `RM=gl_compatibility bash tests/bild.sh …`
 - `web/quelle/shader.bin` enthält die Shaderprogramme, die die Seite während des Ladens parallel übersetzt (Start 5 statt 12 Sekunden). Nach größeren Änderungen an Shadern oder Licht: `bash web/bauen.sh Probe`, `node web/dienen.mjs web/zwischen/probe 8438`, `node web/shader.mjs`
 - Prüfen: `node tests/browser.mjs` (Chrome ohne Fenster, `--ablauf`, `--js`, `--bild`), `node tests/firefox.mjs`
 - Windows: `bash web/windows.sh`. Veröffentlichen: `web/cloudflare.mjs`
 
 ## Tests
-- `bash tests/pruef.sh`: Übersetzungsfehler, `bash tests/alle.sh`: Eingaben und Dauerläufe ohne Bild, `bash tests/schnell.sh szene=durchlauf saat=3 parade=.6 bilder=40000`: ein einzelner Lauf
+- `bash tests/pruef.sh`: Übersetzungsfehler, `bash tests/alle.sh`: Eingaben und Dauerläufe ohne Bild, `bash tests/kopf.sh <<< "ab=14 saat=1 parade=.8 waffe=kodachi"`: einzelne Läufe ohne Bild, je Zeile einer
 - `bash tests/neu.sh name S|B|D|H was "bilder"`: einzelne Schläge der neuen Gegner und der Reiherin, dazu die Szenen `neu`, `kunst` (`kunst=bersten,bannen,faden`), `reiher` (`phase=2`)
 - `bash tests/bild.sh 40 szene=kampf bilder=300,480 name=x`: Bilder nach `bilder/`, unsichtbar und stumm (Szenen: siegel = Siegel, Stoß und Feger, schlag mit `was=hoch,quer,stich,feger` = Ausholen im Spielblick, karten mit `karten=a,b,c`, pause mit `fokus=2`, figuren = alle Figuren von allen Seiten, mit `dreh=1` als Drehbühne, kampf, iai, tod, posen, nah, lauf, durchlauf = ganzer Lauf, `parade=.6` und `block=.6` = wie gut der Prüfspieler abwehrt, `ab=8 boss=1` = nur der Boss, mit `phase=2` oder `3` schneller zu dieser Phase, angriff mit `was=welle,linien phase=1` = einzelne Bossangriffe, bossende = letzter Finisher, bossneu = Prüfung der Phasenwechsel, `sicht=1` = wie oft der Boss aus dem Bild gerät, boss = Figur und Haltungen, finisher = alle acht nacheinander, mit `gross=1` in der nahen Kamera, parade, probe = Bewegungen aus der Nähe, mit `alt=1` die von Hand gebauten, laufprobe = Laufen aus der Nähe, misst das Rutschen der Füße, samprobe = Samurai aus der Nähe, schau = Karten und Tore eines Raums mit `raum=hain`)

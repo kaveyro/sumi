@@ -1,6 +1,6 @@
 # Sumi: Gesamtplan
 
-Stand 29.12.2026. **Leitlinie seit heute, dein Wunsch: „im Prinzip ein Nine Sols top-down“, mit etwas Farbe.** Übernommen wird, wie es sich spielt und wie klar es aussieht. Figuren, Welt, Geschichte und Namen bleiben eigene. Alles Übrige ist Vorschlag, bis du es bestätigst. Was heute schon im Spiel ist, trägt den Vermerk **steht**.
+Stand 01.01.2027, Version 2.0. **Leitlinie seit heute, dein Wunsch: „im Prinzip ein Nine Sols top-down“, mit etwas Farbe.** Übernommen wird, wie es sich spielt und wie klar es aussieht. Figuren, Welt, Geschichte und Namen bleiben eigene. Alles Übrige ist Vorschlag, bis du es bestätigst. Was heute schon im Spiel ist, trägt den Vermerk **steht**.
 
 ## 1. Worum es geht
 
@@ -29,10 +29,10 @@ Du bist **The Unfinished**, die letzte Figur, die der Maler begonnen hat. Unter 
 
 | | Heute (**steht**) | Ziel |
 |---|---|---|
-| Umfang | 8 Räume, 6 Schauplätze, 2 Bosse | 5 Gebiete mit je 6 bis 8 Räumen und Boss |
-| Wege | 2 Tore zur Wahl, Rast, Oni-Räume mit 2 Gaben | dazu Händler, Duell, Rätselraum, Fluchraum, versteckte Räume |
-| Gaben | 24 in 5 Schulen, dazu 3 Siegelarten | etwa 70, dazu Paar-Gaben aus zwei Schulen und eine Meister-Gabe je Schule |
-| Zwischen den Läufen | Rekorde | der Zwischenort „The Studio“ |
+| Umfang | 14 Räume in 2 Gebieten, 11 Schauplätze, 3 Meister und The Shade | 5 Gebiete mit je 6 bis 8 Räumen und Boss |
+| Wege | 2 bis 3 Tore zur Wahl, Rast, Oni, Händler, Duell, Fluchraum | dazu Rätselraum und versteckte Räume |
+| Gaben | 54 in 6 Schulen mit Paar- und Meistergaben, dazu 3 Siegelarten und 5 Flüche | etwa 70 |
+| Zwischen den Läufen | „The Studio“ mit Waffen, Schwüren, Schals, 20 Taten, dazu Tageslauf, Meisterprüfung und endlose Rolle | drei Figuren zum Reden, das wachsende Rollbild |
 
 **The Studio:** die Werkstatt des Malers, eine einzelne, schöne Szene. Hier wählst du Waffen, sprichst mit den drei Figuren und siehst das große Rollbild, das sich mit jedem Sieg füllt.
 
@@ -46,15 +46,15 @@ Du bist **The Unfinished**, die letzte Figur, die der Maler begonnen hat. Unter 
 
 1. **Drei Siegel zur Wahl** (**stehen**, 29.12.2026): schneller sprengen, von Gegner zu Gegner springen, oder den Gegner festhalten.
 2. **Konter aus dem Dash** und ein aufgeladener Schlag, der inneren Schaden echt macht.
-3. **Fernwaffe**, die Tusche kostet, gegen Bogenschützen und fliegende Gegner.
+3. **Fernwaffe** (**steht**, 01.01.2027: drei Wurfnadeln je Raum), gegen Bogenschützen und fliegende Gegner.
 
 **Waffen**
 
 | Waffe | Gefühl | Eigenheit |
 |---|---|---|
 | Katana (**steht**) | ausgewogen | Parade mit dem größten Zeitfenster |
-| Nodachi | langsam, riesig | trifft ganze Gruppen, zerteilt mehrere in einem Zug |
-| Zwei Kodachi | schnell, nah | lange Ketten, Finisher beim Vorbeilaufen |
+| Nodachi (**steht**) | langsam, riesig | trifft ganze Gruppen, zerteilt mehrere in einem Zug |
+| Zwei Kodachi (**steht**) | schnell, nah | lange Ketten, Finisher beim Vorbeilaufen |
 | Kusarigama | Abstand | zieht Gegner heran, wickelt Klingen ein |
 
 ## 5. Gegner
@@ -84,7 +84,7 @@ Jeder stellt eine eigene Frage. Heute gibt es den Samurai in drei Gestalten (**s
 |---|---|---|
 | **The Gatekeeper**, Wächter mit Naginata (**steht**: drei Phasen, eigene Angriffe, zwei eigene Finisher. Es fehlen eigene Musik und Gespräch) | Burgtor | Er schneidet das Tor durch, und die Hälfte der Arena rutscht weg |
 | **The Heron**, Fächertänzerin zur Laufmitte (**steht**: zwei Phasen, eigene Musik) | Mondgarten | Die Maske zerspringt mitten im Duell, danach regnet es Federn |
-| **The Drowned Bell**, Oni mit Tempelglocke | überflutetes Dorf | Jeder Glockenschlag treibt Ringe durch das Wasser, über die man springen muss |
+| **The Drowned Bell**, Oni mit Tempelglocke (**steht**: zwei Phasen, eigene Musik) | überflutetes Dorf | Jeder Glockenschlag treibt Ringe durch das Wasser, über die man springen muss |
 | **The Pale Twin**, dein Ebenbild | Schneepass | Duell auf leerem Weiß. Es trägt die Gaben aus deinem vorigen Lauf |
 | **The Puppeteer** | Schattentheater | Das Bild kippt ins Negativ, weiß auf schwarz, und du kappst die Fäden |
 | **The Shogun**, danach **The Painter** | unbemaltes Papier | Ein riesiger Pinsel fährt von oben in die Arena und malt Hindernisse, während du kämpfst |
@@ -96,7 +96,7 @@ Jeder Boss hat zwei bis drei Phasen, eine eigene Musik, die mit den Phasen wäch
 | | Gebiet | Bildidee | Eigene Mechanik |
 |---|---|---|---|
 | 1 | **The Courtyards** (**5 Räume stehen**) | Stein, Bambus, Gräber | Grundlagen |
-| 2 | **The Drowned Village** | Regen, die Tusche verläuft, Spiegelungen | Wasser trägt Blut und Tusche weiter |
+| 2 | **The Drowned Village** (**4 Räume stehen**) | Regen, die Tusche verläuft, Spiegelungen | Wasser trägt Blut und Tusche weiter |
 | 3 | **The White Pass** | fast leeres Papier, nur Schatten und Spuren | Schneetreiben verdeckt, Blut verrät |
 | 4 | **The Shadow Theatre** | Negativ: weiße Linien auf Schwarz | Laternen löschen und entzünden |
 | 5 | **The Unpainted** | Skizzen, Hilfslinien, Papierrand | der Boden entsteht erst beim Laufen |
@@ -163,8 +163,8 @@ Jeder Schritt endet mit etwas, das du spielen kannst.
 | 2 | **Schwertkampf**: Parade, Haltung und 8 Finisher (**stehen**), alle Bewegungen von Ninja und Samurai umgestellt | ein Duell gegen einen einzelnen Samurai spannend ist |
 | 3 | **Gebiet 1 in Endqualität**: Speer, Bogen, Schild, Oni, The Heron, The Gatekeeper (**stehen**), Musik (**steht**), Titelbild (**steht**) | ein Lauf durch Gebiet 1 aussieht wie das fertige Spiel. Daraus entsteht der erste Trailer |
 | 4 | **Fremde spielen lassen** | 5 bis 10 Leute ohne Hilfe gespielt haben und die gröbsten Punkte behoben sind |
-| 5 | **Roguelite-Tiefe**: The Studio, zweite Waffe, Gaben auf etwa 45, Händler, Duellräume | zwei Läufe sich deutlich verschieden spielen |
-| 6 | **Gebiete 2 und 3** mit Bossen und dritter Waffe | |
+| 5 | **Roguelite-Tiefe**: The Studio, zweite Waffe, Gaben auf etwa 45, Händler, Duellräume (**steht**) | zwei Läufe sich deutlich verschieden spielen |
+| 6 | **Gebiete 2 und 3** mit Bossen und dritter Waffe (**Gebiet 2 und die Waffe stehen**) | |
 | 7 | **Gebiete 4 und 5**, letzte Waffe, beide Enden, Gaben auf etwa 70 | die Geschichte von Anfang bis Ende spielbar ist |
 | 8 | **Feinschliff**: Leistung, Steam Deck, Einstellungen, Demo | |
 

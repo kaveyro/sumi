@@ -1,7 +1,7 @@
 // Schneidet in eigenen Chrome-Fenstern alle Shaderprogramme mit und legt sie dedupliziert ab: web/quelle/shader.bin. Die Seite uebersetzt sie dann parallel, waehrend sie laedt.
 // Nach groesseren Aenderungen an Shadern oder Licht: bash web/bauen.sh Probe; node web/dienen.mjs web/zwischen/probe 8438 &; node web/shader.mjs
 import { execFile } from 'node:child_process'; import { readFileSync, writeFileSync } from 'node:fs'; import { gzipSync } from 'node:zlib';
-const D = 'pruefung,szene=durchlauf,bilder=99999,parade=.8,saat=2,ab=', laeufe = ['', D + 1, D + 5], S = 24;
+const D = 'pruefung,szene=durchlauf,bilder=99999,parade=.8,saat=2,ab=', laeufe = ['', D + 1, D + 5, D + 9, D + 14], S = 24;
 const eins = (a, i) => new Promise(r => execFile('node', ['tests/browser.mjs', `http://127.0.0.1:8438/index.html?ohneshader&args=${a}`, '--vorab=web/quelle/mitschnitt.js', `--sekunden=${S}`, `--nach=web/zwischen/programme${i}.json`, '--wert=PROGRAMME', '--gross=960x540', '--grenze=100'], (e, o) => { console.log(a || 'titel', '\n' + o.trim().slice(0, 900)); r(e ? 1 : 0); }));
 if (!process.argv.includes('--nur-packen') && (await Promise.all(laeufe.map(eins))).some(Boolean)) { console.log('UNVOLLSTAENDIG'); process.exit(1); }
 const zeilen = new Map(), P = new Map(), nr = z => { if (!zeilen.has(z)) zeilen.set(z, zeilen.size); return zeilen.get(z); };

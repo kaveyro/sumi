@@ -6,19 +6,24 @@
 
 ![A ninja in ink and jade before a red sun](docs/title.jpg)
 
-A ninja, a brush of blood, eight gates. Sumi is a top-down action roguelite about deflecting blades: few enemies, each of them dangerous, and every parry gives you the ink you blow them apart with.
+A ninja, a brush of blood, fourteen gates. Sumi is a top-down action roguelite about deflecting blades: few enemies, each of them dangerous, and every parry gives you the ink you blow them apart with.
 
 | | |
 |---|---|
 | ![The Heron enters the moonlit garden](docs/heron.jpg) | ![Duel with the Gatekeeper](docs/gatekeeper.jpg) |
-| ![A seal bursts in the bamboo grove](docs/seal.jpg) | ![Three seal arts to choose from](docs/cards.jpg) |
+| ![Fighting the drowned on the pier](docs/village.jpg) | ![The Drowned Bell tolls](docs/bell.jpg) |
+| ![A seal bursts in the bamboo grove](docs/seal.jpg) | ![The Studio between runs](docs/studio.jpg) |
 
 - **Blue means deflect, gold means get away.** Attackers light up themselves, there are no cones on the ground.
 - **Seals.** Dash through an enemy, leave a talisman on their back, watch it burst. After the first room you choose how yours works: bursting, binding or linked.
-- **Two duels.** The Heron halfway through the run, the Gatekeeper at the end. Both can be practised from the title screen.
-- **Six kinds of enemies**, five schools of gifts, eight finishers that cut exactly where the blade passes.
+- **Three weapons.** The balanced katana, the huge Nodachi, and the Twin Kodachi for five fast cuts up close. Throwing needles break a bowman's draw.
+- **Two regions, three masters.** The Heron in the moonlit garden, the Gatekeeper in his keep, and The Drowned Bell at the bottom of a flooded village. In between: The Shade, who fights like you do.
+- **Eight kinds of enemies, more than fifty gifts**, some of them born from two schools at once. Eight finishers that cut exactly where the blade passes.
+- **The Ink Seller, duels and black shrines** wait behind the gates. A shrine gives power and takes something for it.
+- **The Studio** between runs: unlock weapons and gift schools, swear vows that make the road harder, dye your scarf.
+- **Trials.** A daily scroll that is the same for everyone, all three masters in a row, and a road without end.
 
-Eight rooms make a run, and death starts a new one. Everything you see and hear is generated: models, textures, faces, music and sound come from the scripts in `werkzeug/`.
+Fourteen rooms make a run, and death starts a new one. What you unlocked in the Studio stays. Everything you see and hear is generated: models, textures, faces, music and sound come from the scripts in `werkzeug/`.
 
 ## Controls
 | | Keyboard and mouse | Xbox | PlayStation |
@@ -28,6 +33,8 @@ Eight rooms make a run, and death starts a new one. Everything you see and hear 
 | Guard: tap to deflect, hold to block | right mouse, Ctrl, I | LB | L1 |
 | Dash | Space, Shift, K | A, B | ✕, ◯ |
 | Seal: dash through, uses all ink | E, L, middle mouse | Y | △ |
+| Throw a needle | F | RT | R2 |
+| Buy, kneel, choose at a place | E | Y | △ |
 | Drink | R, Q | D-pad up | D-pad up |
 | Menu | Esc | Start | Options |
 
@@ -35,7 +42,7 @@ In the browser, F11 or the start button switches to fullscreen. A PS5 controller
 
 ## Requirements
 - **Windows version:** a graphics card with Vulkan. Unpack and start `Sumi.exe`, nothing is installed. The program is not signed, so Windows may warn before the first start.
-- **Browser version:** 38 MB, a current Chrome, Edge or Firefox with WebGL 2. Needs a keyboard or a controller, there are no touch controls.
+- **Browser version:** 55 MB, a current Chrome, Edge or Firefox with WebGL 2. Needs a keyboard or a controller, there are no touch controls.
 
 ## Building it yourself
 Godot 4.8 opens the folder directly. After cloning, let it import once: `godot --headless --path . --import`.
