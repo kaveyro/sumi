@@ -12,7 +12,8 @@ func auf() -> void: offen = true; visible = true; t = 0.; seite = 0; _stand = ge
 func zu() -> void: if offen: offen = false; visible = false; get_tree().paused = _stand; sp.klang.spiel("blink", Vector3.ZERO, -14.)
 func ereignis(e: InputEvent) -> void:
 	for a: String in ["rolle", "pause", "hieb", "sprung"]: if e.is_action_pressed(a): zu(); return
-	if e.is_action_pressed("links"): _blaettere(-1)
+	if Knopf.seitlich(e) != 0: _blaettere(Knopf.seitlich(e))
+	elif e.is_action_pressed("links"): _blaettere(-1)
 	elif e.is_action_pressed("rechts"): _blaettere(1)
 # Erst die fuenf Plaetze, auch die leeren ("_0" bis "_4"), dann alles andere nach Schule
 func _ids() -> Array:

@@ -57,6 +57,7 @@ func ereignis(e: InputEvent) -> void:
 		var x := (e as InputEventJoypadMotion).axis_value; if absf(x) < .35: _halt = false
 		elif absf(x) > .55 and not _halt: _halt = true; wahl = (wahl + (1 if x > 0 else n - 1)) % n
 		return
+	var kr := Knopf.seitlich(e); if kr != 0: wahl = posmod(wahl + kr, n); return
 	if e is InputEventKey and (e as InputEventKey).pressed:
 		var k := (e as InputEventKey).physical_keycode; if k >= KEY_1 and k < KEY_1 + n: nimm(k - KEY_1); return
 		if k == KEY_ENTER: nimm(wahl); return
@@ -96,5 +97,5 @@ func _kopf() -> void:
 		for z: Array in Z:
 			var b1 := laut.get_string_size(z[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 26.; var b2 := wort.get_string_size(z[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 30.; Bilder.kasten(kopf, Rect2(x + b1 - 8., y - 26., b2 + 8., 38), HELL, 3., SCHWARZ); Bilder.kasten(kopf, Rect2(x, y - 26., b1, 38), SCHWARZ, 3., HELL)
 			kopf.draw_string(laut, Vector2(x + 13., y + 1.), z[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, HELL); kopf.draw_string(wort, Vector2(x + b1 + 14., y + 2.), z[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, SCHWARZ); x += b1 + b2 + 28.
-	var h := "{Stick}  choose     {%s}  take" % sp.anzeige.pad("X") if sp.stick else "Click a card, or press 1, 2 or 3"; if sp.lauf.darf_neu(): h += "     %s  second glance" % ("{%s}" % sp.anzeige.pad("Y") if sp.stick else "E")
+	var h := "{Stick} {D-pad side}  choose     {%s}  take" % sp.anzeige.pad("X") if sp.stick else "Click a card, or press 1, 2 or 3"; if sp.lauf.darf_neu(): h += "     %s  second glance" % ("{%s}" % sp.anzeige.pad("Y") if sp.stick else "E")
 	var hb := Knopf.satzbreite(wort, h, 24); var u := Vector2(size.x * .5 - hb * .5, size.y - 40.); Bilder.kasten(kopf, Rect2(u + Vector2(-22, -28), Vector2(hb + 44, 40)), HELL, 3., SCHWARZ); Knopf.satz(kopf, wort, u, h, 24, SCHWARZ)

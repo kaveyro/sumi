@@ -338,6 +338,16 @@ func _pad_pruefen() -> void:
 		sp.zum_titel(); await _warte(60); for i in 3: await tipp.call(JOY_BUTTON_DPAD_DOWN)
 		await tipp.call(b); _ok("Controller %s: Einstellungen vom Titelbild" % n_, M.visible and M.seite_ == "einst"); await tipp.call(JOY_BUTTON_B); for i in 3: await tipp.call(JOY_BUTTON_DPAD_UP)
 		await tipp.call(b); await _warte(70); _ok("Controller %s: Begin" % n_, not sp.titelbild and sp.lauf.modus == "werk"); geraet = 1
+	# Steuerkreuz ueberall, wo es etwas auszusuchen gibt
+	var kreuz := func(k: int) -> void: var e := _pad(k); await _druck(e); await _los(e); await _warte(4)
+	sp.neu(); sp.frei_wellen = false; sp.lauf.modus = ""; await _warte(30); sp.lauf.phase = Lauf.WAHL; var drei: Array[String] = ["wucht", "schaerfe", "laenge"]; A.wahl.auf(drei); await _warte(40); var nad := sp.ninja.nadeln; var w0: int = A.wahl.wahl
+	await kreuz.call(JOY_BUTTON_DPAD_RIGHT); _ok("Steuerkreuz rechts: naechste Karte", A.wahl.wahl == (w0 + 1) % 3); await kreuz.call(JOY_BUTTON_DPAD_LEFT); await kreuz.call(JOY_BUTTON_DPAD_LEFT); _ok("Steuerkreuz links: zurueck und herum", A.wahl.wahl == (w0 + 2) % 3)
+	_ok("  dabei fliegt keine Nadel", sp.ninja.nadeln == nad and sp.wuerfe.is_empty()); var nimmt: String = A.wahl.karten[A.wahl.wahl]; var davor := sp.lauf.hat(nimmt); await kreuz.call(JOY_BUTTON_A); await _warte(50); _ok("  und die gewaehlte Karte gilt", sp.lauf.hat(nimmt) == davor + 1)
+	sp.neu(); await _warte(20); for k: String in Lauf.GABEN: sp.lauf.gaben[k] = 1
+	sp.lauf.phase = Lauf.KAMPF; A.rolle.auf(); await _warte(20); await kreuz.call(JOY_BUTTON_DPAD_RIGHT); _ok("Steuerkreuz blaettert in der Uebersicht", A.rolle.offen and A.rolle.seite == 1); A.rolle.zu(); sp.neu(); await _warte(20)
+	for s: String in ["pause", "einst", "schwuere", "schale", "werke", "proben"]:
+		A.menue(true); M.auf(s); await _warte(10); var wo := func() -> int: return M.knopf.find(get_viewport().gui_get_focus_owner())
+		var f0: int = wo.call(); await kreuz.call(JOY_BUTTON_DPAD_DOWN); _ok("Steuerkreuz bewegt die Auswahl: %s (%d Eintraege)" % [s, M.knopf.size()], wo.call() == posmod(f0 + 1, M.knopf.size()) and M.knopf.size() > 1); A.menue(false); await _warte(6)
 
 # Kartenwahl und Tore mit echten Eingaben, dazu jede Gabe einmal
 func _warte(k: int) -> void: for i in k: await get_tree().process_frame

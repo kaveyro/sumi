@@ -2,6 +2,10 @@ class_name Knopf
 # Controllerknoepfe als gezeichnete Symbole. kennt(s) sagt, ob es fuer den Namen eins gibt, in Saetzen steht der Name in geschweiften Klammern: "{Cross}  take"
 const DUNKEL := Color(.1, .1, .115); const HELL := Color(.96, .955, .945)
 const TON := {"A": Color(.5, .86, .38), "B": Color(1., .4, .35), "X": Color(.42, .7, 1.), "Y": Color(1., .82, .28), "Cross": Color(.56, .73, 1.), "Circle": Color(1., .45, .42), "Square": Color(1., .64, .86), "Triangle": Color(.42, .9, .72)}
+# Steuerkreuz links oder rechts gedrueckt: -1, 1, sonst 0
+static func seitlich(e: InputEvent) -> int:
+	if not e is InputEventJoypadButton or not e.is_pressed(): return 0
+	return {JOY_BUTTON_DPAD_LEFT: -1, JOY_BUTTON_DPAD_RIGHT: 1}.get((e as InputEventJoypadButton).button_index, 0)
 const SCHULTER := ["L1", "R1", "LB", "RB", "L2", "R2", "LT", "RT"]; const KREUZ := ["D-pad", "D-pad up", "D-pad side"]; const SONST := ["Stick", "Start", "View", "Options", "Create"]
 static func kennt(s: String) -> bool: return TON.has(s) or s in SCHULTER or s in KREUZ or s in SONST
 static func breite(s: String, g: float) -> float: return g * (2.7 if s in SCHULTER else 2.)
