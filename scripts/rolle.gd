@@ -2,8 +2,8 @@ class_name Rolle extends Control
 # Die Rolle: oben der Weg durch den Lauf, darunter jede genommene Gabe mit Rang und Wirkung. Tab, M oder die Ansichtstaste, das Spiel steht so lange
 const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const ROT := Color(.8, .02, .04); const SPALTEN := 3; const REIHEN := 6; const HOCH := 84.
 # Farbe je Schule, dieselbe wie der Rahmen ihres Meisters
-const REIHE := [Lauf.SIEGELART, Lauf.KLINGE, Lauf.WIND, Lauf.LICHT, Lauf.BLUT, Lauf.HERZ, Lauf.NADEL, Lauf.PAAR, Lauf.MEISTER, Lauf.HAENDLER, Lauf.FLUCH]
-const VON := {Lauf.SIEGELART: "stamp", Lauf.LICHT: "stamp", Lauf.KLINGE: "knife", Lauf.WIND: "brush", Lauf.BLUT: "cinnabar", Lauf.HERZ: "paper", Lauf.NADEL: "needle", Lauf.HAENDLER: "seller"}
+const REIHE := [Lauf.UMBAU, Lauf.SIEGELART, Lauf.KLINGE, Lauf.WIND, Lauf.LICHT, Lauf.BLUT, Lauf.HERZ, Lauf.NADEL, Lauf.PAAR, Lauf.MEISTER, Lauf.HAENDLER, Lauf.FLUCH]
+const VON := {Lauf.SIEGELART: "stamp", Lauf.LICHT: "stamp", Lauf.KLINGE: "knife", Lauf.WIND: "brush", Lauf.BLUT: "cinnabar", Lauf.HERZ: "paper", Lauf.NADEL: "needle", Lauf.HAENDLER: "seller", Lauf.UMBAU: "inkstone"}
 const KURZ := {Lauf.KLINGE: "Blade", Lauf.WIND: "Wind", Lauf.LICHT: "Seal", Lauf.BLUT: "Blood", Lauf.HERZ: "Heart", Lauf.NADEL: "Needle", Lauf.ONI: "Oni", Lauf.RAST: "Rest", Lauf.KOENIG: "The Gate", Lauf.KRANICH: "The Heron", Lauf.HAENDLER: "Ink Seller", Lauf.DUELL: "Duel", Lauf.FLUCH: "Shrine", Lauf.GLOCKE: "The Bell", Lauf.DORF: "Village"}
 var sp: Spiel; var offen := false; var t := 0.; var seite := 0; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var _halt := false; var _stand := false
 func _ready() -> void: set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; visible = false; z_index = 6

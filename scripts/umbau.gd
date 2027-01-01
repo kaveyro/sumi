@@ -1,0 +1,95 @@
+class_name Umbau extends RefCounted
+# Umbauten: Der Tuschstein schleift die Waffe selbst um, fuenf Moeglichkeiten je Waffe, hoechstens zwei je Lauf.
+# The Heron und The Shade geben den Anlass. Zahlen der Waffe aendert werte(), alles andere haengt an Schlag, Parade und Treffer
+const SPRUECHE := ["Hold it still. I am a stone, after all.", "Steel remembers. Let us make it forget.", "Every edge was once a mistake.", "This will spark. Try to look brave.", "A new edge for an old hand."]
+const STAHL := Vector3(.75, .9, 1.); const FLUG := .34
+var sp: Spiel; var ruhe := 0.; var bereit := false; var zieht := false; var spiegel := 0.; var mahl := 0.; var klinge := {}; var amboss := 0.
+func _init(s: Spiel) -> void: sp = s
+func hat(k: String) -> bool: return sp.hat(k) > 0
+func anzahl() -> int: return sp.lauf.gaben.keys().filter(func(k: String) -> bool: return Lauf.GABEN[k][0] == Lauf.UMBAU).size()
+func fuer(w: String) -> Array: return Lauf.GABEN.keys().filter(func(k: String) -> bool: return Lauf.GABEN[k][0] == Lauf.UMBAU and Lauf.GABEN[k][5] == w and sp.hat(k) == 0)
+func neu() -> void: ruhe = 0.; bereit = false; zieht = false; spiegel = 0.; mahl = 0.; amboss = 0.; weg()
+func weg() -> void:
+	if not klinge.is_empty(): (klinge["m"] as Node).queue_free(); klinge = {}
+# Schlagwerte der umgebauten Waffe
+func werte(w: String) -> Dictionary:
+	var W: Dictionary = Werk.WAFFEN[w].duplicate(true); if sp == null or sp.lauf == null: return W
+	if w == "katana" and hat("u_vier"): W["folge"] = ["h1", "h2", "h3", "h3"]
+	if w == "nodachi" and hat("u_halb"): W["tempo"] *= 1.42; W["weite"] *= .8; W["schaden"] *= .84
+	if w == "kodachi" and hat("u_haspel"): W["folge"] = ["h1", "h2", "h1", "h2", "h1", "h2", "h1", "h2", "h3"]
+	if w == "kodachi" and hat("u_kreuz"): W["fenster"] = 1.15
+	return W
+func tempo(n: Ninja) -> float: return 1. + .05 * (n.kombo - 1) if hat("u_haspel") and n.zustand == Ninja.HIEB else 1.
+func dreh() -> float: return TAU * 2. * (1. - mahl / .62) if mahl > 0. else 0.
+
+func takt(dt: float) -> void:
+	var n := sp.ninja; spiegel -= dt; mahl -= dt; amboss -= dt; if n.zustand != Ninja.HIEB: mahl = 0.
+	ruhe = ruhe + dt if n.zustand in [Ninja.FREI, Ninja.WACHE, Ninja.PARADE] else 0.
+	var da := hat("u_scheide") and ruhe > 1.; if da and not bereit and not sp.gegner.is_empty(): sp.klang.spiel("zieh", n.global_position, -10., 1.4); sp.druckwelle(n.global_position + Vector3(0, 1., 0), .9, STAHL, .3)
+	bereit = da
+	if not klinge.is_empty(): _fliege(dt)
+
+# ---- Beginn und Treffer eines Hiebs
+func vor_hieb(n: Ninja, aus_dash: bool) -> void:
+	zieht = bereit and not aus_dash; bereit = false
+	if spiegel > 0. and not aus_dash: n.kombo = (n.W["folge"] as Array).size() - 1; spiegel = 0.
+	if not klinge.is_empty(): _fange()
+func staerke(aus_dash: bool) -> float: return 2. if zieht else (1.6 if aus_dash and hat("u_stoss") else 1.)
+func hieb(n: Ninja, f: float, letzt: bool, schaden: float) -> void:
+	var o := n.global_position
+	if zieht: zieht = false; _linie(n, 5.2, schaden * f)
+	elif n.ausDash and hat("u_stoss"): _linie(n, 4.8, schaden * f)
+	if hat("u_wellen"): sp._sichel(o, n.ziel, .28 * f, .62, .3)
+	if not letzt: return
+	if hat("u_wurf"): _wirf(n, 1.3 * f)
+	if hat("u_beben"):
+		sp.druckwelle(o, 5.6, Vector3(1., .72, .35), .5, true); sp.klang.spiel("wumm", o, 1., .7); sp.ruettel = minf(sp.ruettel + .4, 1.)
+		for g in sp.platz.nahe(o, 5.6): g.haltung -= 2.2; g.haltungT = 2.2; sp.platz._stoss(g, .8 * f, g.global_position - o, 1.2); if is_instance_valid(g) and g.lebt() and g.haltung <= 0. and g.zustand not in [Samurai.PRALL, Samurai.OFFEN]: g.brich()
+	if hat("u_muehle"):
+		mahl = .62; for i in 2: sp.nach(.3 + .28 * i, func() -> void: if not sp.vorbei and n.zustand == Ninja.HIEB: sp.rundhieb(n.global_position, 3.4, .75 * f))
+# Gerader Schnitt weit nach vorn. Wen der Hieb selbst schon erreicht, trifft er nicht doppelt
+func _linie(n: Ninja, weit: float, s: float) -> void:
+	var o := n.global_position; var d := n.ziel; var h := Hieb.neu(sp, n, Basis(Vector3.UP, Ninja.winkel(d)), 1.05, 0, 0, 1, .45, .42, weit); h.wer = null; h.faerbe(STAHL); h.global_position = o + Vector3(0, 1.05, 0); sp.klang.spiel("iai", o, -4., 1.1)
+	for g in sp.platz.nahe(o, weit + .4):
+		var r := g.global_position - o; r.y = 0.; var u := r.dot(d); if u > 0. and (r - d * u).length() < .95 and r.length() > float(n.schlag.get("radius", 2.3)) * sp.reichweite() + .35: h.blutig(); sp.trifft(g, s / 1.6, d, 1.2)
+# Was jeder einzelne Treffer noch ausmacht
+func faktor(n: Ninja, g: Samurai) -> float:
+	if hat("u_ruecken"):
+		var r := n.global_position - g.global_position; r.y = 0.
+		if r.length() > .05 and Ninja.richt(g.yaw).dot(r.normalized()) < -.25: n.dashs = 0; sp.klang.spiel("stich", g.global_position, -5., 1.2); return 2.
+	return 1.
+func getroffen(g: Samurai, letzt: bool) -> void:
+	if not (letzt and hat("u_schere")) or not is_instance_valid(g) or not g.lebt() or g.zustand in [Samurai.PRALL, Samurai.OFFEN]: return
+	if g.rang > 0: g.haltung -= 2.
+	elif g.leben < g.lebenMax * .5: g.haltung = 0.
+	if g.haltung <= 0.: g.brich()
+
+# ---- Abwehr
+# In den Schlag hineinschlagen wehrt ihn ab, als haette man die Klinge gehoben
+func begegnet(n: Ninja, g: Samurai) -> bool:
+	if not hat("u_stahl") or n.zustand != Ninja.HIEB or g.gefaehrlich() or n.t > .13: return false
+	var d := g.global_position - n.global_position; d.y = 0.; return d.length() < .05 or Ninja.richt(n.yaw).dot(d.normalized()) > .2
+# Wer mit der Nodachi ausholt, steht: der Schlag kostet nur inneren Schaden
+func steht(n: Ninja, schaden: int) -> bool:
+	if not hat("u_fels") or n.zustand != Ninja.HIEB or n.innen + 1.6 * schaden >= n.leben: return false
+	n.innen += 1.6 * schaden; n.innenT = 1.8; n.unverwundbar = .35; n.zitter = .12; sp.funke(n.global_position + Vector3(0, 1.2, 0), 1.3); sp.klang.spiel("parade", n.global_position, -7., .6); sp.ruettel = minf(sp.ruettel + .3, .8); return true
+func parade(n: Ninja, g: Samurai) -> void:
+	if hat("u_spiegel"): spiegel = 1.6
+	if hat("u_kreuz"): for i in 2: sp.nach(.07 + .1 * i, func() -> void:
+		if not is_instance_valid(g) or not g.lebt() or sp.vorbei or g.global_position.distance_to(n.global_position) > 4.: return
+		var d := sp.platz._hin(n.global_position, g.global_position); var h := Hieb.neu(sp, n, Basis(Vector3.UP, Ninja.winkel(d)) * Basis(Vector3.BACK, deg_to_rad(48. if i == 0 else 132.)), 1.1, -75, 75, 2.3, .5, .24); h.blutig(); sp.klang.spiel("hieb%d" % i, n.global_position, -5., 1.4); sp.platz._stoss(g, 1.1 * sp.macht(), d, .4), g)
+
+# ---- Geworfene Nodachi: hinaus, wenden, zurueck in die Hand
+func _wirf(n: Ninja, s: float) -> void:
+	weg(); var m := MeshInstance3D.new(); m.mesh = n.schwert.mesh; m.material_override = Koerper.material(); sp.add_child(m); m.set_instance_shader_parameter("akzent", Werk.SCHALE[Werk.schal][1]); klinge = {"m": m, "o": n.global_position, "d": n.ziel, "t": 0., "s": s, "g": [], "hin": true, "k": 0.}; sp.klang.spiel("wirbel", n.global_position, -1., .7)
+func _fange() -> void: sp.klang.spiel("zieh", sp.ninja.global_position, -7., .8); weg()
+func _fliege(dt: float) -> void:
+	var x := klinge; var n := sp.ninja; x["t"] += dt; x["k"] -= dt; var o: Vector3 = x["o"]; var vor := o
+	if x["hin"]:
+		o += (x["d"] as Vector3) * 21. * (1. - .55 * float(x["t"]) / FLUG) * dt; if float(x["t"]) > FLUG or o.length() > Spiel.RAND: x["hin"] = false; x["g"] = []
+	else:
+		var z := n.global_position - o; z.y = 0.; if z.length() < .9 or float(x["t"]) > 2.: _fange(); return
+		o += z.normalized() * minf(z.length(), 20. * dt)
+	x["o"] = o; var m: MeshInstance3D = x["m"]; m.global_transform = Transform3D(Basis(Vector3.UP, float(x["t"]) * -26.) * Basis(Vector3.RIGHT, PI * .5).scaled_local(Vector3.ONE * 1.35), o + Vector3(0, 1., 0))
+	if float(x["k"]) <= 0.: x["k"] = .07; var h := Hieb.neu(sp, n, Basis(Vector3.UP, randf() * TAU), 1., -150, 150, 1.5, .5, .2); h.wer = null; h.global_position = o + Vector3(0, 1, 0)
+	for g: Samurai in sp.gegner.duplicate(): if is_instance_valid(g) and g.lebt() and not g in (x["g"] as Array) and Spiel.streift(vor, o, g.global_position, 1.25): (x["g"] as Array).append(g); sp.trifft(g, float(x["s"]) / 1.6, o - vor, 1.)

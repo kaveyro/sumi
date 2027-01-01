@@ -2,7 +2,7 @@ class_name Wahl extends Control
 # Drei Karten zur Auswahl. Maus, Tasten 1-3, A/D und Schlag, oder Stick und X/A.
 # Jede Karte wird doppelt so gross in ein eigenes Bild gemalt, damit sie als Ganzes kippen und zerschnitten werden kann.
 const B := 420.; const H := 590.; const L := 56.; const RAND := 120.
-const SZENE := {Lauf.KLINGE: ["gabe_klinge", 0], Lauf.WIND: ["gabe_wind", 1], Lauf.LICHT: ["gabe_licht", 2], Lauf.BLUT: ["gabe_blut", 3], Lauf.HERZ: ["gabe_herz", 4], Lauf.SIEGELART: ["gabe_licht", 2], Lauf.NADEL: ["gabe_klinge", 0], Lauf.FLUCH: ["gabe_blut", 3], Lauf.HAENDLER: ["gabe_herz", 4]}
+const SZENE := {Lauf.KLINGE: ["gabe_klinge", 0], Lauf.WIND: ["gabe_wind", 1], Lauf.LICHT: ["gabe_licht", 2], Lauf.BLUT: ["gabe_blut", 3], Lauf.HERZ: ["gabe_herz", 4], Lauf.SIEGELART: ["gabe_licht", 2], Lauf.NADEL: ["gabe_klinge", 0], Lauf.FLUCH: ["gabe_blut", 3], Lauf.HAENDLER: ["gabe_herz", 4], Lauf.UMBAU: ["gabe_klinge", 0]}
 const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945)
 var sp: Spiel; var karten: Array[String] = []; var blatt: Array[ColorRect] = []; var feld: Array[SubViewport] = []; var grund: Array[ColorRect] = []; var tinte: Array[Control] = []; var text: Array[Control] = []; var schleier := ColorRect.new(); var kopf := Control.new(); var wahl := 0; var t := 0.; var an: Array[float] = [0., 0., 0.]; var maus := Vector2.ZERO; var offen := false; var genommen := -1; var gT := 0.; var meister := ""; var spruch := ""; var tafel := Tafel.new(); var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort")
 
@@ -81,7 +81,8 @@ func _text(i: int) -> void:
 	if not sp.stick: Bilder.kasten(c, Rect2(B - 62, H - 54, 34, 32), SCHWARZ if i == wahl else HELL, 3., HELL if i == wahl else SCHWARZ); c.draw_string(laut, Vector2(B - 65, H - 30), str(i + 1), HORIZONTAL_ALIGNMENT_CENTER, 38, 21, HELL if i == wahl else SCHWARZ)
 func _kopf() -> void:
 	var a := 1. - pow(1. - clampf(t / .22, 0., 1.), 3.); var s := "CHOOSE YOUR SEAL" if not karten.is_empty() and Lauf.GABEN[karten[0]][0] == Lauf.SIEGELART and sp.lauf.siegelart() == "" else ("CHOOSE YOUR CURSE" if not karten.is_empty() and Lauf.GABEN[karten[0]][0] == Lauf.FLUCH else ("TAKE THE MASTER'S ART" if not karten.is_empty() and Lauf.GABEN[karten[0]][0] == Lauf.MEISTER else "CHOOSE A GIFT"))
-	if meister != "": s = (Stimmen.LEUTE[meister][0] as String).to_upper()
+	if not karten.is_empty() and Lauf.GABEN[karten[0]][0] == Lauf.UMBAU: s = "REFORGE YOUR BLADE"
+	elif meister != "": s = (Stimmen.LEUTE[meister][0] as String).to_upper()
 	var hoch := 52. if spruch != "" else 0.; var b := laut.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 50).x; var o := Vector2(size.x * .5 - b * .5 - 1400. * (1. - a), size.y * .54 - H * .5 - 88. - hoch); Bilder.kasten(kopf, Rect2(o + Vector2(-34, -52), Vector2(b + 68, 68)), SCHWARZ, 6., HELL); kopf.draw_string(laut, o, s, HORIZONTAL_ALIGNMENT_LEFT, -1, 50, HELL if meister == "" else (Stimmen.LEUTE[meister][2] as Color).lightened(.25))
 	if spruch != "": var g := 27; var zb := wort.get_string_size(spruch, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; var q := Vector2(size.x * .5 - zb * .5 + 1400. * (1. - a), o.y + 58.); Bilder.kasten(kopf, Rect2(q + Vector2(-26, -32), Vector2(zb + 52, 46)), HELL, 4., SCHWARZ); kopf.draw_string(wort, q, spruch, HORIZONTAL_ALIGNMENT_LEFT, -1, g, SCHWARZ)
 	# Unter den Karten: was das Wort bedeutet und was dafuer weichen muss

@@ -49,7 +49,7 @@ func _tinte() -> void:
 		var o := Vector2(_x(i) + 6., ob + (i + .5) * ZEILE); tinte.draw_texture_rect_region(Bilder.hol("spritzer"), Rect2(o - Vector2(110, 90), Vector2(220, 180)), Rect2(512, 0, 512, 512), Color(.8, .02, .04, an[i]))
 	if seite_ != "pause": return
 	var k := 0
-	for id: String in sp.lauf.gaben: _glyph(Lauf.GABEN[id][0], _gaben_ort(k) + Vector2(18, 0), 42. if sp.lauf.gaben.size() < 10 else 30., SCHWARZ); k += 1
+	for id: String in sp.lauf.gaben: _glyph(Lauf.bild(id), _gaben_ort(k) + Vector2(18, 0), 42. if sp.lauf.gaben.size() < 10 else 30., SCHWARZ); k += 1
 func _kasten_text(o: Vector2, s: String, g: int, f: Font, grund: Color, farbe: Color) -> float: var b := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; Bilder.kasten(text, Rect2(o + Vector2(-16, -g * 1.08), Vector2(b + 32, g * 1.45)), grund, 4., HELL if grund == SCHWARZ else SCHWARZ); text.draw_string(f, o, s, HORIZONTAL_ALIGNMENT_LEFT, -1, g, farbe); return b + 32.
 func _male() -> void:
 	var L := sp.lauf; var hoch := -500. * _ein(.05); var kopf: String = KOPF[seite_] if seite_ != "pause" else ("PRACTICE  -  " + str({Lauf.MITTE: "THE HERON", Lauf.TOR1: "THE GATEKEEPER"}.get(sp.uebungRaum, "THE DROWNED BELL")) if sp.uebung else ("ROOM %d" % maxi(L.stufe, 1) if L.modus != "werk" else "BETWEEN RUNS") + "  -  " + (Lauf.RAEUME[L.raum][1] as String).to_upper()); _kasten_text(Vector2(790, 268 + hoch), kopf, 27, laut, SCHWARZ, HELL)

@@ -13,10 +13,10 @@ const RAEUME := {"arena": ["laub", "Shrine of Arrows"], "hain": ["hain_laub", "B
 const GEBIETE := [["The Courtyards", 1, 8, ["arena", "hain", "graeber", "garten"]], ["The Drowned Village", 9, 14, ["gasse", "steg", "schrein"]]]
 # Art eines Raums = Nummer des Schriftzeichens am Tor
 const KLINGE := 16; const WIND := 17; const LICHT := 18; const BLUT := 19; const HERZ := 20; const ONI := 21; const RAST := 22; const KOENIG := 23; const SIEGELART := 28; const KRANICH := 30
-const HAENDLER := 32; const DUELL := 33; const FLUCH := 34; const GLOCKE := 35; const DORF := 36; const NADEL := 37; const MEISTER := 38; const PAAR := 39; const WERKSTATT := 40; const AUFBRUCH := 44
+const HAENDLER := 32; const DUELL := 33; const FLUCH := 34; const GLOCKE := 35; const DORF := 36; const NADEL := 37; const MEISTER := 38; const PAAR := 39; const WERKSTATT := 40; const AUFBRUCH := 44; const UMBAU := 50
 const SCHULEN := [KLINGE, WIND, LICHT, BLUT, HERZ, NADEL]
 const SCHILD := {KLINGE: ["BLADE", "reach, edge and steel"], WIND: ["WIND", "dash and shadow"], LICHT: ["SEAL", "ink and thunder"], BLUT: ["BLOOD", "wounds that pay"], HERZ: ["HEART", "patience and paper"], ONI: ["ONI", "a captain waits, two gifts"], RAST: ["REST", "heal and breathe"], KOENIG: ["THE KEEP", "the Gatekeeper waits"], KRANICH: ["THE HERON", "she waits on one leg"], SIEGELART: ["SEAL ART", ""],
-	HAENDLER: ["INK SELLER", "spend your mon"], DUELL: ["DUEL", "one foe, a gift of double weight"], FLUCH: ["BLACK SHRINE", "power, at a price"], GLOCKE: ["THE BELL", "it tolls under water"], DORF: ["THE VILLAGE", "the road goes under"], NADEL: ["NEEDLE", "threads and pins"], MEISTER: ["MASTER", ""], PAAR: ["PAIRED ART", ""], AUFBRUCH: ["THE ROAD", "begin a run"]}
+	HAENDLER: ["INK SELLER", "spend your mon"], DUELL: ["DUEL", "one foe, a gift of double weight"], FLUCH: ["BLACK SHRINE", "power, at a price"], GLOCKE: ["THE BELL", "it tolls under water"], DORF: ["THE VILLAGE", "the road goes under"], NADEL: ["NEEDLE", "threads and pins"], MEISTER: ["MASTER", ""], PAAR: ["PAIRED ART", ""], UMBAU: ["REFORGED", ""], AUFBRUCH: ["THE ROAD", "begin a run"]}
 const SPRUCH := {"arena": "They broke their bows here.", "hain": "Listen before you cut.", "graeber": "No one lies deep.", "garten": "Leave only red footprints.", "burg": "One gate left.", "mond": "Do not move first.", "gasse": "The river came in and stayed.", "steg": "No boat left in time.", "schrein": "They prayed until it reached their lips.", "glocke": "It has not stopped tolling.", "werkstatt": "The brush is still wet."}
 # Wenige Gegner, dafuer Duelle. Zahl = so viele auf einmal, negativ = einer von Rang
 const HAUPTMANN := -1; const GENERAL := -2; const REIHER := -3; const SCHATTEN := -4; const TIEFE := -5
@@ -112,6 +112,22 @@ const GABEN := {
 	"p_rache": [PAAR, "Scar Tissue", 1, "Finish a foe within six seconds of a wound, and it closes.", 26, [BLUT, HERZ]],
 	"p_faden": [PAAR, "Red Thread", 1, "When a Bleeding foe dies, three needles fly from them to the others.", 15, [BLUT, NADEL]],
 	"p_buch": [PAAR, "Bookbinding", 1, "Whoever strikes your guard is Pinned for a moment.", 31, [HERZ, NADEL]],
+	# Umbauten der Waffe, ein Platz je Waffe steht als letzter Wert (Umbau)
+	"u_scheide": [UMBAU, "Sheathed Edge", 1, "Hold back for a second, and your next strike cuts in a line across the field, twice as hard.", 16, "katana"],
+	"u_spiegel": [UMBAU, "Mirror Polish", 1, "After a deflection, your next strike is the last of your chain.", 26, "katana"],
+	"u_vier": [UMBAU, "Folded Twice", 1, "Your chain has a fourth strike and ends in two wide turns.", 3, "katana"],
+	"u_stahl": [UMBAU, "Meeting Steel", 1, "Strike into a blow as it lands, and you deflect it.", 12, "katana"],
+	"u_stoss": [UMBAU, "Needle Point", 1, "Striking out of a dash becomes a long thrust through everyone ahead.", 27, "katana"],
+	"u_wurf": [UMBAU, "Thrown Moon", 1, "Your last strike lets the blade fly. It circles out and comes back to your hand.", 41, "nodachi"],
+	"u_beben": [UMBAU, "Falling Mountain", 1, "Your last strike shakes the ground and breaks the stance of everyone near.", 25, "nodachi"],
+	"u_fels": [UMBAU, "Rooted", 1, "While you strike, blows cannot stop you. They only cost internal damage.", 31, "nodachi"],
+	"u_muehle": [UMBAU, "Millstone", 1, "After your last strike the blade turns twice more around you.", 14, "nodachi"],
+	"u_halb": [UMBAU, "Half the Length", 1, "A shorter blade: much faster, a little less reach and weight.", 7, "nodachi"],
+	"u_schere": [UMBAU, "Scissors", 1, "Your last strike opens any foe below half their life for a finisher.", 13, "kodachi"],
+	"u_wellen": [UMBAU, "Paper Birds", 1, "Every cut sends a small blade of ink ahead.", 30, "kodachi"],
+	"u_haspel": [UMBAU, "Unwound", 1, "Your chain runs to nine cuts, each one faster than the last.", 8, "kodachi"],
+	"u_kreuz": [UMBAU, "Crossed Blades", 1, "Longer to deflect, and every deflection answers with two cuts.", 47, "kodachi"],
+	"u_ruecken": [UMBAU, "Two Shadows", 1, "Cuts in the back deal double damage and give your dash back.", 43, "kodachi"],
 	"m_klinge": [MEISTER, "A Thousand Cuts", 1, "Four more cuts follow the last strike of your chain, all by themselves.", 16],
 	"m_wind": [MEISTER, "Nowhere", 1, "One more dash, and every dash leaves a cutting shadow.", 17],
 	"m_siegel": [MEISTER, "The Last Character", 1, "Your seals burst half again as hard and leave one stroke in the brush.", 18],
@@ -142,7 +158,7 @@ func st() -> float:
 	var x := stufe * .8 if modus == "rolle" else float(stufe); return minf(x - 1., 7.) + maxf(0., x - 8.) * .5
 var lehre: Schule
 func neu() -> void:
-	stufe = 0; gaben = {}; route.clear(); sieg = false; atemWeg = false; zeit = 0.; mon = 0; monGesamt = 0; lohn = 0; blicke = 0; vorab = false; doppelt = false; getrunken = false; redeStufe = -9; traf = 0; _orte_weg()
+	stufe = 0; gaben = {}; sp.ninja.ruestung(sp.ninja.waffe); route.clear(); sieg = false; atemWeg = false; zeit = 0.; mon = 0; monGesamt = 0; lohn = 0; blicke = 0; vorab = false; doppelt = false; getrunken = false; redeStufe = -9; traf = 0; _orte_weg()
 	if modus == "tag": var d := Time.get_date_dict_from_system(); tagName = "%04d-%02d-%02d" % [d["year"], d["month"], d["day"]]; wurf.seed = hash("sumi" + tagName)
 	elif sp.pruefung and sp.argumente.has("saat"): wurf.seed = int(sp.argumente["saat"])
 	else: wurf.randomize()
@@ -158,12 +174,14 @@ func neu() -> void:
 		if stufe >= TOR1: route.append_array([KOENIG, DORF, KLINGE, DUELL, LICHT, RAST]); gaben.merge({"schaerfe": 2, "eile": 1, "m_klinge": 1, "geduld": 1}, true)
 		n.leben = n.maxLeben; n.flaschen = n.maxFlaschen; betrete(KOENIG if stufe < TOR1 else GLOCKE); return
 	betrete(0, sp.argumente.get("raum", "arena")); vorab = Werk.hat.has("anfang") and not sp.pruefung; if vorab: phase = FERTIG; warteT = 1.1
+# Schriftzeichen einer Gabe in Listen
+static func bild(id: String) -> int: return GABEN[id][4] if GABEN[id][0] == UMBAU else GABEN[id][0]
 func hat(id: String) -> int: return gaben.get(id, 0)
 func verflucht() -> bool: return FLUECHE.any(func(k: String) -> bool: return hat(k) > 0)
 func haerte() -> float: return st() * .95 + sp.welle * .5 + (1.2 if art in [ONI, DUELL] else 0.)
 
 func betrete(a: int, name := "") -> void:
-	stufe += 1; art = a; route.append(a); _tore_weg(); _orte_weg(); noch = 2 if a in [ONI, KRANICH] else 1; doppelt = a == DUELL and stufe != MITTE2; bossOhne = true
+	stufe += 1; art = a; route.append(a); _tore_weg(); _orte_weg(); noch = 2 if a in [ONI, KRANICH] or _schatten(a) else 1; doppelt = a == DUELL and stufe != MITTE2; bossOhne = true
 	if name == "":
 		match a:
 			KOENIG: name = "burg"
@@ -223,13 +241,17 @@ func _offen(k: String) -> bool:
 		SIEGELART: return hat(k) > 0
 		NADEL: return Platz.WO.has(k) or Werk.hat.has("nadeln")
 		PAAR: return Werk.hat.has("paare") and (G[5] as Array).all(func(x: int) -> bool: return traegt(x) > 0)
-		MEISTER, FLUCH, HAENDLER: return false
+		MEISTER, FLUCH, HAENDLER, UMBAU: return false
 	return k != "kuerbis" or hat("f_duerre") == 0
 # Liegt auf dem Platz dieser Gabe schon eine andere?  Dann tauscht sie, der Rang bleibt
 func ersetzt(k: String) -> String:
 	if not Platz.WO.has(k) or hat(k) > 0: return ""
 	return sp.platz.auf(Platz.WO[k])
+# The Heron und The Shade: die letzte Wahl gilt der Waffe
+func _schatten(a: int) -> bool: return a == DUELL and stufe == MITTE2 and modus in ["", "tag"]
+func umbau_dran() -> bool: return noch == 1 and (art == KRANICH or _schatten(art)) and sp.umbau.anzahl() < 2
 func ziehe(a: int) -> Array[String]:
+	if umbau_dran(): var u: Array[String] = []; var U := sp.umbau.fuer(sp.ninja.waffe); mische(U); u.assign(U.slice(0, 2 if Werk.schwur.has("blind") else 3)); return u
 	var r: Array[String] = []; var pool: Array = GABEN.keys().filter(_offen); mische(pool); var gesehen := {}; var zahl := 2 if Werk.schwur.has("blind") else 3
 	if a == KOENIG and stufe == TOR1: pool = GABEN.keys().filter(func(k: String) -> bool: return GABEN[k][0] == MEISTER and hat(k) == 0); mische(pool); r.assign(pool.slice(0, zahl)); return r
 	if a == FLUCH: pool = FLUECHE.filter(func(k: String) -> bool: return hat(k) == 0); mische(pool); r.assign(pool.slice(0, zahl)); return r
@@ -251,7 +273,8 @@ func ziehe(a: int) -> Array[String]:
 # Gabe ohne weitere Folgen eintragen, auch beim Haendler
 func gib(id: String) -> void:
 	var alt := ersetzt(id); if alt != "": gaben[id] = clampi(hat(alt), 1, int(GABEN[id][2])) - 1; gaben.erase(alt)
-	gaben[id] = hat(id) + 1; var n := sp.ninja; sp.klang.spiel("ting", n.global_position, -2., .6); sp.klang.spiel("platsch", n.global_position, -6.)
+	gaben[id] = hat(id) + 1; var n := sp.ninja; if GABEN[id][0] == UMBAU: n.ruestung(n.waffe)
+	sp.klang.spiel("ting", n.global_position, -2., .6); sp.klang.spiel("platsch", n.global_position, -6.)
 	match id:
 		"herz", "leben": n.maxLeben += 1; n.leben += 1
 		"kuerbis": n.maxFlaschen += 1; n.flaschen += 1
@@ -272,6 +295,7 @@ func _nochmal(id: String) -> bool: return hat(id) < int(GABEN[id][2])
 func _wahl() -> void:
 	var k := ziehe(art); if siegelart() == "" and not vorab and art != FLUCH: k.assign(["bersten", "bannen", "faden"])      # nach dem ersten Raum: welches Siegel traegt er?
 	if k.is_empty(): _tore_auf(); return
+	if GABEN[k[0]][0] == UMBAU: phase = WAHL; sp.anzeige.wahl.auf(k, "inkstone", Umbau.SPRUECHE[wurf.randi_range(0, Umbau.SPRUECHE.size() - 1)]); return
 	var m := _meister(k); if m == "": phase = WAHL; sp.anzeige.wahl.auf(k); return
 	var f := Stimmen.fakten(sp, true); var x := Stimmen.gespraech(m, "gabe", f) if not Stimmen.stumm and (stufe - redeStufe >= 2 or int(f["treffen_" + m]) == 0) else {}; if not x.is_empty() or not Stimmen.stumm: Stimmen.traf(m)
 	if x.is_empty(): phase = WAHL; sp.anzeige.wahl.auf(k, m, Stimmen.satz(m, "gabe", f)); return
