@@ -281,6 +281,7 @@ func finisher_schritt(n: Ninja, was: String, x: Array) -> void:
 			else: var h := Hieb.neu(self, n, b, float(x[2]), 0, 0, 1, .5, .5, float(x[3])); h.global_position = n.finO + Vector3(0, float(x[2]), 0) - n.ziel * float(x[3]) * .5; h.blutig()
 			klang.spiel("hieb%d" % (randi() % 3), n.global_position, -3.)
 		"blut": var r := n.ziel.rotated(Vector3.UP, -deg_to_rad(float(x[2]))); blut.spritz(g.teil_ort(x[1]), r, float(x[3])); klang.spiel("schnitt%d" % (randi() % 3), g.global_position, -2.); stopp = maxf(stopp, .045); ruettel = minf(ruettel + .2, .8); g.ruckeln(r, .35)
+		"ring": druckwelle(n.global_position * Vector3(1, 0, 1), float(x[1]), Vector3.ONE * .12, .4, true); blut.stoss(n.global_position * Vector3(1, 0, 1) + Vector3(0, .2, 0), Vector3.ZERO, float(x[1]) * .9, true, .4); ruettel = minf(ruettel + .15 * float(x[1]), .95)
 		"klang": klang.spiel(x[1], n.global_position, float(x[2]), float(x[3]))
 		"schnitt" when g.punkte > 1:
 			anzeige.einbl.schnitt(); treffer_gezaehlt(1); klang.spiel("schnitt1", g.global_position, 0.); klang.spiel("wumm", g.global_position, 1.); klang.spiel("gong", g.global_position, -4., .7); stopp = .2; ruettel = .95; umkehr = .08; lahm = .5; lahmF = .3; var om := g.teil_ort("brust"); for i in 3: blut.spritz(om, (n.ziel + Blut.zufall() * .5).normalized(), 1.2)

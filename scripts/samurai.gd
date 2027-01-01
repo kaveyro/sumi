@@ -94,7 +94,8 @@ func _process(dt: float) -> void:
 			dreh = 0.; if t > OFFEN_T * (2. if amEnde else 1.): leben = maxf(leben, lebenMax * .3); innen = leben * .4; amEnde = false; _los()
 		FINAL:
 			var nt := n.t if n.zustand == Ninja.FINAL and n.opfer == self else 9.; if nt > 5.: _los(); return
-			t = nt; v = Vector3.ZERO; dreh = 0.; soll = Vector3.ZERO; global_position = sp.halte(finO + finD * Finisher.spur(fin.get("G", []), t, 1), .38); yaw = lerp_angle(yaw, Ninja.winkel(finD if finH else -finD), 1. - exp(-dt * 24.))
+			t = nt; v = Vector3.ZERO; dreh = 0.; soll = Vector3.ZERO; global_position = sp.halte(finO + finD * Finisher.spur(fin.get("G", []), t, 1), .38); if fin.has("G"): luft = Finisher.spur(fin["G"], t, 2)
+			yaw = lerp_angle(yaw, Ninja.winkel(finD if finH else -finD), 1. - exp(-dt * 24.))
 		TOT: return
 	v = v.lerp(soll, 1. - exp(-dt * (9. if zustand not in [WEH, PRALL, BLOCK] else 5.))) if zustand not in [SCHLAG, EIGEN] and not direkt else soll
 	if ab < .85 and zustand in [NAH, KREIS, AUS] and n.zustand not in [Ninja.SPRUNG, Ninja.IAI, Ninja.FINAL, Ninja.TOT]: global_position -= (r if ab > .02 else Ninja.richt(yaw)) * minf(.85 - ab, 3.5 * dt)      # nie ineinander stehen
@@ -192,7 +193,7 @@ func umgeworfen(d: Vector3, kraft: float, last: float, schwer: bool) -> void:
 	marke = false; kette = []; kettenI = 0; start = p.duplicate(); zustand = PRALL; t = 0; mische = 0; v = d * kraft
 # Die erste Vollstreckung uebersteht der General: er kommt wilder zurueck
 func steht_auf(d: Vector3) -> void:
-	punkte -= 1; zustand = WEH; t = -1.1; weh = 2; start = p.duplicate(); mische = 0; v = d * 9.; leben = lebenMax * .75; innen = 0.; amEnde = false; wild = .6; serie = 0; blockN = 0; marke = false; kette = []; bl = .3; setze("blut", bl)
+	luft = 0.; punkte -= 1; zustand = WEH; t = -1.1; weh = 2; start = p.duplicate(); mische = 0; v = d * 9.; leben = lebenMax * .75; innen = 0.; amEnde = false; wild = .6; serie = 0; blockN = 0; marke = false; kette = []; bl = .3; setze("blut", bl)
 func brich() -> void: innen = leben; marke = false; kette = []; start = p.duplicate(); zustand = PRALL; t = 0; mische = 0; sp.gebrochen(self)
 func stell_dich(d: Vector3, hinten: bool, f: Dictionary) -> void: zustand = FINAL; t = 0; start = p.duplicate(); Bewegung.nahe(start, f["S"][0][1]); fin = f; finD = d; finH = hinten; finO = global_position; marke = false; v = Vector3.ZERO
 # Ebenen haengen am Koerper, nicht am Boden: er kann knien oder gebeugt stehen
