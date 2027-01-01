@@ -16,14 +16,14 @@ func naehe() -> float: return 9. if kette[0][0] in ["segen", "ring"] else 3.4
 func _hole_aus(schnell := 1.) -> void:
 	super(schnell); eigen = schlagart in ["segen", "ring"]; ruf = 0.; if schlagart == "segen": sp.zeichen(global_position, 35, ausT, .7, false).set_meta("an", self)
 func _aus_eigen(dt: float, ab: float, _r: Vector3) -> Vector3:
-	dreh_ = 4.; ruf -= dt; if ruf <= 0.: ruf = .5; sp.klang.spiel("ting", global_position, -6., .62 if schlagart == "segen" else .5); sp.druckwelle(global_position, 1.5, Vector3(1., .7, .2), .45, true)
+	dreh_ = 4.; ruf -= dt; if ruf <= 0.: ruf = .5; sp.klang.spiel("ting", global_position, -6., .62 if schlagart == "segen" else .5); sp.druckwelle(global_position, 1.5, Vector3(.3, .5, 1.) if schlagart == "segen" else Spiel.GOLD, .45, true)
 	if t > ausT: _schlaegt(ab)
 	return Vector3.ZERO
 func _schlaegt(_ab: float) -> void:
 	zustand = SCHLAG; t = 0.; start = p.duplicate(); getan = true; var o := global_position; sp.klang.spiel("gong", o, -5., 1.35)
 	if schlagart == "ring": sp.ring(o, 6.4, 8.5); return
-	sp.druckwelle(o, 6., Vector3(1., .7, .2), .6, true)
-	for g in sp.gegner: if is_instance_valid(g) and g != self and g.lebt(): g.hetze = 7.; g.innen = 0.; g.leben = minf(g.lebenMax, g.leben + 2.); g.warte = 0.; sp.funke(g.global_position + Vector3(0, 1.4, 0), 1.3, Vector3(1., .7, .2))
+	sp.druckwelle(o, 6., Vector3(.3, .5, 1.), .6, true)
+	for g in sp.gegner: if is_instance_valid(g) and g != self and g.lebt(): g.hetze = 7.; g.innen = 0.; g.leben = minf(g.lebenMax, g.leben + 2.); g.warte = 0.; sp.funke(g.global_position + Vector3(0, 1.4, 0), 1.3, Vector3(.4, .6, 1.))
 func _schlag_eigen(_dt: float, _ab: float, _r: Vector3) -> Vector3:
 	dreh_ = 0.; if t > .9: _los(); warte = randf_range(1.6, 2.6)
 	return Vector3.ZERO

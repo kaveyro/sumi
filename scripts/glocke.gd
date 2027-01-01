@@ -9,7 +9,7 @@ const NASS := Vector3(.1, .75, 1.); const RISS_ := 1.45
 func _ketten() -> Array: return ABLAUF_G[abschnitt]
 func _weit(k: String) -> float: return WEIT_G.get(k, 4.)
 func _gestalt() -> void:
-	S_ = Posen.glocke; satz = Posen.glocke; rang = 5; boss = true; helm = false; wer = 13; punkte = 2; punkteMax = 2; titel = "THE DROWNED BELL"; griffweite = .42; dick = .75; spitze = 1.5; tempo_ = 3.9; fern = 4.2; blockMax = 3; sicht = 13.; typ = SPEER; ruhe = "ruhe"; auf = false; halt = 2.2; wende = .7; leben_ = [92., 104.]; ton_ = NASS; musik_ = "glocke"; fest = ["laeuten", "tauch", "flut", "kreisel"]
+	S_ = Posen.glocke; satz = Posen.glocke; rang = 5; boss = true; helm = false; wer = 13; punkte = 2; punkteMax = 2; titel = "THE DROWNED BELL"; griffweite = .42; dick = .75; spitze = 1.5; tempo_ = 3.9; fern = 4.2; blockMax = 3; sicht = 13.; typ = SPEER; ruhe = "ruhe"; auf = false; halt = 2.2; wende = .7; leben_ = [112., 128.]; ton_ = NASS; musik_ = "glocke"; fest = ["laeuten", "tauch", "flut", "kreisel"]
 	lebenMax = _kraft(0); leben = lebenMax
 	bau("samurai_glocke", "kopf_glocke", "glockenhammer"); Modell.netz("samurai_glocke+kopf_glocke2", Modell.misch("samurai_glocke", "kopf_glocke2"), true)
 	setze("saat", saat); setze("da", 1.); setze("akzent", Vector3(.34, .66, .7)); setze("glut", Vector3(.55, .88, 1.)); scale = Vector3.ONE * 1.45

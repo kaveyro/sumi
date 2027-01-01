@@ -269,7 +269,7 @@ func finisher_schritt(n: Ninja, was: String, x: Array) -> void:
 		"schnitt":
 			anzeige.einbl.schnitt(); g.vollstreckt(F); treffer_gezaehlt(1); klang.spiel("schnitt1", g.global_position, 0.); klang.spiel("wumm", g.global_position, 1.); stopp = .13 if not n.finGross else .2; ruettel = minf(ruettel + .5, .95); umkehr = .05; var fall: float = F["fall"]; lahm = .25 if not n.finGross else .55; lahmF = .4 if not n.finGross else .28
 			var orte := []; for e: Array in F["E"]: orte.append(g.teil_ort(e[0]) + Vector3(0, float(e[1]), 0))
-			nach(maxf(.03, fall - .03), func() -> void: if is_instance_valid(g): _vollendet(g, F, orte, n.ziel))
+			nach(maxf(.03, fall - .03), func() -> void: if is_instance_valid(g): _vollendet(g, F, orte, n.ziel), g)
 func _vollendet(g: Samurai, F: Dictionary, orte: Array, d: Vector3) -> void:
 	var r := d.rotated(Vector3.UP, -deg_to_rad(float(F["stoss"][0]))); for o: Vector3 in orte: blut.spritz(o, (r + Blut.zufall() * .35).normalized(), 1.25); blut.stoss(o, Vector3.UP, 2.2, true, .4)
 	blut.lache(g.global_position, 2.2); var o := g.global_position; getoetet(g); ninja.tinte = minf(ninja.tinte + 1., ninja.maxTinte); ruettel = minf(ruettel + .3, .95); klang.spiel("platsch", o, -2.)
@@ -310,7 +310,7 @@ func ninja_trifft(n: Ninja, s: Dictionary) -> void:
 			n.v = -r * 1.5; continue
 		var echt_ := g.innen * .5 if letzt else 0.; g.innen -= echt_; var erst := 1. + .6 * hat("erster") if g.leben >= g.lebenMax else 1.      # der dritte Hieb macht die Haelfte des inneren Schadens echt
 		g.treffer(float(s["schaden"]) * f * erst + echt_, r, hd, kb, h, float(s["wucht"])); z += 1; tote += 1 if not g.lebt() else 0
-		if hat("doppel") > 0 and randf() < [0., .167, .333][hat("doppel")]: var sd := float(s["schaden"]) * f; nach(.09, func() -> void: if is_instance_valid(g) and g.lebt(): klang.spiel("schnitt2", g.global_position, -4., 1.2); trifft(g, sd * .6, r))
+		if hat("doppel") > 0 and randf() < [0., .167, .333][hat("doppel")]: var sd := float(s["schaden"]) * f; nach(.09, func() -> void: if is_instance_valid(g) and g.lebt(): klang.spiel("schnitt2", g.global_position, -4., 1.2); trifft(g, sd * .6, r), g)
 		if letzt and hat("p_stahl") > 0 and g.lebt() and g.siegel == 0: _siegle(g, 1, .55)
 	if z == 0: return
 	n.geladen = false
@@ -362,7 +362,7 @@ func sprengen(g: Samurai) -> void:
 	var k := g.siegel; g.siegel = 0; if not is_instance_valid(g) or not g.lebt(): return
 	var o := g.global_position + Vector3(0, 1.15, 0); var d := (g.global_position - ninja.global_position); d.y = 0; d = d.normalized() if d.length() > .1 else Vector3.FORWARD; var kunst := lauf.siegelart(); var st := hat(kunst) - 1
 	var s: float = (1.4 + 1.6 * k) * {"": 1., "bersten": 1.3 + .25 * st, "bannen": 1. + .2 * st, "faden": (.85 if not g.geerbt else .65) + .15 * st}[kunst] * (1.5 if hat("m_siegel") > 0 else 1.) + g.innen; g.innen = 0.; g.bann = 0.
-	if hat("nachhall") > 0: var sn := s * .33 * hat("nachhall"); nach(.34, func() -> void: if is_instance_valid(g) and g.lebt(): druckwelle(g.global_position + Vector3(0, 1.1, 0), 1.2, JADE, .3); klang.spiel("wumm", g.global_position, -3., 1.3); trifft(g, sn / 1.6, d, .6))
+	if hat("nachhall") > 0: var sn := s * .33 * hat("nachhall"); nach(.34, func() -> void: if is_instance_valid(g) and g.lebt(): druckwelle(g.global_position + Vector3(0, 1.1, 0), 1.2, JADE, .3); klang.spiel("wumm", g.global_position, -3., 1.3); trifft(g, sn / 1.6, d, .6), g)
 	if kunst == "bersten": druckwelle(g.global_position, 2.7 + .4 * st, JADE, .45, true); for x: Samurai in gegner.duplicate(): if x != g and is_instance_valid(x) and x.global_position.distance_to(g.global_position) < 2.7 + .4 * st: trifft(x, .7 * k * (1. + .3 * st), x.global_position - g.global_position, 1.3)
 	if kunst == "faden" and not g.geerbt: _faden(g, k, st)
 	g.geerbt = false
@@ -537,9 +537,10 @@ func schritt(k: Koerper, s: int, lautst: float) -> void:
 	klang.spiel("schritt%d" % (randi() % 4), k.global_position, -18. + 5. * lautst); var id := k.get_instance_id(); var o := k.global_transform * Vector3(.12 if s == 0 else -.12, 0, -.05)
 	if blut.nass(o): nassF[id] = 9
 	elif nassF.get(id, 0) > 0: nassF[id] -= 1; var y := k.rotation.y; blut.fleck(o, Vector2(.27, .115), -1, -y - PI / 2., .25 + .07 * (9 - nassF[id]), .3)
-func nach(d: float, f: Callable) -> void:
+# an = woran der Aufruf haengt: ist es bis dahin weg, entfaellt er
+func nach(d: float, f: Callable, an: Object = null) -> void:
 	if d <= 0: f.call()
-	else: spaeter.append([d, f])
+	else: spaeter.append([d, f, weakref(an) if an != null else null])
 
 var naechsterRang := 0; var abgrund := Abgrund.new(); var blickO := Vector3.ZERO; var blickT := 0.; var blick := 0.; var weiter := 0.
 # Kamera schaut eine Weile woanders hin
@@ -570,7 +571,8 @@ func _process(dt: float) -> void:
 		for g in gegner: if is_instance_valid(g) and g.boss and not vorbei: klang.boss = clampi(g.punkteMax + 1 - g.punkte, 1, 3); klang.bossart = "boss" if g is Waechter else (g as Reiherin).musik_
 		Engine.time_scale = .02 if stopp > 0 else (lahmF if lahm > 0 else (move_toward(maxf(Engine.time_scale, .2), 1., echt * 5.) if lahm > -.25 else 1.))
 	for i in range(spaeter.size() - 1, -1, -1):
-		spaeter[i][0] -= dt; if spaeter[i][0] <= 0: var f: Callable = spaeter[i][1]; spaeter.remove_at(i); f.call()
+		if i >= spaeter.size(): continue
+		spaeter[i][0] -= dt; if spaeter[i][0] <= 0: var x: Array = spaeter[i]; spaeter.remove_at(i); if x[2] == null or (x[2] as WeakRef).get_ref() != null: (x[1] as Callable).call()
 	if kombo > 0 and not vorbei: komboT -= dt; if komboT <= 0: kombo = 0
 	if vorbei: vorbeiT += echt
 	elif frei_wellen and lauf.phase == Lauf.KAMPF:
