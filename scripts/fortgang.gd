@@ -2,7 +2,7 @@ class_name Fortgang
 # Ein angefangener Lauf: festgehalten beim Betreten jedes Raums und wenn sich die Tore oeffnen. Je Art des Laufs (Weg, Tagesrolle, endlose Rolle, Meister) gibt es einen Platz in Werk.angefangen.
 # Der Raum selbst beginnt beim Fortsetzen von vorn, ein geschaffter Kampf bleibt geschafft. Stirbt oder siegt der Ninja, ist der Platz wieder leer.
 const ARTEN := {"": "", "tag": "Daily Scroll", "rolle": "The Long Scroll", "bosse": "Trial of Masters"}
-const LAUF := ["stufe", "art", "gaben", "route", "beutel", "raum", "weg", "tief", "mon", "monGesamt", "blicke", "getrunken", "redeStufe", "traf", "begegnet", "folgen", "geloest", "zeit", "tagName"]
+const LAUF := ["stufe", "art", "gaben", "route", "beutel", "raum", "weg", "tief", "mon", "monGesamt", "blicke", "getrunken", "redeStufe", "traf", "begegnet", "folgen", "geloest", "zeit", "tagName", "heil"]
 const NINJA := ["waffe", "leben", "maxLeben", "tinte", "maxTinte", "flaschen", "maxFlaschen", "maxNadeln", "innen", "paraden", "finisher", "erlitten", "geblockt_n", "hiebe"]
 static func _alle(o: Object, K: Array) -> Dictionary:
 	var d := {}; for k: String in K: var v: Variant = o.get(k); d[k] = Array(v as Array, TYPE_NIL, &"", null) if v is Array else (v as Dictionary).duplicate(true) if v is Dictionary else v

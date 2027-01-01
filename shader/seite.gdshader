@@ -1,3 +1,4 @@
+// Unter Text bleibt das Papier glatt, Punktraster nur hinter dem Ninja.
 // Pausenmenue als Manga-Seite: links der Ninja, oben der angehaltene Kampf, darunter Eintraege und Gaben. auf = Sekunden seit dem Oeffnen
 shader_type canvas_item;
 #include "res://shader/muster.gdshaderinc"
@@ -21,7 +22,7 @@ void fragment() {
 		float saum = z.a; for (int i = 0; i < 12; i++) { float w = float(i) * 0.5236; vec2 v = u + vec2(cos(w), sin(w)) * 7.0 / (vec2(1500.0, 2160.0) * gross); if (all(greaterThan(v, vec2(0.0))) && all(lessThan(v, vec2(1.0)))) saum = max(saum, texture(ninja, v).a); }
 		g = mix(g, papier, smoothstep(0.35, 0.65, saum)); g = mix(g, z.rgb * papier / vec3(0.955, 0.95, 0.94), smoothstep(0.35, 0.65, z.a)); c = mix(schwarz, g, smoothstep(7.0, 8.2, da));
 	} else if (db > 0.0) { vec2 u = mitte + (pb - vec2(0.5 * (b + 720.0), 175.0)) / (mass * 1.15); c = mix(schwarz, textureLod(schirm, u, 0.0).rgb, smoothstep(7.0, 8.2, db)); }
-	else if (dc > 0.0) c = mix(schwarz, mix(papier, vec3(0.45), raster(pc, 9.0, smoothstep(b * 0.62, b * 1.1, pc.x + (pc.y - 600.0) * 0.7) * 0.42)), smoothstep(7.0, 8.2, dc));
-	else if (dd > 0.0) c = mix(schwarz, mix(papier, vec3(0.45), raster(pd, 8.0, 0.1)), smoothstep(7.0, 8.2, dd));
+	else if (dc > 0.0) c = mix(schwarz, papier * (1.0 - 0.07 * smoothstep(b * 0.72, b * 1.1, pc.x + (pc.y - 600.0) * 0.7)), smoothstep(7.0, 8.2, dc));
+	else if (dd > 0.0) c = mix(schwarz, papier * 0.93, smoothstep(7.0, 8.2, dd));
 	COLOR = vec4(c, smoothstep(0.0, 0.12, auf));
 }

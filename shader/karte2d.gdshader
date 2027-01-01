@@ -10,7 +10,7 @@ const vec2 G = vec2(420.0, 590.0);
 void fragment() {
 	vec2 p = UV * G; float n = texture(rausch, p / 300.0 + saat).r - 0.5, f = texture(rausch, p / 90.0 + saat).g - 0.5;
 	vec3 papier = blattfarbe(), schwarz = vec3(0.025); vec2 q = min(p, G - p); float rand = min(q.x, q.y) + n * 3.0 + f * 1.5;
-	vec3 c = papier; c = mix(c, vec3(0.45), raster(p, 7.0, smoothstep(400.0, 640.0, p.y + (p.x - 210.0) * 0.35) * 0.34));
+	vec3 c = papier * (1.0 - 0.06 * smoothstep(420.0, 640.0, p.y + (p.x - 210.0) * 0.35));      // unter dem Text glattes Papier, kein Raster
 	// Bild
 	float unten = 338.0 - (p.x - 210.0) * 0.1; float d = min(min(p.x - 17.0, 403.0 - p.x), min(p.y - 17.0, unten - p.y)) + n * 3.0;
 	if (d > 0.0) {

@@ -630,7 +630,8 @@ func _fort_pruefen() -> void:
 	L.betrete(Lauf.KLINGE); await _warte(20); var raum_ := L.raum; var D: Dictionary = Werk.angefangen.get("", {}); _ok("Beim Betreten gehalten", L.gehalten and not D.is_empty() and Fortgang.raum("") == 4); if D.is_empty(): return
 	_ok("Was gehalten ist, stimmt", Fortgang.stimmt("", D, sp)); N_.leben = 1; L.mon = 5; sp.getoetet_n = 15; Werk.waffe = "katana"; Werk.schwur = {}; Netsuke.haengt = ""
 	# Von der Platte, wie nach einem Neustart
-	sp.zum_titel(); await _warte(40); Werk.sichere(); DirAccess.copy_absolute(Werk.DATEI, "user://fort_probe.sumi"); Werk.lade(false); L._lies_angefangen(); Werk.fest = true; _ok("Auf der Platte: Zeile fuer Zeile dasselbe", Werk.angefangen.has("") and Werk.angefangen[""] == str_to_var(var_to_str(D))); T.auf(); _ok("Titel: Continue ganz oben  " + str(T.eintraege[0][1]), T.eintraege[0][0] == "Continue" and "room 4" in T.eintraege[0][1] and T.eintraege[1][0] == "Begin")
+	Werk.siegel = 30; Werk.tee = "russ"; Werk.laune = 2; Aushang.haengt = [["tote", 50], ["kette", 3], ["weit", 0]]
+	sp.zum_titel(); await _warte(40); Werk.sichere(); DirAccess.copy_absolute(Werk.DATEI, "user://fort_probe.sumi"); Werk.lade(false); _ok("Siegel, Tee, Tageszeit und Tafeln ueberstehen den Neustart", Werk.siegel == 30 and Werk.tee == "russ" and Werk.laune == 2 and Aushang.haengt == [["tote", 50], ["kette", 3], ["weit", 0]]); L._lies_angefangen(); Werk.fest = true; _ok("Auf der Platte: Zeile fuer Zeile dasselbe", Werk.angefangen.has("") and Werk.angefangen[""] == str_to_var(var_to_str(D))); T.auf(); _ok("Titel: Continue ganz oben  " + str(T.eintraege[0][1]), T.eintraege[0][0] == "Continue" and "room 4" in T.eintraege[0][1] and T.eintraege[1][0] == "Begin")
 	Werk.hat = {"nodachi": true}; await _warte(50); T.nimm(0); await _warte(110); _ok("Selber Raum, selbes Gepaeck", L.stufe == 4 and L.art == Lauf.KLINGE and L.raum == raum_ and L.gaben == {"bersten": 1, "schaerfe": 2, "herz": 1} and L.route.size() == 4 and L.folgen.has("wolf") and L.begegnet.size() == 1)
 	_ok("Leben, Mon und Zaehler vom Eingang", N_.leben == 4 and N_.maxLeben == 6 and N_.flaschen == 1 and L.mon == 77 and sp.getoetet_n == 12 and N_.paraden == 9 and not sp.titelbild and A.visible); _ok("Waffe, Schwur und Anhaenger auch", N_.waffe == "nodachi" and Werk.schwur.has("helme") and Netsuke.haengt == "katze"); sp.frei_wellen = true; await _warte(150); _ok("Der Kampf beginnt", sp.gegner.size() > 0 or sp.zuSpawnen > 0); sp.frei_wellen = false
 	# Tore: der geschaffte Kampf bleibt geschafft
@@ -655,6 +656,18 @@ func _hin(name_: String) -> void:
 	for x in sp.lauf.orte:
 		if x["titel"] == name_: sp.ninja.global_position = x["o"]; sp.ninja.v = Vector3.ZERO; sp.lauf._orte_lauf(0.); return
 # Das grosse Studio: jeder Ort erreichbar und fuer sich, Waffenmenue mit Tasten, Controller und Maus, Strohmaenner, Statuen, Ausbau, Begleiter
+# The Edge of the Page: Tee, Wunschtafeln, Siegelschneider, Tageszeit und die ruhige Zeile
+func _rand_pruefen() -> void:
+	var L := sp.lauf; var N_ := sp.ninja; var A := sp.anzeige; var S := L.atelier; _ok("Der Rand gehoert dazu", Atelier.gebiet(Vector3(0, 0, 34)) == "rand" and sp.halte(Vector3(0, 0, 34), .4).distance_to(Vector3(0, 0, 34)) < .1)
+	N_.global_position = Atelier.TEE; await _warte(40); _ok("Zeile unten nennt den Schirm", A.zeigt.get("titel") == "The Red Umbrella" and A.zeigtA > .9 and not A.stempel_.is_empty()); _ok("Keine Schrift schwebt im Studio", L.orte.all(func(x: Dictionary) -> bool: return not x["z"].visible))
+	N_.global_position = Atelier.SONNE; await _warte(40); _ok("Zeile wechselt zur Sonne", A.zeigt.get("titel") == "The Painted Sun"); var la := Werk.laune; S.wende(); _ok("Die Sonne dreht den Tag", Werk.laune == (la + 1) % 4); for i in 3: S.wende()
+	Werk.pigment = 40; _ok("Tee bestellt", Werk.bestelle("eisen") and Werk.pigment == 22 and Werk.tee == "eisen"); _ok("Tee getauscht", Werk.bestelle("kupfer") and Werk.pigment == 28); _ok("Tee abbestellt", Werk.bestelle("kupfer") and Werk.pigment == 40 and Werk.tee == ""); Werk.pigment = 3; _ok("Ohne Pigment kein Tee", not Werk.bestelle("eisen") and Werk.pigment == 3); Werk.pigment = 100
+	var h := N_.maxLeben; Werk.tee = "eisen"; L._tee(); _ok("Iron Tea: ein Leben mehr, dann ist die Tasse leer", N_.maxLeben == h + 1 and Werk.tee == ""); N_.maxLeben = h; N_.leben = h
+	Aushang.haengt = [["tote", 50], ["kette", 3], ["weit", 0]]; var st := L.stufe; var ko := sp.besteKombo; var tn := sp.getoetet_n; L.stufe = 11; sp.besteKombo = 20; sp.getoetet_n = 15; Aushang.zaehle(L); L.stufe = st; sp.besteKombo = ko; sp.getoetet_n = tn
+	_ok("Wunschtafeln zaehlen", Aushang.haengt == [["tote", 60], ["kette", 20], ["weit", 10]] and Aushang.offen() == 2); var p := Werk.pigment; _ok("Unfertiges gibt nichts", Aushang.hole(1) == 0); _ok("Lohn abgeholt, Neues haengt", Aushang.hole(0) == 14 and Werk.pigment == p + 14 and Aushang.haengt.size() == 3 and Aushang.haengt[0][0] != "tote" and Aushang.haengt[1][0] == "kette")
+	for s: String in ["aushang", "tee", "siegel"]: A.m.zeige(s); await _warte(3); _ok("Seite %s: %d Eintraege, alle benannt" % [s, A.m.knopf.size()], A.m.knopf.size() == {"aushang": 4, "tee": 5, "siegel": 9}[s])
+	_ok("Jeder Wunsch nennt seine Zahl", Aushang.ALLE.values().all(func(x: Array) -> bool: return (x[1] as String).count("%d") == 1))
+	sp.anzeige.menue(false); await _warte(3); _ok("Seiten wieder zu", not get_tree().paused); Werk.pigment = 100
 func _studio_pruefen() -> void:
 	var L := sp.lauf; var N_ := sp.ninja; var A := sp.anzeige; var wg := Stimmen.gewonnen.duplicate(); Stimmen.gewonnen = {"reiher": 2, "tor": 1}; Werk.freunde = {"keiner": 1, "wolf": 2, "kind": 2}; Werk.begleiter = ""; Werk.studio = {}; Werk.hat = {}; Werk.pigment = 100; Werk.waffe = "katana"; Werk.formen = {}; Werk.taten = {}
 	sp.ins_atelier(); await _warte(130); var S := L.atelier; _ok("Studio steht", is_instance_valid(S) and L.raum == "werkstatt" and L.phase == Lauf.ORT); _ok("Zwei Statuen, zwei Bewohner", S.statuen == 2 and S.bewohner.size() == 2)
@@ -669,7 +682,8 @@ func _studio_pruefen() -> void:
 		if not da.keys().any(func(z: Vector2i) -> bool: return Vector3(z.x * .5, 0, z.y * .5).distance_to(x["o"]) < 1.3): weit_ += 1; print("unerreichbar: ", x["titel"], " ", x["o"])
 	_ok("Alle %d Orte erreichbar" % L.orte.size(), weit_ == 0 and L.orte.size() > 25); var eng := ""
 	for a in L.orte: for b in L.orte: if not is_same(a, b) and (a["o"] as Vector3).distance_to(b["o"]) < 1.7: eng += " %s/%s" % [a["titel"], b["titel"]]
-	_ok("Keiner verdeckt den anderen" + eng, eng == ""); _ok("Waende halten", sp.halte(Vector3(40, 0, 0), .5).x < 27.5 and sp.halte(Vector3(-11., 0, -5.), .5).distance_to(Vector3(-11, 0, -5)) > .5 and sp.halte(Vector3(0, 0, 40), .5).z < 26.6)
+	_ok("Keiner verdeckt den anderen" + eng, eng == ""); _ok("Waende halten", sp.halte(Vector3(40, 0, 0), .5).x < 27.5 and sp.halte(Vector3(-11., 0, -5.), .5).distance_to(Vector3(-11, 0, -5)) > .5 and sp.halte(Vector3(0, 0, 60), .5).z < 42.5 and sp.halte(Vector3(-9, 0, 27.5), .5).distance_to(Vector3(-9, 0, 27.5)) > .5)
+	await _rand_pruefen()
 	_ok("Jeder ist von seinem Platz aus der Naechste", L.orte.all(func(x: Dictionary) -> bool: N_.global_position = x["o"]; L._orte_lauf(0.); return is_same(L.nah, x)))
 	# Waffenmenue
 	_hin("Katana"); var W := A.waffen; await _klick_mit(_taste(KEY_E)); await _warte(20); _ok("Der Staender oeffnet das Waffenmenue", W.offen and W.waffe() == "katana" and get_tree().paused)

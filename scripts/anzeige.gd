@@ -7,6 +7,7 @@ func _ready() -> void:
 	tusche = Bilder.stoff("tusche2d", 0, {"rausch": Bilder.hol("rausch")}); blatt.set_anchors_preset(Control.PRESET_FULL_RECT); blatt.mouse_filter = Control.MOUSE_FILTER_IGNORE; blatt.material = tusche; blatt.draw.connect(_male); add_child(einbl); wahl.sp = sp; wahl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(wahl); schilder.set_anchors_preset(Control.PRESET_FULL_RECT); schilder.mouse_filter = Control.MOUSE_FILTER_IGNORE; schilder.draw.connect(_schilder); add_child(schilder); add_child(blatt); ende_.sp = sp; ende_.z_index = 5; add_child(ende_)
 	for x: Array in [[Rect2(30, 22, 530, 100), .62], [Rect2(40, 88, 350, 52), .33]]: rahmen.append(_balken(x[0], x[1])); (rahmen.back().material as ShaderMaterial).set_shader_parameter("farbton", Vector3(.95, .945, .935))
 	bl = _balken(Rect2(54, 44, 470, 58), .1); for i in 5: tropfen_.append(_balken(Rect2(64 + i * 104, 100, 96, 30), .3 + i * .23))
+	zeichen_.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); zeichen_.mouse_filter = Control.MOUSE_FILTER_IGNORE; zeichen_.material = Bilder.stoff("tusche2d", 0, {"rausch": Bilder.hol("rausch")}); schilder.add_child(zeichen_); zeichen_.draw.connect(_stempelzeichen)
 	wisch.set_anchors_preset(Control.PRESET_FULL_RECT); wisch.mouse_filter = Control.MOUSE_FILTER_IGNORE; wisch.visible = false; wisch.material = Bilder.stoff("wische", 0, {"rausch": Bilder.hol("rausch"), "pinsel": Bilder.hol("pinsel")}); var cw := CanvasLayer.new(); cw.layer = 4; add_child(cw); cw.add_child(wisch); var ct := CanvasLayer.new(); ct.layer = 2; add_child(ct); titelseite.sp = sp; ct.add_child(titelseite); rede.sp = sp; add_child(rede); ausklang.sp = sp; add_child(ausklang); gesicht.sp = sp; add_child(gesicht); rolle.sp = sp; add_child(rolle); chronik.sp = sp; add_child(chronik); waffen.sp = sp; add_child(waffen); foto.sp = sp; add_child(foto); _menue_bau()
 func _balken(r: Rect2, saat: float) -> ColorRect: var c := ColorRect.new(); c.position = r.position; c.size = r.size; c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.material = Bilder.stoff("balken", 0, {"pinsel": Bilder.hol("pinsel"), "saat": saat}); add_child(c); return c
 
@@ -60,9 +61,11 @@ func wische(f: Callable) -> void:
 	wisch.visible = true; var w := func(x: float) -> void: (wisch.material as ShaderMaterial).set_shader_parameter("t", x)
 	var t := create_tween().set_ignore_time_scale(); t.tween_method(w, 0., 1., .5); t.tween_callback(f); t.tween_interval(.12); t.tween_method(w, 1., 2., .65); t.tween_callback(func() -> void: wisch.visible = false)
 func _schilder() -> void:
+	if not stempel_.is_empty(): stempel_.clear(); zeichen_.queue_redraw()
 	if redet() or rolle.offen or chronik.offen: return
 	_leiden(); _plaetze()
 	if sp.kamF * 1.6 < .6 or sp.kamSoll < .5: _flaschen(Color(.03, .03, .03), Color(.96, .955, .945)); _gross(schilder.size)
+	if sp.lauf.modus == "werk": _gegend(); _puppen(); _siegel(); _rede(); _post(schilder.size); _bildfund(schilder.size); return
 	if bT < 2.8: _banner(schilder.size)
 	tasten(schilder, zeilen, Vector2(schilder.size.x * .5, schilder.size.y - (62. if zeilen.size() < 5 else 160.)), zeilA)      # die lange Hilfszeile steht ueber den Gabenplaetzen
 	_post(schilder.size); _bildfund(schilder.size); if sp.lauf.auftrag != null and sp.lauf.phase in [Lauf.KAMPF, Lauf.FERTIG]: sp.lauf.auftrag.male(schilder)
@@ -71,7 +74,7 @@ func _schilder() -> void:
 	_belegt.assign([Rect2(0, 0, 560, 190), Rect2(schilder.size.x * .5 - 330., schilder.size.y - 104., 660., 104.)])
 	if bT < 2.8: _belegt.append(Rect2(0, schilder.size.y * .6, 1000., 260.))
 	for t in sp.lauf.tore:
-		var p := sp.kam.unproject_position((t["o"] as Vector3) + Vector3(0, -.05, .55)); var S: Array = Lauf.SCHILD.get(t["art"], ["", ""]); var f := Bilder.schrift("laut"); var u := clampf(float(t["t"]) * 2.5 - .8, 0., 1.); if u <= 0. or p.y < 120. and sp.lauf.unten() or sp.lauf.modus == "werk" and sp.ninja.global_position.distance_to(t["o"]) > 15.5: continue
+		var p := sp.kam.unproject_position((t["o"] as Vector3) + Vector3(0, -.05, .55)); var S: Array = Lauf.SCHILD.get(t["art"], ["", ""]); var f := Bilder.schrift("laut"); var u := clampf(float(t["t"]) * 2.5 - .8, 0., 1.); if u <= 0. or p.y < 120. and sp.lauf.unten(): continue
 		var nah := 1. - smoothstep(1.5, 4., sp.ninja.global_position.distance_to(t["o"])); var g := int(42 + 6 * nah); var b := f.get_string_size(S[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; var b2 := schrift.get_string_size(S[1], HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(28.)).x; p.x = clampf(p.x, 230., schilder.size.x - 230.); p.y = maxf(p.y, 190.); if p.y < 245.: p.x = maxf(p.x, 590. + maxf(b, b2) * .5)
 		var heikel: bool = t["art"] in [Lauf.ONI, Lauf.KOENIG, Lauf.KRANICH, Lauf.GLOCKE, Lauf.WEISS, Lauf.DUELL, Lauf.FLUCH]
 		Bilder.kasten(schilder, Rect2(p.x - (b * .5 + 22.) * u, p.y - 30., (b + 44.) * u, 54.), Color(.8, .02, .04) if heikel else Color(.03, .03, .03), 4., Color(.96, .955, .945)); _belegt.append(Rect2(p.x - maxf(b, b2) * .5 - 24., p.y - 34., maxf(b, b2) + 48., 64. + Bilder.g(28.) + 14.)); if u < 1.: continue
@@ -102,18 +105,61 @@ func _plaetze() -> void:
 func _rede() -> void:
 	for x in sp.lauf.extra:
 		if not x is Statist or (x as Statist).redeT <= 0. or rede.offen or gesicht.offen: continue
-		var s := x as Statist; var g := Bilder.schrift("wort"); var p := sp.kam.unproject_position(s.global_position + Vector3(0, s.hoehe, 0)); var u := clampf((5.5 - s.redeT) * 5., 0., 1.) * clampf(s.redeT * 4., 0., 1.); var b := (g.get_string_size(s.rede, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(30.)).x + 44.) * u; if u < .05: continue
+		var s := x as Statist; var g := Bilder.schrift("wort"); var rg := Bilder.g(23. if sp.lauf.modus == "werk" else 30.); var p := sp.kam.unproject_position(s.global_position + Vector3(0, s.hoehe, 0)); var u := clampf((5.5 - s.redeT) * 5., 0., 1.) * clampf(s.redeT * 4., 0., 1.); var b := (g.get_string_size(s.rede, HORIZONTAL_ALIGNMENT_LEFT, -1, rg).x + 44.) * u; if u < .05: continue
 		if p.x < -40. or p.x > schilder.size.x + 40. or p.y < -60. or p.y > schilder.size.y + 120.: continue      # wer nicht im Bild ist, spricht nicht hinein
-		p.x = clampf(p.x, b * .5 + 30., schilder.size.x - b * .5 - 30.); p.y = maxf(p.y, 235.); Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y - 23. - Bilder.g(30.), b, 19. + Bilder.g(30.)), Color(.96, .955, .945), 4., Color(.03, .03, .03)); if u > .95: schilder.draw_string(g, Vector2(p.x - b * .5 + 22., p.y - 18.), s.rede, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(30.), Color(.04, .04, .04))
+		p.x = clampf(p.x, b * .5 + 30., schilder.size.x - b * .5 - 30.); p.y = maxf(p.y, 235.); Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y - 23. - rg, b, 19. + rg), Color(.96, .955, .945), 4., Color(.03, .03, .03)); if u > .95: schilder.draw_string(g, Vector2(p.x - b * .5 + 22., p.y - 18.), s.rede, HORIZONTAL_ALIGNMENT_LEFT, -1, rg, Color(.04, .04, .04))
+# ---- The Studio: nichts springt auf. Ueber jeder Stelle steht ein kleines rotes Siegel, was es ist, sagt eine ruhige Zeile am unteren Bildrand
+const SIEGELROT := Color(.76, .055, .06); var zeigt := {}; var zeigtA := 0.; var gegendA := 0.
+func _stempel(nr: int, o: Vector2, g: float, f: Color, schief: float, zart := 1.) -> void:
+	var v := PackedVector2Array(); for i in 12: var w := TAU * i / 12. + .26; v.append(Vector2(clampf(cos(w) * 1.5, -1., 1.), clampf(sin(w) * 1.5, -1., 1.)) * g * .5 * (1. + .04 * sin(i * 5. + nr)))
+	schilder.draw_set_transform(o, schief); schilder.draw_colored_polygon(v, Color(f, f.a * zart)); schilder.draw_set_transform(Vector2.ZERO); stempel_.append([nr, o, g, schief, zart])
+# Die Zeichen liegen auf einer eigenen Flaeche, ihr Shader macht aus dem schwarzen Grund der Vorlage Durchsicht
+var stempel_: Array = []; var zeichen_ := Control.new()
+func _stempelzeichen() -> void:
+	for x: Array in stempel_: zeichen_.draw_set_transform(x[1], x[3]); zeichen_.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(-Vector2.ONE * x[2] * .41, Vector2.ONE * x[2] * .82), Rect2((int(x[0]) % 4) * 256, (int(x[0]) / 4) * 256, 256, 256), Color(1., .97, .93, x[4]))
+# Ein weicher dunkler Saum, auf dem heller Text immer zu lesen ist
+func _saum(y0: float, y1: float, a: float) -> void: var b := schilder.size.x; var m := lerpf(y0, y1, .5); var v := Color(.03, .025, .03, 0.); var h := Color(.03, .025, .03, .8 * a); var d := Color(.03, .025, .03, .9 * a); schilder.draw_polygon(PackedVector2Array([Vector2(0, y0), Vector2(b, y0), Vector2(b, m), Vector2(0, m)]), PackedColorArray([v, v, h, h])); schilder.draw_polygon(PackedVector2Array([Vector2(0, m), Vector2(b, m), Vector2(b, y1), Vector2(0, y1)]), PackedColorArray([h, h, d, d]))
+func _siegel() -> void:
+	zeichen_.queue_redraw()
+	var L := sp.lauf; var n := sp.ninja.global_position; var ruhe := rede.offen or gesicht.offen or m.visible; var jetzt := {}
+	for x: Dictionary in L.orte:
+		var d := n.distance_to(x["o"]); var a := (1. - smoothstep(9., 13., d)) * clampf(float(x["t"]) * 2. - .2, 0., 1.) * (0. if ruhe else 1.); if a <= .02: continue
+		var p := sp.kam.unproject_position((x["o"] as Vector3) + Vector3(0, .9, 0)); if p.x < -30. or p.y < -30. or p.x > schilder.size.x + 30. or p.y > schilder.size.y + 30.: continue
+		var nah: float = smoothstep(0., 1., x["nah"]); var ton: Vector3 = x["ton"]; var zu := ton.x + ton.y + ton.z < 1.6; var gold := ton.is_equal_approx(Spiel.GOLD * 1.1); _stempel(x["nr"], p, 30. + 8. * nah, Color(.3, .28, .28, .85) if zu else SIEGELROT, .06 * sin((x["o"] as Vector3).x * 3.), a)
+		if gold: schilder.draw_circle(p + Vector2(19., -19.), 7.5, Color(.05, .04, .04, a)); schilder.draw_circle(p + Vector2(19., -19.), 5.5, Color(1., .76, .22, a))
+	for t in L.tore:
+		var d := n.distance_to(t["o"]); var a := (1. - smoothstep(12., 17., d)) * (0. if ruhe else 1.); if a > .02: _stempel(Lauf.AUFBRUCH, sp.kam.unproject_position((t["o"] as Vector3) + Vector3(0, .9, .4)), 38., SIEGELROT, -.05, a)
+		if d < 4.6 and L.nah.is_empty(): jetzt = {"titel": "The Road", "zeile": "walk between the brushes to begin a run", "taste": "", "preis": 0, "pigment": false}
+	if not L.nah.is_empty(): jetzt = L.nah
+	if ruhe: jetzt = {}
+	var e := get_process_delta_time() / maxf(Engine.time_scale, .001); if jetzt.is_empty() or (not zeigt.is_empty() and jetzt["titel"] != zeigt["titel"]): zeigtA = move_toward(zeigtA, 0., e * 7.)      # erst verblassen, dann das Naechste
+	if not jetzt.is_empty() and (zeigtA <= 0. or zeigt.is_empty() or jetzt["titel"] == zeigt["titel"]): zeigt = jetzt; zeigtA = move_toward(zeigtA, 1., e * 5.)
+	if zeigtA <= 0.: zeigt = {}; return
+	var a := smoothstep(0., 1., zeigtA); var gr := schilder.size; _saum(gr.y - 190., gr.y, a); var g := Bilder.schrift("wort"); var hell := Color(.97, .96, .94, a); var s: String = zeigt["titel"]; var z: String = zeigt["zeile"]; var gz := Bilder.g(23.); var pr: int = zeigt["preis"]; var arm := (Werk.pigment if zeigt["pigment"] else L.mon) < pr
+	var b := g.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x; schilder.draw_string(g, Vector2(gr.x * .5 - b * .5, gr.y - 108.), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, hell); b = g.get_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, -1, gz).x; schilder.draw_string(g, Vector2(gr.x * .5 - b * .5, gr.y - 74.), z, HORIZONTAL_ALIGNMENT_LEFT, -1, gz, Color(.84, .82, .79, a))
+	if zeigt["taste"] == "": return
+	var tu := str(zeigt["taste"]) + ("" if pr == 0 else "   %d pigment" % pr) if not arm else "%d pigment, you have %d" % [pr, Werk.pigment]; var ta: String = _t("iai", "")[0]; if sp.stick: tu = "{%s}  %s" % [ta, tu]
+	b = Knopf.satzbreite(g, tu, 23); var kb := 0. if sp.stick else g.get_string_size(ta, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 20.; var x0 := gr.x * .5 - (b + kb + (12. if kb > 0. else 0.)) * .5
+	if kb > 0.: schilder.draw_rect(Rect2(x0, gr.y - 54., kb, 30.), Color(.97, .96, .94, a)); schilder.draw_string(g, Vector2(x0 + 10., gr.y - 32.), ta, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(.05, .05, .05, a)); x0 += kb + 12.
+	Knopf.satz(schilder, g, Vector2(x0, gr.y - 32.), tu, 23, hell if not arm else Color(1., .62, .5, a))
+# Wo man gerade ist: blendet oben still ein und wieder aus
+func _gegend() -> void:
+	var u := smoothstep(.2, 1., bT) * (1. - smoothstep(3.4, 4.4, bT)); if u <= 0. or bName == "" or rede.offen or gesicht.offen: return
+	var g := Bilder.schrift("wort"); var gr := schilder.size; var s := bName.capitalize(); var b := g.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x; var b2 := g.get_string_size(bZeile, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(22.)).x; var br := maxf(b, b2) + 70.; var o := Vector2(gr.x * .5, 46.)
+	Bilder.kasten(schilder, Rect2(o.x - br * .5, o.y - 16., br, 92. if bZeile != "" else 58.), Color(.03, .025, .03, .78 * u), 0., Color.WHITE, 0.); schilder.draw_rect(Rect2(o.x - br * .5, o.y - 16., 4., 92. if bZeile != "" else 58.), Color(SIEGELROT, u))
+	schilder.draw_string(g, Vector2(o.x - b * .5, o.y + 24.), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(.97, .96, .94, u)); schilder.draw_string(g, Vector2(o.x - b2 * .5, o.y + 58.), bZeile, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(22.), Color(.84, .82, .79, u))
+# Was eine Uebungspuppe abbekommen hat
+func _puppen() -> void:
+	var L := sp.lauf; var f := Bilder.schrift("laut"); if not is_instance_valid(L.atelier): return
+	for p in L.atelier.puppen:
+		if p.ruhe_ > 3.5: continue
+		var q := sp.kam.unproject_position(p.global_position + Vector3(0, 2.5, 0)); var w := "%.1f" % p.letzter; var za := "%.0f total    %.1f a second" % [p.summe, p.je_sekunde()]; var fa := 1. - smoothstep(2.8, 3.5, p.ruhe_); var gw := 32; var b1 := f.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, gw).x; var b2 := Bilder.schrift("wort").get_string_size(za, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
+		Bilder.kasten(schilder, Rect2(q.x - b2 * .5 - 16., q.y - 42., b2 + 32., 74.), Color(.03, .025, .03, .82 * fa), 0., Color.WHITE, 0.); schilder.draw_string(f, Vector2(q.x - b1 * .5, q.y - 8.), w, HORIZONTAL_ALIGNMENT_LEFT, -1, gw, Color(1., .78, .3, fa)); schilder.draw_string(Bilder.schrift("wort"), Vector2(q.x - b2 * .5, q.y + 20.), za, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color(.95, .94, .92, fa))
 # Name und Preis jeder Stelle, die naechsten zuerst. Was sich ueberdecken wuerde, rueckt nach unten oder wartet, bis man naeher kommt
 var _belegt: Array[Rect2] = []
 func _namen() -> void:
 	var L := sp.lauf; var f := Bilder.schrift("laut"); var O := L.orte.filter(func(x: Dictionary) -> bool: return not is_same(x, L.nah)); var n := sp.ninja.global_position; O.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return n.distance_squared_to(a["o"]) < n.distance_squared_to(b["o"]))
 	if not L.nah.is_empty(): var q := sp.kam.unproject_position((L.nah["o"] as Vector3) + Vector3(0, 1.9, 0)); _belegt.append(Rect2(q.x - 260., q.y - 130., 520., 220.))
-	if is_instance_valid(L.atelier): for p in L.atelier.puppen:
-		if p.ruhe_ > 3.5: continue
-		var q := sp.kam.unproject_position(p.global_position + Vector3(0, 2.5, 0)); var w := "%.1f" % p.letzter; var za := "%.0f total    %.1f a second" % [p.summe, p.je_sekunde()]; var fa := 1. - smoothstep(2.8, 3.5, p.ruhe_); var gw := 44; var b1 := f.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, gw).x; var b2 := Bilder.schrift("wort").get_string_size(za, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x
-		Bilder.kasten(schilder, Rect2(q.x - b1 * .5 - 18., q.y - 50., b1 + 36., 52.), Color(.03, .03, .03, fa), 3., Color(.96, .955, .945, fa), .2); schilder.draw_string(f, Vector2(q.x - b1 * .5, q.y - 8.), w, HORIZONTAL_ALIGNMENT_LEFT, -1, gw, Color(1., .78, .3, fa)); Bilder.kasten(schilder, Rect2(q.x - b2 * .5 - 14., q.y + 6., b2 + 28., 32.), Color(.96, .955, .945, fa), 2., Color(.03, .03, .03, fa), .2); schilder.draw_string(Bilder.schrift("wort"), Vector2(q.x - b2 * .5, q.y + 30.), za, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color(.03, .03, .03, fa))
 	for x: Dictionary in O:
 		var d := n.distance_to(x["o"]); var a := 1. - smoothstep(9.6, 10., d); if a <= .02: continue
 		var p := sp.kam.unproject_position((x["o"] as Vector3) + Vector3(0, .1, 0)); var gr := Bilder.g(25. if d > 4. else 29.); var s := str(x["titel"]).to_upper(); var b := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x; var pr: int = x["schild"]; var ps := str(pr) if pr > 0 else ""; var pb := f.get_string_size(ps, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x + 26. if pr > 0 else 0.
@@ -294,6 +340,12 @@ func _menue_bau() -> void:
 	m.seiten["werke"] = L + [zu]; L = []
 	for w: String in Werk.SCHWUERE: L.append([Werk.SCHWUERE[w][0], _schwoere.bind(0, w), func() -> String: return "sworn" if Werk.schwur.has(w) else "-" if Werk.schwoerbar(w) else "sealed", _schwoere.bind(w), func() -> String: return Werk.SCHWUERE[w][1] if Werk.schwoerbar(w) else "Win a run to break this seal."])
 	m.seiten["schwuere"] = L + [zu]; L = []
+	for i in 3: L.append([func() -> String: return Aushang.ALLE[Aushang.haengt[i][0]][0], func() -> void: var x := Aushang.hole(i); sp.klang.spiel("muenze" if x > 0 else "leer", Vector3.ZERO, -5.); sp.lauf.neue_orte(), func() -> String: var x: Array = Aushang.haengt[i]; return "take %d pigment" % Aushang.ALLE[x[0]][3] if Aushang.fertig(i) else "%d of %d" % [x[1], Aushang.ALLE[x[0]][2]], Callable(), func() -> String: var x: Array = Aushang.haengt[i]; return "%s  Worth %d pigment." % [Aushang.ALLE[x[0]][1] % Aushang.ALLE[x[0]][2], Aushang.ALLE[x[0]][3]]])
+	m.seiten["aushang"] = L + [zu]; L = []
+	for w: String in Werk.TEE: L.append([Werk.TEE[w][0], func() -> void: sp.klang.spiel("trank" if Werk.bestelle(w) else "leer", Vector3.ZERO, -5.); sp.lauf.neue_orte(), func() -> String: return "poured" if Werk.tee == w else "%d pigment" % Werk.TEE[w][1], Callable(), func() -> String: return str(Werk.TEE[w][2]) + ("  Press again to send it back." if Werk.tee == w else "")])
+	m.seiten["tee"] = L + [zu]; L = []
+	for w: int in Werk.SIEGEL: L.append([Werk.SIEGEL[w], func() -> void: Werk.siegel = w; Werk.sichere(); sp.klang.spiel("ting", Vector3.ZERO, -5., .7); if is_instance_valid(sp.lauf.atelier): sp.lauf.atelier.zeichne(); sp.lauf.neue_orte(), func() -> String: return "yours" if Werk.siegel == w else "", Callable(), "A new stone. The circle stays the same."])
+	m.seiten["siegel"] = L + [zu]; L = []
 	for w: String in Werk.SCHALE: L.append([Werk.SCHALE[w][0], _faerbe.bind(w), func() -> String: return "worn" if Werk.schal == w else ("" if Werk.traegt(w) else "locked"), Callable(), "Wear it." if Werk.SCHALE[w][2] == "" else "%s: %s" % [Werk.TATEN[Werk.SCHALE[w][2]][0], Werk.TATEN[Werk.SCHALE[w][2]][1]]])
 	m.seiten["schale"] = L + [zu]; L = []
 	for w: String in Netsuke.WERT: L.append([Netsuke.WERT[w][0], _haenge.bind(w), func() -> String: return ("worn    " if Netsuke.haengt == w else "") + Lauf.roem(Netsuke.stufe(w)) if Netsuke.darf(w) else "locked", Callable(), Netsuke.zeile.bind(w)])

@@ -1,6 +1,6 @@
 class_name Atelier extends Node3D
-# The Studio: die Halle, im Westen die Waffenkammer, im Osten die Halle der Meister, davor Veranda und Garten. Grundriss siehe werkzeug/arena.py werkstatt()
-const FLAECHE: Array[Rect2] = [Rect2(-9.7, -9.2, 19.4, 19.8), Rect2(-27.2, -8.6, 15.4, 19.2), Rect2(11.8, -8.6, 15.4, 19.2), Rect2(-13., -1.7, 26., 3.4), Rect2(-27.2, 8., 54.4, 2.5), Rect2(-4.4, 9., 8.8, 5.), Rect2(-18.6, 12.3, 37.2, 14.)]
+# The Studio: die Halle, im Westen die Waffenkammer, im Osten die Halle der Meister, davor Veranda und Garten, ganz im Sueden der Rand des Blattes mit Sonne, Riesenpinsel, Teeplatz und Siegelschneider. Grundriss siehe werkzeug/arena.py werkstatt()
+const FLAECHE: Array[Rect2] = [Rect2(-9.7, -9.2, 19.4, 19.8), Rect2(-27.2, -8.6, 15.4, 19.2), Rect2(11.8, -8.6, 15.4, 19.2), Rect2(-13., -1.7, 26., 3.4), Rect2(-27.2, 8., 54.4, 2.5), Rect2(-4.4, 9., 8.8, 5.), Rect2(-18.6, 12.3, 37.2, 14.), Rect2(-3.9, 25., 7.8, 5.), Rect2(-15.5, 29., 31., 13.4)]
 const WAFFEN_Z := -7.9; const PUPPEN := [Vector3(-16., 0, .6), Vector3(-19.8, 0, -1.2), Vector3(-23.6, 0, .6)]
 # [Schluessel der Siege, Name, Leib, Kopf, Waffe, Groesse, Ort, Akzent, Glut, Haltung aus Posen]
 const MEISTER := [
@@ -18,7 +18,12 @@ const AUSBAU := {
 	"baum": ["The Cherry Tree", 60, "the stump has been waiting for it", 41, Vector3(8.5, 0, 22.4), "st_baum", Vector3(8.5, -.1, 20.4)],
 	"banner": ["Court Banners", 30, "so the Empty Court looks less empty", 33, Vector3(12.7, 0, 18.4), "st_banner", Vector3(15.4, -.1, 16.4)]}
 const LIEDER := {"boss": ["tor", "The Gatekeeper"], "reiher": ["reiher", "The Heron"], "glocke": ["glocke", "The Drowned Bell"], "zwilling": ["weiss", "The Pale Twin"], "spieler": ["spieler", "The Puppeteer"], "shogun": ["shogun", "The Shogun"], "maler": ["maler", "The Painter"]}
-const GEBIETE := {"west": ["The Armory", "Pick it up. The straw men do not mind."], "ost": ["The Hall of Masters", "Everyone you have beaten, standing still at last."], "garten": ["The Garden", "He painted it from memory. Most of it is right."]}
+const GEBIETE := {"west": ["The Armory", "Pick it up. The straw men do not mind."], "ost": ["The Hall of Masters", "Everyone you have beaten, standing still at last."], "garten": ["The Garden", "He painted it from memory. Most of it is right."], "rand": ["The Edge of the Page", "He stopped here. The sun was already dry."]}
+# Neue Orte: [Name, Zeichen, Stelle]
+const TEE := Vector3(-9.5, 0, 35.2); const SCHNEIDER := Vector3(10., 0, 40.1); const TAFELN := Vector3(7.4, 0, 14.9); const SONNE := Vector3(0, 0, 34.1)
+# Tageszeit: [Name, Licht, Schatten, Laub, Feuer]. Nach jedem Lauf rueckt sie weiter, wer die Sonne anfasst, dreht sie selbst
+const LAUNEN := [["morning", Vector3(1.07, .99, .88), Vector3(.56, .46, .5), Vector3(1., .66, .36), Vector3(1., .55, .2)], ["noon", Vector3(1.1, 1.06, .98), Vector3(.5, .52, .6), Vector3(.74, .82, .4), Vector3(1., .6, .26)],
+	["evening", Vector3(1.14, .74, .52), Vector3(.5, .24, .4), Vector3(1.05, .44, .22), Vector3(1., .46, .12)], ["night", Vector3(.56, .7, 1.04), Vector3(.13, .17, .42), Vector3(.5, .5, .86), Vector3(1., .6, .22)]]
 
 # Der naechste begehbare Punkt: in irgendeiner der Flaechen, sonst auf ihrem Rand
 static func halte(o: Vector3) -> Vector3:
@@ -27,12 +32,29 @@ static func halte(o: Vector3) -> Vector3:
 		var q := Vector3(clampf(o.x, r.position.x, r.end.x), o.y, clampf(o.z, r.position.y, r.end.y)); var d := Vector2(q.x - o.x, q.z - o.z).length_squared(); if d <= 0.: return o
 		if d < w: w = d; best = q
 	return best
-static func gebiet(o: Vector3) -> String: return "garten" if o.z > 11.6 else "west" if o.x < -11.6 else "ost" if o.x > 11.6 else ""
+static func gebiet(o: Vector3) -> String: return "rand" if o.z > 28. else "garten" if o.z > 11.6 else "west" if o.x < -11.6 else "ost" if o.x > 11.6 else ""
 static func besiegt(k: String) -> bool: return int(Stimmen.gewonnen.get(k, 0)) > 0 or Werk.taten.has(k)
 
 var sp: Spiel; var puppen: Array[Strohmann] = []; var koi: Array[MeshInstance3D] = []; var futter := 0.; var war := ""; var gesehen := {}; var blueten: MultiMeshInstance3D; var gebaut := {}; var bewohner := {}; var statuen := 0; var rosa: ShaderMaterial; var nass: ShaderMaterial; var zeit := 0.
 func _init(s: Spiel) -> void: sp = s
+# ---- Das Gemalte am Boden
+var bild: ShaderMaterial; var blatt: ShaderMaterial; var malt := 0.; var schirm: ShaderMaterial
+func _malgrund(art: int, o: Vector3, g: Vector2) -> ShaderMaterial:
+	var q := PlaneMesh.new(); q.size = g; var s := Bilder.stoff("bodenbild", -2, {"rausch": Bilder.hol("rausch"), "zeichen": Bilder.hol("zeichen"), "art": art, "mass": g}); q.material = s; var i := MeshInstance3D.new(); i.mesh = q; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(i); i.global_position = o; return s
+func zeichne() -> void:
+	var f := 0; for i in MEISTER_BITS.size(): if besiegt(MEISTER_BITS[i]): f |= 1 << i
+	bild.set_shader_parameter("fertig", f); bild.set_shader_parameter("eigen", Werk.siegel); blatt.set_shader_parameter("berge", clampi(2 + Stimmen.enden, 2, 6))
+const MEISTER_BITS := ["reiher", "tor", "schatten", "glocke", "weiss", "spieler", "shogun", "maler"]
+func stimmung() -> void:
+	var A: Array = LAUNEN[Werk.laune]; var M: Array = sp.verdeck.duplicate(); if nass != null: M.append(nass)
+	for v: ShaderMaterial in M: if v != nass: v.set_shader_parameter("licht_ton", A[1]); v.set_shader_parameter("schatten_ton", A[2]); v.set_shader_parameter("feuer", A[4])
+	sp.arenaM.material_override.set_shader_parameter("laub_ton", A[3]); sp.laubM.material_override.set_shader_parameter("laub_ton", A[3]); sp.blatt.set_shader_parameter("nacht", 1. if Werk.laune == 3 else 0.); sp.blatt.set_shader_parameter("dunstig", 0.)
+func wende() -> bool:
+	Werk.laune = (Werk.laune + 1) % LAUNEN.size(); Werk.sichere(); stimmung(); sp.klang.spiel("gong", SONNE, -5., [1.2, 1.35, 1., .8][Werk.laune]); sp.druckwelle(SONNE, 5., Vector3(.9, .1, .08), .9, true); sp.lauf.neue_orte(); return false
 func baue() -> void:
+	bild = _malgrund(0, Vector3(0, .05, 0), Vector2(12., 12.5)); blatt = _malgrund(1, Vector3(0, -.035, 37.), Vector2(36., 17.)); zeichne()
+	schirm = (sp.laubM.material_override as ShaderMaterial).duplicate(); var su := _netz("st_schirm", Vector3(-10.2, -.06, 33.2)); su.rotation.y = .2; su.material_override = schirm; sp.verdeck.append(schirm)
+	stimmung(); schirm.set_shader_parameter("laub_ton", Vector3(1.02, .1, .09)); schirm.set_shader_parameter("wind", .002)      # nur ein Hauch, aber erst Wind faerbt
 	var i := 0; for w: String in Werk.WAFFEN: _waffe(w, Vector3(Lauf.WAFFENPLATZ[i].x, 1.27, WAFFEN_Z)); i += 1
 	for o: Vector3 in PUPPEN: var p := Strohmann.new(); p.sp = sp; p.ort_ = o; add_child(p); p.global_position = o; p.yaw = PI; p.zustand = Samurai.NAH; puppen.append(p)
 	for M: Array in MEISTER: if besiegt(M[0]): _statue(M)
@@ -67,6 +89,9 @@ func lied() -> bool:
 	sp.lauf.neue_orte(); return false
 func fuettere() -> bool: futter = 5.; sp.klang.spiel("platsch", Vector3(-3.4, 0, 19.), -6., 1.4); sp.druckwelle(Vector3(-4.4, -.1, 19.), .9, Vector3(.8, .9, 1.), .6, true); return false
 func orte(L: Lauf) -> void:
+	var of := Aushang.offen(); L.ort(TAFELN, 41, "The Wish Rack", "%d wish%s came true, take your reward" % [of, "" if of == 1 else "es"] if of > 0 else "three wishes hang here, each pays in pigment", "read", L._oeffne.bind("aushang", TAFELN), 0, {"still": true, "ton": Spiel.GOLD * 1.1 if of > 0 else Vector3.ONE})
+	L.ort(TEE, 36, "The Red Umbrella", "tea for the road" if Werk.tee == "" else "%s is waiting for your next run" % Werk.TEE[Werk.tee][0], "sit down", L._oeffne.bind("tee", TEE), 0, {"still": true}); L.ort(SCHNEIDER, 28, "The Seal Cutter", "your mark under the great circle: %s" % str(Werk.SIEGEL[Werk.siegel]), "choose a stone", L._oeffne.bind("siegel", SCHNEIDER), 0, {"still": true})
+	L.ort(SONNE, 46, "The Painted Sun", "it is %s" % LAUNEN[Werk.laune][0], "turn the day", wende, 0, {"still": true})
 	for M: Array in MEISTER:
 		var o: Vector3 = M[6]; var v := Vector3(-1.5, 0, 1.7) if M[0] == "weiss" else Vector3(-1.9, 0, -1.4) if M[0] == "maler" else Vector3(-.7, 0, 2.2) if M[0] == "glocke" else Vector3(0, 0, 2.3) if o.x < 25. else Vector3(-2.3, 0, 0)
 		if besiegt(M[0]): var n := int(Stimmen.gewonnen.get(M[0], 0)); L.ort(o + v, 33, M[1], "beaten %s" % ("once" if n <= 1 else "twice" if n == 2 else "%d times" % n), "fight again", _nochmal.bind(M[1]), 0, {"still": true, "ton": Vector3.ONE * .8})
@@ -85,6 +110,8 @@ func _nochmal(name_: String) -> bool:
 	for i in Uebung.GEGNER.size(): if Uebung.GEGNER[i][0] == name_: Uebung.w["gegner"] = i
 	Uebung.w["waffe"] = Werk.waffe; Uebung.w["form"] = Werk.form(Werk.waffe); Uebung.w["wund"] = 1; sp.beginne(true, 99, "ring"); return false
 func _process(dt: float) -> void:
+	if malt < 1.:      # der Kreis malt sich, sobald das Bild frei ist
+		malt = minf(1., malt + dt / 2.4 * (0. if zeit < .35 else 1.)); bild.set_shader_parameter("malt", 1. - pow(1. - malt, 1.6) if malt < 1. else 1.)
 	zeit += dt; futter -= dt; var n := sp.ninja.global_position; var da := sp.lauf.phase == Lauf.ORT and sp.lauf.modus == "werk" and not sp.titelbild
 	for p in puppen:      # nur wer in Reichweite steht, gilt als Gegner, damit das Studio sonst friedlich bleibt
 		var nah := da and p.global_position.distance_to(n) < 6.5; if nah and not p in sp.gegner: sp.gegner.append(p)
@@ -99,4 +126,5 @@ func _process(dt: float) -> void:
 			var k := fposmod(zeit * (.09 + .002 * (i % 7)) + i * .137, 1.); var w := i * 2.4; var a := 1.2 + 2.6 * fposmod(i * .618, 1.); var o := Vector3(8.5 + cos(w) * a + 1.6 * k + .3 * sin(zeit * 1.3 + i), 3.6 * (1. - k) + .0, 20.4 + sin(w) * a * .8 + .25 * cos(zeit * 1.1 + i)); blueten.multimesh.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(zeit * 1.7 + i, i, zeit * 1.1 + i * 2.)), o))
 func _exit_tree() -> void:
 	if rosa != null: sp.verdeck.erase(rosa)
+	sp.verdeck.erase(schirm)
 	sp.klang.platte = ""; for p in puppen: sp.gegner.erase(p)

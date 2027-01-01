@@ -1,7 +1,7 @@
 class_name Menue extends Control
 # Pausenmenue als Manga-Seite. Die Knoepfe sind unsichtbar und nur fuer Maus, Tasten und Stick da, gemalt wird alles in _male und _tinte.
 const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const OBEN := 366.
-const KOPF := {"einst": "SETTINGS", "tasten": "CONTROLS", "hilfen": "ASSISTS", "profil": "PROFILE AND UPDATES", "werke": "THE GRINDING STONE", "schwuere": "THE OATH SCROLL", "schale": "THE DYE CHEST", "netsuke": "THE CORD BOX", "freunde": "THE LOW DOOR", "taten": "THE WALL OF DEEDS", "proben": "TRIALS", "ring": "THE EMPTY COURT"}
+const KOPF := {"einst": "SETTINGS", "tasten": "CONTROLS", "hilfen": "ASSISTS", "profil": "PROFILE AND UPDATES", "werke": "THE GRINDING STONE", "schwuere": "THE OATH SCROLL", "schale": "THE DYE CHEST", "netsuke": "THE CORD BOX", "freunde": "THE LOW DOOR", "taten": "THE WALL OF DEEDS", "proben": "TRIALS", "ring": "THE EMPTY COURT", "aushang": "THE WISH RACK", "tee": "THE RED UMBRELLA", "siegel": "THE SEAL CUTTER"}
 var ob := OBEN; var ZEILE := 62.; var seiten := {}; var seite_ := ""; var gemerkt := 0; var sp: Spiel; var eintraege: Array = []; var knopf: Array[Button] = []; var an: Array[float] = []; var seite := ColorRect.new(); var tinte := Control.new(); var text := Control.new(); var t := 0.; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort")
 
 func _ready() -> void:
@@ -10,14 +10,15 @@ func _ready() -> void:
 	tinte.draw.connect(_tinte); text.draw.connect(_male)
 # Seite wechseln: Eintrag = [Name, beim Druecken, Wert als Text oder Zahl 0..10, Schritt links/rechts, Erklaerung]
 func zeige(n: String, fokus := 0) -> void:
-	hoert = ""; seite_ = n; eintraege = seiten[n]; ZEILE = 68. if eintraege.size() < 7 else (58. if eintraege.size() < 9 else (51. if eintraege.size() < 10 else 446. / eintraege.size())); ob = OBEN + (536. if n == "taten" else 0.); if n == "taten": ZEILE = 36.; blatt = 0
+	hoert = ""; seite_ = n; eintraege = seiten[n]; ZEILE = 68. if eintraege.size() < 7 else (55. if eintraege.size() < 9 else (51. if eintraege.size() < 10 else 446. / eintraege.size())); ob = OBEN + (536. if n == "taten" else 0.); if n == "taten": ZEILE = 36.; blatt = 0
 	for b in knopf: b.queue_free(); remove_child(b)
 	knopf.clear(); an.clear()
 	for i in eintraege.size():
-		var b := Button.new(); b.flat = true; b.name = eintraege[i][0]; b.position = Vector2(_x(i), ob + i * ZEILE); b.size = Vector2(760, ZEILE); for s: String in ["normal", "hover", "pressed", "focus", "hover_pressed"]: b.add_theme_stylebox_override(s, StyleBoxEmpty.new())
+		var b := Button.new(); b.flat = true; b.name = _name(i); b.position = Vector2(_x(i), ob + i * ZEILE); b.size = Vector2(760, ZEILE); for s: String in ["normal", "hover", "pressed", "focus", "hover_pressed"]: b.add_theme_stylebox_override(s, StyleBoxEmpty.new())
 		b.pressed.connect(_druck.bind(i)); b.mouse_entered.connect(b.grab_focus); add_child(b); knopf.append(b); an.append(0.)
 	for i in knopf.size(): var o := knopf[i].get_path_to(knopf[posmod(i - 1, knopf.size())]); var u := knopf[i].get_path_to(knopf[posmod(i + 1, knopf.size())]); knopf[i].focus_neighbor_top = o; knopf[i].focus_neighbor_bottom = u; knopf[i].focus_neighbor_left = NodePath("."); knopf[i].focus_neighbor_right = NodePath(".")
 	an[fokus] = 1.; knopf[fokus].grab_focus(); for i in knopf.size(): knopf[i].focus_entered.connect(func() -> void: sp.klang.spiel("blink", Vector3.ZERO, -12.))
+func _name(i: int) -> String: return eintraege[i][0] if eintraege[i][0] is String else str((eintraege[i][0] as Callable).call())
 func _druck(i: int) -> void: sp.klang.spiel("ting", Vector3.ZERO, -14., 1.2); (eintraege[i][1] as Callable).call()
 # Auf eine neue Taste warten: hoert = Handlung
 var hoert := ""
@@ -65,13 +66,16 @@ func wertplatz(name_: String, g: int, w: String) -> Vector2:
 func _male() -> void:
 	var L := sp.lauf; var hoch := -500. * _ein(.05); var kopf: String = KOPF[seite_] if seite_ != "pause" else ("PRACTICE  -  " + str({Lauf.MITTE: "THE HERON", Lauf.TOR1: "THE GATEKEEPER"}.get(sp.uebungRaum, ["THE DROWNED BELL", "THE PALE TWIN", "THE PUPPETEER"][sp.uebungWeg])) if sp.uebung and L.modus != "ring" else "THE EMPTY COURT" if L.modus == "ring" else ("ROOM %d" % maxi(L.stufe, 1) if L.modus != "werk" else "BETWEEN RUNS") + "  -  " + (Lauf.RAEUME[L.raum][1] as String).to_upper()); _kasten_text(Vector2(790, 268 + hoch), kopf, 27, laut, SCHWARZ, HELL)
 	if seite_ == "werke": _kasten_text(Vector2(784, 314 + hoch), "%d pigment. Every run brings some, every deed eight." % Werk.pigment, 21, wort, HELL, SCHWARZ)
+	if seite_ == "aushang": _kasten_text(Vector2(784, 314 + hoch), "%d pigment. Wishes count on every run down the road." % Werk.pigment, 21, wort, HELL, SCHWARZ)
+	if seite_ == "tee": _kasten_text(Vector2(784, 314 + hoch), "%d pigment. One cup per run, drunk before the first room." % Werk.pigment, 21, wort, HELL, SCHWARZ)
+	if seite_ == "siegel": _kasten_text(Vector2(784, 314 + hoch), "Stamped under the circle on the studio floor.", 21, wort, HELL, SCHWARZ)
 	if seite_ == "schwuere": _kasten_text(Vector2(784, 314 + hoch), "%d sworn     pigment x %.1f%s" % [Werk.schwur.size(), Werk.faktor(), "     most in a victory: %d" % Werk.beste["schwur"] if int(Werk.beste["schwur"]) > 0 else ""], 21, wort, HELL, SCHWARZ)
 	if seite_ == "freunde": _kasten_text(Vector2(784, 314 + hoch), "One companion per run. Call once in every room.", 21, wort, HELL, SCHWARZ)
 	if seite_ == "netsuke": _kasten_text(Vector2(784, 314 + hoch), "One charm per run. It grows while you wear it.", 21, wort, HELL, SCHWARZ)
 	if seite_ == "taten": _taten(hoch)
 	if seite_ == "pause": _kasten_text(Vector2(784, 314 + hoch), "%d slain     best chain %d     runs %d, won %d" % [sp.getoetet_n, sp.besteKombo, L.rekord["laeufe"], L.rekord["siege"]], 21, wort, HELL, SCHWARZ)
 	for i in knopf.size():
-		var a := an[i]; var o := Vector2(_x(i) + 1500. * _ein(.1 + i * .018), ob + i * ZEILE); var s: String = (eintraege[i][0] as String).to_upper(); var g := 40 if ZEILE > 60. else (36 if ZEILE > 55. else (33 if ZEILE > 42. else (30 if ZEILE > 38. else 25))); var mi := ZEILE * .5 + g * .36
+		var a := an[i]; var o := Vector2(_x(i) + 1500. * _ein(.1 + i * .018), ob + i * ZEILE); var s: String = _name(i).to_upper(); var g := 40 if ZEILE > 60. else (36 if ZEILE > 54. else (33 if ZEILE > 42. else (30 if ZEILE > 38. else 25))); var mi := ZEILE * .5 + g * .36
 		if a > 0.:
 			Bilder.kasten(text, Rect2(o + Vector2(4, 4), Vector2(720. * (1. - pow(1. - a, 3.)), ZEILE - 8.)), SCHWARZ, 5., HELL, .3)
 			if a > .1: for k in 4: var y := o.y + 14. + k * 11.; text.draw_colored_polygon(PackedVector2Array([Vector2(o.x + 742. * a - k * 4., y), Vector2(o.x + (800. + 46. * [1., 2.2, .6, 1.5][k]) * a, y + 2.), Vector2(o.x + 741. * a - k * 4., y + 5.)]), Color(SCHWARZ, a))
