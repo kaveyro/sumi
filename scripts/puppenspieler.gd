@@ -6,7 +6,7 @@ const ABLAUF_P := [
 	[[["zug", .74], ["zug", .46]], [["federn", .6], ["federn", .44]], [["faeden", .84], ["zug", .6]], [["quer", .48], ["quer", .34], ["feger", .95]], [["sturz", 1.15]], [["tanz", .7], ["federn", .5]]]]
 const FERN_P := [[["federn", .9]], [["faeden", 1.1]], [["faeden", 1.]]]
 var truppe: Array[Puppe] = []; var schnuere: Array[MeshInstance3D] = []; var linien_: Array[Dictionary] = []; var allein := 0.; var rufe := 0; static var _lq: PlaneMesh
-func _ketten() -> Array: return FERN_P if steht() and probe == "" else ABLAUF_P[abschnitt]
+func _ketten() -> Array: return (FERN_P if fass == null else [[["hand", 1.]], [["faeden", 1.]], [["hand", .9]]]) if steht() and probe == "" else ABLAUF_P[abschnitt]
 func _weit(k: String) -> float: return 12. if k in ["faeden", "ruf"] else super(k)
 func _gestalt() -> void:
 	super(); rang = 9; wer = 22; titel = "THE PUPPETEER"; leben_ = [92., 104.]; musik_ = "spieler"; ton_ = Vector3(1., .8, .4); flug = "kunai"; fest = FEST + ["faeden", "ruf"]; satz["faeden"] = Posen.reiher["federn"]; satz["ruf"] = Posen.reiher["sturm"]
@@ -22,7 +22,7 @@ func rufe_(G: Array) -> void:
 		var g := Puppe.new(); g.sp = sp; g.gestalt = G[i]; var w := PI * (.25 + .5 * i) + randf_range(-.2, .2); var o := sp.halte(Vector3(cos(w) * 4.6, 0, sin(w) * 2.4 - .8), .8); if o.distance_to(sp.ninja.global_position) < 2.: o = sp.halte(-o, .8)
 		sp.add_child(g); g.global_position = o; g.yaw = Ninja.winkel(sp.ninja.global_position - o); sp.gegner.append(g); truppe.append(g); sp.blut.stoss(o + Vector3(0, 1., 0), Vector3.ZERO, 2.4, false, .5); sp.druckwelle(o, 1.5, ton_, .45, true)
 	sp.klang.spiel("einzug", global_position, -1., 1.1); allein = 0.
-func _trupp() -> Array: return ["", ""] if abschnitt == 0 else ([["reiher"], ["schatten"], ["reiher", "schatten"]][mini(rufe - 1, 2)] if rufe > 0 else ["reiher"])
+func _trupp() -> Array: return [["schatten"], ["reiher"], ["reiher", "schatten"]][rufe % 3] if fass != null else ["", ""] if abschnitt == 0 else ([["reiher"], ["schatten"], ["reiher", "schatten"]][mini(rufe - 1, 2)] if rufe > 0 else ["reiher"])
 func _szene(dt: float) -> Vector3:
 	var n := sp.ninja; var o := global_position; o.y = 0.; n.unverwundbar = maxf(n.unverwundbar, .3); yaw = lerp_angle(yaw, Ninja.winkel(n.global_position - o), 1. - exp(-dt * 6.)); var hin := o
 	match szene:

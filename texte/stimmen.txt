@@ -795,3 +795,50 @@ I used to know what this line was for.
 + painter | nach
 It is yours. It was always going to be somebody's.
 Mind the edge. It is still wet.
+
+# ================= Die Meister in neuer Fassung (3.1) =================
+= her_f1 | heron | vor | 95 | fassung=1
+I asked the rain to come. It owed me.
+You know where my foot will land. So I will not land.
+= her_f2 | heron | nach | 95 | fassung=1,kennt:her_f1
+I moved. Did you see? All those years on one leg, and I moved.
+= her_f3 | heron | vor | 94 | fassung=1,kennt:her_f1
+The wind is not mine. I only know which way it leans.
+= gat_f1 | gate | vor | 95 | fassung=1
+You keep passing. So I have asked for a horse.
+He was in the first sketch. Somebody painted a wall over him.
+= gat_f2 | gate | nach | 95 | fassung=1,kennt:gat_f1
+See to the horse. He has done nothing but what he was told.
+I know how that is.
+= gat_f3 | gate | vor | 94 | fassung=1,kennt:gat_f1
+He likes you. It makes this no easier.
+= bel_f1 | bell | vor | 95 | fassung=1
+Come down. It is quieter here. Everything you ring comes back.
+= bel_f2 | bell | nach | 95 | fassung=1,kennt:bel_f1
+I let go of the rope. Listen. Nothing. Oh, listen to that.
+= bel_f3 | bell | vor | 94 | fassung=1,kennt:bel_f1
+Breathe out first. They all forget to breathe out.
+= twi_f1 | twin | vor | 95 | fassung=1
+I was lonely. So I did what he did. I made one more.
+= twi_f2 | twin | nach | 95 | fassung=1,kennt:twi_f1
+Which of us did you cut? We would like to know as well.
+= pup_f1 | puppeteer | vor | 95 | fassung=1
+Look up. No, further. Did you think the strings ended with me?
+= pup_f2 | puppeteer | nach | 95 | fassung=1,kennt:pup_f1
+It has let go of me. So this is what my hands weigh.
+= sha_f1 | shade | vor | 95 | fassung=1
+He drew you badly a great many times. I went and found the others.
+= sha_f2 | shade | nach | 95 | fassung=1,kennt:sha_f1
+Fold us up again. Gently. Some of us were nearly you.
++ heron | vor
+[fassung=1] The storm has an opening. So do I. Find it.
++ gate | vor
+[fassung=1] Mind the hooves.
++ bell | vor
+[fassung=1] It comes back. It always comes back.
++ twin | vor
+[fassung=1] One of us is the reflection. We take turns.
++ puppeteer | vor
+[fassung=1] Today I am held as well.
++ shade | vor
+[fassung=1] Count us. Then count again.

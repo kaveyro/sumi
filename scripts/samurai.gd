@@ -21,6 +21,7 @@ var kette: Array = []; var kettenI := 0; var lebenMax := 5.; var punkte := 1; va
 var satz := {}; var halt := 1.1; var wende := 1.; var sicht := 6.; var zaeh := .55; var boss := false; var bann := 0.; var hetze := 0.; var geerbt := false; var riss := 0.; var wisch := 0.; var falt := 0.; var tusch := 0; var tuschT := 0.; var wund := 0; var wundT := 0.; var festT := 0.; var nagelT := 0.; var zaehl := 0; var holte := false; var siegelF := 1.; var brand := 0.; var brandT := 0.; var wuchtT := 0.
 func gerade() -> bool: return schlagart in ["stich", "stoss"]
 func _fein(q: PackedFloat32Array) -> PackedFloat32Array: return q
+var fass: Fassung; var sattel := 0.      # neue Fassung eines Meisters, siehe fassung.gd
 var S_ := {}; var eigen := false; var auf := true; var direkt := false; var luft := 0.; var dick := .38; var dreh_ := 0.; var tempo_ := 4.6; var spitze := .72; var titel := "ONI CAPTAIN"; var punkteMax := 1; var zeigt := false
 func _aus_eigen(_dt: float, _ab: float, _r: Vector3) -> Vector3: return Vector3.ZERO
 func _lenke(soll: Vector3, _ab: float, _r: Vector3) -> Vector3: return soll
@@ -74,8 +75,8 @@ func _process(dt: float) -> void:
 			soll = soll.limit_length(tempo_); if sp.hat("glatt") > 0 and sp.blut.nass(global_position): soll *= .65
 			if wisch > 0.: soll *= .6
 		EIGEN: dreh = 0.; soll = _szene(dt)
-		AUS when eigen: soll = _aus_eigen(dt, ab, r); dreh = dreh_
-		SCHLAG when eigen: soll = _schlag_eigen(dt, ab, r); dreh = dreh_
+		AUS when eigen: soll = fass.aus(dt, ab, r) if fass != null and fass.macht(schlagart) else _aus_eigen(dt, ab, r); dreh = dreh_
+		SCHLAG when eigen: soll = fass.schlag(dt, ab, r) if fass != null and fass.macht(schlagart) else _schlag_eigen(dt, ab, r); dreh = dreh_
 		AUS:
 			dreh = 6. if t < ausT * .8 else 0.; soll = r * (1.1 if kettenI == 0 else 2.6) if ab > 2.2 and t < ausT * .7 and not gerade() else Vector3.ZERO
 			if t > ausT: zustand = SCHLAG; ausfall = clampf(ab - halt, .25, weite()); t = 0; start = p.duplicate(); getan = false; abgelenkt_ = false; if gerade(): var h := Hieb.neu(sp, self, Basis(Vector3.UP, yaw), 1.1, 0, 0, 1, .4, .35, ausfall + float(art["radius"]) + .2); h.wer = null; h.global_position = global_position + Vector3(0, 1.1, 0); sp.klang.spiel("stich", global_position, -3.)
@@ -103,7 +104,7 @@ func _process(dt: float) -> void:
 		TOT: return
 	v = v.lerp(soll, 1. - exp(-dt * (9. if zustand not in [WEH, PRALL, BLOCK] else 5.))) if zustand not in [SCHLAG, EIGEN] and not direkt else soll
 	if ab < .85 and zustand in [NAH, KREIS, AUS] and n.zustand not in [Ninja.SPRUNG, Ninja.IAI, Ninja.FINAL, Ninja.TOT]: global_position -= (r if ab > .02 else Ninja.richt(yaw)) * minf(.85 - ab, 3.5 * dt)      # nie ineinander stehen
-	var hin := global_position + v * dt; global_position = sp.halte(hin, dick) + Vector3(0, luft, 0); if zustand in [WEH, PRALL] and luft <= 0. and not boss and v.length() > Wucht.TEMPO and Vector2(hin.x - global_position.x, hin.z - global_position.z).length() > .01: sp.wucht.prallt(self, hin)
+	var hin := global_position + v * dt; global_position = sp.halte(hin, dick) + Vector3(0, luft + sattel, 0); if zustand in [WEH, PRALL] and luft <= 0. and not boss and v.length() > Wucht.TEMPO and Vector2(hin.x - global_position.x, hin.z - global_position.z).length() > .01: sp.wucht.prallt(self, hin)
 	if dreh > 0 and zustand != KOMMT: yaw = lerp_angle(yaw, Ninja.winkel(r), 1. - exp(-dt * dreh * wende))
 	rotation.y = yaw; var te := v.length(); var ri := (Basis(Vector3.UP, -yaw) * v).normalized() if te > .05 else Vector3.ZERO; var echt := Bewegung.an; kreis = echt
 	var at := sin(sp.zeit * 2.1 + saat); var ru := Posen.h(S[ruhe], {"HY": S[ruhe][Posen.HY] + at * .02, "BN": S[ruhe][Posen.BN] + at * 2.8, "HX": sin(sp.zeit * .9 + saat) * .04, "HR": sin(sp.zeit * .9 + saat) * 3., "HW": S[ruhe][Posen.HW] + sin(sp.zeit * .6 + saat * 2.) * 7., "KS": S[ruhe][Posen.KS] + sin(sp.zeit * 1.4 + saat) * 5., "GH": S[ruhe][Posen.GH] + at * .02})
@@ -129,6 +130,7 @@ func _process(dt: float) -> void:
 		_: mische = maxf(0., mische - dt / .28); var mi := mische * mische * (3. - 2. * mische); q = ga if mische <= 0. else (Bewegung.misch(ga, start, mi) if echt else Posen.misch(ga, start, mi))
 	var hart := 2.5 if zustand == SCHLAG else (1.25 if zustand not in [WEH, PRALL, FINAL, BLOCK] else 1.9)
 	if echt: hart = 4.2 if zustand == SCHLAG else (3. if zustand in [WEH, PRALL, BLOCK] else (1.9 if zustand == FINAL else (2. if zustand == AUS else 1.25 + .5 * g_ + 1.4 * renn)))
+	if fass != null: q = fass.fein(q); fass.takt(dt)
 	folge(_fein(q), dt, hart, v, zustand in [NAH, KREIS] and te > .25); _zittern(); if te > .6 and int(phase * 2.) != fussp: fussp = int(phase * 2.); sp.schritt(self, fussp, .4)
 
 func _aufnahme() -> String: return "quer" if schlagart == "feger" else schlagart

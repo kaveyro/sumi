@@ -15,7 +15,7 @@ func _gestalt() -> void:
 	setze("saat", saat); setze("da", 1.); setze("akzent", Vector3(.34, .66, .7)); setze("glut", Vector3(.55, .88, 1.)); scale = Vector3.ONE * 1.45
 func _stiebe(o: Vector3, zahl: int, kraft := 1.) -> void: if zahl > 8: sp.fontaene(Vector3(o.x, 0, o.z), kraft)
 func gerade() -> bool: return false
-func gefaehrlich() -> bool: return schlagart in ["feger", "laeuten", "tauch", "flut", "spalt"]
+func gefaehrlich() -> bool: return schlagart in ["feger", "laeuten", "tauch", "flut", "spalt", "echo", "sog"]
 func _klinge_von() -> Vector3: return griff + klinge * .5
 func _klinge_bis() -> Vector3: return griff + klinge * 1.75
 func _toent(o: Vector3, stark := 1.) -> void: sp.klang.spiel("glocke", o, 1.5 * stark, .8 if abschnitt == 0 else .72); sp.klang.spiel("wumm", o, 1., .8); sp.ruettel = maxf(sp.ruettel, .55 * stark); sp.blut.fleck(o, Vector2(2.6, 2.4), 4 + randi() % 4, randf() * TAU, .5, 0., false)

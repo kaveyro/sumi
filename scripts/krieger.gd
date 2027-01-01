@@ -4,7 +4,7 @@ class_name Krieger extends Samurai
 enum {SPEER, BOGEN, TOR}
 const FIGUR := [["samurai_speer", "kopf_speer", "yari"], ["samurai_bogen", "kopf_bogen", "yumi"], ["samurai_schild", "kopf_schild", "katana"]]
 const FARBE := [Vector3(.66, .76, .1), Vector3(.92, .66, .3), Vector3(.92, .4, .16)]; const AUGE := [Vector3(.9, 1., .2), Vector3(1., .72, .1), Vector3(1., .5, .06)]
-const GOLDEN := ["stich", "feger", "stoss", "ramme", "regen", "sturz", "sturm"]
+const GOLDEN := ["stich", "feger", "stoss", "ramme", "regen", "sturz", "sturm", "blitz", "wirbel_", "echo", "sog", "kreuz", "fang", "hand", "dreifach"]
 const REIHE := [
 	[[["stech", .74]], [["stech", .7], ["stech", .44]], [["weit", .86], ["stech", .54]], [["stech", .66], ["stech", .4], ["weit", .7]], [["stoss", 1.1]]],
 	[[["pfeil", 1.05]], [["pfeil", 1.], ["pfeil", .5]], [["pfeil", .95], ["pfeil", .46], ["pfeil", .46]], [["regen", 1.1]]],

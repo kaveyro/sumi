@@ -114,7 +114,7 @@ func neu() -> void:
 # Anderer Raum: Netze, Hindernisse, sauberes Blatt, Ninja am Eingang
 func raum(name: String) -> void:
 	klang.schauplatz(Lauf.NETZ.get(name, name)); schauplatz = name; var netz := Lauf.bau(name)
-	abgrund.zurueck(); blickT = 0.; blick = 0.; fernB = 0.; blut.boden = 1.
+	fassung = ""; abgrund.zurueck(); blickT = 0.; blick = 0.; fernB = 0.; blut.boden = 1.
 	arenaM.mesh = Modell.netz(netz, Modell.lade(netz)); var ln := Lauf.laub(name); laubM.mesh = Modell.netz(ln, Modell.lade(ln)); kreise = (Modell.lade(netz)["kopf"]["kreise"] as Array).filter(func(k: Array) -> bool: return Vector2(k[0], k[1]).length() - float(k[2]) < RAND + .6); welt.raum(netz, ln); _hindernisse(); _farben(name); blatt.set_shader_parameter("dunstig", 0. if name == "werkstatt" else (.35 if name in Klang.DUNKEL else 1.)); blatt.set_shader_parameter("nacht", 1. if name in Klang.DUNKEL else 0.)
 	schnitt.leere(); blut.leere(); spaeter.clear(); sicheln.clear(); _wuerfe_weg(); platz.raeume(); umbau.neu(); nassF.clear(); welle = 0; zuSpawnen = 0; for m in zeichenpool: m.visible = false
 	ninja.position = halte(Vector3(0, 0, 5.6) if lauf.stufe != 1 else Vector3.ZERO, .5); ninja.yaw = 0.; ninja.v = Vector3.ZERO; ninja.schal.fuss = Vector3.INF; ninja.unverwundbar = 1.; kamZiel = ninja.position; weitblick = 0.; gemalt.raum(name); for v: ShaderMaterial in verdeck: v.set_shader_parameter("gemalt_an", 1. if gemalt.an else 0.)
@@ -245,7 +245,7 @@ func drohend(n: Ninja, fenster: float) -> Samurai:
 	var best: Samurai = null; var bald := fenster
 	for g in gegner:
 		if not is_instance_valid(g) or not g.lebt(): continue
-		var rest := g.rest(); if rest < bald and g.reicht(n.global_position): bald = rest; best = g
+		var rest := g.rest() if g.fass == null else g.fass.rest(); if rest < bald and (g.reicht(n.global_position) if g.fass == null else g.fass.reicht(n.global_position)): bald = rest; best = g
 	return best
 func offener(n: Ninja) -> Samurai:
 	var best: Samurai = null; var note := 9.; var r := _zeigt(n, eingabe())
@@ -486,20 +486,22 @@ func _muenzen_lauf(dt: float) -> void:
 		x["v"] = v; x["o"] = o + v * dt; if x["t"] > .55 and (x["o"] as Vector3).distance_to(zu) < .6 or x["t"] > 3.: klang.spiel("muenze", o, -14.); muenzen.remove_at(i)
 	mm.visible_instance_count = mini(muenzen.size(), mm.instance_count); for i in mm.visible_instance_count: var x := muenzen[i]; mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, float(x["w"]) + float(x["t"]) * 9.) * Basis(Vector3.RIGHT, 1.1), x["o"]))
 # ---- Goldene Ringe laufen ueber den Boden: nur der Dash traegt hindurch
+var fassung := ""      # welcher Meister gerade in neuer Fassung da ist
 var ringe: Array[Dictionary] = []; static var _rq: PlaneMesh
-func ring(o: Vector3, tempo: float, weit: float, ton := GOLD) -> void:
+func ring(o: Vector3, tempo: float, weit: float, ton := GOLD, echo := false) -> void:
 	if _rq == null: _rq = PlaneMesh.new(); _rq.size = Vector2.ONE * 2.; _rq.material = Bilder.stoff("ring", 2, {"rausch": Bilder.hol("rausch")})
-	var m := MeshInstance3D.new(); m.mesh = _rq; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); o.y = .09; m.global_transform = Transform3D(Basis().scaled(Vector3(weit, 1, weit)), o); m.set_instance_shader_parameter("weit", weit); m.set_instance_shader_parameter("ton", ton); m.set_instance_shader_parameter("saat", randf()); ringe.append({"m": m, "o": o, "r": .3, "v": tempo, "w": weit, "da": false})
+	var m := MeshInstance3D.new(); m.mesh = _rq; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); o.y = .09; m.global_transform = Transform3D(Basis().scaled(Vector3(weit, 1, weit)), o); m.set_instance_shader_parameter("weit", weit); m.set_instance_shader_parameter("ton", ton); m.set_instance_shader_parameter("saat", randf()); ringe.append({"m": m, "o": o, "r": .3, "v": tempo, "w": weit, "da": false, "echo": echo})
 func _ringe_lauf(dt: float) -> void:
 	for i in range(ringe.size() - 1, -1, -1):
-		var x := ringe[i]; x["r"] += float(x["v"]) * dt; var u: float = x["r"] / x["w"]; var m: MeshInstance3D = x["m"]; m.set_instance_shader_parameter("r", minf(u, 1.)); m.set_instance_shader_parameter("weg", smoothstep(.8, 1., u))
-		if u >= 1. or vorbei: m.queue_free(); ringe.remove_at(i); continue
+		var x := ringe[i]; x["r"] += float(x["v"]) * dt; var u: float = x["r"] / x["w"]; var m: MeshInstance3D = x["m"]; m.set_instance_shader_parameter("r", minf(u, 1.)); m.set_instance_shader_parameter("weg", smoothstep(.8, 1., u) if x["v"] > 0. and not x["echo"] else 0.)
+		if u >= 1. and x["echo"] and not vorbei: x["echo"] = false; x["v"] = -float(x["v"]) * .9; x["da"] = false; klang.spiel("glocke", x["o"], -4., 1.2); continue      # das Echo laeuft zurueck
+		if u >= 1. or vorbei or x["r"] < .25: m.queue_free(); ringe.remove_at(i); continue
 		var d := ninja.global_position - (x["o"] as Vector3); d.y = 0.; if x["da"] or absf(d.length() - float(x["r"])) > .28 or ninja.zustand in [Ninja.FINAL, Ninja.TOT]: continue
 		if ninja.zustand == Ninja.SPRUNG: x["da"] = true; knapp()
 		elif ninja.unverwundbar <= 0.: x["da"] = true; ninja.treffer(x["o"], 1)
 # Wie bald erreicht ein Ring den Ninja?
 func ring_rest() -> float:
-	var w := 9.; for x in ringe: var d := (ninja.global_position - (x["o"] as Vector3)) * Vector3(1, 0, 1); var r := d.length() - float(x["r"]); if r > -.1 and not x["da"]: w = minf(w, r / float(x["v"]))
+	var w := 9.; for x in ringe: var d := (ninja.global_position - (x["o"] as Vector3)) * Vector3(1, 0, 1); var r := (d.length() - float(x["r"])) * signf(x["v"]); if r > -.1 and not x["da"]: w = minf(w, r / absf(x["v"]))
 	return w
 # Wasser, das aus dem Boden schlaegt
 func fontaene(o: Vector3, gr := 1.) -> void:
@@ -628,7 +630,8 @@ func _spawne() -> void:
 	g.sp = self; g.rang = naechsterRang; naechsterRang = 0; var o := Vector3.ZERO
 	for i in 24:
 		var w := randf() * TAU; o = halte(Vector3(cos(w), 0, sin(w)) * randf_range(4.5, 8.6), .8); if o.distance_to(ninja.global_position) > 4.2 and o.distance_to(ninja.global_position) < 9.: break
-	add_child(g); if g is Waechter or g is Reiherin: gegner.append(g); g.call("auftritt"); return
+	add_child(g); if g is Waechter or g is Reiherin: gegner.append(g); fassung = Fassung.art(g); fassung = fassung if Fassung.wann(self, fassung) else ""; if fassung != "": Fassung.neu(g, fassung)
+	if g is Waechter or g is Reiherin: g.call("auftritt"); return
 	if lauf.erschuettert and not g.boss: g.leben *= .62; g.innen = g.leben * .25; g.haltungT = 4.
 	g.global_position = o; g.yaw = Ninja.winkel(ninja.global_position - o); gegner.append(g); if lauf.benannt and g.rang == 0 and not g is Puppe: lauf.benannt = false; g.helm = true; g.benenne()
 	blut.fleck(o, Vector2(1.7, 1.5), randi() % 4, randf() * TAU, .45, 0., false); blut.stoss(o + Vector3(0, .9, 0), Vector3.ZERO, 2.2, false, .5)

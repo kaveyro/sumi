@@ -3,7 +3,7 @@ class_name Uebung
 const GEGNER := [["Samurai", 0, "."], ["Spearman", 0, "S"], ["Archer", 0, "B"], ["Gate Shield", 0, "D"], ["Drowned", 0, "E"], ["Bell Monk", 0, "M"], ["Snow Runner", 0, "L"], ["Wolf", 0, "W"], ["Avalanche Bearer", 0, "A"], ["Puppet", 0, "P"], ["Fan Dancer", 0, "T"], ["Oni Captain", 1, ""], ["The Heron", 3, "", "reiher"], ["The Gatekeeper", 2, "", "tor"], ["The Shade", 4, "", "schatten"], ["The Landslide", 7, "", "weiss"], ["The Drowned Bell", 5, "", "glocke"], ["The Pale Twin", 6, "", "weiss"], ["The Understudy", 8, "", "spieler"], ["The Puppeteer", 9, "", "spieler"], ["Draft", 0, "U", "shogun"], ["The Shogun", 10, "", "shogun"], ["The Painter", 11, "", "maler"]]
 const HIEBE := [["anything", ""], ["overhead", "hoch"], ["side cut", "quer"], ["sweep", "feger"], ["thrust", "stich"]]
 const TEMPO := [["100%", 1.], ["70%", .7], ["50%", .5], ["30%", .3], ["slow before each blow", 1.]]
-static var w := {"gegner": 0, "zahl": 0, "hieb": 0, "waffe": "", "umbau": 0, "siegel": 0, "p0": 0, "p1": 0, "p2": 0, "p3": 0, "p4": 0, "tempo": 0, "wund": 0}
+static var w := {"gegner": 0, "fassung": 0, "zahl": 0, "hieb": 0, "waffe": "", "umbau": 0, "siegel": 0, "p0": 0, "p1": 0, "p2": 0, "p3": 0, "p4": 0, "tempo": 0, "wund": 0}
 static func siegel() -> Array: return ["", "bersten", "bannen", "faden"]
 static func platz(nr: int) -> Array: return [""] + Platz.WO.keys().filter(func(k: String) -> bool: return Platz.WO[k] == nr)
 static func umbauten() -> Array: return [""] + Lauf.GABEN.keys().filter(func(k: String) -> bool: return Lauf.GABEN[k][0] == Lauf.UMBAU and Lauf.GABEN[k][5] == waffe())
@@ -19,12 +19,13 @@ static func dreh(k: String, d: int) -> void:
 		"umbau": w[k] = posmod(int(w[k]) + d, umbauten().size())
 		"siegel": w[k] = posmod(int(w[k]) + d, 4)
 		"tempo": w[k] = posmod(int(w[k]) + d, TEMPO.size())
-		"wund": w[k] = 1 - int(w[k])
+		"wund", "fassung": w[k] = 1 - int(w[k])
 		_: w[k] = posmod(int(w[k]) + d, platz(int(k.substr(1))).size())
 static func _gabe(id: String) -> String: return "none" if id == "" else str(Lauf.GABEN[id][1])
 static func wert(k: String) -> String:
 	match k:
 		"gegner": return GEGNER[w[k]][0]
+		"fassung": return "second" if int(w[k]) == 1 else "first"
 		"zahl": return "one" if int(GEGNER[w["gegner"]][1]) > 0 else ["one", "two", "three", "four"][w[k]]
 		"hieb": return HIEBE[w[k]][0] if str(GEGNER[w["gegner"]][2]) == "." else "anything"
 		"waffe": return Werk.WAFFEN[waffe()]["name"]
@@ -36,6 +37,7 @@ static func wert(k: String) -> String:
 static func satz(k: String) -> String:
 	match k:
 		"gegner": return "Who stands across from you. Masters appear once you have met them."
+		"fassung": return "Six masters come back changed once you have beaten them often enough."
 		"zahl": return "How many at once."
 		"hieb": return "Samurai can be told to use a single blow, over and over."
 		"waffe": return "Any weapon, even one you have not unlocked yet."

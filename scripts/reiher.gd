@@ -18,7 +18,8 @@ func _gestalt() -> void:
 	lebenMax = _kraft(0); leben = lebenMax; bau("samurai_reiher", "kopf_reiher", "nodachi"); setze("saat", saat); setze("da", 0.); setze("akzent", TON); setze("glut", AUGEN_); scale = Vector3.ONE * MASS; Modell.netz("samurai_reiher+kopf_reiher2", Modell.misch("samurai_reiher", "kopf_reiher2"), true)
 func _klinge_von() -> Vector3: return griff + klinge * .15
 func _klinge_bis() -> Vector3: return griff + klinge * 1.5
-func naehe() -> float: return _weit(kette[0][0])
+func naehe() -> float: return _w(kette[0][0])
+func _w(k: String) -> float: return fass.weit(k) if fass != null and fass.macht(k) else _weit(k)
 func lebt() -> bool: return super() and not fort_
 
 # ---- Federn, die beim Landen und Verschwinden aufstieben
@@ -64,13 +65,14 @@ func _los() -> void: super(); fort_ = false; setze("da", 1.); warte = randf_rang
 # ---- Angriffe
 func _waehle_kette() -> void:
 	kettenI = 0; if probe != "": kette = [[probe, .9]]; return
-	var K := _ketten(); var ab := global_position.distance_to(sp.ninja.global_position); var w: Array[int] = []
-	for i in K.size(): if i != letzte: var weit_ := _weit(K[i][0][0]) > 4.6; for j in (3 if weit_ == (ab > 4.6) else 1): w.append(i)
+	var K := _ketten(); if fass != null: K = K + fass.ketten(abschnitt) + fass.ketten(abschnitt)
+	var ab := global_position.distance_to(sp.ninja.global_position); var w: Array[int] = []
+	for i in K.size(): if i != letzte: var weit_ := _w(K[i][0][0]) > 4.6; for j in (3 if weit_ == (ab > 4.6) else 1): w.append(i)
 	letzte = w.pick_random(); kette = (K[letzte] as Array).duplicate()
 func _gegenschlag() -> void: kettenI = 0; kette = [["quer", .5], ["quer", .38]]
 func _hole_aus(schnell := 1.) -> void:
 	if kette.is_empty(): _waehle_kette()
-	super(schnell); eigen = schlagart in fest; altT = -1.; treff = 0; start[Posen.DR] = 0.; von = global_position; von.y = 0.; ziel = von; fort_ = false
+	super(schnell); eigen = schlagart in fest; altT = -1.; treff = 0; start[Posen.DR] = 0.; von = global_position; von.y = 0.; ziel = von; fort_ = false; if fass != null: fass.beginnt()
 	if not eigen: art = art.merged({"radius": float(art["radius"]) + .8}, true)
 	elif schlagart == "zug": sp.klang.spiel("zieh", global_position, -5., .9)
 func _aus_eigen(dt: float, ab: float, r: Vector3) -> Vector3:

@@ -21,8 +21,8 @@ func _licht_bau() -> void:
 func _klinge_von() -> Vector3: return griff if schlagart == "stiel" else griff + klinge * maxf(.1, spitze - .8)
 func _klinge_bis() -> Vector3: return griff - klinge * .95 if schlagart == "stiel" else griff + klinge * (spitze + .3)
 func _drohe(dt: float) -> void: super(dt); schatten.visible = zustand == AUS and schlagart == "sprung" and not todgeweiht; schatten.set_instance_shader_parameter("t", clampf(t / ausT, 0., 1.))
-func gefaehrlich() -> bool: return not welleTrifft and schlagart in ["stich", "feger", "stoss", "sprung", "linien"]
-func naehe() -> float: return NAH_[kette[0][0]]
+func gefaehrlich() -> bool: return not welleTrifft and schlagart in ["stich", "feger", "stoss", "sprung", "linien", "baeumt", "pfiff"]
+func naehe() -> float: return fass.weit(kette[0][0]) if fass != null and fass.macht(kette[0][0]) else float(NAH_[kette[0][0]])
 
 # ---- Szenen: Auftritt und Uebergaenge. Solange ist er unverwundbar und greift nicht an
 func _beginne(n: String) -> void: szene = n; zustand = EIGEN; t = 0.; altT = -1.; marke = false; kette = []; start = p.duplicate(); von = global_position; von.y = 0.; siegel = 0; innen = 0.; direkt = false; luft = 0.; _linien_weg()
@@ -77,16 +77,16 @@ func _helm_bricht() -> void:
 
 # ---- Angriffe
 func _waehle_kette() -> void:
-	var K: Array = REIHEN[abschnitt]; var ab := global_position.distance_to(sp.ninja.global_position); var w: Array[int] = []; kettenI = 0
+	var K: Array = REIHEN[abschnitt] if fass == null else (fass.ketten(abschnitt) if abschnitt == 0 else REIHEN[abschnitt] + fass.ketten(abschnitt)); var ab := global_position.distance_to(sp.ninja.global_position); var w: Array[int] = []; kettenI = 0
 	if probe != "": kette = [[probe, .9]]; return
-	for i in K.size(): if i != letzte: var weit_ := float(NAH_[K[i][0][0]]) > 4.5; for j in (3 if weit_ == (ab > 5.) else 1): w.append(i)
+	for i in K.size(): if i != letzte: var weit_ := float(NAH_.get(K[i][0][0], 12.)) > 4.5; for j in (3 if weit_ == (ab > 5.) else 1): w.append(i)
 	letzte = w.pick_random(); kette = (K[letzte] as Array).duplicate()
 func _gegenschlag() -> void: kettenI = 0; kette = [["stiel", .5], ["weit", .6]] if abschnitt < 2 else [["quer", .5], ["quer", .36]]
 func _hole_aus(schnell := 1.) -> void:
 	if kette.is_empty(): _waehle_kette()
 	treff = 0; luft = 0.; direkt = false; _linien_weg(); if kette[kettenI][0] == "feger_": kette[kettenI] = ["feger", kette[kettenI][1]]; eigen = false
-	else: eigen = Posen.wae.has(kette[kettenI][0])
-	super(schnell); start[Posen.DR] = 0.; von = global_position; von.y = 0.; ziel = von
+	else: eigen = Posen.wae.has(kette[kettenI][0]) or satz.has(kette[kettenI][0])
+	super(schnell); start[Posen.DR] = 0.; von = global_position; von.y = 0.; ziel = von; if fass != null: fass.beginnt()
 	if not eigen: art = art.merged({"radius": float(art["radius"]) + .75}, true)
 func _aus_eigen(dt: float, ab: float, r: Vector3) -> Vector3:
 	dreh_ = 6. if t < ausT * .8 else 0.; var soll := Vector3.ZERO
