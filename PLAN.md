@@ -1,113 +1,210 @@
-# Sumi: Gesamtplan
+# Sumi: der große Plan
 
-Stand 01.01.2027, Version 2.0. **Leitlinie seit heute, dein Wunsch: „im Prinzip ein Nine Sols top-down“, mit etwas Farbe.** Übernommen wird, wie es sich spielt und wie klar es aussieht. Figuren, Welt, Geschichte und Namen bleiben eigene. Alles Übrige ist Vorschlag, bis du es bestätigst. Was heute schon im Spiel ist, trägt den Vermerk **steht**.
+Stand 01.01.2027, ausgehend von Version 2.0. Dein Wunsch: „Das Spiel soll richtig groß werden wie Hades.“ Alles hier ist Vorschlag, bis du es bestätigst. Was schon im Spiel ist, trägt den Vermerk **steht**. Angaben zu Hades stammen aus meinem Wissen und sind nicht nachgeschlagen.
 
-## 1. Worum es geht
+## 1. Was Hades groß macht, und was Sumi davon fehlt
 
-**Ein Satz:** Du bist eine Tuschefigur, die sich durch ein gemaltes Reich schneidet, und jeder parierte Schlag gibt dir Tusche, mit der du deine Feinde sprengst.
+Hades wirkt nicht wegen seiner Raumzahl groß. Es hat nur vier Gebiete. Groß wird es, weil jeder Lauf etwas anderes erzählt und sich anders spielt.
 
-Daran messe ich jede Idee:
-
-1. **Jeder Schnitt zählt.** Gegner werden dort zerteilt, wo die Klinge sie trifft. Kein Treffer sieht aus wie ein anderer.
-2. **Duell statt Menge.** Ein bis drei Gegner, jeder ernst zu nehmen. Man versteht immer, wer als Nächstes zuschlägt. Wer stirbt, weiß, warum.
-3. **Alles ist Tusche.** Welt, Menü, Gaben und Tod folgen derselben Bildidee. Jade gehört dir, Gold der Gefahr, Rot dem Blut.
-4. **Ein Bild, das man verschickt.** Jedes Gebiet hat mindestens einen Moment, der als Ausschnitt für sich steht.
-
-**Was „AAA-Showcase“ hier heißen kann:** Mit der Menge eines großen Studios können wir nicht mithalten, mit der Qualität auf kleiner Fläche schon. Deshalb: wenige Gegner, die sich hervorragend bewegen, statt vieler mittelmäßiger. Zuerst wird **ein** Gebiet so gut wie das fertige Spiel, erst danach wird es breiter.
-
-## 2. Geschichte
-
-Ein Maler hat ein ganzes Reich auf eine Schriftrolle gemalt und ist gestorben, bevor es fertig war. Der Shogun im Bild hat verstanden: Wird das Bild vollendet, endet auch er. Also lässt er jeden töten, der die Rolle weiterträgt.
-
-Du bist **The Unfinished**, die letzte Figur, die der Maler begonnen hat. Unter dem Strohhut trägt sie eine weiße Fuchsmaske, dahinter ist kein Gesicht, er kam nicht mehr dazu. Stirbst du, wäschst du dich vom Papier und wirst neu gezeichnet. Das erklärt die Läufe, ohne dass es jemand erklären muss.
-
-- **Die Wendung:** Die Tusche war dem Maler ausgegangen. Das Rot ist sein eigenes Blut, und mit jedem Feind vergießt du einen Rest von ihm.
-- **Zwei Enden:** das Bild vollenden, dann erlischt auch du. Oder es unfertig lassen und weiterleben, in einer Welt, die langsam verblasst.
-- **Erzählweise:** kurze Schriftzüge zwischen den Räumen, je ein Gespräch mit Bossen und drei Figuren im Zwischenort. Keine langen Filme. Spieltexte auf Englisch.
-
-## 3. Ablauf eines Laufs
-
-| | Heute (**steht**) | Ziel |
+| Was trägt | Sumi 2.0 | Lücke |
 |---|---|---|
-| Umfang | 14 Räume in 2 Gebieten, 11 Schauplätze, 3 Meister und The Shade | 5 Gebiete mit je 6 bis 8 Räumen und Boss |
-| Wege | 2 bis 3 Tore zur Wahl, Rast, Oni, Händler, Duell, Fluchraum | dazu Rätselraum und versteckte Räume |
-| Gaben | 54 in 6 Schulen mit Paar- und Meistergaben, dazu 3 Siegelarten und 5 Flüche | etwa 70 |
-| Zwischen den Läufen | „The Studio“ mit Waffen, Schwüren, Schals, 20 Taten, dazu Tageslauf, Meisterprüfung und endlose Rolle | drei Figuren zum Reden, das wachsende Rollbild |
+| Kampf, der sich beim ersten Schlag gut anfühlt | Parade, Siegel, Finisher, drei Waffen (**steht**) | klein |
+| **Sterben bringt die Geschichte voran** | du landest im Menü oder fängst neu an | **sehr groß** |
+| **Gaben kommen von jemandem** | Karten ohne Absender | **sehr groß** |
+| Gaben verändern, *wie* du spielst | 54 Gaben, viele erhöhen nur Werte | groß |
+| Ein Zuhause mit Bewohnern | The Studio (**steht**), aber leer | groß |
+| Ein Grund, nach dem Sieg weiterzuspielen | Schwüre, Tageslauf, endlose Rolle (**steht**) | mittel |
+| Abwechslung auf dem Weg | 2 Gebiete, 8 Gegnerarten, 4 große Duelle (**steht**) | mittel |
 
-**The Studio:** die Werkstatt des Malers, eine einzelne, schöne Szene. Hier wählst du Waffen, sprichst mit den drei Figuren und siehst das große Rollbild, das sich mit jedem Sieg füllt.
+**Daraus folgt die Reihenfolge:** erst Figuren und Geschichte, dann tiefere Gaben, dann neue Gebiete. Ein drittes Gebiet würde heute nur die Strecke verlängern.
 
-**Dauerhafter Fortschritt** schaltet neue Möglichkeiten frei (Waffen, Gaben, Wege), keine reinen Zahlenwerte. Sonst gewinnt irgendwann die Ausdauer und nicht das Können.
+## 2. Die Kernidee: sieben Striche
 
-## 4. Kampf
+**Du bist The Unfinished.** Der Maler starb, bevor er dir ein Gesicht geben konnte. Hinter der Fuchsmaske ist leeres Papier.
 
-**Steht:** der Kreislauf aus **Parade → Tusche → Siegel → Sprengung**. Parade und Block auf eigener Taste, innerer Schaden auf beiden Seiten, goldene Angriffe, denen man ausweicht (der aufgeladene Konter flog am 29.12.2026 auf Wunsch raus), Schlagketten je Gegnerart, Gegner, die selbst blocken und zurückschlagen, Trinkflaschen, Finisher bei gebrochener Haltung. Der Iai-Schnitt ist im Siegel aufgegangen.
+**Jedes Mal, wenn du das Ende der Rolle erreichst, darfst du einen Strich an deinem eigenen Gesicht malen.** Sieben Siege, sieben Striche: zwei Augen, zwei Brauen, Nase, Mund und zuletzt ein Zeichen deiner Wahl. Du wählst jeden Strich aus drei Entwürfen. Am Ende trägt jeder Spieler ein eigenes Gesicht.
 
-**Kommt dazu, in dieser Reihenfolge:**
+- **Warum du nach einem Sieg zurückmusst:** Hinter dem letzten Raum ist die Rolle unbemalt. Ohne Gesicht kannst du dort nicht bestehen, du zerläufst und wachst im Studio auf.
+- **Warum das Spiel nicht nach dem ersten Sieg endet:** Der erste Sieg ist der Anfang der Geschichte. Jeder Strich schaltet ein Kapitel frei.
+- **Warum es nur hier geht:** Es ist Ziel, Belohnung und Bild in einem. Die Manga-Einblendungen zeigen nach und nach dein eigenes Gesicht.
 
-1. **Drei Siegel zur Wahl** (**stehen**, 29.12.2026): schneller sprengen, von Gegner zu Gegner springen, oder den Gegner festhalten.
-2. **Konter aus dem Dash** und ein aufgeladener Schlag, der inneren Schaden echt macht.
-3. **Fernwaffe** (**steht**, 01.01.2027: drei Wurfnadeln je Raum), gegen Bogenschützen und fliegende Gegner.
+## 3. Geschichte
 
-**Waffen**
+Ein Maler hat ein Reich auf eine Rolle gemalt. Der Shogun im Bild hat verstanden: Wird es vollendet, trocknet die letzte Tusche und alles darin steht für immer still. Also lässt er jeden töten, der die Rolle weiterträgt.
 
-| Waffe | Gefühl | Eigenheit |
+| Kapitel | Auslöser | Was du erfährst |
 |---|---|---|
-| Katana (**steht**) | ausgewogen | Parade mit dem größten Zeitfenster |
-| Nodachi (**steht**) | langsam, riesig | trifft ganze Gruppen, zerteilt mehrere in einem Zug |
-| Zwei Kodachi (**steht**) | schnell, nah | lange Ketten, Finisher beim Vorbeilaufen |
-| Kusarigama | Abstand | zieht Gegner heran, wickelt Klingen ein |
+| 1 Erwachen | erste Läufe | Du wirst nach jedem Tod neu gezeichnet. Jemand im Studio führt den Pinsel. |
+| 2 Der Rivale | erstes Duell mit The Shade | Er ist **der erste Entwurf von dir**, verworfen und nie weggeworfen. |
+| 3 Das Rot | Sieg 1 und 2 | Dem Maler ging die Tusche aus. Das Rot ist sein Blut, in jedem Feind steckt ein Rest von ihm. |
+| 4 Die Werkzeuge lügen | Sieg 3 und 4 | Die Meister wollen das Bild aus verschiedenen Gründen fertig haben, oder gerade nicht. |
+| 5 Der Shogun hat recht | Sieg 5 und 6 | Vollendung ist Stillstand. Er beschützt alle, die du magst. |
+| 6 Der letzte Strich | Sieg 7 | Du triffst den Maler und entscheidest. |
 
-## 5. Gegner
+**Enden:**
+1. **Vollenden:** Das Bild wird fertig und steht still. Wunderschön, und niemand bewegt sich mehr.
+2. **Offen lassen:** Alle leben weiter, das Papier verblasst langsam.
+3. **Selbst weitermalen** (nur, wenn du die Geschichten der Werkzeuge zu Ende gebracht hast): Du nimmst den Pinsel. Das Bild bleibt unfertig, weil immer jemand weitermalt. Dieses Ende begründet, warum du danach weiterspielst.
 
-Jeder stellt eine eigene Frage. Heute gibt es den Samurai in drei Gestalten (**steht**): Oni mit Sichelhelm und Hauern, Ronin mit offenem Gesicht, Tengu mit langer Nase, weißer Mähne und Federmantel. Jeder hat eigene Schlagketten: der Oni wenige schwere Schläge, der Ronin schnelle Paare, der Tengu lange Serien.
+## 4. Die sechs Meister: Gaben bekommen ein Gesicht
 
-| Gegner | Frage an den Spieler | Gebiet |
+Die sechs Gabenschulen gibt es schon. Ab jetzt gehört jede einem **Werkzeug aus dem Kasten des Malers**, das nach seinem Tod einen eigenen Willen bekam. Sie ersetzen die Götter, ohne sie zu kopieren.
+
+| Schule (**steht**) | Meister | Wesen | Was sie mit Gegnern machen | Will |
+|---|---|---|---|---|
+| 刀 Blade | **The Paper Knife** | trocken, knapp, hasst Umwege | **Torn:** Deckung hält nicht mehr | das Bild zurechtschneiden |
+| 風 Wind | **The Brush** | eitel, schnell, redet gern | **Smudged:** wird langsamer, zieht eine Spur | nie fertig werden |
+| 光 Seal | **The Stamp** | förmlich, liebt Regeln | **Marked:** zündet beim nächsten Siegel mit | dass endlich jemand unterschreibt |
+| 血 Blood | **The Cinnabar** | warm und gefährlich, war dem Maler am nächsten | **Bleeding:** verliert Leben beim Angreifen | den Maler zurück |
+| 心 Heart | **The Paper** | geduldig, müde, trägt alle | **Folded:** schlägt schwächer zu | Ruhe |
+| 針 Needle | **The Binding Needle** | frech, hält alles zusammen | **Pinned:** steht einen Moment fest | dass niemand geht |
+
+Jeder Meister hat ein eigenes Bild im Manga-Stil, eine Farbe im Rahmen, einen Klang und eigene Sätze. Zwei Beispiele, wie sie auf dich reagieren:
+
+> **The Brush**, nach drei Niederlagen gegen The Heron: *"Three times on one leg. She isn't even trying, darling. Here. Be quicker."*
+>
+> **The Cinnabar**, wenn du mit einem Leben ankommst: *"You are spilling him everywhere. Come here. Hold still."*
+
+**Streit:** In manchen Läufen stehen zwei Meister zugleich hinter den Toren. Nimmst du einen, schickt der andere dir einen Kampf. Gewinnst du, gibt er trotzdem etwas.
+
+## 5. Gaben, die das Spiel verändern
+
+**Das Prinzip:** fünf Plätze, je einer für **Schlag, Parade, Dash, Siegel und Nadel**. Jeder Meister hat für jeden Platz genau eine Gabe, und jeder Platz fasst nur eine. So entsteht in jedem Lauf ein Plan statt einer Liste von Prozenten.
+
+| | Schlag | Parade | Dash | Siegel | Nadel |
+|---|---|---|---|---|---|
+| Blade | dritter Hieb reißt Deckung auf | pariert und schneidet zurück | endet mit Schnitt | schneidet im Kreuz | prallt zum nächsten |
+| Wind | Hiebe ziehen dich vor | du wechselst hinter den Gegner | lässt ein Abbild zurück | zweiter Dash frei | fliegt zurück zu dir |
+| Seal | jeder dritte setzt eine Marke | Parade zündet Marken | Spur aus Marken | springt auf alle Markierten | setzt ein kleines Siegel |
+| Blood | trifft härter bei wenig Leben | heilt inneren Schaden | durch Blut hindurch, schneller | Sprengung heilt | lässt bluten |
+| Heart | Hiebe laden einen Schild | längeres Fenster | kurz unverwundbar danach | hält Gegner fest | fängt Geschosse ab |
+| Needle | Hiebe ziehen Nadeln heraus | Parade schießt eine Nadel | lässt Fußangeln fallen | verbindet Gegner mit Faden | drei auf einmal |
+
+Ein Teil davon lässt sich aus vorhandenen Gaben bauen, etwa Left Behind, Cutting Wind, Answering Steel und Linked Seal.
+
+**Zielgröße rund 120:**
+- 30 Platzgaben (6 Meister × 5 Plätze)
+- 54 begleitende Gaben, aus den heutigen und neuen
+- 15 Paar-Gaben, eine für jedes Meisterpaar. Heute stehen 6
+- 6 Meistergaben, eine je Meister. Heute stehen 4
+- 15 Hämmer: Umbauten der Waffe selbst, zum Beispiel „Die Nodachi lässt sich werfen“
+
+**Drei Bauarten, die danach klar erkennbar sein sollen:** Wer nie selbst schlägt und nur pariert. Wer Gegner mit Nadeln und Fäden aneinanderhängt. Wer mit einem Leben spielt und dafür alles zerreißt.
+
+## 6. The Studio wird bewohnt
+
+Heute ist es ein Raum mit Stationen. Künftig kommst du nach jedem Tod dort an, und jemand hat etwas zu sagen.
+
+| Bewohner | Rolle | Eigene Geschichte |
 |---|---|---|
-| Samurai | Siehst du den Schlag kommen? | 1 |
-| Speerträger (**steht**) | Kommst du an der Spitze vorbei? | 1 |
-| Bogenschütze (**steht**) | Wen tötest du zuerst? | 1 |
-| Schildträger (**steht**) | Kannst du ihn umgehen oder brechen? | 1 |
-| Schwerer Oni | Hältst du dem Druck stand? | 1, Elite |
-| Ertrunkene | Achtest du auf den Boden? Sie steigen aus Pfützen. | 2 |
-| Mönch mit Glocke | Findest du den, der die anderen stärkt? | 2 |
-| Schneeläufer | Siehst du nur den Schatten? | 3 |
-| Wolfsrudel | Kannst du mehrere gleichzeitig lesen? | 3 |
-| Puppen | Schneidest du die Figur oder die Fäden? | 4 |
-| Ninja | Was, wenn der Gegner auch ausweicht? | 4, Elite |
-| Skizzen | Was, wenn Gegner erst halb gezeichnet sind? | 5 |
+| **The Inkstone** | zeichnet dich neu, so etwas wie Mutter und Hausmeister | verschweigt, wie der Maler starb |
+| **The Ink Seller** (**steht** als Händler) | verkauft, tratscht | war einmal eine Hauptfigur und wurde übermalt |
+| **The Shade** | Rivale, kommt später zu Besuch | will wissen, warum du bleiben durftest |
+| **The Heron** | sitzt nach dem ersten Sieg über sie am Fenster | war die Lieblingsfigur des Malers |
+| **The Gatekeeper** | nach mehreren Siegen, grüßt knapp | weiß, dass er nur Befehle bewacht |
+| **Eine Katze** | halb gezeichnet, ohne Schwanz | man kann sie streicheln. Später malst du den Schwanz |
 
-**Verhalten:** Heute greift erst einer an, in späteren Räumen zwei. Künftig bekommen Gruppen Rollen (Druck machen, einkreisen, aus der Ferne stören), damit Kämpfe geplant wirken und nicht zufällig.
+- **Zuneigung:** Du bringst Tee von unterwegs mit. Dafür gibt es ein **Netsuke**, einen kleinen Anhänger, von dem du je Lauf einen trägst. Er lenkt zum Beispiel, welcher Meister zuerst erscheint.
+- **Das Rollbild an der Wand** zeigt das ganze Reich. Was du schaffst, bekommt Farbe. Man sieht auf einen Blick, wie weit man ist.
+- **Ausbau:** Garten, Musikzimmer zum Anhören der Stücke, Übungspuppe mit Schadensanzeige.
 
-## 6. Bosse
+**Wie viel Text:** für den ersten Ausbau etwa 400 kurze Zeilen, am Ende rund 2.000. Gezeigt wird nach Vorrang: erst Geschichte, dann Reaktion auf den letzten Lauf, dann Alltag. Keine Zeile kommt zweimal, solange noch eine neue da ist.
 
-| Boss | Ort | Der Moment, den man verschickt |
+## 7. Der Weg durch die Rolle
+
+```
+The Courtyards ──┬── The Drowned Village ──┬── The Shadow Theatre ── The Unpainted
+  (steht)        └── The White Pass ───────┘
+```
+
+Im zweiten Abschnitt wählst du den Weg. So gibt es fünf Gebiete, aber jeder Lauf hat vier, und zwei Läufe hintereinander sehen verschieden aus. Der automatische Spieler braucht für die heutigen 14 Räume gut sieben Minuten, du vermutlich deutlich länger. Ziel sind rund 28 Räume und 30 bis 40 Minuten für einen Sieg.
+
+| Gebiet | Bildidee | Eigene Regel | Neue Gegner | Meister |
+|---|---|---|---|---|
+| **The Courtyards** (**steht**) | Stein, Bambus, Gräber | Grundlagen | | The Heron, The Gatekeeper |
+| **The Drowned Village** (**steht**) | Regen, Spiegelungen | Gegner kommen aus dem Wasser | | The Drowned Bell |
+| **The White Pass** | fast leeres Papier | Schnee verbirgt Körper, nur Schatten, Spuren und Blut verraten sie | Schneeläufer, Wolfsrudel, Lawinenträger | **The Pale Twin**, das ist The Shade auf leerem Weiß, mit den Gaben deines letzten Laufs |
+| **The Shadow Theatre** | Weiß auf Schwarz | Laternen: im Licht verwundbar, im Dunkeln unsichtbar, für beide Seiten | Puppen an Fäden, Ninja, Maskenträger | **The Puppeteer**, du schneidest Fäden statt Körper |
+| **The Unpainted** | Skizzen, Hilfslinien | der Boden entsteht erst beim Gehen, Gegner werden vor deinen Augen fertig gezeichnet | Entwürfe früherer Gegner, falsch zusammengesetzt | **The Shogun**, ab Sieg 7 danach **The Painter** |
+
+**Räume:** je Gebiet sechs bis acht Grundrisse, dazu je zwei Zwischenmeister. Neue Arten hinter den Toren:
+- **Bildrätsel:** ein fehlender Strich im Raum, den du mit dem Dash ziehst
+- **Begegnung:** eine Figur, ein Gespräch, eine Entscheidung mit Folgen für den Lauf
+- **Prüfung:** ohne Treffer überstehen, in einer Zeit gewinnen, nur mit Paraden töten
+- **Risse im Papier:** versteckte Räume zwischen zwei Bildern
+- **Zwischenmeister** mit eigener Belohnung
+
+**Gegner:** von 8 auf rund 20 Arten. Ab Gebiet 3 tragen einzelne einen Zusatz, etwa „hinterlässt Nebel“ oder „steht einmal wieder auf“. Gruppen bekommen Rollen: einer drückt, einer kreist, einer stört.
+
+## 8. Waffen
+
+| Waffe | Gefühl | Formen (je drei, alle mit eigener Regel) |
 |---|---|---|
-| **The Gatekeeper**, Wächter mit Naginata (**steht**: drei Phasen, eigene Angriffe, zwei eigene Finisher. Es fehlen eigene Musik und Gespräch) | Burgtor | Er schneidet das Tor durch, und die Hälfte der Arena rutscht weg |
-| **The Heron**, Fächertänzerin zur Laufmitte (**steht**: zwei Phasen, eigene Musik) | Mondgarten | Die Maske zerspringt mitten im Duell, danach regnet es Federn |
-| **The Drowned Bell**, Oni mit Tempelglocke (**steht**: zwei Phasen, eigene Musik) | überflutetes Dorf | Jeder Glockenschlag treibt Ringe durch das Wasser, über die man springen muss |
-| **The Pale Twin**, dein Ebenbild | Schneepass | Duell auf leerem Weiß. Es trägt die Gaben aus deinem vorigen Lauf |
-| **The Puppeteer** | Schattentheater | Das Bild kippt ins Negativ, weiß auf schwarz, und du kappst die Fäden |
-| **The Shogun**, danach **The Painter** | unbemaltes Papier | Ein riesiger Pinsel fährt von oben in die Arena und malt Hindernisse, während du kämpfst |
+| Katana (**steht**) | ausgewogen | Grundform, **The Draw** (ein Schnitt aus der Scheide), **The Broken** (kurz, stärker nach jeder Parade) |
+| Nodachi (**steht**) | langsam, riesig | Grundform, **The Gate** (blockt beim Ausholen), **The Anchor** (bleibt im Boden stecken und zieht Gegner heran) |
+| Twin Kodachi (**steht**) | schnell, nah | Grundform, **The Wing** (Dash setzt die Serie fort), **The Debt** (Schaden kommt gesammelt am Ende) |
+| **Kusarigama** | Abstand | Grundform, **The Leash**, **The Moon** |
+| **War Fan** | wirft Geschosse zurück, tanzt | Grundform, **The Heron's**, **The Storm** |
+| **The Brush** (geheim) | malt Hiebe in die Luft, die kurz stehen bleiben | nach dem ersten Ende |
 
-Jeder Boss hat zwei bis drei Phasen, eine eigene Musik, die mit den Phasen wächst, und einen eigenen Finisher.
+Jede Form gehörte einer Figur der Geschichte und wird über sie freigeschaltet. Fünf Waffen mit je drei Formen und der Pinsel ergeben 16 Spielweisen.
 
-## 7. Gebiete
+## 9. Nach dem ersten Sieg
 
-| | Gebiet | Bildidee | Eigene Mechanik |
-|---|---|---|---|
-| 1 | **The Courtyards** (**5 Räume stehen**) | Stein, Bambus, Gräber | Grundlagen |
-| 2 | **The Drowned Village** (**4 Räume stehen**) | Regen, die Tusche verläuft, Spiegelungen | Wasser trägt Blut und Tusche weiter |
-| 3 | **The White Pass** | fast leeres Papier, nur Schatten und Spuren | Schneetreiben verdeckt, Blut verrät |
-| 4 | **The Shadow Theatre** | Negativ: weiße Linien auf Schwarz | Laternen löschen und entzünden |
-| 5 | **The Unpainted** | Skizzen, Hilfslinien, Papierrand | der Boden entsteht erst beim Laufen |
+- **Schwüre mit Stufen:** aus 6 (**steht**) werden 14, jeder mit ein bis vier Stufen. Ihre Summe ist die **Tiefe** des Laufs. Belohnungen zählen je Waffe und je Tiefe, damit auch die vierte Waffe einen Grund hat.
+- **Andere Meister:** Ein Schwur gibt allen Meistern eine neue Fassung. The Gatekeeper kämpft dann zu Pferd, The Heron bringt ihr Junges mit.
+- **Tageslauf** (**steht**) bekommt einen teilbaren Code für genau diesen Lauf. Eine Weltrangliste braucht einen eigenen Dienst und kommt nur, wenn du sie willst.
+- **Die Galerie:** Beim letzten Schnitt eines Raums friert das Bild zum Gemälde ein. Deine besten hängen im Studio und lassen sich speichern.
 
-Alle Gebiete bekommen mehr zerstörbare Dinge: Bambus, Laternen, Papierwände, Zäune. Das Zerteilen gibt es schon, es muss nur auf die Umgebung ausgeweitet werden.
+## 10. Bild, Bewegung, Klang
 
-## 8. Animationen
+- **Jeder Meister und jedes Gebiet bekommt einen Moment, den man verschickt.** Im Pass färbt dein Blut als Einziges das Weiß. Im Theater kippt das Bild mitten im Hieb ins Negativ. Im Unpainted reißt am Ende das Papier.
+- **Zerstörbare Umgebung:** Bambus, Laternen, Papierwände. Das Zerteilen gibt es schon und wird auf Gegenstände ausgeweitet.
+- **Bewegung** ist weiter der größte Abstand zu einem gekauften Spiel. Laufen, Schläge und Treffer kommen aus echten Aufnahmen, Dash, Parade und Finisher sind handgebaut. Quellen im Anhang.
+- **Klang:** Alle Töne sind berechnet, und ich kann sie nicht hören. Das ist der Punkt, an dem ich dein Ohr am dringendsten brauche. Ziel sind echte Aufnahmen für Klingen, Stoff und Schritte.
+- **Stimmen:** zuerst kurze, wortlose Laute je Figur. Gesprochene Zeilen sind eine eigene Entscheidung (Abschnitt 13).
 
-Hier liegt der größte Abstand zum Ziel. Alle Bewegungen sind heute von Hand gebaute Posen mit nachschwingenden Federn. Das reicht für einen Prototyp, wirkt aber nie wie ein Mensch mit Gewicht.
+## 11. Technik
 
-**Lösung:** echte Bewegungsdaten als Grundlage. Darüber bleiben die vorhandenen Federn für Tuch, Hut und Nachschwingen, die Treffererschütterung und das Ausrichten der Klinge aufs Ziel.
+- **Godot 4.8 und Blender bleiben.**
+- **`spiel.gd` und `lauf.gd` werden vor dem Ausbau zerlegt.** Zusammen sind sie ein Viertel des gesamten Codes. Gaben, Gegner, Räume und Texte werden Datensätze, damit neue Inhalte keine alten zerbrechen.
+- **Gespräche** als eigene Datei mit Bedingungen („dreimal an The Heron gestorben“), Vorrang und Merkliste. Ein Test prüft, dass jede Zeile erreichbar ist.
+- **Balance:** Der automatische Spieler läuft über alle Waffen und Gaben und meldet Ausreißer. Er ersetzt keine Menschen.
+- **Browser:** Die Seite wiegt heute 55 MB. Neue Gebiete werden erst geladen, wenn man sie erreicht, der Start soll nicht größer werden.
+- **Leistung:** bisher nur auf einer RTX 4080 gemessen. Ein schwacher Laptop und das Steam Deck müssen früh dran sein.
+- Speicherstand mit Versionsnummer, freie Tastenbelegung, Schriftgröße, Blutmenge, Hilfen für langsamere Reaktionen.
+
+## 12. Reihenfolge
+
+Jede Version ist spielbar und wird veröffentlicht.
+
+| Version | Inhalt | Fertig, wenn |
+|---|---|---|
+| **2.1 Stimmen im Studio** | Gesprächssystem, sechs Meister mit Bild und Sätzen, The Inkstone, The Ink Seller, The Shade als Rivale, Ankunft im Studio nach jedem Tod, die ersten zwei Striche, etwa 400 Zeilen | du nach einer Niederlage zuerst wissen willst, was sie dazu sagen |
+| **2.2 Fünf Plätze** | Platzgaben, Zustände, 15 Paar-Gaben, Hämmer, Netsuke, Code zerlegt | zwei Läufe mit derselben Waffe sich klar anders spielen |
+| **Halt: Fremde spielen** | 5 bis 10 Leute ohne Hilfe, ich werte aus, wo sie sterben und aufhören | die gröbsten Punkte behoben sind |
+| **2.3 The White Pass** | Gebiet, Wegwahl, The Pale Twin, Kusarigama, Begegnungen und Prüfungen | der Weg durch den Schnee ein echter Grund für einen neuen Lauf ist |
+| **2.4 The Shadow Theatre** | Gebiet, The Puppeteer, War Fan, Zwischenmeister, Bildrätsel | |
+| **3.0 The Unpainted** | Gebiet, The Shogun, The Painter, alle Striche, drei Enden | die Geschichte von Anfang bis Ende spielbar ist |
+| **3.1 Tiefe** | Waffenformen, 14 Schwüre, neue Fassungen der Meister, The Brush, Galerie | es nach dem Ende noch lange trägt |
+
+**Wenn es zu viel wird,** fallen zuerst War Fan und Zwischenmeister weg, dann The Shadow Theatre. Die sieben Striche, die Meister und The Unpainted bleiben in jedem Fall.
+
+## 13. Was du entscheiden musst
+
+1. **Geschichte:** Gefallen dir die sieben Striche und die Werkzeuge als Meister? Darauf baut alles Weitere auf.
+2. **Verkaufen oder verschenken?** Code und erzeugte Grafik liegen heute öffentlich unter der MIT-Lizenz, jeder darf sie kopieren und verkaufen. Für einen Verkauf sollten neue Teile vor Version 2.1 in ein privates Verzeichnis, und der Browser bekäme nur das erste Gebiet als Demo. Was schon veröffentlicht ist, lässt sich nicht zurückholen.
+3. **Stimmen:** wortlose Laute (mein Vorschlag), künstliche Stimmen oder echte Sprecher.
+4. **Name:** Ob „Sumi“ frei ist, habe ich nicht geprüft. Vor einem Verkauf muss das sein.
+
+## 14. Größte Risiken
+
+- **Viele Inhalte, wenig Urteil.** Ich kann schneller bauen, als jemand spielt. Ohne den Halt nach 2.2 wächst das Spiel in die falsche Richtung.
+- **Übersicht.** Sechs Zustände und fünf Plätze dürfen die Angriffsansagen nie verdecken. Blau, Gold, Jade und Rot behalten ihre Bedeutung.
+- **Zu nah am Vorbild.** Aufbau und Rhythmus dürfen an Hades und Nine Sols erinnern. Figuren, Namen, Bilder und Texte bleiben eigene.
+- **Schwierigkeit.** Die Geschichte verlangt sieben Siege. Wer oft verliert, braucht eine Hilfe, die mit jeder Niederlage etwas stärker wird und sich abschalten lässt.
+
+## Anhang: Bewegungsdaten
 
 | Quelle | Dafür | Dagegen |
 |---|---|---|
@@ -122,70 +219,7 @@ Nicht geeignet, weil nur nicht kommerziell erlaubt: GVHMR (laut Suchtreffern), B
 
 **Die Probe steht** (28.12.2026, Filme `bilder/sumi_vergleich.mp4` und `bilder/sumi_laufen.mp4`): Laufen, Combo, Iai, Treffer und Tod des Ninja kommen aus der Universal Animation Library 1 und 2 und lassen sich im Menü umschalten. Seitdem laufen auch Gehen, Rennen, beide Schläge, Treffer und Abprall der Samurai damit. Dash, Stand, Parade, Finisher und der offene Stand der Samurai sind weiter von Hand gebaut.
 
-**Vorgehen:** zuerst eine Probe mit der kostenlosen Bibliothek von Quaternius (Laufen, eine Combo, ein Treffer), alt und neu nebeneinander im Film. Erst wenn du den Unterschied siehst und willst, wird ein Paket gekauft und alles umgestellt.
-
-**Bedarf grob:** Ninja etwa 60 Bewegungen für die erste Waffe und 25 je weiterer Waffe, 20 bis 25 je Gegnertyp, 40 je Boss, 2 je Finisher (eine für jede Figur).
-
-**Dazu:** Übergänge, die mit dem richtigen Fuß beginnen, Füße, die nicht rutschen, Stürze mit Physik, Verletzte, die noch einen Moment weiterkämpfen, und Umhang, Schal und Haare mit echter Stoffbewegung.
-
-## 9. Kamera und Bild
-
-- Beim Finisher fährt die Kamera kurz auf Schulterhöhe und zurück. Nur beim letzten Gegner eines Raums und bei Bossen, sonst stört es den Fluss.
-- Beim letzten Schnitt eines Raums gefriert das Bild zu einem Gemälde mit Siegel. Man kann es speichern, als eingebauter Fotomodus.
-- **Anime-Stil (steht, Wunsch vom 28.12.2026):** klare Flächen, harte Schatten mit Rasterpunkten, Glanz und Lichtkanten, leuchtende Hiebe, Nebel, Lichtbahnen, Blüten, Tempolinien, langes Haar. Figuren mit Masken und Gesichtern stehen seit dem 28.12.2026 (`bilder/sumi_figuren.mp4`). Weil Gesichter im Spielblick zu klein sind, blitzen sie seitdem beim Finisher als Manga-Streifen auf (`bilder/sumi_einblendung.mp4`).
-- Die Tusche wird feiner: verlaufende Ränder auf nassem Boden, sichtbare Pinselstriche in Bewegungsrichtung, Papierfasern, die auf Licht reagieren.
-- Wetter und Licht je Raum: Nebel, Regen, Glut, Mondlicht.
-- Einstellungen für Blutmenge, Kamerawackeln, Blitze und Schriftgröße.
-
-## 10. Klang und Musik
-
-- **Steht:** eigene Musik in Schichten für Lauf, Boss und Titel, Ortsgeräusche, Effekte mit Richtung.
-- Heute sind alle Klänge berechnet. Ziel sind echte Aufnahmen für Klingen, Stoff, Schritte je Untergrund und Treffer.
-- Musik: Taiko, Shamisen, Shakuhachi und tiefe Synthesizer. Sie wächst in Schichten mit der Kampfstärke und setzt beim Iai kurz aus.
-- Stille gehört dazu: Nach dem letzten Gegner hört man nur Wind und Tropfen.
-- Kurze Sprachzeilen für Bosse und den Erzähler.
-
-## 11. Technik
-
-- **Godot 4.8 und Blender bleiben.** Bild und Leistung geben keinen Grund zum Wechsel: Im Test braucht ein Bild auf der RTX 4080 bei 1080p rund 5 ms.
-- Ziel: 60 Bilder pro Sekunde auf einem Mittelklasse-PC, mit reduzierter Tusche auch auf dem Steam Deck. Auf beidem ist noch nichts gemessen.
-- **Steht:** Git, GitHub, Windows-Paket und Browserfassung (Compatibility-Renderer, 38 MB). Auf schwächeren Rechnern ist noch nichts gemessen.
-- Automatische Testläufe wie heute, ergänzt um Messwerte je Raum und Gabe, damit die Schwierigkeit nicht geraten wird.
-- Speicherstände mit Versionsnummer, volle Tastenbelegung, Controller.
-
-## 12. Reihenfolge
-
-Jeder Schritt endet mit etwas, das du spielen kannst.
-
-| | Schritt | Fertig, wenn |
-|---|---|---|
-| 1 | **Animationsprobe**: Combo, Iai, Treffer, Tod mit echten Bewegungsdaten (**steht**) | du alt und neu im Film vergleichst und dich entscheidest |
-| 2 | **Schwertkampf**: Parade, Haltung und 8 Finisher (**stehen**), alle Bewegungen von Ninja und Samurai umgestellt | ein Duell gegen einen einzelnen Samurai spannend ist |
-| 3 | **Gebiet 1 in Endqualität**: Speer, Bogen, Schild, Oni, The Heron, The Gatekeeper (**stehen**), Musik (**steht**), Titelbild (**steht**) | ein Lauf durch Gebiet 1 aussieht wie das fertige Spiel. Daraus entsteht der erste Trailer |
-| 4 | **Fremde spielen lassen** | 5 bis 10 Leute ohne Hilfe gespielt haben und die gröbsten Punkte behoben sind |
-| 5 | **Roguelite-Tiefe**: The Studio, zweite Waffe, Gaben auf etwa 45, Händler, Duellräume (**steht**) | zwei Läufe sich deutlich verschieden spielen |
-| 6 | **Gebiete 2 und 3** mit Bossen und dritter Waffe (**Gebiet 2 und die Waffe stehen**) | |
-| 7 | **Gebiete 4 und 5**, letzte Waffe, beide Enden, Gaben auf etwa 70 | die Geschichte von Anfang bis Ende spielbar ist |
-| 8 | **Feinschliff**: Leistung, Steam Deck, Einstellungen, Demo | |
-
-**Haltepunkt nach Schritt 4.** Wenn Gebiet 1 dann nicht begeistert, bauen wir es um und fügen keine weiteren Gebiete hinzu.
-
-## 13. Größte Risiken
-
-- **Umfang.** Fünf Gebiete sind viel. Wird es zu groß, fallen zuerst Gebiet 4 und die vierte Waffe weg. Geschichte und Enden funktionieren auch mit vier.
-- **Bewegungsdaten passen nicht zusammen.** Gekaufte Pakete haben unterschiedliche Stile. Deshalb möglichst ein Paket als Grundlage.
-- **Zu nah am Vorbild.** Spielgefühl darf erinnern, Figuren, Zeichen, Namen und Bilder nicht. Deshalb Tusche, Ninja und gemaltes Reich behalten.
-- **Farbe frisst Lesbarkeit.** Jade, Gold und Rot haben feste Bedeutung, Schauplätze bleiben davon weg.
-- **Lesbarkeit.** Mehr Effekte dürfen die Angriffsansagen nie verdecken. Jeder neue Effekt wird im vollen Kampf geprüft.
-
-## 14. Was du entscheiden musst
-
-1. **Bewegungsdaten:** erst die kostenlose Bibliothek ausprobieren (empfohlen), Fab-Paket kaufen, Mixamo mit deinem Adobe-Konto oder eigene Videos?
-2. **Farbe:** entschieden am 28.12.2026, „noch etwas Farbe reinbringen“. Offen ist nur, wie kräftig.
-3. **Name:** „Sumi“ ist nur ein Arbeitstitel. Ob er frei ist, habe ich nicht geprüft.
-4. **Geschichte:** Gefällt dir der unfertige Held im gemalten Reich?
-
-## Quellen zu den Bewegungsdaten
+### Quellen zu den Bewegungsdaten
 
 - [Quaternius, Universal Animation Library 2](https://quaternius.itch.io/universal-animation-library-2) und [Teil 1](https://quaternius.itch.io/universal-animation-library)
 - [RancidMilk, CMU-Bewegungsdaten](https://rancidmilk.itch.io/free-character-animations)
