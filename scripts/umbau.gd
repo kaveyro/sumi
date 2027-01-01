@@ -3,7 +3,7 @@ class_name Umbau extends RefCounted
 # The Heron und The Shade geben den Anlass. Zahlen der Waffe aendert werte(), alles andere haengt an Schlag, Parade und Treffer
 const SPRUECHE := ["Hold it still. I am a stone, after all.", "Steel remembers. Let us make it forget.", "Every edge was once a mistake.", "This will spark. Try to look brave.", "A new edge for an old hand."]
 const STAHL := Vector3(.75, .9, 1.); const FLUG := .34
-var sp: Spiel; var ruhe := 0.; var bereit := false; var zieht := false; var spiegel := 0.; var mahl := 0.; var klinge := {}; var amboss := 0.
+var sp: Spiel; var ruhe := 0.; var bereit := false; var zieht := false; var spiegel := 0.; var mahl := 0.; var klinge := {}; var amboss := 0.; var nah_ := false; var mond := 0.
 func _init(s: Spiel) -> void: sp = s
 func hat(k: String) -> bool: return sp.hat(k) > 0
 func anzahl() -> int: return sp.lauf.gaben.keys().filter(func(k: String) -> bool: return Lauf.GABEN[k][0] == Lauf.UMBAU).size()
@@ -19,7 +19,7 @@ func werte(w: String) -> Dictionary:
 	if w == "kodachi" and hat("u_haspel"): W["folge"] = ["h1", "h2", "h1", "h2", "h1", "h2", "h1", "h2", "h3"]
 	if w == "kodachi" and hat("u_kreuz"): W["fenster"] = 1.15
 	return W
-func tempo(n: Ninja) -> float: return 1. + .05 * (n.kombo - 1) if hat("u_haspel") and n.zustand == Ninja.HIEB else 1.
+func tempo(n: Ninja) -> float: return 1. + .05 * (n.kombo - 1) if hat("u_haspel") and n.zustand == Ninja.HIEB else (1.34 if nah_ and n.zustand == Ninja.HIEB else 1.)
 func dreh() -> float: return TAU * 2. * (1. - mahl / .62) if mahl > 0. else 0.
 
 func takt(dt: float) -> void:
@@ -28,12 +28,17 @@ func takt(dt: float) -> void:
 	var da := hat("u_scheide") and ruhe > 1.; if da and not bereit and not sp.gegner.is_empty(): sp.klang.spiel("zieh", n.global_position, -10., 1.4); sp.druckwelle(n.global_position + Vector3(0, 1., 0), .9, STAHL, .3)
 	bereit = da
 	if not klinge.is_empty(): _fliege(dt)
+	if kreist():
+		mond -= dt; if mond <= 0.:
+			for g in sp.platz.nahe(n.global_position, 2.6): mond = .62; sp.platz._stoss(g, .5 * sp.macht(), g.global_position - n.global_position, .5); sp.klang.spiel("hieb2", n.global_position, -9., .8)
+func kreist() -> bool: var n := sp.ninja; return hat("u_mond") and n.waffe == "kusarigama" and n.zustand in [Ninja.FREI, Ninja.WACHE] and sp.lauf.phase == Lauf.KAMPF and not sp.gegner.is_empty()
 
 # ---- Beginn und Treffer eines Hiebs
 func vor_hieb(n: Ninja, aus_dash: bool) -> void:
 	zieht = bereit and not aus_dash; bereit = false
 	if spiegel > 0. and not aus_dash: n.kombo = (n.W["folge"] as Array).size() - 1; spiegel = 0.
 	if not klinge.is_empty(): _fange()
+	nah_ = hat("u_ernte") and not sp.platz.nahe(n.global_position, 2.2).is_empty()
 func staerke(aus_dash: bool) -> float: return 2. if zieht else (1.6 if aus_dash and hat("u_stoss") else 1.)
 func hieb(n: Ninja, f: float, letzt: bool, schaden: float) -> void:
 	var o := n.global_position
@@ -58,8 +63,18 @@ func faktor(n: Ninja, g: Samurai) -> float:
 	if hat("u_ruecken"):
 		var r := n.global_position - g.global_position; r.y = 0.
 		if r.length() > .05 and Ninja.richt(g.yaw).dot(r.normalized()) < -.25: n.dashs = 0; sp.klang.spiel("stich", g.global_position, -5., 1.2); return 2.
+	if n.waffe == "kusarigama":      # das Gewicht am Ende der Kette trifft am haertesten
+		var l := n.global_position.distance_to(g.global_position); return (1.5 if nah_ else .85) if l < 2.2 else (1.3 if l > 2.9 else 1.)
 	return 1.
+# Die Kette zieht heran, wen sie trifft. Meister bleiben stehen
+func _zieh(g: Samurai, letzt: bool) -> void:
+	var n := sp.ninja; var r := n.global_position - g.global_position; r.y = 0.; var l := r.length()
+	if hat("u_anker") and l > 2.9: g.haltung -= 1.5; g.haltungT = 2.4; if g.haltung <= 0. and g.zustand not in [Samurai.PRALL, Samurai.OFFEN]: g.brich()
+	if not (letzt or hat("u_leine")) or g.boss or g.luft > 0. or l < 1.5: return
+	g.v = r / l * (l - 1.25) * (6. if g.rang == 0 else 3.); sp.platz._strich(g.global_position + Vector3(0, 1., 0), n.global_position + Vector3(0, 1., 0), STAHL, .3); sp.klang.spiel("laut_glas", g.global_position, -8., 1.6)
+	if hat("u_haken"): sp.platz.riss(g, 4.)
 func getroffen(g: Samurai, letzt: bool) -> void:
+	if sp.ninja.waffe == "kusarigama" and is_instance_valid(g) and g.lebt(): _zieh(g, letzt)
 	if not (letzt and hat("u_schere")) or not is_instance_valid(g) or not g.lebt() or g.zustand in [Samurai.PRALL, Samurai.OFFEN]: return
 	if g.rang > 0: g.haltung -= 2.
 	elif g.leben < g.lebenMax * .5: g.haltung = 0.

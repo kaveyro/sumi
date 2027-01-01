@@ -25,9 +25,11 @@ func _tinte() -> void:
 func _titel() -> Array:
 	if sp.lauf.modus == "bosse": return ["THREE DOORS, ONE BLADE", "All masters down in %s." % uhr(sp.lauf.zeit)] if sp.lauf.sieg else ["THE MASTERS STAND", "Fell at master %d of 3." % sp.lauf.stufe]
 	if sp.lauf.modus == "rolle": return ["THE PAPER ENDS HERE", "You reached room %d of the Long Scroll." % sp.lauf.stufe]
+	if sp.uebung and sp.uebungRaum == Lauf.LAENGE and sp.uebungWeg == 1: return ["THE PAGE IS YOURS", "Now do it with the road behind you."] if sp.lauf.sieg else ["STILL WHITE", "Watch the shadow when it hides. It answers with your own gifts."]
 	if sp.uebung and sp.uebungRaum == Lauf.LAENGE: return ["THE BELL IS SILENT", "Now do it with the road behind you."] if sp.lauf.sieg else ["IT STILL TOLLS", "Watch the rings on the water. Dash through, not away."]
 	if sp.uebung and sp.uebungRaum < Lauf.TOR1: return ["THE HERON HAS FALLEN", "The garden is quiet again."] if sp.lauf.sieg else ["SHE STANDS ALONE", "Watch her feet. Deflect the feathers."]
 	if sp.uebung: return ["THE GATE IS OPEN", "You are ready for the road."] if sp.lauf.sieg else ["THE GATE HOLDS", "Watch the gold. Deflect the rest."]
+	if sp.lauf.sieg and sp.lauf.weg == 1: return ["THE PAGE IS YOURS", "Nothing was ever painted past this point. Your footprints are the first."]
 	return ["THE BELL IS SILENT", "Past the last room there is only white. You walked into it."] if sp.lauf.sieg else ["YOUR INK RAN DRY", "Fell in %s, room %d of %d." % [Lauf.RAEUME[sp.lauf.raum][1], sp.lauf.stufe, Lauf.LAENGE]]
 static func uhr(x: float) -> String: return "%d:%02d" % [int(x) / 60, int(x) % 60]
 func _zeilen() -> Array: return ([["Pigment", "+%d" % sp.lauf.lohn, ""]] if not sp.uebung else []) + [["Slain", str(sp.getoetet_n), "tote"], ["Best chain", str(sp.besteKombo), ""], ["Deflections", str(sp.ninja.paraden), ""], ["Finishers", str(sp.ninja.finisher), ""], ["Hits taken", str(sp.ninja.erlitten), ""], ["Time in battle", uhr(sp.lauf.zeit), ""]]

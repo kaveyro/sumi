@@ -84,7 +84,7 @@ static func bereite() -> void:
 	sam["prall"] = h(w, {"HY": -.1, "HZ": -.12, "HN": -22, "BN": -20, "HW": -18, "BW": -24, "KN": -14, "ZH": 0, "GW": -68, "GR": .42, "GH": .46, "KL": -122, "KS": 60, "LX": -.5, "LY": .14, "LZ": .1, "FRZ": -.3, "FLZ": .08})
 	sam["offen"] = h(w, {"HY": -.42, "HN": 22, "BN": 24, "KN": 30, "HR": 4, "HW": -8, "ZH": 0, "GW": -22, "GR": .44, "GH": -.42, "KL": -14, "KS": -50, "LX": -.22, "LY": -.46, "LZ": .22, "FRX": .16, "FRZ": .34, "FLX": -.15, "FLZ": -.3, "FLY": .03, "FLN": 62, "FLW": 12})
 
-	_waechter(w); _krieger(w); _tiefe(w)
+	_waechter(w); _krieger(w); _tiefe(w); _wolf(w)
 
 # Rechte Hand hinten an der Huefte, linke weit vorn am Schaft: die Schwingen gehen um den ganzen Koerper
 static func _waechter(w: PackedFloat32Array) -> void:
@@ -170,7 +170,15 @@ static func _tiefe(w: PackedFloat32Array) -> void:
 	glocke = wae.duplicate(); var lh := h(wae["spalt"]["aus"], {"HY": .02, "HN": -18, "BN": -18}); var ls := h(wae["spalt"]["keys"][1][1], {"HY": -.44, "KS": -30}); glocke["laeuten"] = {"aus": lh, "keys": [[.07, ls, 1.4], [.42, lh, .7], [.62, lh, 1.], [.69, ls, 1.4], [1.04, lh, .7], [1.24, lh, 1.], [1.31, ls, 1.4], [2.1, ls, 1.], [2.5, wae["ruhe"], 1.]], "treffer": .06, "ende": 2.5, "w0": 0., "w1": 1., "kipp": 90., "radius": 2.4, "winkel": 181., "ausfall": 0.}
 	glocke["flut"] = {"aus": h(wae["stampf"], {"GH": .3, "BN": -14, "KN": -16}), "keys": [[.08, h(wae["knie"], {"HY": -.44}), 1.4], [1.6, h(wae["knie"], {"HY": -.42}), 1.], [2., wae["ruhe"], 1.]], "treffer": .06, "ende": 2., "w0": 0., "w1": 1., "kipp": 0., "radius": 1., "winkel": 181., "ausfall": 0.}
 	glocke["tauch"] = {"aus": h(wae["hocke"], {"HY": -.5}), "keys": [[.07, h(o, {"ZH": 1, "GH": .5, "KS": 110}), 1.3], [.26, h(o, {"ZH": 1, "GH": .52, "KS": 120}), 1.], [.36, h(ls, {"HY": -.5}), 1.4], [1.1, ls, 1.], [1.5, wae["ruhe"], 1.]], "treffer": .04, "ende": 1.5, "w0": -120., "w1": 60., "kipp": 90., "radius": 2.6, "winkel": 181., "ausfall": 0.}
-static var moench := {}; static var glocke := {}
+static var moench := {}; static var glocke := {}; static var wolf := {}
+# Wolfskrieger: tief auf den Ballen, eine Hand fast am Boden. Der Satz fliegt gestreckt auf den Ninja zu
+static func _wolf(w: PackedFloat32Array) -> void:
+	for k: String in ["weh0", "weh1", "weh2", "prall", "offen", "block", "block2"]: wolf[k] = sam[k]
+	var r := h(w, {"HY": -.36, "HN": 44, "BN": 6, "KN": -34, "HW": -14, "BW": -10, "ZH": 0, "GW": -62, "GR": .5, "GH": -.3, "KL": -40, "KS": -10, "LX": -.3, "LY": -.5, "LZ": .36, "FLX": -.2, "FRX": .22, "FLZ": .3, "FRZ": -.36}); wolf["ruhe"] = r; wolf["ruhe1"] = r; wolf["ruhe2"] = r
+	wolf["lauf"] = h(r, {"HY": -.3, "HN": 56, "KN": -44, "HW": 0, "BW": 0, "GW": -110, "GR": .46, "GH": -.2, "KL": -150, "LZ": -.2, "LY": -.3, "FLX": -.1, "FRX": .1, "FLZ": 0, "FRZ": 0})
+	var aus := h(r, {"HY": -.54, "HN": 50, "HZ": -.14, "GW": -130, "GR": .42, "GH": .06, "KL": -150, "KS": 30}); var flug := h(r, {"HY": .04, "HN": 66, "KN": -50, "GW": -20, "GR": .62, "GH": .22, "KL": -14, "KS": 24, "LX": -.24, "LY": .16, "LZ": .62, "FLY": .34, "FRY": .3, "FLZ": -.5, "FRZ": -.66, "FLN": 70, "FRN": 76})
+	var hieb_ := h(r, {"HY": -.42, "HN": 52, "HW": 26, "BW": 24, "GW": 46, "GR": .52, "GH": -.34, "KL": 60, "KS": -30, "LX": -.4, "LY": -.3, "LZ": -.1, "FLZ": .5, "FRZ": -.3})
+	wolf["satz"] = {"aus": aus, "keys": [[.1, flug, 1.2], [.22, flug, 1.], [.31, hieb_, 1.4], [.5, hieb_, 1.], [.85, r, 1.2]], "treffer": .22, "ende": .9, "w0": -70., "w1": 70., "kipp": 40., "radius": 2., "winkel": 90., "ausfall": 0., "hoehe": 1.}
 static func ablauf(start: PackedFloat32Array, keys: Array, t: float) -> PackedFloat32Array:
 	var a := start; var t0 := 0.
 	for k: Array in keys:

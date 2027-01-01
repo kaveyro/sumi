@@ -580,3 +580,40 @@ Pin them, then win them. I made that up.
 [leben<=2] You are coming undone! Stay there! Stay THERE!
 [letzter=reiher] She threw feathers at you? Throw worse things.
 [raum>=10] Rust. I hate it here. Quick quick quick.
+
+# ================= THE PALE TWIN: nie mit Tusche gefuellt =================
+= twi_v1 | twin | vor | 80 | t_weiss=0,s_weiss=0
+There is a place on the scroll he never touched.
+He drew my outline and put the brush down. Somebody called him to dinner, I think.
+You are very dark. Does it hurt, being finished?
+= twi_v2 | twin | vor | 70 | t_weiss>=1,s_weiss=0
+You left things here when you fell. I picked them up. They fit.
+= twi_v3 | twin | vor | 72 | t_weiss>=2,s_weiss=0
+I know this one already. And this one. You keep bringing me the same hands.
+= twi_v4 | twin | vor | 74 | s_weiss>=1
+You walked on the snow last time. There are footprints now. I have been counting them.
+= twi_v5 | twin | vor | 76 | s_schatten>=1,s_weiss>=1
+The other one is angry because he was thrown away. I was not thrown away. I was only never begun.
+= twi_v6 | twin | vor | 78 | striche>=2
+You have lines under the mask now. May I look?
+No. Later. If you win.
+= twi_v7 | twin | vor | 60 | mit=kusarigama
+That is a long way to keep somebody from you.
+= twi_n1 | twin | nach | 80 | s_weiss=1
+Oh. It is warm.
+So that is red. He never told me about red.
+= twi_n2 | twin | nach | 70 | s_weiss>=2
+Leave the footprints. I like having something to read.
+= twi_n3 | twin | nach | 72 | s_weiss>=2,striche>=2
+Your face is filling in. I can see where mine would have been.
++ twin | vor
+It is very quiet up here. Stay a moment.
+You brought me more. Thank you.
+Show me how the first one goes.
+
+# ================= Worte ueber den White Pass =================
+= ink_pass | inkstone | ankunft | 62 | letzter=weiss,t_weiss>=1
+You came back pale. I had to go over you twice.
+Up there the paper is bare. It will take whatever you carry and wear it. So mind what you carry.
+= ink_pass2 | inkstone | ankunft | 61 | s_weiss>=1
+I never ground ink for the mountain. He said it was finished as it was. He was very tired.

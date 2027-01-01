@@ -5,7 +5,7 @@ const PFAD := "res://texte/stimmen.txt"; const ANLAESSE := ["gabe", "studio", "a
 # Name, Bild, Rahmenfarbe, Klang, Tonhoehe, Schriftzeichen
 const LEUTE := {
 	"inkstone": ["The Inkstone", "tuschstein", Color(.42, .62, .74), "laut_stein", .8, 29], "seller": ["The Ink Seller", "haendler", Color(.95, .66, .3), "laut_papier", 1.1, 32], "heron": ["The Heron", "reiher", Color(.86, .5, .62), "laut_glas", 1., 30],
-	"gate": ["The Gatekeeper", "waechter", Color(.93, .6, .16), "laut_tief", .75, 23], "bell": ["The Drowned Bell", "glocke", Color(.35, .74, .8), "laut_tief", .6, 42], "shade": ["The Shade", "schatten", Color(.86, .36, .76), "laut_atem", 1., 33],
+	"gate": ["The Gatekeeper", "waechter", Color(.93, .6, .16), "laut_tief", .75, 23], "bell": ["The Drowned Bell", "glocke", Color(.35, .74, .8), "laut_tief", .6, 42], "shade": ["The Shade", "schatten", Color(.86, .36, .76), "laut_atem", 1., 33], "twin": ["The Pale Twin", "zwilling", Color(.9, .88, .84), "laut_papier", 1.35, 50],
 	"knife": ["The Paper Knife", "messer", Color(.66, .74, .8), "laut_glas", 1.5, 16], "brush": ["The Brush", "pinselin", Color(.2, .8, .62), "laut_atem", 1.45, 17], "stamp": ["The Seal", "stempel", Color(.9, .28, .2), "laut_stein", 1.25, 18],
 	"cinnabar": ["The Cinnabar", "zinnober", Color(.85, .05, .1), "laut_tropf", .9, 19], "paper": ["The Paper", "papierne", Color(.9, .84, .7), "laut_papier", .75, 20], "needle": ["The Binding Needle", "nadel", Color(.96, .76, .2), "laut_glas", 2., 46]}
 static var G: Array[Dictionary] = []; static var K := {}
@@ -47,7 +47,7 @@ static func _gilt(w: Array, f: Dictionary) -> bool:
 static func fakten(sp: Spiel, im_lauf: bool) -> Dictionary:
 	var n := sp.ninja; var f := {"tode": tode, "enden": enden, "striche": striche.size(), "raum": sp.lauf.stufe if im_lauf else raum, "leben": n.leben, "mit": n.waffe, "schwur": Werk.schwur.size(), "letzter": letzter, "verflucht": 1 if sp.lauf.verflucht() else 0}
 	for k: String in LEUTE: f["treffen_" + k] = treffen.get(k, 0)
-	for k: String in ["reiher", "tor", "glocke", "schatten"]: f["t_" + k] = verloren.get(k, 0); f["s_" + k] = gewonnen.get(k, 0)
+	for k: String in ["reiher", "tor", "glocke", "weiss", "schatten"]: f["t_" + k] = verloren.get(k, 0); f["s_" + k] = gewonnen.get(k, 0)
 	return f
 static func gespraech(wer: String, anlass: String, f: Dictionary) -> Dictionary:
 	lies(); for x in G: if x["wer"] == wer and x["anlass"] == anlass and not kennt.has(x["id"]) and _gilt(x["wenn"], f): return x
@@ -74,7 +74,7 @@ static func lade(pruefung: bool) -> void:
 	var c := ConfigFile.new(); if c.load(Werk.DATEI) != OK: return
 	if not c.has_section("stimmen"):      # Spielstand aus 2.0: was schon geschah, zaehlt mit
 		enden = int(c.get_value("rekord", "siege", 0)); tode = maxi(0, int(c.get_value("rekord", "laeufe", 0)) - enden); raum = int(c.get_value("rekord", "raum", 0))
-		for k: String in ["reiher", "tor", "glocke"]: if Werk.taten.has(k): gewonnen[k] = maxi(1, enden)
+		for k: String in ["reiher", "tor", "glocke", "weiss"]: if Werk.taten.has(k): gewonnen[k] = maxi(1, enden)
 		return
 	tode = int(c.get_value("stimmen", "tode", 0)); enden = int(c.get_value("stimmen", "enden", 0)); raum = int(c.get_value("stimmen", "raum", 0)); letzter = str(c.get_value("stimmen", "letzter", "")); kommt = bool(c.get_value("stimmen", "kommt", false))
 	treffen = c.get_value("stimmen", "treffen", {}); verloren = c.get_value("stimmen", "verloren", {}); gewonnen = c.get_value("stimmen", "gewonnen", {}); striche.assign(c.get_value("stimmen", "striche", []))

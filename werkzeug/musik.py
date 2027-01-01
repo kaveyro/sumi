@@ -130,6 +130,52 @@ def dorf():      # The Drowned Village: langsamer, tiefer, viel Raum. Drei Schic
     s.aus("dorf_kampf", 1.8, .22, 4200, .74)
     s = Stueck(BPM, N); M = [(0, 0, 5, 3), (0, 3, 6, 1), (1, 0, 5, 4), (2, 0, 3, 3), (2, 3, 1, 1), (3, 0, 2, 4), (4, 0, 5, 2), (4, 2, 8, 2), (5, 0, 7, 4), (6, 0, 4, 3), (6, 3, 5, 1), (7, 0, 3, 4), (8, 0, 6, 2), (8, 2, 9, 2), (9, 0, 8, 4), (10, 0, 6, 2), (10, 2, 4, 2), (11, 0, 5, 3.8)]
     s.melodie(M, streich, .7, -.15); s.melodie(M, streich, .4, .4, -1); s.melodie(M, floete, .2, .3); [s.leg(chor(ton(W[t] + q), 16 * s.s * 1.04, .4), t * 16, .24, p) for t in range(N) for q, p in ((-5, -.3), (-2, .3))]; s.aus("dorf_weise", 3., .32, 4500, .72)
+def pass_():      # The White Pass: fast nichts. Einzelne hohe Koto, Atem der Bambusfloete, im Kampf trockene Trommeln und Holz
+    BPM, N = 104, 12; W = [0, 0, 3, 3, -2, -2, 0, 0, 1, 1, -2, 0]; K = ["5.......8.......", "....7.......5...", "6.......9.......", "....8.....6.....", "3.......6.......", "....5.......3...", "5...8.......a...", "3...............", "6.......7.......", "....9.......7...", "3.......4.......", "5..............."]
+    s = Stueck(BPM, N); glas = lambda f: np.sum([a * np.sin(TAU * f * r * T(2.6)) * np.exp(-T(2.6) * k) for r, a, k in ((2, 1, 1.6), (5.4, .3, 3.), (8.9, .12, 5.))], 0) * np.minimum(T(2.6) * 400, 1)
+    for t, z in enumerate(K):
+        s.zeile(t, z, lambda f: koto(f, 4.), .62, -.35, 1); s.zeile(t, "." * 6 + z[:10], glas, .16, .6); s.leg(chor(ton(W[t] - 10), 16 * s.s * 1.15, .9), t * 16, .2); s.leg(ODAIKO(), t * 16, .42)
+        if t % 3 == 2: s.leg(floete(ton(W[t] + 5), 9 * s.s), t * 16 + 4, .2, .3)
+    s.aus("pass_grund", 4.4, .46, 5200, .7)
+    s = Stueck(BPM, N)
+    for t in range(N):
+        for i, g in ((0, 1.), (5, .5), (8, .8), (11, .55), (14, .4)): s.leg(ODAIKO(), t * 16 + i, .8 * g)
+        for i in range(16): s.leg(schlagk(880 if i % 3 else 620, .1, 40, .2, .4), t * 16 + i, (.34 if i in (2, 5, 7, 10, 13, 15) else .1), .5 if i % 2 else -.5)
+        for i in (4, 12): s.leg(SHIME(), t * 16 + i, .55, .15)
+        if t % 4 == 3: [s.leg(TAIKO(), t * 16 + i, .22 + .045 * i, 0) for i in range(8, 16)]
+        for i, n in enumerate([0, 0, 3, 0, 1, 0, -1, 0]): s.leg(stoss(ton(W[t] + n - 10), .26), t * 16 + i * 2, .6 if i % 4 == 0 else .36, -.1)
+        for i, l in ((0, 4.), (5, 3.), (8, 6.)): s.leg(bass(ton(W[t] - 10), l * s.s), t * 16 + i, .4)
+    s.aus("pass_kampf", 1.6, .2, 4600, .74)
+    s = Stueck(BPM, N); M = [(0, 0, 5, 2), (0, 2, 8, 2), (1, 0, 7, 4), (2, 0, 9, 3), (2, 3, 8, 1), (3, 0, 6, 4), (4, 0, 6, 2), (4, 2, 5, 2), (5, 0, 3, 4), (6, 0, 5, 3), (6, 3, 6, 1), (7, 0, 8, 4), (8, 0, 9, 2), (8, 2, 10, 2), (9, 0, 9, 4), (10, 0, 6, 2), (10, 2, 4, 2), (11, 0, 5, 3.8)]
+    s.melodie(M, streich, .6, -.3); s.melodie(M, floete, .34, .3); s.melodie(M, streich, .32, .4, -1); s.aus("pass_weise", 3.4, .34, 5200, .72)
+def zwilling():      # The Pale Twin: die Weise des Torwaechters rueckwaerts, Koto und Glas. Zweite Phase im doppelten Schritt
+    BPM, N = 138, 16; W = [0, 0, -1, -1, 3, 3, 1, 1, 0, 0, -2, -2, 1, 3, -1, 0]; um = lambda c, w: "." if c == "." else "edcba0123456789"[max(0, min(14, "edcba0123456789".index(c) + w))]
+    K = ["5.3.1.0.3.1.0.b.", "0.b.0.3.5.3.1.0.", "5.3.1.0.3.5.6.5.", "3.1.0.b.a.b.0..."]; M = [(0, 0, 8, 1), (0, 1, 7, 1), (0, 2, 5, 2), (1, 0, 6, 4), (2, 0, 5, 1), (2, 1, 4, 1), (2, 2, 3, 2), (3, 0, 4, 4), (4, 0, 8, 2), (4, 2, 10, 2), (5, 0, 9, 4), (6, 0, 7, 2), (6, 2, 6, 2), (7, 0, 5, 4)]; M = M + [(t + 8, v, min(n + (1 if t > 3 else 0), 11), l) for t, v, n, l in M]
+    glas = lambda f: np.sum([a * np.sin(TAU * f * r * T(1.8)) * np.exp(-T(1.8) * k) for r, a, k in ((2, 1, 2.), (5.4, .3, 4.), (8.9, .14, 6.))], 0) * np.minimum(T(1.8) * 500, 1)
+    for ph in (0, 1):
+        s = Stueck(BPM, N)
+        for t in range(N):
+            z = "".join(um(c, W[t]) for c in K[t % 4]); s.zeile(t, z, koto if ph == 0 else shami, .62 if ph == 0 else .5, -.3, 0 if ph == 0 else -1); s.zeile(t, "." + z[:15], glas, .15, .55)
+            if ph == 0:
+                for i, g in ((0, 1.), (3, .5), (6, .7), (10, .8), (13, .5)): s.leg(ODAIKO(), t * 16 + i, .75 * g)
+                for i in range(2, 16, 4): s.leg(SHIME(), t * 16 + i, .32, .35)
+                for i, l in ((0, 3.), (3, 3.), (6, 4.), (10, 6.)): s.leg(bass(ton(W[t] - 10), l * s.s), t * 16 + i, .42)
+            else:
+                for i in range(16): s.leg(SHIME() if i % 4 else TAIKO(), t * 16 + i, .5 if i % 4 == 0 else (.3 if i % 2 == 0 else .15), -.35 if i % 2 else .35)
+                if t % 4 == 3: [s.leg(TAIKO(), t * 16 + i, .3 + .045 * i, 0) for i in range(8, 16)]
+                if t % 2 == 0: [s.leg(chor(ton(W[t] + q), 32 * s.s * 1.03, .2, True), t * 16, .28, p) for q, p in ((-5, 0.), (0, -.4), (3, .4))]
+        if ph == 0: s.melodie(M, floete, .32, .25)
+        else: s.melodie(M, streich, .66, -.15); s.melodie(M, streich, .4, .4, -1); s.melodie(M, floete, .2, .2, 1)
+        s.aus("zwilling_%d" % (ph + 1), 2.8 - .5 * ph, .3 - .05 * ph, 5600, .8)
+def kalt():      # Wind ueber Schnee, Eis das arbeitet, Glocken eines Klosters, und fast nichts auf dem Gipfel
+    D_ = 16; n = D_ * SR; t = np.arange(n) / SR; well = lambda k, ph=0.: .5 + .5 * np.sin(TAU * k * t / D_ + ph)
+    def feld(L, m=.3, raum=1.8, hell=8000): b = np.zeros((2, n)); [[leg(b[c], x, tt, g * (1 + (p if c else -p)), True) for c in (0, 1)] for x, tt, g, p in L]; return hall(b, raum, m, hell, True)
+    wind = lambda a, lo=250, hi=1500: np.array([filt(R(n), lo, hi) * (.25 + well(2, c) * well(3, 1.7 + c) * 1.3) + filt(R(n), 2500, 6000) * .12 * well(5, c) ** 2 for c in (0, .9)]) * a
+    gl = lambda f, d=3.: np.sum([a * np.sin(TAU * f * r * T(d)) * np.exp(-T(d) * k) for r, a, k in ((1, 1, 1.2), (2.76, .4, 2.2), (5.4, .2, 4.))], 0) * np.minimum(T(d) * 300, 1)
+    eis = lambda f: np.sin(TAU * np.cumsum(f * (.35 + .65 * np.exp(-T(.9) * 9))) / SR) * np.exp(-T(.9) * 6)
+    schreib("ort_hang", wind(1.2), .32); schreib("ort_kloster", wind(.7, 200, 1100) + feld([(gl(392), a, .5, p) for a, p in ((1.2, -.5), (6.9, .5), (12.1, -.2))] + [(gl(523, 2.), 7.3, .25, .6), (gl(98, 4.), 2., .7, 0)], .5, 3.4), .3)
+    schreib("ort_eissee", wind(.6) + feld([(eis(f), a, g, p) for f, a, g, p in ((900, 2., .8, -.7), (620, 5.3, 1., .5), (1400, 8.8, .4, -.3), (480, 11.6, 1., .8), (1100, 11.9, .4, .6), (760, 14.1, .6, -.5))], .6, 4.), .3)
+    schreib("ort_gipfel", wind(.5, 120, 600) + feld([(chor(ton(-5), 7., 2.), 0., .3, -.3), (chor(ton(-2), 7., 2.), 8., .3, .3)], .5, 4.), .24); print("kalt")
 def nass_():      # Regen auf Stroh, Wasser unter Planken, eine Glocke irgendwo unten, und die stille Werkstatt
     D_ = 16; n = D_ * SR; t = np.arange(n) / SR; well = lambda k, ph=0.: .5 + .5 * np.sin(TAU * k * t / D_ + ph)
     def feld(L, m=.3, raum=1.8, hell=8000): b = np.zeros((2, n)); [[leg(b[c], x, tt, g * (1 + (p if c else -p)), True) for c in (0, 1)] for x, tt, g, p in L]; return hall(b, raum, m, hell, True)
@@ -168,4 +214,4 @@ def natur():
     rinnt = feld([(np.sin(TAU * (f * T(d) + f * 5 * T(d) ** 2)) * np.sin(np.pi * T(d) / d), Z.uniform(0, 16), Z.uniform(.05, .3), Z.uniform(-.2, .9)) for f, d in zip(Z.uniform(500, 1700, 420), Z.uniform(.015, .05, 420))], .25)
     tock = lambda: schlagk(420, .5, 13, .2, .5) + .6 * schlagk(655, .5, 20, .1, .2); schreib("ort_garten", rinnt * .8 + blaetter(.22) + feld([(tock(), 6., 1.6, .5), (tock(), 6.21, .4, .5), (vogel(3300), 1.7, .5, -.6), (vogel(3650, 1), 12.4, .4, -.4)], .4, 2.6), .34)
     knack = np.array([filt((Z.random(n) > .99975) * R(n) * 40 + (Z.random(n) > .998) * R(n) * 5, 700, 7000) for _ in (0, 1)]); schreib("ort_burg", knack * .5 + np.array([filt(R(n), 60, 420) * (.6 + .4 * well(7, c)) for c in (0, 2)]) * .5 + feld([(filt(ODAIKO(), 0, 300), a, 1.1, -.5) for a in (1., 1.9, 9., 9.9)], .5, 3.), .34); print("natur")
-for n in sys.argv[sys.argv.index("--") + 1:]: {"natur": natur, "kampf": kampf, "boss": boss, "reiher": reiher, "titel": titel, "glocke": glocke, "dorf": dorf, "nass": nass_}[n]()
+for n in sys.argv[sys.argv.index("--") + 1:]: {"natur": natur, "kampf": kampf, "boss": boss, "reiher": reiher, "titel": titel, "glocke": glocke, "dorf": dorf, "nass": nass_, "pass": pass_, "zwilling": zwilling, "kalt": kalt}[n]()

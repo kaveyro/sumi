@@ -58,6 +58,7 @@ class Roh:
         for j in range(1, N - 1): s.i.append((s.k, s.k + j + 1, s.k + j))
         s.k += N
     def in_bau(s, B):
+        if not s.p: return
         p, n = np.array(s.p), np.array(s.n); B.L["pos"].append(p[:, [0, 2, 1]] * [1, 1, -1]); B.L["nrm"].append(n[:, [0, 2, 1]] * [1, 1, -1]); B.L["col"].append(np.array(s.c)); M = len(p)
         B.L["bone"].append(np.zeros((M, 4), int)); B.L["gew"].append(np.zeros((M, 4))); B.L["teil"].append(np.full(M, len(B.teile))); B.teile.append(0); B.gruppen.append(0); B.idx.append(np.array(s.i) + B.n); B.n += M
 def stein(R, P, h, ton, fase=.03, tief=-.03):

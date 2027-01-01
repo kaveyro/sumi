@@ -30,7 +30,7 @@ func _ready() -> void:
 	var bm := MultiMesh.new(); var bq := QuadMesh.new(); bq.size = Vector2.ONE * 2.; blueten = Bilder.stoff("bluete", 8); bq.material = blueten; bm.transform_format = MultiMesh.TRANSFORM_3D; bm.mesh = bq; bm.instance_count = 34; for i in 34: bm.set_instance_transform(i, Transform3D())
 	var bi := MultiMeshInstance3D.new(); bi.multimesh = bm; bi.custom_aabb = AABB(Vector3(-40, -5, -40), Vector3(80, 20, 80)); bi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(bi)
 	var mn := MultiMesh.new(); mn.transform_format = MultiMesh.TRANSFORM_3D; mn.mesh = Modell.netz("muenze", Modell.lade("muenze")) if Modell.gibt("muenze") else _ersatzmuenze(); mn.instance_count = 60; mn.visible_instance_count = 0; muenzM.multimesh = mn; muenzM.material_override = Koerper.material() if Modell.gibt("muenze") else null; muenzM.custom_aabb = AABB(Vector3(-40, -5, -40), Vector3(80, 20, 80)); add_child(muenzM)
-	regen = _schwarm("regen", 420, Vector2(2, 2)); glimm = _schwarm("glimm", 70, Vector2.ONE)
+	regen = _schwarm("regen", 420, Vector2(2, 2)); flocken = _schwarm("schnee", 420, Vector2.ONE); glimm = _schwarm("glimm", 70, Vector2.ONE)
 	Finisher.bereite(); lauf = Lauf.new(); lauf.sp = self; add_child(lauf); anzeige = Anzeige.new(); anzeige.sp = self; add_child(anzeige)
 	if argumente.has("pergament"): RenderingServer.global_shader_parameter_set("farbe", 1.)
 	if pruefung: get_window().mode = Window.MODE_WINDOWED; get_window().size = Vector2i(int(argumente.get("breite", "1920")), int(argumente.get("hoehe", "1080"))); var p: Node = (load("res://tests/pruefung.gd") as GDScript).new(); p.set("sp", self); add_child(p)
@@ -45,7 +45,7 @@ func _ready() -> void:
 func _aufwaermen() -> void:
 	var d := ColorRect.new(); d.color = Color(.93, .925, .91); d.mouse_filter = Control.MOUSE_FILTER_IGNORE; d.set_anchors_preset(Control.PRESET_FULL_RECT); var c := CanvasLayer.new(); c.layer = 20; c.add_child(d); add_child(c)
 	var s := Samurai.new(); s.sp = self; add_child(s); s.global_position = Vector3(1.5, 0, 0); s.todgeweiht = true; s.setze("da", 1.); var w_ := Waechter.new(); w_.sp = self; add_child(w_); w_.global_position = Vector3(-1.5, 0, 0); w_.todgeweiht = true; w_.setze("da", 1.); w_.linie(Vector3.ZERO, Vector3.RIGHT); s.vorschau = true; var sl := MeshInstance3D.new(); sl.mesh = w_.schatten.mesh; w_.add_child(sl); w_.tausche("samurai_waechter", "kopf_waechter2", "naginata_kurz")
-	for F: Array in Krieger.FIGUR + [["samurai_reiher", "kopf_reiher", "nodachi"], ["samurai_ertrunken", "kopf_ertrunken", "katana"], ["samurai_moench", "kopf_moench", "wanderstab"], ["samurai_schatten", "kopf_schatten", "kodachi"], ["samurai_glocke", "kopf_glocke", "glockenhammer"], ["samurai_haendler", "kopf_haendler", "kunai"], ["samurai_alte", "kopf_tuschstein", "kunai"]]: Modell.netz(F[0] + "+" + F[1], Modell.misch(F[0], F[1]), true); Modell.netz(F[2], Modell.lade(F[2]))
+	for F: Array in Krieger.FIGUR + [["samurai_reiher", "kopf_reiher", "nodachi"], ["samurai_ertrunken", "kopf_ertrunken", "katana"], ["samurai_moench", "kopf_moench", "wanderstab"], ["samurai_schatten", "kopf_schatten", "kodachi"], ["samurai_glocke", "kopf_glocke", "glockenhammer"], ["samurai_haendler", "kopf_haendler", "kunai"], ["samurai_alte", "kopf_tuschstein", "kunai"], ["samurai_laeufer", "kopf_laeufer", "katana"], ["samurai_wolf", "kopf_wolf", "kralle"], ["samurai_traeger", "kopf_traeger", "hammer"], ["samurai_zwilling", "kopf_zwilling", "kodachi"]]: Modell.netz(F[0] + "+" + F[1], Modell.misch(F[0], F[1]), true); Modell.netz(F[2], Modell.lade(F[2]))
 	for n: String in ["pfeil", "feder", "torschild"]: Modell.netz(n, Modell.lade(n))
 	# Uebersetzt wird erst beim ersten Zeichnen: jeden Shader einmal klein vor die Kamera und unter die Abdeckung legen
 	var vp := Node3D.new(); var vk := Control.new(); vk.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(vp); c.add_child(vk); c.move_child(vk, 0); var pn := 0
@@ -103,8 +103,9 @@ func ins_atelier() -> void: anzeige.wische(func() -> void: lauf.modus = "werk"; 
 func anfang() -> void:
 	if Stimmen.kennt.has("_geuebt") or Stimmen.tode + Stimmen.enden > 0: beginne(false, Lauf.LAENGE, "werk")
 	else: beginne(true, 1, "lehre")
-func beginne(ueb: bool, wo := Lauf.LAENGE, modus := "") -> void:
-	uebungRaum = wo; lauf.modus = modus
+var uebungWeg := 0
+func beginne(ueb: bool, wo := Lauf.LAENGE, modus := "", weg := 0) -> void:
+	uebungRaum = wo; uebungWeg = weg; lauf.modus = modus
 	anzeige.wische(func() -> void: titelbild = false; uebung = ueb; anzeige.titelseite.zu(); anzeige.visible = true; blatt.set_shader_parameter("sonne", Vector3.ZERO); neu())
 func neu() -> void:
 	for g in gegner: if is_instance_valid(g): g.queue_free()
@@ -129,20 +130,25 @@ const FARBEN := {
 	"steg": [Vector3(.98, .9, .84), Vector3(.24, .4, .62), Vector3(.86, .5, .28), Vector3(.05, .6, .9)],
 	"schrein": [Vector3(.82, .94, .9), Vector3(.14, .36, .46), Vector3(.8, .2, .2), Vector3(0., .9, .5)],
 	"glocke": [Vector3(.78, .86, 1.04), Vector3(.14, .22, .5), Vector3(.2, .5, .72), Vector3(.05, .75, 1.)],
+	"hang": [Vector3(1.06, 1.05, 1.02), Vector3(.5, .66, .9), Vector3(.62, .7, .82), Vector3(.1, .6, 1.)],
+	"kloster": [Vector3(1.06, .99, .93), Vector3(.5, .52, .8), Vector3(.86, .3, .22), Vector3(1., .3, .06)],
+	"eissee": [Vector3(.96, 1.04, 1.1), Vector3(.36, .6, .86), Vector3(.55, .66, .74), Vector3(0., .8, 1.)],
+	"gipfel": [Vector3(1.08, 1.07, 1.05), Vector3(.72, .74, .82), Vector3(.5, .5, .54), Vector3(1., .06, .05)],
 	"werkstatt": [Vector3(1.08, .96, .8), Vector3(.62, .44, .42), Vector3(1., .62, .3), Vector3(.9, .3, .05)]}
 var schauplatz := "arena"
 
 # Licht der Lampen, Regen, schwebende Punkte: [Kennung im Shader, Feuer, Regen, Punktfarbe, Punktzahl, Auftrieb]
 const ORTE := {"arena": [1, Vector3(1., .45, .1), 0., Vector3(1., .5, .12), 16, .25], "hain": [2, Vector3(1., .52, .14), 0., Vector3(.55, 1., .12), 60, 0.], "graeber": [3, Vector3(.95, .5, .2), 1., Vector3(.12, .45, 1.), 26, .1], "garten": [4, Vector3(1., .42, .2), 0., Vector3(1., .42, .55), 22, .1], "burg": [5, Vector3(1., .36, .05), 0., Vector3(1., .3, .03), 70, 1.1], "mond": [4, Vector3(.7, .5, 1.), 0., Vector3(.8, .6, 1.), 60, .15],
-	"gasse": [6, Vector3(1., .55, .2), 1., Vector3(.2, .8, .9), 26, .1], "steg": [7, Vector3(1., .5, .16), .6, Vector3(1., .55, .2), 22, .1], "schrein": [8, Vector3(1., .4, .12), .7, Vector3(.1, 1., .5), 40, .2], "glocke": [9, Vector3(1., .5, .16), .35, Vector3(.2, .8, 1.), 70, .5], "werkstatt": [10, Vector3(1., .55, .2), 0., Vector3(1., .6, .2), 30, .15]}
-var regen: MultiMeshInstance3D; var glimm: MultiMeshInstance3D
+	"gasse": [6, Vector3(1., .55, .2), 1., Vector3(.2, .8, .9), 26, .1], "steg": [7, Vector3(1., .5, .16), .6, Vector3(1., .55, .2), 22, .1], "schrein": [8, Vector3(1., .4, .12), .7, Vector3(.1, 1., .5), 40, .2], "glocke": [9, Vector3(1., .5, .16), .35, Vector3(.2, .8, 1.), 70, .5], "werkstatt": [10, Vector3(1., .55, .2), 0., Vector3(1., .6, .2), 30, .15],
+	"hang": [11, Vector3(1., .6, .24), -.7, Vector3(.4, .7, 1.), 10, .05], "kloster": [12, Vector3(1., .46, .1), -.45, Vector3(1., .45, .1), 26, .4], "eissee": [13, Vector3(1., .62, .3), -.3, Vector3(.3, .8, 1.), 30, .05], "gipfel": [14, Vector3(1., .5, .2), -.16, Vector3(1., .1, .08), 8, .1]}
+var regen: MultiMeshInstance3D; var flocken: MultiMeshInstance3D; var glimm: MultiMeshInstance3D
 func _schwarm(n: String, zahl: int, g: Vector2) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new(); var q := QuadMesh.new(); q.size = g; q.material = Bilder.stoff(n, 7); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = q; mm.instance_count = zahl; for i in zahl: mm.set_instance_transform(i, Transform3D())
 	var k := MultiMeshInstance3D.new(); k.multimesh = mm; k.custom_aabb = AABB(Vector3(-40, -5, -40), Vector3(80, 20, 80)); k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(k); return k
 func _farben(name: String) -> void:
 	var O: Array = ORTE[name]; var LI: Array = Modell.lade(Lauf.bau(name))["kopf"].get("lichter", []); var P := PackedVector4Array(); for l: Array in LI.slice(0, 16): P.append(Vector4(l[0], l[1], l[2], l[3]))
-	var n_ := P.size(); P.resize(16); var rg: float = O[2] if not titelbild else 0.; for v: ShaderMaterial in verdeck: lichtP = P; v.set_shader_parameter("lichter", P); v.set_shader_parameter("licht_n", n_); v.set_shader_parameter("feuer", O[1]); v.set_shader_parameter("ort", O[0]); v.set_shader_parameter("regen", rg)
-	regen.visible = rg > 0.; var gm := (glimm.multimesh.mesh as QuadMesh).material as ShaderMaterial; gm.set_shader_parameter("ton", O[3]); gm.set_shader_parameter("steig", O[5]); glimm.multimesh.visible_instance_count = O[4]
+	var n_ := P.size(); P.resize(16); var rg: float = O[2] if not titelbild else 0.; for v: ShaderMaterial in verdeck: lichtP = P; v.set_shader_parameter("lichter", P); v.set_shader_parameter("licht_n", n_); v.set_shader_parameter("feuer", O[1]); v.set_shader_parameter("ort", O[0]); v.set_shader_parameter("regen", maxf(rg, 0.))
+	regen.visible = rg > 0.; flocken.visible = rg < 0.; flocken.multimesh.visible_instance_count = int(maxf(-rg, 0.) * 600.); var gm := (glimm.multimesh.mesh as QuadMesh).material as ShaderMaterial; gm.set_shader_parameter("ton", O[3]); gm.set_shader_parameter("steig", O[5]); glimm.multimesh.visible_instance_count = O[4]
 	var F: Array = FARBEN[name]; for v: ShaderMaterial in verdeck: v.set_shader_parameter("licht_ton", F[0]); v.set_shader_parameter("schatten_ton", F[1]); v.set_shader_parameter("laub_ton", F[2]); v.set_shader_parameter("ader_ton", F[3])
 	if blueten != null: blueten.set_shader_parameter("ton", (F[2] as Vector3).lerp(Vector3.ONE, .35)); (welt.spaene.multimesh.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("laub", F[2])
 	# Talismane: Kraenze um die Hindernisse, dazu Streifen am Rand des Platzes
@@ -327,7 +333,7 @@ func ninja_trifft(n: Ninja, s: Dictionary) -> void:
 		var w := rad_to_deg(angle_difference(yaw, Ninja.winkel(d))); if l > .7 and w1 - w0 < 340. and (w < w0 or w > w1): continue
 		var r := d.normalized(); var hd := Basis(Vector3.UP, Ninja.winkel(d)) * Vector3(-sinn, 0, 0); var h: float = [1.44, 1.16, 1.02, 1.28, .66].pick_random(); var kb := Basis(Vector3.UP, Ninja.winkel(d)) * Basis(Vector3.BACK, deg_to_rad(float(s["kipp"]) + randf_range(-16, 16)))
 		if randf() < .16: kb = Basis(Vector3.UP, Ninja.winkel(d) + randf_range(-.5, .5)) * Basis(Vector3.BACK, deg_to_rad(randf_range(68, 100))); h = 1.2
-		if g.riss <= 0. and g.deckt(n.global_position) and not (letzt and hat("wucht") > 0):
+		if g.riss <= 0. and g.deckt(n.global_position) and not (letzt and (hat("wucht") > 0 or n.waffe == "kusarigama")):      # die Kette greift um die Deckung herum
 			var om := n.global_position.lerp(g.global_position, .6) + Vector3(0, 1.25, 0); funke(om, .9); klang.spiel("parade", om, -9., .85); stopp = maxf(stopp, .04); ruettel = minf(ruettel + .15, .7); if g.blockt(float(s["schaden"]) * f * float(n.W["bruch"]) / float(n.W["schaden"]), r): funke(om, 1.9); klang.spiel("parade", om, -1., 1.1); stopp = .09; n.abgelenkt(r); return
 			n.v = -r * 1.5; continue
 		var echt_ := g.innen * .5 if letzt else 0.; g.innen -= echt_; var erst := 1. + .6 * hat("erster") if g.leben >= g.lebenMax else 1.; erst *= platz.hiebfaktor(g) * umbau.faktor(n, g)      # der dritte Hieb macht die Haelfte des inneren Schadens echt
@@ -482,6 +488,9 @@ func ring_rest() -> float:
 	return w
 # Wasser, das aus dem Boden schlaegt
 func fontaene(o: Vector3, gr := 1.) -> void:
+	if klang.ort in Klang.KALT:
+		for i in 3: blut.schnee(o + Vector3(0, .4 + .6 * i, 0) * gr, Vector3.UP, (2. - .4 * i) * gr, .5 + .1 * i)
+		klang.spiel("laut_atem", o, 0., .8); return
 	for i in 3: blut.stoss(o + Vector3(0, .5 + .7 * i, 0) * gr, Vector3.UP, (1.7 - .3 * i) * gr, false, .4 + .08 * i)
 	for i in 34: var w := randf() * TAU; blut.tropfen(o + Vector3(cos(w), .2, sin(w)) * .4 * gr, Vector3(cos(w) * randf_range(.5, 2.4), randf_range(4., 8.), sin(w) * randf_range(.5, 2.4)) * gr, randf_range(.02, .06), false)
 	klang.spiel("platsch", o, -2., .7)
@@ -585,11 +594,13 @@ func _spawne() -> void:
 	var wer: String = argumente.get("typ", ""); if wer == "" and naechsterRang == 0 and frei_wellen and lauf.folge != "": wer = lauf.folge[0]; lauf.folge = lauf.folge.substr(1)
 	var g: Samurai
 	match naechsterRang:
-		0: g = Krieger.new() if wer in ["S", "B", "D"] else (Ertrunkener.new() if wer == "E" else (Moench.new() if wer == "M" else Samurai.new()))
+		0: g = Krieger.new() if wer in ["S", "B", "D"] else (Ertrunkener.new() if wer == "E" else (Moench.new() if wer == "M" else (Laeufer.new() if wer == "L" else (Wolf.new() if wer == "W" else (Traeger.new() if wer == "A" else Samurai.new())))))
 		2: g = Waechter.new()
 		3: g = Reiherin.new()
 		4: g = Schatten.new()
 		5: g = Glocke.new()
+		6: g = Zwilling.new()
+		7: g = Traeger.new(); (g as Traeger).meister = true
 		_: g = Samurai.new()
 	if naechsterRang == 0 and wer in ["S", "B", "D"]: (g as Krieger).typ = "SBD".find(wer)
 	g.sp = self; g.rang = naechsterRang; naechsterRang = 0; var o := Vector3.ZERO

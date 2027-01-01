@@ -20,7 +20,7 @@ uniform vec4 lichter[16]; uniform int licht_n = 0; uniform vec3 feuer = vec3(1.0
 uniform int ort = 0; uniform float regen = 0.0; uniform sampler2D zeichen : repeat_disable, filter_linear_mipmap;      // 1 Schrein, 5 Burg
 uniform vec3 spieler = vec3(0.0, -50.0, 0.0);
 instance uniform float blut = 0.0;
-instance uniform float da = 1.0;
+instance uniform float da = 1.0; instance uniform float tarn = 0.0;      // tarn: Figur verschwindet im Schnee, der Schatten bleibt
 instance uniform float blitz = 0.0;
 instance uniform float saat = 0.0;
 instance uniform float tot = 0.0;
@@ -64,6 +64,7 @@ void fragment() {
 	float n1 = texture(rausch, q.xy * 0.55 + q.zz * 0.37).r;
 	float n2 = texture(rausch, q.xz * 1.9 + q.yy * 1.3).g;
 	if (da < 1.0 && n1 * 0.55 + n2 * 0.45 > da * 1.05) discard;
+	if (tarn > 0.0 && !IN_SHADOW_PASS && n1 * 0.45 + n2 * 0.55 < tarn * 0.93) discard;
 	if (spieler.y > -10.0 && !IN_SHADOW_PASS) {      // freie Sicht: was zwischen Kamera und Ninja steht, faellt weg
 		vec3 zk = normalize(CAMERA_POSITION_WORLD - spieler), d = wp - spieler; float u = dot(d, zk);
 		if (wp.y > 0.35 && u > 0.55 && length(d - zk * u) + (n2 - 0.5) * 0.7 < 1.35) discard;
@@ -114,11 +115,17 @@ void fragment() {
 		vec2 sq = wp.xz + wp.y * vec2(0.7, 0.4); float gr = texture(rausch, sq * 0.045 + 0.21).g; v_schraff = linie((sq.x * 0.62 + sq.y) * 4.2 + n2 * 0.35, 0.3) * smoothstep(0.5, 0.56, gr) * 0.8; v_schraff = max(v_schraff, linie((sq.x - sq.y * 0.5) * 4.2 + n2 * 0.35, 0.24) * smoothstep(0.66, 0.7, gr) * 0.8);
 		if ((m == 1 || m == 2) && wp.y < 0.2) {
 			float rr = length(wp.xz), ab = texture(rausch, wp.xz * 0.21 + 0.4).g * 0.6 + n2 * 0.4;      // Farbe blaettert ab
-			float mo = smoothstep(0.7, 0.715, texture(rausch, wp.xz * 0.085 + 0.63).r * 0.86 + n2 * 0.06 + 0.16 * smoothstep(3.5, 10.0, rr)) * (ort == 5 ? 0.0 : 1.0); v_mal = vec4(mix(laub_ton, vec3(0.35, 0.5, 0.25), 0.45) * 0.62, mo * 0.45);
+			float mo = smoothstep(0.7, 0.715, texture(rausch, wp.xz * 0.085 + 0.63).r * 0.86 + n2 * 0.06 + 0.16 * smoothstep(3.5, 10.0, rr)) * (ort == 5 || ort > 10 ? 0.0 : 1.0); v_mal = vec4(mix(laub_ton, vec3(0.35, 0.5, 0.25), 0.45) * 0.62, mo * 0.45);
 			if (ort == 1 && m == 2) { float z = max(smoothstep(0.93, 0.9, rr), max(smoothstep(0.04, 0.0, abs(rr - 1.75) - 0.27), smoothstep(0.04, 0.0, abs(rr - 2.85) - 0.2))); z *= smoothstep(0.38, 0.44, ab); v_mal = mix(v_mal, vec4(1.0, 0.98, 0.92, 0.5), z); }
 			if (ort == 5) {      // das Wappen des Torwaechters, und ein Goldband um den Platz
 				vec2 g = wp.xz / 6.4 + 0.5; float z = 0.0; if (all(greaterThan(g, vec2(0.01))) && all(lessThan(g, vec2(0.99)))) z = smoothstep(0.4, 0.6, textureLod(zeichen, (vec2(3.0, 5.0) + g) / vec2(4.0, 13.0), 1.0).r);
 				z = max(z, smoothstep(0.04, 0.0, abs(rr - 4.35) - 0.16)); z *= smoothstep(0.33, 0.39, ab); v_mal = mix(v_mal, vec4(1.0, 0.88, 0.74, 0.42), z); float gb = max(smoothstep(0.03, 0.0, abs(rr - 8.7) - 0.09), smoothstep(0.03, 0.0, abs(rr - 9.05) - 0.03)) * smoothstep(0.3, 0.36, ab); v_mal = mix(v_mal, vec4(1.0, 0.66, 0.18, 0.85), gb);
+			}
+			if (ort > 10) {      // Schnee: blaue Mulden mit klarer Kante, Windrippen. Auf dem See Eis mit Rissen, auf dem Gipfel leeres Papier mit Faserkanten
+				float mu = texture(rausch, wp.xz * 0.06 + 0.37).r * 0.9 + n2 * 0.1, ri = linie(wp.x * 1.1 + wp.z * 0.5 + texture(rausch, wp.xz * 0.09).g * 5.0, 0.16) * smoothstep(0.5, 0.6, texture(rausch, wp.xz * 0.04 + 0.8).g);
+				if (ort == 13) { float e1 = abs(texture(rausch, wp.xz * 0.045 + 0.13).r - 0.5), e2 = abs(texture(rausch, wp.xz * 0.13 + 0.61).g - 0.5); float rs2 = max(smoothstep(0.008, 0.003, e1), 0.6 * smoothstep(0.008, 0.003, e2)); float schn = smoothstep(0.56, 0.575, mu); v_mal = vec4(mix(schatten_ton * 0.7, licht_ton * 0.8, 0.45 + 0.3 * smoothstep(0.4, 0.41, e1 + n2 * 0.4)), 0.72 * (1.0 - schn)); v_mal = mix(v_mal, vec4(0.95, 1.0, 1.0, 0.95), rs2 * (1.0 - schn)); }
+				else if (ort == 14) { v_mal = vec4(schatten_ton, 0.22 * smoothstep(0.57, 0.58, mu)); }
+				else { v_mal = vec4(mix(schatten_ton, licht_ton, 0.4), 0.5 * smoothstep(0.55, 0.562, mu)); v_mal = mix(v_mal, vec4(mix(schatten_ton, licht_ton, 0.3), 0.42), ri * step(v_mal.a, 0.1)); }
 			}
 			if (regen > 0.01) {      // Pfuetzen und Ringe der Tropfen
 				float pf = smoothstep(0.7, 0.712, texture(rausch, wp.xz * 0.055 + 0.17).r * 0.94 + n2 * 0.06) * step(wp.y, 0.045); vec2 wq = wp.xz * 1.7; float ringe = 0.0;

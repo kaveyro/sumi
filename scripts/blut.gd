@@ -57,6 +57,8 @@ func stoss(o: Vector3, richtung: Vector3, groesse: float, rot: bool, dauer: floa
 	var dreh := r.angle() if ger else randf() * TAU; m.global_transform = Transform3D(b * Basis(Vector3.BACK, dreh + randf_range(-.2, .2)) * Basis.from_scale(Vector3(groesse, groesse * (1. if randf() < .5 else -1.), 1)), o + b.z * .6); m.visible = true
 	m.set_instance_shader_parameter("nr", float(randi() % 4 + (4 if ger else 0))); m.set_instance_shader_parameter("rot", 1. if rot else 0.); m.set_instance_shader_parameter("t", 0.); m.sorting_offset = 1. if rot else 0.
 
+# Aufgewirbelter Schnee
+func schnee(o: Vector3, richtung: Vector3, groesse: float, dauer: float) -> void: var i := _si; stoss(o, richtung, groesse, false, dauer); _stoss[i].set_instance_shader_parameter("rot", -1.)
 func quelle(knoten: Node3D, ort: Vector3, richtung: Vector3, dauer: float, kraft: float) -> void: quellen.append({"k": knoten, "o": ort, "r": richtung, "t": 0., "d": dauer, "s": kraft, "rest": 0.})
 func lache(o: Vector3, groesse: float) -> void: lachen.append({"o": Vector3(o.x, 0, o.z), "g": groesse, "t": 0., "n": 0, "w": randf() * TAU, "a": randi() % 4})
 

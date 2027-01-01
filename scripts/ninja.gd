@@ -1,13 +1,13 @@
 class_name Ninja extends Koerper
 enum {FREI, HIEB, SPRUNG, IAI, WEH, TOT, PARADE, FINAL, WACHE, WANK, TRINK, WURF}
 const LAUF := 5.3; const LEBEN := 5; const TINTE := 3.; const FENSTER := .2; const FLASCHEN := 3; const NADELN := 3
-var waffe := "katana"; var W: Dictionary = Werk.WAFFEN["katana"]; var links := MeshInstance3D.new(); var nadeln := NADELN; var maxNadeln := NADELN; var wachs := false; var rauschT := 0.; var ausDash := false; var geworfen := false; var sturm := false; var dashF := 1.; var linksB := Basis()
+var waffe := "katana"; var W: Dictionary = Werk.WAFFEN["katana"]; var links := MeshInstance3D.new(); var nadeln := NADELN; var maxNadeln := NADELN; var wachs := false; var rauschT := 0.; var ausDash := false; var geworfen := false; var sturm := false; var dashF := 1.; var linksB := Basis(); var strang := Strang.new()
 var innen := 0.; var innenT := 0.; var wacheT := 9.; var fenster := FENSTER; var gelungen := false; var ladung := 0; var flaschen := FLASCHEN; var maxFlaschen := FLASCHEN; var getrunken := false; var geblockt_n := 0
 var sp: Spiel; var zustand := FREI; var t := 0.; var v := Vector3.ZERO; var yaw := 0.; var phase := 0.; var lauf := 0.; var start := PackedFloat32Array(); var schlag := {}; var kombo := 0; var getroffen := false
 var puffer := ""; var pufferT := 0.; var ziel := Vector3.FORWARD; var leben := LEBEN; var tinte := 1.; var unverwundbar := 0.; var sperre := 0.; var schal := Schal.new(); var haar := Schal.new(); var geister: Array[Dictionary] = []; var geistT := 0.; var fussp := 0; var nassT := 0.; var mische := 0.; var iaiVon := Vector3.ZERO; var iaiZu := Vector3.ZERO; var iaiG: Samurai; var iaiS := 0.; var hiebe := 0; var dashs := 0; var dashRuhe := 0.; var dashHit: Array = []; var maxLeben := LEBEN; var maxTinte := TINTE; var geladen := false; var tempo := 1.; var erlitten := 0
 var letzter := -9.; var pariertT := -1.; var parT := .26; var parArt := "hoch"; var paraden := 0; var opfer: Samurai; var fin := {}; var finI := 0; var finVon := Vector3.ZERO; var finO := Vector3.ZERO; var finGross := false; var finisher := 0; var finAb := false
 
-func _ready() -> void: Posen.bereite(); bau("ninja"); links.material_override = material(); links.visible = false; add_child(links); haar.haar = true; haar.laenge = [.92, .74]; add_child(haar); add_child(schal); stelle(Posen.ninja["ruhe"]); setze("glut", Vector3(.05, 1., .62)); farbe()
+func _ready() -> void: Posen.bereite(); bau("ninja"); links.material_override = material(); links.visible = false; add_child(links); add_child(strang); haar.haar = true; haar.laenge = [.92, .74]; add_child(haar); add_child(schal); stelle(Posen.ninja["ruhe"]); setze("glut", Vector3(.05, 1., .62)); farbe()
 func farbe() -> void: var f: Vector3 = Werk.SCHALE[Werk.schal][1]; setze("akzent", f); schal.set_instance_shader_parameter("akzent", f)
 func setze(n: String, w: Variant) -> void: super(n, w); if links.mesh != null: links.set_instance_shader_parameter(n, w)
 # Waffe wechseln: Netz, zweite Klinge und alle Schlagwerte aus Werk.WAFFEN
@@ -146,6 +146,7 @@ func _process(dt: float) -> void:
 	var echt := Bewegung.an and zustand in [HIEB, IAI, WEH, TOT]; kreis = Bewegung.an      # Aufnahmen bringen ihr Nachschwingen mit, die Federn folgen dichter
 	if W["zwei"] and zustand not in [FINAL, TRINK, TOT, WURF]: _zwei(q)
 	folge(q, dt, (1. if not Bewegung.an else 1. + 2.2 * lauf) if zustand == FREI else 4.2 if echt else (2.7 if zustand in [HIEB, IAI, PARADE, FINAL, WACHE] else 1.7), v if zustand != FINAL else Vector3.ZERO, (zustand == FREI and lauf > .15) or echt); schwert.visible = not (zustand == IAI and t < .16) and sp.umbau.klinge.is_empty(); if W["zwei"]: _links(dt)
+	strang.folge(self, dt, sp.umbau.kreist())
 	var hk := skel.global_transform * D[KOPF]; schal.visible = visible; schal.folge(hk * Transform3D(Basis(), Vector3(0, -.01, 0)), clampf(sp.kombo / 22., 0, 1), dt); haar.visible = visible; haar.folge(hk * Transform3D(Basis(), Vector3(0, .1, .0)), 0., dt)
 	setze("blitz", 1. if false else 0.); _schritte(); _geister(dt)
 
@@ -174,9 +175,10 @@ func _puffer(e: Vector3) -> void:
 			var F: Array = W["folge"]; ausDash = war == SPRUNG; _merke(); sp.umbau.vor_hieb(self, ausDash); kombo = kombo % F.size() + 1; var hn: String = F[kombo - 1] if not ausDash else "h2"; schlag = (Posen.ninja[hn] as Dictionary).duplicate(); if Bewegung.an: schlag.merge(Bewegung.BOGEN[hn], true)
 			schlag["name"] = hn; for x: String in ["radius", "breite"]: schlag[x] = float(schlag[x]) * float(W["weite"])
 			schlag["schaden"] = float(schlag["schaden"]) * float(W["schaden"]); schlag["wucht"] = float(schlag["wucht"]) * float(W["wucht"]); if ausDash: schlag["schritt"] = 2.1; schlag["schaden"] = float(schlag["schaden"]) * 1.4 * (1. + .5 * sp.hat("stoss")); schlag["wucht"] = float(schlag["wucht"]) * 1.4
+			if waffe == "kusarigama" and not ausDash: schlag["schritt"] = float(schlag["schritt"]) * .22      # die Kette geht hin, nicht der Ninja
 			schlag["schaden"] = float(schlag["schaden"]) * sp.umbau.staerke(ausDash); if ausDash and sp.hat("u_stoss") > 0: schlag["schritt"] = 2.9
 			zustand = HIEB; t = 0; getroffen = false; hiebe += 1; ziel = sp.zielrichtung(self, e); var b := Basis(Vector3.UP, winkel(ziel)) * Basis(Vector3.BACK, deg_to_rad(float(schlag["kipp"])))
-			sp.klang.spiel("wirbel" if schluss() or ausDash else "hieb%d" % (randi() % 3), global_position, -4., {"katana": 1., "nodachi": .76, "kodachi": 1.25}[waffe]); var rw := sp.reichweite(); sp.nach((float(schlag["treffer"]) - .035) / tempo, func() -> void: if zustand == HIEB: sp.strich = Hieb.neu(sp, self, b, float(schlag["hoehe"]), float(schlag["w0"]), float(schlag["w1"]), float(schlag["radius"]) * rw, float(schlag["breite"]) * .6, .38 if schluss() else .28); if ausDash: sp.strich.faerbe(Vector3(.75, .9, 1.)))
+			sp.klang.spiel("wirbel" if schluss() or ausDash else "hieb%d" % (randi() % 3), global_position, -4., {"katana": 1., "nodachi": .76, "kodachi": 1.25, "kusarigama": .9}[waffe]); var rw := sp.reichweite(); sp.nach((float(schlag["treffer"]) - .035) / tempo, func() -> void: if zustand == HIEB: sp.strich = Hieb.neu(sp, self, b, float(schlag["hoehe"]), float(schlag["w0"]), float(schlag["w1"]), float(schlag["radius"]) * rw, float(schlag["breite"]) * .6, .38 if schluss() else .28); if ausDash: sp.strich.faerbe(Vector3(.75, .9, 1.)))
 		"sprung":
 			if dashs >= 1 + sp.hat("schritt") + sp.hat("m_wind"): puffer = a; return      # erst Luft holen
 			dashs += 1; dashRuhe = .22; dashHit.clear(); sturm = false; dashF = sp.platz.dash_tempo(self); sp.dash_beginn(self)

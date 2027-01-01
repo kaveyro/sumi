@@ -10,7 +10,7 @@ func _ready() -> void:
 	tinte.draw.connect(_tinte); text.draw.connect(_male)
 # Seite wechseln: Eintrag = [Name, beim Druecken, Wert als Text oder Zahl 0..10, Schritt links/rechts, Erklaerung]
 func zeige(n: String, fokus := 0) -> void:
-	hoert = ""; seite_ = n; eintraege = seiten[n]; ZEILE = 68. if eintraege.size() < 7 else (58. if eintraege.size() < 9 else (51. if eintraege.size() < 10 else 446. / eintraege.size())); ob = OBEN + (480. if n == "taten" else 0.)
+	hoert = ""; seite_ = n; eintraege = seiten[n]; ZEILE = 68. if eintraege.size() < 7 else (58. if eintraege.size() < 9 else (51. if eintraege.size() < 10 else 446. / eintraege.size())); ob = OBEN + (540. if n == "taten" else 0.)
 	for b in knopf: b.queue_free(); remove_child(b)
 	knopf.clear(); an.clear()
 	for i in eintraege.size():
@@ -59,7 +59,7 @@ func _tinte() -> void:
 	for id: String in sp.lauf.gaben: _glyph(Lauf.bild(id), _gaben_ort(k) + Vector2(18, 0), 42. if sp.lauf.gaben.size() < 10 else 30., SCHWARZ); k += 1
 func _kasten_text(o: Vector2, s: String, g: int, f: Font, grund: Color, farbe: Color) -> float: var b := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; Bilder.kasten(text, Rect2(o + Vector2(-16, -g * 1.08), Vector2(b + 32, g * 1.45)), grund, 4., HELL if grund == SCHWARZ else SCHWARZ); text.draw_string(f, o, s, HORIZONTAL_ALIGNMENT_LEFT, -1, g, farbe); return b + 32.
 func _male() -> void:
-	var L := sp.lauf; var hoch := -500. * _ein(.05); var kopf: String = KOPF[seite_] if seite_ != "pause" else ("PRACTICE  -  " + str({Lauf.MITTE: "THE HERON", Lauf.TOR1: "THE GATEKEEPER"}.get(sp.uebungRaum, "THE DROWNED BELL")) if sp.uebung else ("ROOM %d" % maxi(L.stufe, 1) if L.modus != "werk" else "BETWEEN RUNS") + "  -  " + (Lauf.RAEUME[L.raum][1] as String).to_upper()); _kasten_text(Vector2(790, 268 + hoch), kopf, 27, laut, SCHWARZ, HELL)
+	var L := sp.lauf; var hoch := -500. * _ein(.05); var kopf: String = KOPF[seite_] if seite_ != "pause" else ("PRACTICE  -  " + str({Lauf.MITTE: "THE HERON", Lauf.TOR1: "THE GATEKEEPER"}.get(sp.uebungRaum, "THE DROWNED BELL" if sp.uebungWeg == 0 else "THE PALE TWIN")) if sp.uebung else ("ROOM %d" % maxi(L.stufe, 1) if L.modus != "werk" else "BETWEEN RUNS") + "  -  " + (Lauf.RAEUME[L.raum][1] as String).to_upper()); _kasten_text(Vector2(790, 268 + hoch), kopf, 27, laut, SCHWARZ, HELL)
 	if seite_ == "werke": _kasten_text(Vector2(784, 314 + hoch), "%d pigment. Every run brings some, every deed eight." % Werk.pigment, 21, wort, HELL, SCHWARZ)
 	if seite_ == "schwuere": _kasten_text(Vector2(784, 314 + hoch), "%d sworn     pigment x %.1f" % [Werk.schwur.size(), Werk.faktor()], 21, wort, HELL, SCHWARZ)
 	if seite_ == "netsuke": _kasten_text(Vector2(784, 314 + hoch), "One charm per run. It grows while you wear it.", 21, wort, HELL, SCHWARZ)
@@ -96,6 +96,6 @@ func _male() -> void:
 		k += 1
 # Alle Taten in zwei Spalten, geschaffte mit gefuellter Raute
 func _taten(hoch: float) -> void:
-	_kasten_text(Vector2(784, 314 + hoch), "%d of %d done     eight pigment each" % [Werk.taten.size(), Werk.TATEN.size()], 21, wort, HELL, SCHWARZ); var i := 0; text.draw_colored_polygon(PackedVector2Array([Vector2(760. + 900. * _ein(.1), OBEN - 8.), Vector2(size.x, OBEN - 8.), Vector2(size.x, OBEN + 476.), Vector2(690. + 900. * _ein(.1), OBEN + 476.)]), HELL)
+	_kasten_text(Vector2(784, 314 + hoch), "%d of %d done     eight pigment each" % [Werk.taten.size(), Werk.TATEN.size()], 21, wort, HELL, SCHWARZ); var i := 0; text.draw_colored_polygon(PackedVector2Array([Vector2(760. + 900. * _ein(.1), OBEN - 8.), Vector2(size.x, OBEN - 8.), Vector2(size.x, OBEN + 536.), Vector2(690. + 900. * _ein(.1), OBEN + 536.)]), HELL)
 	for x: String in Werk.TATEN:
-		var z := i % 10; var y := OBEN + 14. + z * 46.; var o := Vector2(782. - .16 * (y - 540.) + (i / 10) * 560. + 900. * _ein(.1 + z * .015), y); var da := Werk.taten.has(x); Bilder.raute(text, o, 11., da, SCHWARZ, HELL); text.draw_string(laut, o + Vector2(24, 4), (Werk.TATEN[x][0] as String).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, SCHWARZ if da else Color(.2, .2, .2)); text.draw_string(wort, o + Vector2(24, 26), Werk.TATEN[x][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 21, SCHWARZ if da else Color(.2, .2, .2)); i += 1
+		var z := i % 12; var y := OBEN + 12. + z * 44.5; var o := Vector2(782. - .16 * (y - 540.) + (i / 12) * 560. + 900. * _ein(.1 + z * .015), y); var da := Werk.taten.has(x); Bilder.raute(text, o, 11., da, SCHWARZ, HELL); text.draw_string(laut, o + Vector2(24, 4), (Werk.TATEN[x][0] as String).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, SCHWARZ if da else Color(.2, .2, .2)); text.draw_string(wort, o + Vector2(24, 24), Werk.TATEN[x][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 21, SCHWARZ if da else Color(.2, .2, .2)); i += 1
