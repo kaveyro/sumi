@@ -23,21 +23,26 @@ func _tinte() -> void:
 	for d in 16: tinte.draw_texture_rect_region(z, Rect2(Vector2.from_angle(d * TAU / 16.) * 13. - Vector2(260, 260), Vector2(520, 520)), r, Color(SCHWARZ, a))
 	tinte.draw_texture_rect_region(z, Rect2(-260, -260, 520, 520), r, Color(HELL, a)); tinte.draw_set_transform(Vector2.ZERO)
 func _titel() -> Array:
-	if sp.uebung and sp.uebungRaum < Lauf.LAENGE: return ["THE HERON HAS FALLEN", "The garden is quiet again."] if sp.lauf.sieg else ["SHE STANDS ALONE", "Watch her feet. Deflect the feathers."]
+	if sp.lauf.modus == "bosse": return ["THREE DOORS, ONE BLADE", "All masters down in %s." % uhr(sp.lauf.zeit)] if sp.lauf.sieg else ["THE MASTERS STAND", "Fell at master %d of 3." % sp.lauf.stufe]
+	if sp.lauf.modus == "rolle": return ["THE PAPER ENDS HERE", "You reached room %d of the Long Scroll." % sp.lauf.stufe]
+	if sp.uebung and sp.uebungRaum == Lauf.LAENGE: return ["THE BELL IS SILENT", "Now do it with the road behind you."] if sp.lauf.sieg else ["IT STILL TOLLS", "Watch the rings on the water. Dash through, not away."]
+	if sp.uebung and sp.uebungRaum < Lauf.TOR1: return ["THE HERON HAS FALLEN", "The garden is quiet again."] if sp.lauf.sieg else ["SHE STANDS ALONE", "Watch her feet. Deflect the feathers."]
 	if sp.uebung: return ["THE GATE IS OPEN", "You are ready for the road."] if sp.lauf.sieg else ["THE GATE HOLDS", "Watch the gold. Deflect the rest."]
-	return ["THE KEEP HAS FALLEN", "Eight rooms, one brush, no one left to write."] if sp.lauf.sieg else ["YOUR INK RAN DRY", "Fell in %s, room %d of %d." % [Lauf.RAEUME[sp.lauf.raum][1], sp.lauf.stufe, Lauf.LAENGE]]
-func _zeilen() -> Array: var z := int(sp.lauf.zeit); return [["Slain", str(sp.getoetet_n), "tote"], ["Best chain", str(sp.besteKombo), ""], ["Deflections", str(sp.ninja.paraden), ""], ["Finishers", str(sp.ninja.finisher), ""], ["Hits taken", str(sp.ninja.erlitten), ""], ["Time in battle", "%d:%02d" % [z / 60, z % 60], ""]]
+	return ["THE BELL IS SILENT", "Fourteen rooms, one brush. The river may leave now."] if sp.lauf.sieg else ["YOUR INK RAN DRY", "Fell in %s, room %d of %d." % [Lauf.RAEUME[sp.lauf.raum][1], sp.lauf.stufe, Lauf.LAENGE]]
+static func uhr(x: float) -> String: return "%d:%02d" % [int(x) / 60, int(x) % 60]
+func _zeilen() -> Array: return ([["Pigment", "+%d" % sp.lauf.lohn, ""]] if not sp.uebung else []) + [["Slain", str(sp.getoetet_n), "tote"], ["Best chain", str(sp.besteKombo), ""], ["Deflections", str(sp.ninja.paraden), ""], ["Finishers", str(sp.ninja.finisher), ""], ["Hits taken", str(sp.ninja.erlitten), ""], ["Time in battle", uhr(sp.lauf.zeit), ""]]
+func G_n() -> int: return sp.lauf.gaben.size()
 func _male() -> void:
 	var x := _kante(size.y * .19) + 74.; var y := size.y * .185; var T := _titel(); var f := size.x * (1. - _raus(.2)); var b := laut.get_string_size(T[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 84).x
 	Bilder.kasten(text, Rect2(x + f - 20., y - 84., b + 64., 104.), SCHWARZ, 6., HELL, .22); text.draw_string(laut, Vector2(x + f + 8., y), T[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 84, HELL); text.draw_string(wort, Vector2(x + f - 8., y + 68.), T[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(.15, .15, .15))
-	var Z := _zeilen(); var y0 := y + 132.
+	var Z := _zeilen(); var y0 := y + 126.; var kl := G_n() > 8; var ab := 88. if not kl else 62.; var sp_n := 8 if not kl else 13; var ma := 1. if not kl else .68
 	for i in Z.size():
 		var u := _raus(.4 + i * .13); if u <= 0.: continue
 		var xx := _kante(y0 + i * 68.) + 90. + (1. - u) * 500.; var c := Color(SCHWARZ, u); var br := size.x - 170. - xx; text.draw_rect(Rect2(xx, y0 + i * 68. + 16., br, 2.), Color(SCHWARZ, .25 * u)); text.draw_string(wort, Vector2(xx, y0 + i * 68.), Z[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 31, c); text.draw_string(laut, Vector2(xx, y0 + i * 68. + 3.), Z[i][1], HORIZONTAL_ALIGNMENT_RIGHT, br, 44, c)
-		if sp.lauf.neu_rekord and i == 0: var q := Vector2(xx + 140., y0 - 24.); Bilder.kasten(text, Rect2(q, Vector2(168, 32)), ROT, 0.); text.draw_string(laut, q + Vector2(14, 25), "NEW RECORD", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, HELL)
+		if sp.lauf.neu_rekord and Z[i][2] == "tote": var q := Vector2(xx + 140., y0 + i * 68. - 24.); Bilder.kasten(text, Rect2(q, Vector2(168, 32)), ROT, 0.); text.draw_string(laut, q + Vector2(14, 25), "NEW BEST", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, HELL)
 	var G := sp.lauf.gaben; var yg := y0 + Z.size() * 68. + 26.; var ug := _raus(1.25)
 	if ug > 0. and not G.is_empty():
 		var i := 0
 		for id: String in G:
-			var ort := Vector2(_kante(yg) + 96. + (i % 8) * 88., yg + (i / 8) * 72. + 22.); text.draw_colored_polygon(PackedVector2Array([ort + Vector2(0, -36), ort + Vector2(36, 0), ort + Vector2(0, 36), ort + Vector2(-36, 0)]), Color(SCHWARZ, ug)); var nr: int = Lauf.GABEN[id][0]; text.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(ort - Vector2(20, 20), Vector2(40, 40)), Rect2((nr % 4) * 256, (nr / 4) * 256, 256, 256), Color(HELL, ug)); i += 1
-	if t > .6: sp.anzeige.tasten(text, [[sp.anzeige.pad("X") if sp.stick else "Left mouse", "try again" if not sp.lauf.sieg else "once more"], [sp.anzeige.pad("Start") if sp.stick else "Esc", "menu"]], Vector2(size.x * .74, size.y - 70.), _raus(.6, .4))
+			var ort := Vector2(_kante(yg) + 96. + (i % sp_n) * ab, yg + (i / sp_n) * ab * .82 + 14.); text.draw_colored_polygon(PackedVector2Array([ort + Vector2(0, -36) * ma, ort + Vector2(36, 0) * ma, ort + Vector2(0, 36) * ma, ort + Vector2(-36, 0) * ma]), Color(SCHWARZ, ug)); var nr: int = Lauf.GABEN[id][0]; text.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(ort - Vector2(20, 20) * ma, Vector2(40, 40) * ma), Rect2((nr % 4) * 256, (nr / 4) * 256, 256, 256), Color(HELL, ug)); i += 1
+	if t > .6: sp.anzeige.tasten(text, [[sp.anzeige.pad("X") if sp.stick else "Left mouse", "try again" if not sp.lauf.sieg else "once more"], [sp.anzeige.pad("Start") if sp.stick else "Esc", "menu"]] + ([[sp.anzeige.pad("Y") if sp.stick else "E", "the studio"]] if not sp.uebung else []), Vector2(size.x * .74, size.y - 70.), _raus(.6, .4))

@@ -83,3 +83,48 @@ class Bau:
         j = json.dumps(kopf).encode(); j += b" " * (-len(j) % 4)
         with open(os.path.join(ORT, name + ".bin"), "wb") as f: f.write(struct.pack("<I", len(j)) + j + blob)
         print(f"{name}: {s.n} Punkte, {len(A['idx']) // 3} Dreiecke, {len(s.teile)} Teile")
+
+# ---- Eigene Lage, Drehkoerper und Tempelglocke (Raeume und Figuren)
+from math import sin, cos, pi; UP = V(0, 0, 1)
+class Lage:
+    """Teile in eigenen Koordinaten bauen und gedreht, gekippt und versetzt ablegen"""
+    def __init__(s, B, R, L, p, M=None): s.B, s.R, s.L, s.p, s.M = B, R, L, V(*p), np.eye(3) if M is None else np.array(M)
+    def __call__(s, q): return s.M @ np.array(q, float) + s.p
+    def teil(s, vf, *a, **k): return s.B.teil((np.asarray(vf[0]) @ s.M.T + s.p, vf[1]), *a, **k)
+    def viel(s, pts, ton, art=0., kante=None, wind=None, n=None, wo=None): (s.R if wo is None else wo).viel([s(q) for q in pts], ton, art, kante, wind, None if n is None else s.M @ np.array(n, float))
+    def laub(s): return Lage(s.B, s.L, s.L, s.p, s.M)
+kippen = lambda dreh=0., nick=0., roll=0.: rot(UP, dreh) @ rot((1, 0, 0), nick) @ rot((0, 1, 0), roll)
+def dreher(profil, n=32, form=None):
+    """Drehkoerper aus geschlossenem Umriss (Radius, Hoehe). form(w, z) staucht den Radius, None laesst ein Loch"""
+    m = len(profil); vs = []; fs = []; loch = set()
+    for i in range(n):
+        w = TAU * i / n
+        for j, (r, z) in enumerate(profil):
+            q = form(w, z) if form else 1.
+            if q is None: loch.add(i * m + j); q = 1.
+            vs.append(V(cos(w) * r * q, sin(w) * r * q, z))
+    for i in range(n):
+        for j in range(m):
+            f = (i * m + j, (i + 1) % n * m + j, (i + 1) % n * m + (j + 1) % m, i * m + (j + 1) % m)
+            if not any(k in loch for k in f): fs.append(f)
+    return np.array(vs), fs
+def bronze(G, s=1., bruch=None, n=40, ton=.42, art=.2, zier=None, **k):
+    """Tempelglocke, Oeffnung unten bei z=0, Hoehe etwa 1.9 s"""
+    P = [(.72, 0), (.735, .06), (.7, .13), (.665, .4), (.635, .8), (.6, 1.15), (.54, 1.38), (.4, 1.54), (.2, 1.6), (.02, 1.61), (.02, 1.52), (.2, 1.5), (.36, 1.44), (.47, 1.3), (.53, 1.1), (.56, .8), (.59, .4), (.62, .1), (.63, 0)]
+    G.teil(dreher([(r * s, z * s) for r, z in P], n, bruch), ton, art, kante=.3, winkel=28, **k); Z_ = lambda f: zier or (ton * f, art); offen_ = lambda w, z: bruch is None or bruch(w, z * s) is not None
+    for z, r, d in ((.17, .7, .022), (.24, .69, .012), (.62, .655, .016), (.68, .65, .016), (1.1, .612, .014), (1.36, .55, .018)):
+        wi = np.linspace(0, TAU, n + 1); st = []
+        for w in list(wi) + [None]:
+            if w is not None and offen_(w, z): st.append(V(cos(w) * r * s, sin(w) * r * s, z * s))
+            else:
+                if len(st) > 2: G.teil(rohr(st, [d * s] * len(st), 6, seite=(0, 0, 1)), *Z_(1.35), kante=.7, **k)
+                st = []
+    for i in range(16):      # Buckel
+        w = TAU * i / 16 + .1
+        for z, r in ((1.17, .605), (1.26, .585)):
+            if offen_(w, z): G.teil(kugel((cos(w) * r * s, sin(w) * r * s, z * s), .035 * s, 8, 6), *Z_(1.4), kante=.75, **k)
+    for i in range(4):
+        w = TAU * i / 4 + .4
+        if offen_(w, .9): G.teil(rohr([V(cos(w) * .655 * s, sin(w) * .655 * s, .7 * s), V(cos(w) * .62 * s, sin(w) * .62 * s, 1.08 * s)], [(.03 * s, .014 * s)] * 2, 6), *Z_(1.35), kante=.7, **k)
+    if offen_(.8, .4): G.teil(rohr([V(cos(.8) * .66, sin(.8) * .66, .42) * s, V(cos(.8) * .69, sin(.8) * .69, .42) * s], [.09 * s, .075 * s], 14), *Z_(1.45), **k)      # Anschlag
+    G.teil(rohr([V(cos(w) * .16, 0, 1.58 + sin(w) * .24) * s for w in np.linspace(-.1, pi + .1, 11)], [.05 * s] * 11, 8), *Z_(1.2), **k)

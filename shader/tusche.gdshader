@@ -87,6 +87,7 @@ void fragment() {
 	else if (m == 4 || m == 5) { t *= 1.0 - 0.12 * smoothstep(0.58, 0.6, n1); }
 	else if (m == 7) { t *= mix(1.0, 0.55, linie(rp.y * 1.6 + n1 * 3.0 + rp.x * 5.0, 0.2)); }
 
+	bool nass = m == 9 && karte_an > 0.5;
 	// Blut
 	float b = 0.0, d = 0.0; v_tinte = 0.0; v_rand = 0.0; v_nass = 0.0;
 	if (blut > 0.0) {
@@ -116,7 +117,7 @@ void fragment() {
 			float mo = smoothstep(0.7, 0.715, texture(rausch, wp.xz * 0.085 + 0.63).r * 0.86 + n2 * 0.06 + 0.16 * smoothstep(3.5, 10.0, rr)) * (ort == 5 ? 0.0 : 1.0); v_mal = vec4(mix(laub_ton, vec3(0.35, 0.5, 0.25), 0.45) * 0.62, mo * 0.45);
 			if (ort == 1 && m == 2) { float z = max(smoothstep(0.93, 0.9, rr), max(smoothstep(0.04, 0.0, abs(rr - 1.75) - 0.27), smoothstep(0.04, 0.0, abs(rr - 2.85) - 0.2))); z *= smoothstep(0.38, 0.44, ab); v_mal = mix(v_mal, vec4(1.0, 0.98, 0.92, 0.5), z); }
 			if (ort == 5) {      // das Wappen des Torwaechters, und ein Goldband um den Platz
-				vec2 g = wp.xz / 6.4 + 0.5; float z = 0.0; if (all(greaterThan(g, vec2(0.01))) && all(lessThan(g, vec2(0.99)))) z = smoothstep(0.4, 0.6, textureLod(zeichen, (vec2(3.0, 5.0) + g) / vec2(4.0, 8.0), 1.0).r);
+				vec2 g = wp.xz / 6.4 + 0.5; float z = 0.0; if (all(greaterThan(g, vec2(0.01))) && all(lessThan(g, vec2(0.99)))) z = smoothstep(0.4, 0.6, textureLod(zeichen, (vec2(3.0, 5.0) + g) / vec2(4.0, 12.0), 1.0).r);
 				z = max(z, smoothstep(0.04, 0.0, abs(rr - 4.35) - 0.16)); z *= smoothstep(0.33, 0.39, ab); v_mal = mix(v_mal, vec4(1.0, 0.88, 0.74, 0.42), z); float gb = max(smoothstep(0.03, 0.0, abs(rr - 8.7) - 0.09), smoothstep(0.03, 0.0, abs(rr - 9.05) - 0.03)) * smoothstep(0.3, 0.36, ab); v_mal = mix(v_mal, vec4(1.0, 0.66, 0.18, 0.85), gb);
 			}
 			if (regen > 0.01) {      // Pfuetzen und Ringe der Tropfen
@@ -125,6 +126,16 @@ void fragment() {
 				float sp = smoothstep(0.66, 0.69, texture(rausch, wp.xz * vec2(0.05, 0.3) + vec2(TIME * 0.012, 0.0)).r); v_mal = mix(v_mal, vec4(licht_ton * mix(0.62, 0.95, sp), 0.62), pf); v_mal = mix(v_mal, vec4(1.0), ringe * (0.35 + 0.65 * pf) * regen);
 			}
 		}
+	}
+	vec3 spiegel = vec3(0.0);
+	if (nass) {      // Wasser: ton = 0 tief .. 1 seicht, a = 0 am Ufer .. 1 frei
+		vec2 wz = texture(rausch, wp.xz * 0.11 + vec2(TIME * 0.010, -TIME * 0.007)).rg - 0.5; float w1 = texture(rausch, wp.xz * vec2(0.07, 0.26) + wz * 0.12 + vec2(TIME * 0.008, TIME * 0.011)).r, w2 = texture(rausch, wp.xz * vec2(0.13, 0.41) - wz * 0.1 - vec2(TIME * 0.012, 0.0)).g;
+		vec3 wc = mix(schatten_ton * 0.62, mix(schatten_ton, licht_ton, 0.42), smoothstep(0.1, 0.8, t)); wc = mix(wc, wc * 0.72, smoothstep(0.44, 0.425, w1)); wc = mix(wc, mix(wc, licht_ton, 0.26), smoothstep(0.58, 0.592, w1)); wc = mix(wc, licht_ton, 0.7 * smoothstep(0.735, 0.745, w1 * 0.7 + w2 * 0.35));
+		float u = COLOR.a, rw = u * 5.0 - TIME * 0.35 + wz.x * 1.6, ri = smoothstep(0.16, 0.1, abs(fract(rw) - 0.5)) * (1.0 - smoothstep(0.25, 0.6, u)); wc = mix(wc, licht_ton * 1.02, ri * 0.55); wc = mix(wc, licht_ton, smoothstep(0.05, 0.03, u + (n2 - 0.5) * 0.05) * 0.8);
+		vec2 wq = wp.xz * 1.5; float ringe = 0.0; for (int i = 0; i < 2; i++) { vec2 zq = wq + float(i) * vec2(0.37, 0.71), id = floor(zq); float ph = TIME * 1.2 + zuf(id + float(i) * 9.0) * 7.0, zy = floor(ph); vec2 mt = id + 0.3 + 0.4 * vec2(zuf(id + zy), zuf(id - zy)); float dd = length(zq - mt), uu = fract(ph); ringe = max(ringe, smoothstep(0.03, 0.0, abs(dd - uu * 0.3)) * (1.0 - uu) * step(0.35, zuf(id * 1.3 + zy))); } wc = mix(wc, vec3(1.0), ringe * regen);
+		v_mal = vec4(wc, 1.0); vec3 sg = normalize(wp - CAMERA_POSITION_WORLD);
+		for (int i = 0; i < licht_n; i++) { vec3 L = lichter[i].xyz; float hoehe = 2.0 * wp.y - L.y; vec3 dl = vec3(L.x, hoehe, L.z) - CAMERA_POSITION_WORLD; float tr = (wp.y - CAMERA_POSITION_WORLD.y) / dl.y; vec2 dp = wp.xz - (CAMERA_POSITION_WORLD.xz + dl.xz * tr) + vec2((w1 - 0.5) * 1.6 + wz.x * 0.5, 0.0); float st = 1.0 - length(dp * vec2(2.6, 0.62)); st *= 0.55 + 0.9 * smoothstep(0.45, 0.6, w2); spiegel += feuer * smoothstep(0.24, 0.3, st) * (0.4 + 0.6 * smoothstep(0.5, 0.56, st)) * lichter[i].w; }
+		spiegel *= 0.62 * (1.0 - v_blut);
 	}
 	float ader = 0.0;
 	if (karte_an > 0.5 && (m == 1 || m == 4 || m == 5) && wp.y < 0.14) {      // Formation im Hof: Ringe, Trigramme und Leitbahnen, durch die Licht laeuft
@@ -136,7 +147,7 @@ void fragment() {
 	}
 	ALBEDO = vec3(1.0);
 	ROUGHNESS = kennung;
-	EMISSION = vec3(blitz * 2.0) + v_feuer * mix(feuer * vec3(1.0, 0.55, 0.3), feuer * vec3(1.35, 1.25, 1.1) + 0.12, smoothstep(0.7, 0.95, t)) * 1.5 * (0.93 + 0.07 * sin(TIME * 7.0 + rp.x * 3.0 + rp.z * 5.0)) + glut * v_licht * 2.2 * (1.0 - tot) + ader_ton * ader * 0.55 + vec3(1.0, 0.5, 0.05) * 2.4 * riss_glut * smoothstep(0.085, 0.03, abs(rs)) * step(0.5, abs(bruch));
+	EMISSION = vec3(blitz * 2.0) + spiegel + v_feuer * mix(feuer * vec3(1.0, 0.55, 0.3), feuer * vec3(1.35, 1.25, 1.1) + 0.12, smoothstep(0.7, 0.95, t)) * 1.5 * (0.93 + 0.07 * sin(TIME * 7.0 + rp.x * 3.0 + rp.z * 5.0)) + glut * v_licht * 2.2 * (1.0 - tot) + ader_ton * ader * 0.55 + vec3(1.0, 0.5, 0.05) * 2.4 * riss_glut * smoothstep(0.085, 0.03, abs(rs)) * step(0.5, abs(bruch));
 	}
 }
 
@@ -170,7 +181,7 @@ void light() {
 			float ton = v_ton * mix(mix(0.3, 0.5, smoothstep(0.7, 0.9, v_ton)), 1.0, hell) + voll * (0.05 + 0.05 * dunkel);
 			float kante = smoothstep(0.56, 0.6, fr) * smoothstep(-0.25, -0.2, nl); ton = mix(ton, max(ton, 0.62), kante * dunkel * 0.8);      // Lichtkante trennt schwarz von schwarz
 			float gl = smoothstep(0.908, 0.913, dot(NORMAL, normalize(LIGHT + VIEW))) * v_glanz * hell; ton = mix(ton, 0.95, gl * 0.85);
-			rh = mix(0.55, 1.0, hell) + 0.35 * gl + 0.25 * kante; vec3 ak = schal > 0.5 ? vec3(0.08, 0.86, 0.62) : akzent; c = schal > 0.5 ? ak * mix(0.5, 1.0, hell) : vec3(ton) * mix(vec3(1.0), ak * 1.25, v_akz * smoothstep(0.98, 0.5, v_ton)) + ak * 0.09 * v_akz;
+			rh = mix(0.55, 1.0, hell) + 0.35 * gl + 0.25 * kante; vec3 ak = akzent; c = schal > 0.5 ? ak * mix(0.5, 1.0, hell) : vec3(ton) * mix(vec3(1.0), ak * 1.25, v_akz * smoothstep(0.98, 0.5, v_ton)) + ak * 0.09 * v_akz;
 		}
 		vec3 rot = mix(vec3(0.86, 0.02, 0.03), vec3(0.5, 0.0, 0.01), smoothstep(0.35, 0.65, v_dick));
 		if (karte_an > 0.5) { rot = mix(vec3(0.8, 0.02, 0.03), vec3(0.52, 0.0, 0.01), smoothstep(0.45, 0.6, v_dick)); rot = mix(rot, vec3(0.3, 0.0, 0.0), v_rand); rot = mix(rot, vec3(1.0, 0.86, 0.86), v_nass * step(0.8, rh)); }

@@ -66,3 +66,10 @@ schreib("bruch", hall(misch(1.6, (filt(R(int(.1 * SR)), 700, 9000) * np.exp(-T(.
 schreib("blink", hall(misch(.3, (metall(5200, .25, 16), 0, 1), (metall(7600, .2, 20), .01, .5)), .7, .3, 12000), .3)
 schreib("stich", hall(misch(.8, (zisch(.1, 1500, 7000, .6, .6), 0, .6), (nass(.55, 40, 140, 700, 7), .05, 1.4), (schlagk(66, .4, 11), .05, 1.6), (metall(2100, .5, 9), .05, .2)), .8, .14), .9)
 print("Parade fertig")
+
+# Glocke, Muenze, Nadel (wieder eigener Zufall)
+Z = np.random.default_rng(23)
+schreib("glocke", hall(sum(a * np.sin(TAU * f * T(5.) + 1.1 * np.sin(TAU * f * .5 * T(5.)) * np.exp(-T(5.) * 2)) * np.exp(-T(5.) * k) for f, a, k in ((98, 1, .7), (117.5, .55, .9), (196, .8, 1.1), (233, .4, 1.5), (293, .45, 1.8), (392, .35, 2.4), (523, .25, 3.2), (784, .15, 4.5))) * np.minimum(T(5.) * 400, 1) + np.pad(misch(.9, (schlagk(52, .8, 6), 0, 1.6), (metall(1180, .6, 9), 0, .25)), (0, len(T(5.)) - int(.9 * SR))), 3.2, .34), .9)
+schreib("muenze", hall(misch(.5, (metall(2640, .4, 11), 0, 1), (metall(3520, .4, 10), .055, .8)), .8, .2, 11000), .4)
+schreib("nadel", hall(misch(.4, (zisch(.13, 2200, 8200, .5, .2), 0, 1), (metall(4600, .2, 20), 0, .12)), .5, .12, 11000), .45)
+print("Glocke fertig")

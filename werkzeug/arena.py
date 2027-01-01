@@ -325,5 +325,559 @@ def tor():
         for i in range(3): s = (i % 2) * .05; R.viel([q + V(s - .07, 0, 0), q + V(s + .07, 0, 0), q + V(s + .07, 0, -.15), q + V(s - .07, 0, -.15)], .97, 0, .5, None, V(0, -1, .3)); q = q + V(0, -.02, -.15)
     R.in_bau(B); B.schreib("tor")
 
-ALLE = {"schrein": schrein, "hain": hain, "graeber": graeber, "garten": garten, "burg": burg, "tor": tor}
+# ---- Zweites Gebiet: The Drowned Village. Wasser liegt als eigene Flaeche in den Raeumen: Muster 9 (art .45), ton = 0 tief .. 1 seicht, Deckkraft der Vertexfarbe = Abstand zum naechsten Hindernis (0 am Rand, 1 ab 1 m)
+WASSER = .45
+
+def wasser(B, z, tiefe, weg=None, r0=34., ringe=74, ufer=()):
+    """Ebene Wasserflaeche. tiefe(x, y) gibt 0 tief .. 1 seicht, weg(x, y) laesst Loecher (unter Stegen)"""
+    nu = 176; K = np.array([k for k in KREIS if math.hypot(k[0], k[1]) < 16] + list(ufer) + [[99, 99, .1]]); P = [(0., 0.)] + [(cos(TAU * i / nu) * r, sin(TAU * i / nu) * r) for r in (r0 * (j / ringe) ** 1.5 for j in range(1, ringe + 1)) for i in range(nu)]
+    col = [(tiefe(x, y), WASSER, .05, float(np.clip(np.min(np.hypot(K[:, 0] - x, K[:, 1] - y) - K[:, 2]), 0, 1))) for x, y in P]; k = lambda j, i: 1 + (j - 1) * nu + i % nu
+    D = [(0, k(1, i), k(1, i + 1)) for i in range(nu)]
+    for j in range(1, ringe):
+        for i in range(nu): D += [(k(j, i), k(j + 1, i), k(j + 1, i + 1)), (k(j, i), k(j + 1, i + 1), k(j, i + 1))]
+    if weg: D = [d for d in D if not all(weg(*P[q]) for q in d)]
+    M = len(P); B.L["pos"].append(np.array([(x, z, -y) for x, y in P])); B.L["nrm"].append(np.tile([0., 1., 0.], (M, 1))); B.L["col"].append(np.array(col)); B.L["bone"].append(np.zeros((M, 4), int)); B.L["gew"].append(np.zeros((M, 4))); B.L["teil"].append(np.full(M, len(B.teile))); B.teile.append(0); B.gruppen.append(0); B.idx.append(np.array(D)[:, ::-1] + B.n); B.n += M
+def grund(B, h, ton=.9):
+    """Boden mit eigener Hoehe h(x, y)"""
+    nu, nr = 160, 64; vs = [V(0, 0, h(0, 0))] + [V(cos(TAU * i / nu) * r, sin(TAU * i / nu) * r, h(cos(TAU * i / nu) * r, sin(TAU * i / nu) * r)) for r in (34 * (j / nr) ** 1.35 for j in range(1, nr + 1)) for i in range(nu)]; k = lambda j, i: 1 + (j - 1) * nu + i % nu
+    B.teil((np.array(vs), [(0, k(1, i), k(1, i + 1)) for i in range(nu)] + [(k(j, i), k(j + 1, i), k(j + 1, i + 1), k(j, i + 1)) for j in range(1, nr) for i in range(nu)]), ton, .05, kante=.02, winkel=80, wieder=False)
+huegel = lambda L_, tief: (lambda x, y: tief + sum(h * math.exp(-((x - a) ** 2 + (y - b) ** 2) / r ** 2) for a, b, r, h in L_) + .02 * sin(x * 2.3 + sin(y * 1.7)) * sin(y * 2.1))
+
+def brett(G, m, mass, ton, M=None, art=.35, fase=.02, kante=None):
+    """Bohle mit gebrochenen Kanten, ohne Umweg ueber Blender: Laenge x, Breite y, Dicke z"""
+    M = np.eye(3) if M is None else M; a, b, c = np.array(mass) / 2; k = Z.random() if kante is None else kante; q = lambda x, y, z: M @ V(x, y, z) + m; f = fase; O = [(-a, -b), (a, -b), (a, b), (-a, b)]; I = [(-a + f, -b + f), (a - f, -b + f), (a - f, b - f), (-a + f, b - f)]
+    G.viel([q(x, y, c) for x, y in I], ton, art, k, n=M @ UP); G.viel([q(x, y, -c) for x, y in O[::-1]], ton * .6, art, k, n=M @ -UP)
+    for i in range(4):
+        j = (i + 1) % 4; n = V((O[i][0] + O[j][0]) / 2 / a, (O[i][1] + O[j][1]) / 2 / b, 0); G.viel([q(*O[i], c - f), q(*O[j], c - f), q(*I[j], c), q(*I[i], c)], min(1., ton * 1.12), art, k, n=M @ (n + UP)); G.viel([q(*O[i], -c), q(*O[j], -c), q(*O[j], c - f), q(*O[i], c - f)], ton * .75, art, k, n=M @ n)
+def kiesel(G, m, r, ton=.7, flach=.75):
+    n = Z.normal(size=(9, 3)); n /= np.linalg.norm(n, axis=1, keepdims=True); d = Z.uniform(.72, 1., 9); G.teil(kugel(m, (r * Z.uniform(.9, 1.25), r, r * flach), 9, 6, lambda v: v * np.min(np.where(n @ v > .05, d / np.maximum(n @ v, .05), 1.1))), ton, .2, winkel=20)
+def pfosten(G, a, b, r=.1, ton=.3, n=10, art=.35): G.teil(rohr([a, (V(*a) + V(*b)) / 2, b], [r * 1.05, r, r * .95], n), ton, art, winkel=30)
+def seil_(G, P, r=.05, ton=.8, fein=8):
+    P = [V(*p) for p in P]; n = len(P); t = np.linspace(0, n - 1, (n - 1) * fein + 1); A = np.stack([np.interp(t, range(n), np.array(P)[:, i]) for i in range(3)], 1)
+    for _ in range(3): A[1:-1] = (A[:-2] + 2 * A[1:-1] + A[2:]) / 4
+    G.teil(rohr(A, [r] * len(A), 7, mod=lambda w, v: 1 + .22 * abs(sin(w * 1.5 + v * len(A) * 2.2))), ton, .6, winkel=60)
+
+def schindeln(G, w, br, z, h, reihen=6, ton=.42, steine=True, fehlt=.03):
+    """Bretterdach mit Steinen: First laeuft in x, Traufen bei y = -br und br"""
+    for s in (1, -1):
+        nei = math.atan2(h, br); M = np.stack([V(1, 0, 0), V(0, s * cos(nei), -sin(nei)), V(0, s * sin(nei), cos(nei))], 1)
+        if s < 0: M[:, 0] *= -1
+        lg = math.hypot(br, h); G.teil(quader(V(0, s * br / 2, z + h / 2 - .06), (w - .1, lg, .05), M), .14, 0)
+        for r in range(reihen):
+            u = (r + .5) / reihen; x = -w / 2 + Z.uniform(-.1, .05)
+            while x < w / 2:
+                b = Z.uniform(.2, .42); 
+                if Z.random() > fehlt: brett(G, V(x + b / 2, s * br * u, z + h * (1 - u) + .025), (b - .02, lg / reihen * 1.3 * Z.uniform(.92, 1.08), .03), ton * Z.uniform(.72, 1.25), M @ rot((1, 0, 0), .07) @ rot(UP, Z.normal(0, .025)), .1, .008)
+                x += b
+        for r in (1.05, reihen * .52, reihen - .7):
+            u = r / reihen; G.teil(rohr([V(q * w * .5, s * br * u, z + h * (1 - u) + .1 + .02 * sin(q * 9)) for q in np.linspace(-1.02, 1.02, 7)], [.032] * 7, 7), ton * 1.5, .3)
+            for q in np.arange(-w / 2 + .3, w / 2, .95) if steine else (): kiesel(G, V(q + Z.normal(0, .12), s * (br * u - .02), z + h * (1 - u) + .15), Z.uniform(.1, .16), Z.uniform(.62, .85))
+    G.teil(rohr([V(-w / 2 - .12, 0, z + h + .06), V(0, 0, z + h + .02), V(w / 2 + .12, 0, z + h + .06)], [.12, .11, .12], 10), ton * .8, .35)
+    for q in np.linspace(-w / 2 + .3, w / 2 - .3, max(2, int(w / 1.3))): 
+        for s in (1, -1): G.teil(quader(V(q, s * .13, z + h + .16), (.07, .07, .52), rot((1, 0, 0), s * .65)), ton * .7, .35)
+def haus(B, R, L, p, w, d, dreh=0., nick=0., roll=0., front="tlgp", h=2.35, first=1.35, licht_=None):
+    """Fischerhaus auf Pfaehlen, Front nach -y: t Tuer mit Vorhang, l leuchtendes Papier, g Gitter, p Bretter"""
+    G = Lage(B, R, L, p, kippen(dreh, nick, roll)); f = -d / 2; n = len(front); b = w / n
+    for x in np.linspace(-w / 2, w / 2, n + 1):
+        for y in (f, d / 2): pfosten(G, (x, y, -1.2), (x, y, h), .1, .24)
+        pfosten(G, (x, f - .95, -1.2), (x, f - .95, .42), .08, .26)
+    G.teil(quader(V(0, 0, .34), (w + .2, d + .2, .14)), .3, .35); G.teil(quader(V(0, f - .95, .3), (w + .3, .1, .14)), .28, .35, fase=.01)
+    for i in range(int(w / .3) + 1): brett(G, V(-w / 2 + (i + .5) * .3, f - .45, .4), (.28, 1.15 + Z.uniform(-.06, .06), .05), Z.uniform(.42, .62), rot(UP, Z.normal(0, .015)))      # Veranda, Dielen laufen nach vorn
+    for x, s in ((-w / 2, -1), (w / 2, 1)):
+        for i in range(int(d / .3)): brett(G, V(x + s * .03, f + (i + .5) * .3, .4 + (h - .4) / 2), (h - .4, .28, .05), Z.uniform(.34, .56), rot((0, 1, 0), pi / 2 * s), .1, .012)
+    G.teil(quader(V(0, d / 2, h / 2 + .2), (w, .06, h - .4)), .3, .35)
+    for z in (.52, h - .06): G.teil(quader(V(0, f, z), (w + .3, .14, .15)), .22, .35, fase=.012)
+    G.teil(quader(V(0, f + .5, h / 2 + .2), (w - .1, .04, h - .5)), .05, 0)
+    for i, a in enumerate(front):
+        x = -w / 2 + (i + .5) * b; zu, zo = .6, h - .14; m = (zu + zo) / 2; hh = zo - zu
+        if a == "p":
+            for j in range(int(b / .26)): brett(G, V(x - b / 2 + (j + .5) * .26 + .05, f, m), (hh * Z.uniform(.94, 1.), .24, .04), Z.uniform(.4, .62), rot(UP, 0) @ np.stack([V(0, 0, 1), V(1, 0, 0), V(0, -1, 0)], 1) @ rot(UP, Z.normal(0, .012)), .1, .01)
+        elif a in "lg":
+            G.teil(quader(V(x, f + .02, m), (b - .16, .03, hh)), .85 if a == "l" else .12, .95 if a == "l" else 0)
+            for j in range(1, 6): G.teil(quader(V(x - b / 2 + .08 + j * (b - .16) / 6, f - .015, m), (.03, .035, hh)), .18, 0)
+            for z in np.linspace(zu, zo, 5)[1:-1]: G.teil(quader(V(x, f - .02, z), (b - .16, .035, .03)), .18, 0)
+            if a == "l": q = G(V(x, f - .7, 1.1)); licht(q, q[2], .95)
+        else:
+            for j in range(3): tuch(G.laub_(), V(x + (j - 1) * (b - .2) / 3, f - .08, zo), (b - .2) / 3 * 1.04, .95, .24, .3, V(1, 0, 0), .12)
+    schindeln(G, w + 1.1, d / 2 + 1.15, h + .02, first)
+    for s in (1, -1):      # Giebel
+        G.teil((np.array([V(s * w / 2, -d / 2, h), V(s * w / 2, d / 2, h), V(s * w / 2, 0, h + first * .8), V(s * (w / 2 - .06), -d / 2, h), V(s * (w / 2 - .06), d / 2, h), V(s * (w / 2 - .06), 0, h + first * .8)]), [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)]), .3, .1)
+    return G
+class LaubL:
+    """tuch() ruft R.viel mit fertigen Punkten, hier werden sie vorher in die Lage gesetzt"""
+    def __init__(s, G): s.G = G
+    def viel(s, pts, ton, art=0., kante=None, wind=None, n=None): s.G.viel(pts, ton, art, kante, wind, n, s.G.L)
+Lage.laub_ = lambda s: LaubL(s)
+
+def zaun(B, R, a, b, h=1., fehlt=.12):
+    a, b = V(*a), V(*b); d = b - a; l = np.linalg.norm(d); d /= l; n = int(l / .17); q = np.cross(UP, d)
+    for i in range(n + 1):
+        if Z.random() < fehlt: continue
+        o = a + d * i * l / n; k = V(Z.normal(0, .03), Z.normal(0, .03), 1); hh = h * Z.uniform(.72, 1.08); B.teil(rohr([o - UP * .3, o + k * hh], [.034, .03], 7), Z.uniform(.5, .72), .3)
+    for z in (.3, .72): B.teil(rohr([a + UP * z * h + q * .05, (a + b) / 2 + UP * (z * h - .03) + q * .05, b + UP * z * h + q * .05], [.03] * 3, 7), .36, .35)
+def zuber(B, R, p, r=.45, h=.4, wasser_=True, tuch_=None, L=None, kreis=True):
+    n = 18; G = Lage(B, R, L, p, kippen(Z.uniform(0, 6), Z.normal(0, .03))); G.teil(dreher([(r * .88, 0), (r, h), (r * .92, h), (r * .82, .06), (.01, .06), (.01, 0)], n * 2, lambda w, z: 1 - .025 * (int(w / TAU * n * 2 + .5) % 2)), .58, .35, winkel=25)
+    for z in (.18, .78): e = r * (.88 + .12 * z) + .012; G.teil(rohr([V(cos(w) * e, sin(w) * e, z * h) for w in np.linspace(0, TAU, 25)], [(.03, .012)] * 25, 6, seite=(0, 0, 1)), .2, .2)
+    if wasser_: G.viel([V(cos(w) * r * .9, sin(w) * r * .9, h * .78) for w in np.linspace(0, TAU, 19)[:-1]], .8, WASSER, .05, [1.] * 18, UP)
+    if tuch_ is not None:
+        for i in range(5): w = tuch_ + i * .16; P = [V(cos(w) * r * a, sin(w) * r * a, z) for a, z in ((.55, h * .8), (.9, h + .03), (1.05, h + .01), (1.1, h * .5), (1.13, h * .12))]; w2 = w + .17; Q = [V(cos(w2) * r * a, sin(w2) * r * a, z) for a, z in ((.55, h * .8), (.9, h + .05), (1.05, h + .02), (1.1, h * .5), (1.13, h * .1 + .06 * (i % 2)))]; [G.viel([P[j], P[j + 1], Q[j + 1], Q[j]], .93, .3, .4 + .03 * i) for j in range(4)]
+    if kreis: zyl(p, r + .06)
+def fass(B, p, r=.34, h=.85, liegt=None, ton=.5):
+    G = Lage(B, None, None, p, kippen(Z.uniform(0, 6)) if liegt is None else rot(UP, liegt) @ rot((0, 1, 0), pi / 2)); z = np.linspace(0, 1, 9); G.teil(rohr([V(0, 0, h * q) for q in z], [r * (.84 + .16 * sin(pi * q)) for q in z], 24, mod=lambda w, v: 1 - .02 * (int(w / TAU * 24 + .5) % 2)), ton, .35, winkel=25)
+    for q in (.12, .3, .7, .88): e = r * (.84 + .16 * sin(pi * q)) + .008; G.teil(rohr([V(0, 0, h * q - .025), V(0, 0, h * q + .025)], [e, e], 24), .18, .2)
+    G.teil(rohr([V(0, 0, h), V(0, 0, h + .02)], [r * .76] * 2, 20), ton * 1.25, .35); zyl(G(V(0, 0, h / 2 if liegt is not None else 0)), r + .05 if liegt is None else h * .5)
+def kiste(B, R, p, m=.62, dreh=0., ton=.55, kreis=True):
+    G = Lage(B, R, R, p, kippen(dreh)); G.teil(quader(V(0, 0, m / 2), (m * .96, m * .96, m * .96)), ton * .5, .35)
+    for s in (0, 1, 2, 3):
+        M = rot(UP, s * pi / 2)
+        for i in range(3): brett(G, M @ V(0, -m / 2, (i + .5) * m / 3), (m, m / 3 - .02, .04), ton * Z.uniform(.85, 1.15), M @ np.stack([V(1, 0, 0), V(0, 0, 1), V(0, -1, 0)], 1), .1, .01)
+        for x in (-1, 1): brett(G, M @ V(x * (m / 2 - .05), -m / 2 - .03, m / 2), (m, .09, .04), ton * .75, M @ np.stack([V(0, 0, 1), V(1, 0, 0), V(0, -1, 0)], 1), .1, .01)
+    for i in range(3): brett(G, V(0, (i - 1) * m / 3, m), (m + .06, m / 3 - .02, .05), ton * Z.uniform(.95, 1.25), None, .1, .012)
+    if kreis: zyl(p, m * .62)
+def boot(B, R, L, p, l=4.2, br=.62, dreh=0., nick=0., roll=0., ton=.4, ruder=True, kreis=True, dach_=False):
+    """Flacher Fischerkahn, Bug nach +x"""
+    G = Lage(B, R, L, p, kippen(dreh, roll, nick)); W = lambda u: br * (1 - max(0, (u - .45) / .55) ** 2.4 * .92) * (1 - max(0, (.12 - u) / .12) ** 2 * .25); H_ = lambda u: .42 + .34 * max(0, (u - .55) / .45) ** 2 + .1 * max(0, (.2 - u) / .2) ** 2; X = lambda u: -l / 2 + l * u; U = np.linspace(0, 1, 19)
+    for s in (1, -1):
+        for k in range(3):      # drei Planken je Seite, jede mit eigener Linie
+            a, b = k / 3, (k + 1) / 3; f = lambda u, t: V(X(u) + .28 * t * max(0, u - .7) / .3, s * W(u) * (.62 + .38 * t ** .8), -.12 + (H_(u) + .12) * t); G.teil(platte([[f(u, a + .01), f(u, (a + b) / 2) + V(0, s * .015, 0), f(u, b + .02) + V(0, s * .03, 0)] for u in U], .045), ton * (1. + .14 * (k - 1)), .1, winkel=40)
+        G.teil(rohr([V(X(u) + .28 * max(0, u - .7) / .3, s * (W(u) + .02), H_(u) + .02) for u in U], [(.035, .05)] * 19, 6), ton * .6, .35)
+    G.teil(platte([[V(X(u), v * W(u) * .66, -.08) for v in (-1, 0, 1)] for u in U], .05), ton * .8, .35)
+    for x0 in np.linspace(.08, .8, 9): brett(G, V(X(x0), 0, -.02), (l / 11, W(x0) * 1.25, .03), ton * Z.uniform(1.1, 1.5), None, .1, .01)
+    for u in (.2, .5, .76): G.teil(quader(V(X(u), 0, H_(u) - .08), (.2, W(u) * 1.92, .045)), ton * 1.3, .1, fase=.008)
+    G.teil(quader(V(X(0) - .01, 0, .2), (.06, W(0) * 1.9, .66)), ton * .8, .35); G.teil(rohr([V(X(1) + .1, 0, -.12), V(X(1) + .3, 0, .5), V(X(1) + .36, 0, .98)], [.06, .055, .04], 8), ton * .6, .35)
+    if ruder: G.teil(rohr([V(-l * .56, .15, .62), V(l * .25, -.2, .38)], [.025, .022], 7), .62, .3); brett(G, V(-l * .66, .19, .67), (.8, .14, .03), .6, rot(UP, -.12), .1, .01)
+    if dach_:
+        for s in (-.55, .1):
+            G.teil(rohr([V(s, cos(w) * br * .92, .4 + sin(w) * .75) for w in np.linspace(0, pi, 13)], [.02] * 13, 6), .3, .35)
+        G.teil(platte([[V(x, cos(w) * br * (.95 + .02 * (i % 2)), .42 + sin(w) * .78) for w in np.linspace(0, pi, 17)] for i, x in enumerate(np.linspace(-.7, .25, 9))], .03), .68, .6, winkel=40)
+    if kreis:
+        for u in np.linspace(.08, .95, max(3, int(l / .7))): zyl(G(V(X(u), 0, 0)), br * .95)
+    return G
+def netz(G, a, b, h, masche=.17, zipfel=0.):
+    """Netz zwischen zwei Punkten, haengt durch; duenne Streifen nach zwei Seiten, dazu Schwimmer"""
+    a, b = V(*a), V(*b); l = np.linalg.norm(b - a); n = int(l / masche); m = int(h / masche); q = np.cross((b - a) / l, UP); f = lambda u, v: a + (b - a) * u - UP * (v * h * (1 + .22 * sin(u * 7 + zipfel)) + .28 * 4 * u * (1 - u) * (1 - .4 * v)) + q * .22 * sin(u * 11 + v * 3 + zipfel) * v
+    for s in (0, 1):
+        for i in range(-m, n + 1):
+            P = [f(np.clip(((i + j) if s == 0 else (i + m - j)) / n, 0, 1), j / m) for j in range(m + 1) if 0 <= ((i + j) if s == 0 else (i + m - j)) <= n]
+            for c, d in zip(P[:-1], P[1:]): t = np.cross(d - c, q); t = t / (np.linalg.norm(t) + 1e-9) * .0065; G.viel([c - t, c + t, d + t, d - t], .22, 0, .5, None, q)
+    for v, r in ((0, .02), (1, .014)): G.teil(rohr([f(u, v) for u in np.linspace(0, 1, 25)], [r] * 25, 6), .75 if v == 0 else .3, 0)
+    for u in np.linspace(.04, .96, max(3, int(l / .38))): G.teil(kugel(f(u, 1), (.05, .05, .065), 10, 7), .72, .2)
+def schilf(L, p, n, h=1.5, st=.5, kolben=.25):
+    for _ in range(n):
+        o = p + V(Z.normal(0, st), Z.normal(0, st), 0); w = Z.uniform(0, TAU); d = V(cos(w), sin(w), 0); q = np.cross(d, UP) * Z.uniform(.012, .022); l = h * Z.uniform(.55, 1.15); a, b, c = o + UP * l * .5 + d * l * .04, o + UP * l * .85 + d * l * .16, o + UP * l * .92 + d * l * .4; n0 = d * .4 + UP * .5; t = Z.uniform(.35, .95)
+        L.viel([o - q, o + q, a + q, a - q], t, 0, .5, [.0, .0, .5, .5], n0); L.viel([a - q, a + q, b + q * .8, b - q * .8], t, 0, .5, [.5, .5, .9, .9], n0); L.viel([b - q * .8, b + q * .8, c], t, 0, .5, [.9, .9, 1.2], n0)
+        if Z.random() < kolben:
+            e = o + UP * l * 1.02; [L.viel([o + UP * l * .3 - v * .006, o + UP * l * .3 + v * .006, e + v * .006, e - v * .006], .4, 0, .5, [.2, .2, .7, .7], n0) for v in (V(1, 0, 0),)]
+            for v in (V(1, 0, 0), V(0, 1, 0)): L.viel([e - v * .028 - UP * .12, e + v * .028 - UP * .12, e + v * .028 + UP * .1, e - v * .028 + UP * .1], .1, 0, .2, [0, 0, 0, 0], V(0, -1, .4))
+def seerose(L, x, y, z, r, bluete=False):
+    w0 = Z.uniform(0, TAU); n = 14; t = Z.uniform(.4, 1.); P = [V(x + cos(w0 + .35 + (TAU - .7) * i / n) * r * Z.uniform(.95, 1.03), y + sin(w0 + .35 + (TAU - .7) * i / n) * r * Z.uniform(.95, 1.03), z + .012 + .012 * (i % 3 == 0)) for i in range(n + 1)]; m = V(x, y, z + .006); k = Z.random()
+    for i in range(n): L.viel([m, P[i], P[i + 1]], t * (.86 if i % 2 else 1.), 0, k, [.09, .09, .09], UP + V(cos(w0 + i), sin(w0 + i), 0) * .06)
+    if bluete:
+        for ring_, (m_, l, h) in enumerate(((8, .2, .05), (7, .16, .12), (5, .1, .17))):
+            for i in range(m_): w = TAU * i / m_ + ring_ * .4; d = V(cos(w), sin(w), 0); q = np.cross(d, UP) * .045; o = m + UP * .03; e = o + d * l + UP * h; mi = o + d * l * .5 + UP * h * .35; L.viel([o, mi + q, e, mi - q], .98 if ring_ else .86, 0, .3 + .2 * ring_, None, UP - d * .5)
+        L.viel([m + UP * .1 + V(cos(w), sin(w), 0) * .035 for w in np.linspace(0, TAU, 8)[:-1]], .5, 0, .9, None, UP)
+def wasserpflanzen(L, z, n, ab, bis, wo=lambda x, y: True, bl=.12):
+    i = 0
+    while i < n:
+        x, y = ring(ab, bis)
+        if not wo(x, y): i += .2; continue
+        for _ in range(Z.integers(2, 6)): 
+            a, b = x + Z.normal(0, .5), y + Z.normal(0, .45)
+            if frei((a, b), .1): seerose(L, a, b, z, Z.uniform(.13, .32), Z.random() < bl)
+        i += 1
+def waesche(B, L, a, b, n, h=1.):
+    a, b = V(*a), V(*b); f = lambda t: a + (b - a) * t - UP * .18 * 4 * t * (1 - t); B.teil(rohr([f(t) for t in np.linspace(0, 1, 13)], [.012] * 13, 6), .1, 0); d = (b - a) / np.linalg.norm(b - a); l = np.linalg.norm(b - a)
+    for i in range(n): t = (i + .5) / n; w = l / n * Z.uniform(.6, .85); tuch(L, f(t), w, h * Z.uniform(.7, 1.1), Z.choice([.93, .85, .3, .6]), .3, d, .1)
+    for q in (a, b): B.teil(rohr([V(q[0], q[1], -.4), q + UP * .12], [.05, .04], 8), .3, .35); zyl(q, .14)
+def laternenpfahl(B, p, h=2.2, dreh=0.):
+    d = V(cos(dreh), sin(dreh), 0); B.teil(rohr([p - UP * .5, p + UP * h], [.065, .05], 8), .24, .35); B.teil(rohr([p + UP * (h - .08) - d * .16, p + UP * (h - .02) + d * .5], [.03, .025], 7), .24, .35); lampion(B, p + UP * (h - .46) + d * .42, .95); zyl(p, .14)
+
+def brunnen(B, R, L, p):
+    G = Lage(B, R, L, p, kippen(.25)); 
+    for s in range(4):
+        M = rot(UP, s * pi / 2)
+        for i in range(4): brett(G, M @ V(0, -.55, -.05 + i * .2), (1.24, .19, .09), Z.uniform(.42, .66), M @ np.stack([V(1, 0, 0), V(0, 0, 1), V(0, -1, 0)], 1), .1, .015)
+        G.teil(rohr([M @ V(.6, -.6, -.3), M @ V(.6, -.6, .78)], [.07, .065], 8), .28, .35)
+    G.viel([V(-.5, -.5, .52), V(.5, -.5, .52), V(.5, .5, .52), V(-.5, .5, .52)], .15, WASSER, .05, [.6] * 4, UP)
+    for s in (1, -1): G.teil(rohr([V(s * .72, 0, -.3), V(s * .7, 0, 2.05)], [.07, .06], 9), .26, .35)
+    G.teil(rohr([V(-.85, 0, 1.62), V(.85, 0, 1.62)], [.06, .06], 10), .32, .35); G.teil(rohr([V(-.2, 0, 1.62), V(.2, 0, 1.62)], [.1, .1], 10), .8, .6); seil_(G, [(.1, -.1, 1.6), (.1, -.12, 1.), (.1, -.14, .82)], .018)
+    zuber(B, R, G(V(.1, -.14, .62)), .17, .22, True, kreis=False); schindeln(G, 1.9, .72, 2., .42, 3, .4, False); zyl(p, .82)
+def karren(B, R, L, p, dreh):
+    G = Lage(B, R, L, p, kippen(dreh, .1, .13)); 
+    for i in range(6): brett(G, V(0, -.5 + i * .2, .62), (2., .185, .05), Z.uniform(.4, .66), None, .1, .012)
+    for s in (1, -1):
+        G.teil(rohr([V(-1.1, s * .52, .56), V(1.1, s * .52, .56), V(2., s * .4, .5)], [.045, .045, .035], 8), .26, .35); brett(G, V(0, s * .56, .82), (1.9, .24, .04), .5, rot((1, 0, 0), pi / 2 + s * .2), .1, .012); q = V(-.15, s * .74, .42)
+        G.teil(rohr([q + V(cos(w) * .5, 0, sin(w) * .5) for w in np.linspace(0, TAU, 29)], [(.05, .06)] * 29, 6, seite=(0, 1, 0)), .3, .35); G.teil(rohr([q - V(0, .09, 0), q + V(0, .09, 0)], [.1, .1], 12), .24, .35)
+        for i in range(8): w = TAU * i / 8 + .2; G.teil(rohr([q, q + V(cos(w) * .48, 0, sin(w) * .48)], [.026, .022], 6), .4, .35)
+    for x, y, r in ((-.5, .1, .26), (.15, -.16, .24), (.25, .3, .2)): G.teil(kugel(V(x, y, .62 + r * .7), (r * 1.15, r, r * .8), 16, 10, lambda v: v * (1 + .05 * sin(v[0] * 6) * sin(v[1] * 5))), .78, .3); G.teil(rohr([V(x, y, .62 + r * 1.45), V(x, y, .62 + r * 1.75)], [.05, .08], 8), .7, .3)      # Saecke
+    zyl(p, .95)
+def jizo(B, p, s=1.):
+    t = Z.uniform(.6, .78); G = Lage(B, None, None, p, kippen(Z.normal(0, .3), Z.normal(0, .08), Z.normal(0, .06)) * s); G.teil(rohr([(0, 0, z) for z in (-.3, .05, .12)], [.3, .3, .24], 14), t * .8, .2); G.teil(rohr([(0, 0, z) for z in (.1, .3, .55, .72, .78)], [(.19, .16), (.2, .17), (.19, .15), (.13, .11), (.07, .07)], 16), t, .2); G.teil(kugel((0, -.01, .93), (.15, .15, .175), 18, 12), t * 1.05, .2)
+    G.teil(rohr([V(cos(w) * .16, -.02 + sin(w) * .14, .76) for w in np.linspace(0, TAU, 15)], [(.05, .02)] * 15, 6, seite=(0, 0, 1)), .3, .3); G.teil(platte([[V(x * (1 + .4 * u), -.155 - .02 * u, .76 - .24 * u) for x in (-.11, 0, .11)] for u in (0, .5, 1)], .02), .3, .3); zyl(p, .32 * s)
+def flecken(x, y, k=0): return sin(x * .74 + k) * sin(y * .63 + 1.3 * k + 1) + .55 * sin(x * 1.7 - y * 1.1 + k * 2) + .3 * sin(x * .9 + y * 2.3 + k)
+
+def gasse():
+    """Flooded Lane: ueberflutete Dorfgasse, Pflasterinseln im Wasser, schiefe Haeuser am Rand"""
+    anfang(71); B, R, L = Bau(), Roh(), Roh(); WZ = .022
+    MU = ((-10., 6.3, 1.5, .36), (10., 5.6, 1.5, .38), (-10., -5.6, 2., .4), (10.2, -5., 1.9, .42), (4., 11.2, 1.5, .34), (-4.6, 11.4, 1.6, .34), (-2., -11., 2.2, .3), (6., -10.6, 2., .34), (0, 24, 9, .7), (-22, 6, 6, .7), (22, 6, 6, .7)); h = huegel(MU, -.17); grund(B, h, .86); auf = lambda x, y: V(x, y, max(h(x, y), WZ - .01))
+    # Pflaster: laeuft quer durch den Raum, einzelne Platten fehlen oder sind abgesackt
+    M = rot(UP, -.1); v = -9.6
+    while v < 10.:
+        hv = Z.uniform(.6, .95); u = -14 + Z.uniform(0, .8)
+        while u < 14:
+            lu = Z.uniform(.7, 1.5); m = M @ V(u + lu / 2, v + hv / 2, 0); x, y = m[0], m[1]; weg = min(abs(y + .2 * sin(x * .4)) / 4.2, max(abs(x - .3) / 2.6, .0) if y > 0 else 9., math.hypot(x - 5.34 * y / 6.62, 0) / 1.5 if y > 2 else 9, math.hypot(x + 5.34 * y / 6.62, 0) / 1.5 if y > 2 else 9)
+            if weg < 1.08 + .22 * flecken(x, y) and flecken(x, y, 2.) > -.62 and h(x, y) < 0:
+                g = .024; E = [V(u + g, v + g, 0), V(u + lu - g, v + g, 0), V(u + lu - g, v + hv - g, 0), V(u + g, v + hv - g, 0)]
+                for e in E: e[:2] += Z.normal(0, .014, 2)
+                H_ = .058 + Z.normal(0, .008) - .022 * (Z.random() < .16); t = Z.uniform(.72, .95); fl = lambda Q: [M @ q for q in Q]
+                if Z.random() < .22: a, b = Z.uniform(.25, .75, 2); A, C = E[0] * (1 - a) + E[1] * a, E[3] * (1 - b) + E[2] * b; K_ = (A + C) / 2 + V(*Z.normal(0, .07, 2), 0); d = V(.012, 0, 0); stein(R, fl([E[0], A - d, K_ - d, C - d, E[3]]), H_, t, .02, -.1); stein(R, fl([A + d, E[1], E[2], C + d, K_ + d]), H_ - .012, t, .02, -.1)
+                else: stein(R, fl(E), H_, t, .026, -.1)
+            u += lu
+        v += hv
+    haus(B, R, L, V(-9.3, 12., -.12), 6.3, 3.3, .1, .02, -.045, "ltg"); haus(B, R, L, V(.3, 12.95, -.05), 6.8, 3.4, -.03, -.015, .03, "pltl"); haus(B, R, L, V(9.7, 11.8, -.3), 6.2, 3.3, -.13, .03, .06, "gtlp")
+    haus(B, R, L, V(-13.5, 2.6, -.1), 6.2, 3.3, pi / 2 + .05, .03, .03, "plt"); haus(B, R, L, V(13.6, 1.4, -.38), 6.6, 3.3, -pi / 2 - .06, .05, -.05, "tlg")
+    brunnen(B, R, L, V(-4.5, 1.1, 0)); karren(B, R, L, V(4.7, -1., -.02), .5); zyl((5.3, -.7), .7)
+    zuber(B, R, V(-3.1, -5., 0), .5, .42, True, .4); zuber(B, R, V(-4.15, -5.5, 0), .36, .34, True); zuber(B, R, V(-3.7, -4.3, -.02), .24, .26, True)
+    fass(B, V(3.2, -6.1, -.06)); fass(B, V(3.95, -6.3, -.1), .3, .7); kiste(B, R, V(-8.9, 1., -.06), .66, .2); kiste(B, R, V(-9.2, .1, -.1), .56, -.3); kiste(B, R, V(-9., .7, .58), .46, .6, .5, False); fass(B, V(8.9, 4.1, -.1), .36, .9); fass(B, V(8.6, 3.2, .26), .3, .8, .7)
+    for x, y, n in ((-2.9, 9.2, 1), (3., 9.3, 1)):
+        for i in range(3 if x < 0 else 2): jizo(B, V(x + (i - 1) * .55, y + .12 * i, .0), Z.uniform(.72, 1.))
+    laternenpfahl(B, V(-8.2, 5., 0), 2.3, -.5); laternenpfahl(B, V(8.5, -3.2, 0), 2.2, 2.6); laternenpfahl(B, V(-8.4, -3.9, 0), 2., .5); laternenpfahl(B, V(2.7, 9., 0), 2.3, 2.4)
+    schnur(B, V(-6.4, 9.9, 3.05), V(-3.1, 10., 3.05), 3, .35); schnur(B, V(3.5, 10., 3.05), V(6.9, 9.6, 3.05), 3, .4)
+    # Bretter ueber dem Wasser, vom Pflaster zu den Haeusern
+    for a, b in (((-7.2, 7.7), (-8.4, 9.4)), ((-9.6, 2.), (-11.6, 2.6)), ((7.4, 7.4), (8.6, 9.2)), ((9.4, 1.2), (11.4, 1.6)), ((-1.6, 9.1), (-1.3, 10.4)), ((6.2, -7.2), (8.6, -5.8)), ((-6.4, -7.4), (-8.6, -6.2))):
+        a, b = V(*a, .1), V(*b, .24); d = b - a; w = math.atan2(d[1], d[0]); M2 = rot(UP, w) @ rot((0, 1, 0), -math.atan2(d[2], math.hypot(d[0], d[1])))
+        for s in (-.17, .15): brett(R, (a + b) / 2 + M2 @ V(Z.normal(0, .1), s, 0), (np.linalg.norm(d), .3, .055), Z.uniform(.5, .7), M2 @ rot(UP, Z.normal(0, .03)), .1, .014)
+    waesche(B, L, (-10., 4.9, 2.2), (-9.2, 8.4, 2.2), 4, .95); waesche(B, L, (9.3, 8., 2.25), (10., 4.6, 2.2), 4, 1.)
+    zaun(B, R, (-10.6, -7.6, 0), (-6.8, -10.1, 0), .8); zaun(B, R, (6.6, -10., 0), (10.4, -7.4, 0), .8); zaun(B, R, (-10.8, -1.4, 0), (-10.9, -6.6, 0), 1.); zaun(B, R, (10.9, -2.2, 0), (10.8, -6.8, 0), 1.); zaun(B, R, (-4., -10.9, 0), (3.6, -11., 0), .62, .2)
+    for x, y, n, st in ((-10.9, 9.2, 8, .5), (5.2, 12.2, 9, .6), (-4.7, 12.6, 9, .6), (12., 6.4, 8, .6)):
+        for _ in range(n): bambus(B, L, V(x + Z.normal(0, st), y + Z.normal(0, st), -.1), Z.uniform(3., 5.), Z.uniform(.03, .18), Z.uniform(0, TAU))
+    for x, y, n in ((-9.6, 6.9, 26), (9.8, 6.2, 26), (-9.8, -5., 30), (10., -4.6, 30), (-1.6, -10., 24), (5.4, -9.6, 22), (3.9, 10.6, 18), (-4.8, 10.6, 18)): schilf(L, V(x, y, -.1), n, 1.1 if y > 0 else .7, .55)
+    for _ in range(420):
+        x, y = ring(5, 13)
+        if h(x, y) > WZ and frei((x, y), 0): gras(L, V(x, y, h(x, y)), Z.integers(6, 13), Z.uniform(.14, .42), Z.uniform(.1, .4))
+    for k in list(KREIS):
+        if k[2] > .28: [gras(L, V(k[0] + cos(w) * k[2] * 1.02, k[1] + sin(w) * k[2] * 1.02, 0), 5, Z.uniform(.12, .3), .15) for w in Z.uniform(0, TAU, 4)]
+    wasserpflanzen(L, WZ, 34, 4.5, 11, lambda x, y: flecken(x, y, 2.) < -.5 or math.hypot(x, y) > 8.5, .04)
+    for _ in range(110): x, y = ring(1.5, 12); blatt(L, V(x, y, WZ + .045), Z.uniform(0, TAU), Z.uniform(.09, .18), Z.choice([.3, .6, .9]), 0, .08)
+    wasser(B, WZ, lambda x, y: float(np.clip(.45 + .22 * flecken(x, y, 1.) + (h(x, y) + .17) * 2.2 - .25 * glatt(9, 16, math.hypot(x, y)), 0, 1))); fertig(B, R, L, "gasse", "gasse_laub")
+
+def pfahl(B, p, h, r=.13, seil=True, tief=1.6):
+    k = V(Z.normal(0, .03), Z.normal(0, .03), 1); B.teil(rohr([p - UP * tief, p + k * h * .5, p + k * h], [r * 1.08, r, r * .94], 14), Z.uniform(.26, .36), .35, winkel=25); B.teil(rohr([p + k * h, p + k * (h + .05)], [r * 1.0, r * .7], 14), .78, .2)
+    if seil: B.teil(rohr([p + k * h * .62 + V(cos(w) * (r + .02), sin(w) * (r + .02), w * .012) for w in np.linspace(0, TAU * 4, 49)], [.024] * 49, 6), .82, .6, winkel=60)
+def steg():
+    """The Piers: grosse Bretterplattform ueber tiefem Wasser, Boote, Netze, Schilf"""
+    anfang(83); B, R, L = Bau(), Roh(), Roh(); WZ = -.52
+    grund(B, huegel(((-19, 13, 5, 1.6), (20, 15, 6, 1.7), (0, 32, 9, 1.8), (-20, -9, 5, 1.4), (20, -8, 5, 1.3)), -1.4), .86); rand_ = lambda x: math.sqrt(max(0., 10.25 ** 2 - x * x))
+    # Hauptsteg quer, Dielen liegen in x
+    y = -15.4
+    while y < 14.6:
+        b = Z.uniform(.24, .33); l = 5.3 + Z.uniform(-.1, .22); mm = Z.random()
+        if not (y > 10.6 and Z.random() < .13): brett(R, V(Z.normal(0, .04), y + b / 2, -.03 + Z.normal(0, .004)), (l, b - .022, .07), Z.uniform(.62, .94), rot(UP, Z.normal(0, .006)) @ rot((0, 1, 0), Z.normal(0, .002)), .1, .013)
+        for s in (1, -1): R.viel([V(s * 2.42 + cos(w) * .017, y + b / 2 + sin(w) * .017, .0085) for w in np.linspace(0, TAU, 7)[:-1]], .12, 0, .5, None, UP)
+        y += b
+    # Seitliche Plattformen, Dielen laufen nach Norden, unregelmaessig lang
+    for s in (1, -1):
+        x = 2.72
+        while x < 10.4:
+            b = Z.uniform(.25, .36); e = rand_(min(x, 10.2)); e0, e1 = -max(e, 1.) - Z.uniform(0, .7), max(e, 1.) + Z.uniform(0, .6); stosse = sorted(Z.choice([-6.6, -3.3, 0., 3.3, 6.6], 2, False)); K = [e0] + [q for q in stosse if e0 + 1 < q < e1 - 1] + [e1]
+            for a, c in zip(K[:-1], K[1:]):
+                if min(abs(a), 99) > 1 and Z.random() < .11 and x > 3.4: c = c - Z.uniform(.7, 1.3) if Z.random() < .5 else c; a = a + (Z.uniform(.6, 1.2) if Z.random() < .4 else 0)      # abgebrochene Diele, darunter das Wasser
+                brett(R, V(s * (x + b / 2), (a + c) / 2, -.03 + Z.normal(0, .006)), (c - a - .02, b - .024, .07), Z.uniform(.55, .92), rot(UP, pi / 2 + Z.normal(0, .0016)), .1, .013)
+            for q in (-6.6, -3.3, 0., 3.3, 6.6):
+                if e0 < q < e1: [R.viel([V(s * (x + b / 2) + cos(w) * .016, q + o + sin(w) * .016, .0095) for w in np.linspace(0, TAU, 7)[:-1]], .12, 0, .5, None, UP) for o in (-.07, .07)]
+            x += b
+        for q in (-6.6, -3.3, 0., 3.3, 6.6): B.teil(quader(V(s * (2.7 + (rand_(abs(q)) - 2.7) / 2), q, -.18), (rand_(abs(q)) - 2.8, .2, .2)), .2, .35)
+    for x in (-2.35, 2.35): B.teil(quader(V(x, -.4, -.18), (.22, 30, .2)), .2, .35)
+    # Pfaehle am Rand mit Tauen dazwischen
+    PF = []
+    for w in np.linspace(0, TAU, 25)[:-1]:
+        g = (math.degrees(w) + 360) % 360; r = 10.28; p = V(cos(w) * r, sin(w) * r, 0)
+        if min(abs(p[0]), 99) < 3.2 and p[1] > 0: PF.append(None); continue
+        h = Z.uniform(.75, 1.15) if p[1] > -5 else Z.uniform(.4, .6); pfahl(B, p, h, .13); zyl(p, .22); PF.append(p + UP * h * .74)
+    for a, b in zip(PF, PF[1:] + PF[:1]):
+        if a is not None and b is not None and Z.random() > .12: seil_(B, [a, (a + b) / 2 - UP * Z.uniform(.18, .42), b], .035, .78, 7)
+    for s in (1, -1):
+        for y in (11.8, 14.2): pfahl(B, V(s * 2.75, y, 0), 1.15, .15)
+        seil_(B, [(s * 2.75, 11.8, .8), (s * 2.75, 13., .45), (s * 2.75, 14.2, .8)], .035, .78)
+    for x, y in ((-6, -3.3), (6, 3.3), (-6, 3.3), (6, -3.3), (-8.6, 0), (8.6, 0)): pfosten(B, (x, y, -2), (x, y, -.2), .15, .22)
+    boot(B, R, L, V(-5.7, 13.1, WZ + .02), 4.6, .68, .25, 0, .04, .46, dach_=True); boot(B, R, L, V(5.5, 12.9, WZ + .02), 4.2, .62, 2.85, 0, -.05, .36); boot(B, R, L, V(12.2, -.6, WZ + .02), 4.4, .66, 1.4, 0, .05, .44); boot(B, R, L, V(-12.3, -4.4, WZ + .02), 3.9, .6, 1.8, 0, .05, .5); boot(B, R, L, V(.6, 17.3, WZ), 4.4, .64, .1, 0, 0, .34, kreis=False)
+    haus(B, R, L, V(-14.4, 3.4, -.1), 5.6, 3.3, pi / 2 - .05, 0, .03, "ltp"); haus(B, R, L, V(13.9, 8.6, -.15), 5.6, 3.3, -.55, .02, -.03, "tlg"); haus(B, R, L, V(-10.4, 17.6, -.1), 6., 3.3, .15, 0, .03, "lgt")
+    for q in np.arange(-11.7, -10.2, .3): brett(R, V(q, 3.2, .0), (1.6, .28, .06), Z.uniform(.55, .8), rot(UP, pi / 2), .1, .013)
+    # Netze zum Trocknen, Kisten, Faesser, Reusen
+    for a, b, h in (((7.9, 2.9), (10.1, 5.2), 2.3), ((-9.9, 6.1), (-7.9, 8.1), 2.3)):
+        a, b = V(*a, 0), V(*b, 0); [(pfosten(B, q - UP * .1, q + UP * (h + .15), .06, .3), zyl(q, .15)) for q in (a, b)]; G = Lage(B, R, L, (0, 0, 0)); netz(G, a + UP * h, b + UP * h, 1.5, .16, a[0]); B.teil(rohr([a + UP * h, b + UP * h], [.035, .035], 8), .45, .3); [zyl(a + (b - a) * t, .3) for t in (.25, .5, .75)]
+    kiste(B, R, V(-5.1, 1.2, 0), .72, .25); kiste(B, R, V(-5.95, 1., 0), .62, -.2); kiste(B, R, V(-5.4, 1.1, .72), .54, .7, .5, False); fass(B, V(-5.2, .35, 0), .33, .8); fass(B, V(5., -1.7, 0), .36, .92); fass(B, V(5.7, -1.4, 0), .33, .84); fass(B, V(5.2, -2.6, .32), .32, .84, .5); kiste(B, R, V(-2.9, -5.8, 0), .6, .1); zuber(B, R, V(-3.7, -5.4, 0), .4, .34, True)
+    def reuse(p, l, r, w):
+        G = Lage(B, R, L, p, rot(UP, w)); [G.teil(rohr([V(x, cos(a) * r * k, r + sin(a) * r * k) for a in np.linspace(0, TAU, 17)], [.018] * 17, 6), .3, .35) for x, k in ((-l / 2, 1.), (-l / 5, .98), (l / 7, .85), (l / 2.6, .55))]
+        for i in range(14): a = TAU * i / 14; G.teil(rohr([V(-l / 2, cos(a) * r, r + sin(a) * r), V(-l / 5, cos(a) * r * .98, r + sin(a) * r * .98), V(l / 7, cos(a) * r * .85, r + sin(a) * r * .85), V(l / 2, cos(a) * r * .3, r + sin(a) * r * .3)], [.011] * 4, 5), .68, .3)
+        zyl(p, r + .12)
+    reuse(V(8.7, -4.6, 0), 1.1, .3, .4); reuse(V(8.1, -5.4, 0), .95, .26, 1.1); reuse(V(-8.7, -3.6, 0), 1.1, .3, 2.); 
+    for p, r in ((V(-8.6, 2.2, 0), .34), (V(3.9, -6.4, 0), .3)):      # Tauwerk
+        [B.teil(rohr([p + V(cos(w) * (r - .05 * j), sin(w) * (r - .05 * j), .04 + .06 * j) for w in np.linspace(0, TAU, 25)], [.036] * 25, 7), .8, .6, winkel=60) for j in range(4)]; zyl(p, r + .06)
+    G = Lage(B, R, L, (0, 0, 0)); H2 = lambda x, y: .04 + .16 * math.exp(-(x * x + y * y) / .3)      # Netzhaufen auf dem Steg
+    for m in (V(6.9, -5.9, 0), V(-6.7, -5.6, 0)):
+        for i in range(30): w = Z.uniform(0, TAU); c = Z.normal(0, .2, 2); r1, r2 = Z.uniform(.15, .46, 2); q = [m + V(c[0] + cos(w + t) * r1, c[1] + sin(w + t * 1.0) * r2, H2(c[0] + cos(w + t) * r1, c[1] + sin(w + t) * r2) + .012 + .012 * sin(i + t * 3)) for t in np.linspace(0, Z.uniform(3, 6), 13)]; B.teil(rohr(q, [.013] * 13, 5), Z.uniform(.18, .4), 0)
+        for i in range(7): w = TAU * i / 7; B.teil(kugel(m + V(cos(w) * .62, sin(w) * .5, .09), (.07, .07, .08), 10, 7), .78, .2)
+        zyl(m, .5)
+    laternenpfahl(B, V(-2.9, 9.7, 0), 2.3, -.4); laternenpfahl(B, V(2.95, 9.8, 0), 2.3, 3.4); laternenpfahl(B, V(-9.2, -1.4, 0), 2.2, .3); laternenpfahl(B, V(9.4, -2.2, 0), 2.2, 2.9); laternenpfahl(B, V(8.6, 6.1, 0), 2.3, 2.6)
+    schnur(B, V(-2.75, 14.2, 2.7), V(2.75, 14.2, 2.7), 4, .4)
+    for x, y, n, h in ((-13.4, 10.2, 46, 1.7), (-10.6, 11.6, 30, 1.5), (10.2, 13.2, 40, 1.6), (15., 4.2, 40, 1.7), (-14., -1.4, 34, 1.4), (14., -6., 40, 1.2), (-12.6, -8.4, 40, 1.1), (-3.2, 18.6, 40, 1.8), (4.6, 18.4, 40, 1.8), (-7.8, -12.2, 40, .95), (7.8, -12.2, 40, .95), (-16, 14, 60, 2.2), (17, 13, 60, 2.2)): schilf(L, V(x, y, WZ - .1), n, h, .75)
+    wasserpflanzen(L, WZ, 60, 11, 17, lambda x, y: y > -9, .1); wasser(B, WZ, lambda x, y: float(np.clip(.3 + .2 * flecken(x * .7, y * .7, 3.) + .25 * glatt(13, 19, math.hypot(x, y)), 0, 1)), None)
+    for _ in range(90): x, y = ring(1.5, 10); blatt(R, V(x, y, .02), Z.uniform(0, TAU), Z.uniform(.09, .18), Z.choice([.2, .35, .5]), 0, 0)
+    fertig(B, R, L, "steg", "steg_laub")
+
+def fuchs(B, p, s=1., dreh=0., kipp=0.):
+    """Sitzender Steinfuchs auf einem Sockel, Blick nach -y"""
+    G = Lage(B, None, None, p, kippen(dreh, kipp, kipp * .6) * s); t = .74; G.teil(quader((0, 0, .12), (.86, 1.02, .5)), t * .8, .2, fase=.04); G.teil(quader((0, 0, .42), (.7, .86, .14)), t * .92, .2, fase=.03)
+    G.teil(rohr([(0, .24, .48), (0, .2, .7), (0, .04, .98), (0, -.08, 1.2), (0, -.1, 1.34)], [(.2, .24), (.24, .28), (.19, .2), (.13, .14), (.09, .1)], 16), t, .2); 
+    for q in (1, -1): G.teil(rohr([(q * .1, -.14, 1.04), (q * .1, -.24, .78), (q * .1, -.25, .5)], [.075, .055, .06], 10), t, .2); G.teil(kugel((q * .19, .16, .62), (.12, .22, .17), 12, 8), t * .95, .2); G.teil(rohr([(q * .075, -.09, 1.5), (q * .1, -.08, 1.62), (q * .11, -.07, 1.74)], [(.055, .03), (.04, .022), (.006, .006)], 8), t, .2)
+    G.teil(kugel((0, -.14, 1.42), (.135, .16, .125), 16, 11), t * 1.05, .2); G.teil(rohr([(0, -.22, 1.4), (0, -.34, 1.36), (0, -.43, 1.33)], [(.075, .06), (.045, .038), (.018, .016)], 10), t * 1.05, .2)
+    for q in (1, -1): G.teil(quader((q * .062, -.262, 1.45), (.05, .012, .012), rot((0, 1, 0), q * .4)), .1, 0)
+    G.teil(rohr([(0, .4, .5), (.06, .56, .74), (.05, .56, 1.04), (0, .44, 1.32), (-.02, .4, 1.5)], [.07, .12, .14, .09, .012], 12), t, .2); G.teil(rohr([V(cos(w) * .15, -.1 + sin(w) * .15, 1.17 - .03 * sin(w)) for w in np.linspace(0, TAU, 17)], [(.05, .018)] * 17, 6, seite=(0, 0, 1)), .3, .3); zyl(p, .56 * s)
+def ringplatten(R, r0, r1, seg, h, ton, lueck=.026, weg=None):
+    n = max(5, round((r0 + r1) * pi / seg)); o = Z.uniform(0, TAU)
+    for i in range(n):
+        a, b = o + TAU * i / n, o + TAU * (i + 1) / n; g0, g1 = lueck / max(r0, .3), lueck / r1; m = V(cos((a + b) / 2), sin((a + b) / 2)) * (r0 + r1) / 2
+        if weg and weg(m[0], m[1]): continue
+        P = [V(cos(w) * (r0 + lueck), sin(w) * (r0 + lueck), 0) for w in np.linspace(a + g0, b - g0, 4)] ; Q = [V(cos(w) * (r1 - lueck), sin(w) * (r1 - lueck), 0) for w in np.linspace(b - g1, a + g1, 5)]; t = ton * Z.uniform(.84, 1.08); hh = h + Z.normal(0, .007)
+        stein(R, (P + Q)[::-1], hh, t, .024, -.12)
+def inselplatten(R, wo, h=.055, ton=.85, n=400, r=(.24, .5), bis=11.):
+    F_ = []
+    for _ in range(n):
+        x, y = ring(0, bis); q = Z.uniform(*r)
+        if wo(x, y) and all(math.hypot(x - a, y - b) > (q + c) * .94 for a, b, c in F_): F_.append((x, y, q)); trittstein_(R, V(x, y, 0), q, ton * Z.uniform(.82, 1.08), h + Z.normal(0, .008))
+def trittstein_(R, p, r, ton, h):
+    w0 = Z.uniform(0, TAU); n = 8; a = Z.uniform(.78, 1.); stein(R, [p + V(cos(w0 + TAU * k / n) * r * Z.uniform(.88, 1.06), sin(w0 + TAU * k / n) * r * a * Z.uniform(.9, 1.04), 0) for k in range(n)], h, ton, .035, -.12)
+
+def versunken():
+    """Sunken Shrine: ueberfluteter Schrein, versunkenes Torii, Steinlaternen, Seerosen"""
+    anfang(97); B, R, L = Bau(), Roh(), Roh(); WZ = .022
+    h = huegel(((10.4, 2.6, 2.1, .62), (-9.6, 8.8, 1.2, .3), (-10.4, -5.4, 2.2, .42), (9.6, -7., 1.9, .4), (0, 25, 9, .8), (-24, 4, 7, .8), (24, 8, 7, .8), (4.4, 11.8, 1.4, .34)), -.2); grund(B, h, .84); auf = lambda x, y: V(x, y, max(h(x, y), WZ - .02))
+    ringplatten(R, .06, .95, .9, .062, .95); ringplatten(R, .95, 1.75, 1.1, .055, .8); ringplatten(R, 1.75, 2.05, .9, .066, .98); ringplatten(R, 2.05, 3.05, 1.25, .055, .84, weg=lambda x, y: Z.random() < .06); ringplatten(R, 3.05, 3.95, 1.3, .05, .78, weg=lambda x, y: flecken(x, y, 4.) < -.35)
+    # Wege zu den Toren und zum Eingang
+    for z, br in ((V(-5.6, 6.95), 1.5), (V(5.6, 6.95), 1.5), (V(0, 9.9), 2.3), (V(0, -9.6), 2.), (V(-9.4, -.6), 1.4), (V(9.2, -1.2), 1.4)):
+        l = np.linalg.norm(z); d = z / l; M = np.stack([V(d[0], d[1], 0), V(-d[1], d[0], 0), UP], 1); u = 4.02
+        while u < l:
+            lu = Z.uniform(.55, .95); teile_ = [0, 1] if br < 1.7 else [0, 1, 2]; b = br / len(teile_); vs = Z.normal(0, .1)
+            for i in teile_:
+                v = -br / 2 + b * i + vs; g = .026
+                if Z.random() < .1 + .16 * (u / l) ** 2: continue
+                k = Z.normal(0, .02); E = [V(u + g, v + g, 0), V(u + lu - g, v + g + k, 0), V(u + lu - g, v + b - g + k, 0), V(u + g, v + b - g, 0)]; stein(R, [M @ q for q in E], .055 + Z.normal(0, .009), Z.uniform(.74, .96), .026, -.12)
+            u += lu
+    zd = lambda x, y: min(abs(x) - 1.1 if abs(y) > 3 else 9, abs(abs(x) - .8 * y) - .95 if y > 3 else 9, abs(y + .08 * abs(x)) - .85 if abs(x) > 3 else 9); inselplatten(R, lambda x, y: math.hypot(x, y) > 4.4 and zd(x, y) > .1 and flecken(x, y, 5.) > .15 and h(x, y) < 0, .05, .8, 900)
+    # Torii bis unter den Querbalken im Wasser, eine Seite tiefer
+    n = len(KREIS); T = Lage(B, R, L, V(.4, 10.7, -3.7), kippen(-.08, .05, -.1) @ rot(UP, pi / 2 - W0)); torii(T, 0.); del KREIS[n:]; [zyl((x, y), .5) for x, y in ((-2.3, 10.9), (3.1, 10.5))]; n = len(KREIS); torii(Lage(B, R, L, V(-10.7, -.9, -2.9), kippen(.12, .1, .06) @ rot(UP, pi - W0) * .82), 0.); del KREIS[n:]; [zyl((x, y), .45) for x, y in ((-10.5, -3.1), (-10.8, 1.3))]; TL = T.laub(); [zickzack(TL, -.24, v, 3.55 - .1 * (2 - abs(v))) for v in (-1.6, -.8, 0, .8, 1.6)]
+    dach(Lage(B, R, L, V(-12.2, 5.8, -.5), kippen(1.2, .1, -.1)), V(-2.3, 0, 0), V(2.3, 0, 0), .25, 2.1, 1.25); [zyl((-11.6, y), 1.3) for y in (4.2, 5.8, 7.4)]; dach(Lage(B, R, L, V(9.8, 13., -.9), kippen(-.5, -.1, .12)), V(-2.3, 0, 0), V(2.3, 0, 0), .6, 2.2, 1.4); dach(Lage(B, R, L, V(-8.6, 13.6, -.4), kippen(.3, 0, .08)), V(-2.1, 0, 0), V(2.1, 0, 0), .5, 2., 1.3)
+    kiefer(B, L, V(10.7, 2.9, .3)); fuchs(B, V(-2.9, 9.3, -.12), 1., .25, .06); fuchs(B, V(3.05, 9.2, -.22), 1., -.25, -.1)
+    laterne(B, V(-4.6, 1.5, -.42), 1.05, .12); laterne(B, V(4.7, -1.7, -.62), 1.05, -.16); laterne(B, V(-7.9, 4.1, -.2), .95, .05); laterne(B, V(8.3, 5., -.35), .95, -.08); laterne(B, V(-8.2, -3.4, -.5), 1., .15); laterne(B, V(8.8, -4., -.3), .95, .06); laterne(B, V(-2.7, -5.7, -.86), 1., -.2); laterne(B, V(2.6, -8.8, -.8), .85, .1)
+    G = Lage(B, R, L, V(3.4, -5.7, .02), kippen(.5, 0, 0)); fl = [(-.95, .2), (-.15, .17), (.6, .22)]      # umgestuerzte Saeule in Trommeln
+    for x, k in fl: G.teil(rohr([V(x - .36, k * .3, .2), V(x - .33, k * .3, .2), V(x + .33, k * .3, .2), V(x + .36, k * .3, .2)], [.25, .29, .28, .25], 18, mod=lambda w, v: 1 - .04 * (cos(9 * w) > .3)), Z.uniform(.66, .84), .2, winkel=30); zyl(G(V(x, 0, 0)), .34)
+    p = V(-4.9, -1.9, 0); B.teil(quader(p + UP * .12, (1.1, .8, .62), rot(UP, .3)), .7, .2, fase=.07); B.teil(rohr([p + UP * z for z in (.41, .44)], [(.4, .26)] * 2, 20, seite=(cos(.3), sin(.3), 0)), .2, .2); R.viel([p + rot(UP, .3) @ V(cos(w) * .37, sin(w) * .24, .447) for w in np.linspace(0, TAU, 17)[:-1]], .8, WASSER, .05, [1.] * 16, UP); zyl(p, .62)      # Waschbecken
+    for x, y, r in ((9.4, .7, .6), (11.6, .9, .9), (12., 4.4, 1.), (-9.6, 8.8, .7), (-10.4, -4.6, .8), (-9.6, -6.6, .6), (9.8, -7., .8), (4.6, 10.6, .5), (-13.4, -4.6, 1.1), (13., -3.4, 1.), (6.4, 3.3, .26), (-6.2, -5.2, .3)): fels(B, V(x, y, h(x, y) if h(x, y) > 0 else -.1), r, Z.uniform(.5, .68)); zyl((x, y), r * .92)
+    seil_(B, [V(-13.4, -4.6, .9) + V(cos(w) * 1.05, sin(w) * .95, 0) for w in np.linspace(0, TAU, 9)], .06, .84, 5)
+    for x, y, n, s in ((-10.6, 9.6, 9, .7), (12.6, 8.4, 9, .7), (-13.2, 9.6, 7, .5)):
+        for _ in range(n): bambus(B, L, V(x + Z.normal(0, s), y + Z.normal(0, s), -.1), Z.uniform(3., 5.), Z.uniform(.03, .18), Z.uniform(0, TAU))
+    for x, y, n in ((-10.2, 6.6, 26), (-10., -5.8, 36), (9.4, -7.4, 36), (-5., 10.2, 24), (5.4, 10.4, 26), (-5., -10., 26), (6., -10.4, 26), (11.4, -1.6, 22), (-9.8, -1.6, 16)): schilf(L, V(x, y, -.1), n, 1.15 if y > 0 else .75, .5)
+    for _ in range(420):
+        x, y = ring(5, 14)
+        if h(x, y) > WZ and frei((x, y), 0): gras(L, V(x, y, h(x, y)), Z.integers(6, 13), Z.uniform(.14, .42), Z.uniform(.1, .4))
+    wasserpflanzen(L, WZ, 120, 4., 12.5, lambda x, y: zd(x, y) > .25 and h(x, y) < 0 and flecken(x, y, 5.) < .35, .3); schnur(B, V(-7.2, 9.5, 2.9), V(-3.7, 10.2, 2.9), 3, .3)
+    for _ in range(90): x, y = ring(1.5, 12); blatt(L, V(x, y, WZ + .05), Z.uniform(0, TAU), Z.uniform(.09, .18), Z.choice([.3, .6, .9]), 0, .08)
+    wasser(B, WZ, lambda x, y: float(np.clip(.52 + .2 * flecken(x, y, 1.) + (h(x, y) + .2) * 1.8 - .3 * glatt(9, 16, math.hypot(x, y)), 0, 1))); fertig(B, R, L, "schrein", "schrein_laub")
+
+def saeule(B, p, h, r=.27, bruch_=False, neig=(0, 0)):
+    k = V(*neig, 1); B.teil(rohr([p - UP * .4, p + UP * .16, p + UP * .2], [r * 1.75, r * 1.7, r * 1.45], 20), .62, .2, winkel=25); B.teil(rohr([p + k * z for z in np.linspace(.1, h, 6)], np.linspace(r * 1.04, r * .94, 6), 18), .3, .35)
+    for z in (.5, h * .62): B.teil(rohr([p + k * (z - .06), p + k * (z + .06)], [r * 1.1] * 2, 18), .2, .2)
+    if bruch_:
+        for i in range(7): w = TAU * i / 7 + .2; q = p + k * (h - .05) + V(cos(w), sin(w), 0) * r * .6; B.teil(rohr([q, q + k * Z.uniform(.12, .4), q + k * Z.uniform(.42, .6)], [r * .36, r * .22, .008], 6), Z.uniform(.42, .7), .35, winkel=25)
+    zyl(p, r * 1.7)
+def balken_(B, a, b, d=.26, ton=.28): a, b = V(*a), V(*b); x = (b - a) / np.linalg.norm(b - a); y = np.cross(UP, x); y /= np.linalg.norm(y); B.teil(quader((a + b) / 2, (np.linalg.norm(b - a), d * .8, d), np.stack([x, y, np.cross(x, y)], 1)), ton, .35, fase=.02)
+def kette_(B, a, b, r=.07):
+    a, b = V(*a), V(*b); l = np.linalg.norm(b - a); n = int(l / (r * 2.3)); d = (b - a) / l; s = np.cross(d, V(.3, 1, .1)); s /= np.linalg.norm(s); t = np.cross(d, s)
+    for i in range(n): q = s if i % 2 else t; m = a + d * (i + .5) * l / n; B.teil(rohr([m + d * cos(w) * r * 1.55 + q * sin(w) * r for w in np.linspace(0, TAU, 11)], [r * .28] * 11, 5), .24, .2)
+def glockenhof():
+    """Bell Hall: runder, ueberfluteter Tempelhof, Balkengeruest mit der letzten Glocke, zerbrochene Glocken am Rand"""
+    anfang(113); B, R, L = Bau(), Roh(), Roh(); WZ = .022; h = huegel(((0, 26, 9, .8), (-24, 6, 7, .8), (24, 6, 7, .8), (-10.8, -6.4, 2., .3), (11., -6., 2., .3)), -.2); grund(B, h, .82)
+    ringplatten(R, .05, .8, .8, .066, .98); r = .8
+    for br, ton, hh, seg in ((.24, .55, .058, .7), (.95, .86, .055, 1.05), (1., .8, .055, 1.2), (.26, .52, .06, .8), (1.02, .88, .055, 1.35), (1.05, .8, .054, 1.45), (.28, .52, .06, .9), (1.1, .86, .052, 1.55), (1.1, .78, .05, 1.6), (1.15, .82, .05, 1.7), (1.2, .78, .046, 1.8)): ringplatten(R, r, r + br, seg, hh, ton, weg=lambda x, y: flecken(x, y, 7.) < -1.75 + .185 * math.hypot(x, y) or Z.random() < .015); r += br
+    # Umlaufende Saeulen, oben durch Balken verbunden, im Sueden nur Stuempfe
+    S = {}
+    for g in range(-30, 211, 20):
+        w = rad(g); p = V(cos(w) * 11.1, sin(w) * 11.1, 0)
+        if 62 < g < 118: continue
+        hoch = {-30: .9, -10: 2.3, 10: 4.2, 30: 4.2, 50: 4.2, 130: 4.2, 150: 4.2, 170: 3., 190: 1.7, 210: .8}.get(g, 4.2); S[g] = (p, hoch); saeule(B, p, hoch, .27, hoch < 4, (Z.normal(0, .02), Z.normal(0, .02)))
+    for g in (230, 250, 290, 310): w = rad(g); saeule(B, V(cos(w) * 11., sin(w) * 11., 0), Z.uniform(.35, .7), .26, True)
+    for a, b in ((10, 30), (30, 50), (130, 150)):
+        for z in (4.05, 3.3): pa, pb = S[a][0], S[b][0]; d = (pb - pa) / np.linalg.norm(pb - pa) * .5; balken_(B, pa - d + UP * z, pb + d + UP * z, .3 if z > 4 else .2)
+    for a, b in (((-10.9, 1.9, 2.9), (-9.4, 5.8, .1)), ((-12.2, -1.6, .1), (-8.9, -5.4, .16)), ((10.6, -2.2, 2.2), (9.5, -6.2, .08)), ((12.6, .4, .1), (9.9, 1.6, .5))): balken_(B, a, b, .28)
+    # Glockengeruest im Norden
+    for x in (-3.7, 3.7):
+        for y in (9.9, 13.1): p = V(x, y, 0); saeule(B, p, 5., .33, False, (-x * .022, 0))
+        balken_(B, (x * .93, 9.3, 3.7), (x * .93, 13.7, 3.7), .3); balken_(B, (x, 9.9, .9), (x * .99, 13.1, .9), .22)
+    for y in (9.9, 13.1): balken_(B, (-4.5, y, 4.75), (4.5, y, 4.75), .36); balken_(B, (-4.1, y, 3.3), (4.1, y, 3.3), .24)
+    balken_(B, (-4.2, 11.5, 4.95), (4.2, 11.5, 4.95), .46); bronze(Lage(B, R, L, V(.1, 11.5, .75), kippen(.3, .05, .06)), 1.55, None, 44, .4); [kette_(B, (x, 11.5, 3.35), (x * .4, 11.5, 4.8), .09) for x in (-.2, .3)]; [zyl((x, 9.9), .56) for x in (-3.7, 3.7)]
+    for s in (1, -1): seil_(B, [(s * 3.6, 9.75, 3.2), (s * 2., 9.6, 2.55), (0, 9.55, 3.)], .06, .8)
+    LZ = Lage(B, L, L, V(0, 0, 0)); [LZ.viel([V(x - .1 + o, 9.5 - .01 * i, 2.66 + .1 * abs(x) - .2 * i), V(x + .1 + o, 9.5 - .01 * i, 2.66 + .1 * abs(x) - .2 * i), V(x + .1 + o, 9.49 - .01 * i, 2.46 + .1 * abs(x) - .2 * i), V(x - .1 + o, 9.49 - .01 * i, 2.46 + .1 * abs(x) - .2 * i)], .97, 0, .5, [i * .25, i * .25, i * .25 + .25, i * .25 + .25], V(0, -1, .2)) for x in (-2.4, -1.5, 1.5, 2.4) for i, o in enumerate((0, .07, 0, .07))]
+    # Zerbrochene Glocken am Rand
+    zack = lambda w0, br, z1: (lambda w, z: None if abs((w - w0 + pi) % TAU - pi) < br * (1 - z / z1) + .1 * sin(z * 17 + w * 3) and z < z1 else 1.)
+    bronze(Lage(B, R, L, V(-9.3, 3.3, -.32), kippen(.4, .2, .3)), 1.12, zack(5., 1.1, 1.25), 44); zyl((-9.3, 3.3), .95)
+    G = Lage(B, R, L, V(8.7, -4.6, .5), kippen(.7, 1.42, 0)); bronze(G, 1.0, zack(1.2, .9, .9), 44, .46); zyl((8.7, -4.6), .85); zyl(G(V(0, 0, .9)), .75); bronze(Lage(B, R, L, V(9.4, 3.3, -.85), kippen(1., -.14, .1)), 1.05, None, 40, .38); zyl((9.4, 3.3), .8); bronze(Lage(B, R, L, V(-8.6, -5.2, .24), kippen(2.2, 1.7, 0)), .55, zack(3., .8, .5), 32, .5); zyl((-8.6, -5.2), .5)
+    for x, y, s in ((-7.7, 4.6, .34), (-8.1, 1.7, .4), (8.2, -2.7, .42), (7.4, -5.6, .3), (-7.9, -4., .26), (8.7, 1.9, .3)):      # Scherben
+        w0 = Z.uniform(0, TAU); P = platte([[V(cos(w) * .66, sin(w) * .66, z) for w in np.linspace(w0, w0 + s * 1.5, 5)] for z in np.linspace(0, s * 1.4, 4)], .06); q = np.mean(P[0], 0); M = rot((sin(w0), -cos(w0), 0), 1.35); B.teil(((P[0] - q) @ M.T + V(x, y, .06), P[1]), .44, .2, kante=.3)
+    for g in (30, 50, 130, 150):      # kleine Glocken an den Balken
+        p, hh = S[g]; q = p * .985; bronze(Lage(B, R, L, V(q[0] + .7 * (1 if g > 90 else -1), q[1] - .75, 2.35), kippen(1.)), .26, None, 16, .5); B.teil(rohr([V(q[0] + .7 * (1 if g > 90 else -1), q[1] - .75, 2.8), V(q[0] + .5 * (1 if g > 90 else -1), q[1] - .1, 4.)], [.014] * 2, 5), .2, 0)
+    for g, o in ((-10, (8.6, .3)), (170, (-9., -1.2)), (30, (7.9, 5.)), (150, (-7.4, 5.5))): p, hh = S[g]; seil_(B, [p + UP * hh * .7, (p * .5 + V(*o, 0) * .5) + UP * hh * .18, V(*o, .05), V(o[0] * .93, o[1] - .6, .05)], .05, .78)
+    for x, y in ((-6.6, 7.9), (6.8, 7.8), (-9.4, .4), (9.5, -.4), (-6.2, -7.6), (6.3, -7.7)): feuerkorb(B, L, V(x, y, 0))
+    for x in (-2.95, 2.95): laterne(B, V(x * .93, 9.2, -.1), 1., .03 * x)
+    for x, y, n in ((-11.6, 5.4, 26), (11.8, 5.2, 26), (-10.8, -6.6, 30), (10.8, -6.6, 30), (-6, 12, 30), (6.2, 12.2, 30), (0, -11.8, 24)): schilf(L, V(x, y, -.1), n, 1.2 if y > 0 else .7, .6)
+    wasserpflanzen(L, WZ, 60, 8.4, 14, lambda x, y: h(x, y) < 0, .1); wasser(B, WZ, lambda x, y: float(np.clip(.4 + .2 * flecken(x, y, 1.) + (h(x, y) + .2) * 1.8 - .25 * glatt(9, 15, math.hypot(x, y)), 0, 1))); fertig(B, R, L, "glocke", "glocke_laub")
+
+def rolle(B, a, b, r=.07, ton=.93, band=True):
+    a, b = V(*a), V(*b); d = (b - a) / np.linalg.norm(b - a); B.teil(rohr([a, b], [r, r], 12), ton, .3); B.teil(rohr([a - d * .05, a + d * .001], [r * .5] * 2, 8), .2, .35); B.teil(rohr([b - d * .001, b + d * .05], [r * .5] * 2, 8), .2, .35)
+    if band: m = (a + b) / 2; B.teil(rohr([m - d * .02, m + d * .02], [r * 1.05] * 2, 12), .25, .3)
+def pinsel_(G, p, l, r, ton=.6, M=None):
+    M = np.eye(3) if M is None else M; q = lambda z: V(*p) + M @ V(0, 0, z); G.teil(rohr([q(0), q(l * .7)], [r, r], 10), ton, .3); G.teil(rohr([q(-.02), q(.06)], [r * 1.35] * 2, 10), .2, .2); G.teil(rohr([q(-l * z) for z in (0, .06, .14, .22, .3)], [r * 1.2, r * 1.75, r * 1.7, r * 1.0, .003], 12), .93, .7, winkel=60); G.teil(rohr([q(-l * z) for z in (.15, .2, .25, .301)], [r * 1.72, r * 1.3, r * .7, .004], 12), .06, .7, winkel=60); G.teil(rohr([q(l * .7), q(l * .7 + .05)], [r * .5, r * .3], 6), .2, 0)
+def topf(B, p, r=.2, ton=.4, offen_=True):
+    B.teil(rohr([p + UP * r * z for z in (0, .1, .7, 1.3, 1.6, 1.72)], [r * .6, r * .7, r, r * .82, r * .5, r * .58], 18), ton, .2, winkel=30); B.teil(rohr([p + UP * r * 1.70, p + UP * r * 1.735], [r * .45] * 2, 14), .05, 0) if offen_ else B.teil(rohr([p + UP * r * 1.7, p + UP * r * 1.9], [r * .62, r * .3], 14), .85, .3); zyl(p, r)
+def regal(B, R, L, p, w, h, dreh, faecher=4):
+    G = Lage(B, R, L, p, kippen(dreh))
+    for x in np.linspace(-w / 2, w / 2, max(2, int(w / 1.3) + 1)): G.teil(quader(V(x, 0, h / 2), (.07, .5, h)), .24, .35)
+    for i in range(faecher + 1):
+        z = .12 + (h - .16) * i / faecher; G.teil(quader(V(0, 0, z), (w + .1, .54, .05)), .3, .35)
+        if i == faecher: continue
+        x = -w / 2 + .14; hh = (h - .16) / faecher
+        while x < w / 2 - .14:
+            k = Z.random()
+            if k < .62: r = Z.uniform(.05, .075); [G.teil(rohr([V(x + (j % 3) * r * 2.1 + (r if j > 2 else 0), -.27 + Z.normal(0, .02), z + .03 + r + (r * 1.75 if j > 2 else 0)), V(x + (j % 3) * r * 2.1 + (r if j > 2 else 0), .22, z + .03 + r + (r * 1.75 if j > 2 else 0))], [r, r], 9), Z.uniform(.8, .97), .3) for j in range(Z.integers(3, 6))]; x += r * 7
+            elif k < .8: r = Z.uniform(.09, .13); G.teil(rohr([V(x + r, -.05, z + .025 + r * q) for q in (0, .1, .9, 1.4, 1.5)], [r * .6, r * .7, r, r * .6, r * .66], 12), Z.uniform(.25, .6), .2, winkel=30); x += r * 2.3
+            elif k < .93: b = Z.uniform(.24, .34); [G.teil(quader(V(x + b / 2, -.03, z + .05 + .045 * j), (b, .34, .04), rot(UP, Z.normal(0, .05))), Z.choice([.9, .3, .55]), .3) for j in range(Z.integers(2, 5))]; x += b + .05
+            else: x += .25
+    d = G(V(1, 0, 0)) - G(V(0, 0, 0)); [zyl(G.p + d * t, .35) for t in np.arange(-w / 2 + .2, w / 2, .5)]
+def andon(B, p, h=1.05):
+    """Stehlaterne aus Papier"""
+    B.teil(quader(p + UP * .05, (.46, .46, .1)), .2, .35, fase=.012); B.teil(quader(p + UP * (.12 + (h - .2) / 2), (.33, .33, h - .24)), .84, .95); licht(p, h * .75, .95)
+    for x in (-1, 1):
+        for y in (-1, 1): B.teil(quader(p + V(x * .18, y * .18, h / 2), (.035, .035, h)), .16, .35)
+    for z in (.14, h * .5, h - .02): [B.teil(quader(p + V(x * .18, y * .18, z), (.03 if x else .38, .03 if y else .38, .03)), .16, .35) for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+    zyl(p, .3)
+def stellwand(B, R, p, dreh, n=4, b=.95, h=1.75):
+    G = Lage(B, R, R, p, kippen(dreh))
+    for i in range(n):
+        s = 1 if i % 2 else -1; w = s * .32; M = rot(UP, w); m = V((i - (n - 1) / 2) * b * cos(.32), 0, h / 2 + .03); G.teil(quader(m, (b, .04, h), M), .93, .3, kante=.3)
+        for q in (-1, 1): G.teil(quader(m + M @ V(q * b / 2, 0, 0), (.045, .06, h + .04), M), .14, .35); G.teil(quader(m + UP * q * h / 2, (b, .06, .045), M), .14, .35)
+        f = lambda x, z: m + M @ V(x, -.026, z)      # ein Tuschezug laeuft ueber alle Felder
+        for k in range(3):
+            y0 = lambda x: -.3 + .22 * k + .26 * sin((x + i * b) * 1.7 + k * 1.3) - .1 * k; X = np.linspace(-b / 2 + .04, b / 2 - .04, 7)
+            for u, v in zip(X[:-1], X[1:]): d0, d1 = .03 + .11 * abs(sin(u * 2 + i + k)), .03 + .11 * abs(sin(v * 2 + i + k)); G.viel([f(u, y0(u) - d0), f(v, y0(v) - d1), f(v, y0(v) + d1 * .5), f(u, y0(u) + d0 * .5)], (.12, .4, .66)[k], 0, .3, None, M @ V(0, -1, 0))
+        zyl(G(V(m[0], 0, 0)), .5)
+def fleck(R, m, r, ton=.05, z=.012, zacken=11, arme=5):
+    w0 = Z.uniform(0, TAU); n = 48; ph = Z.uniform(0, TAU, 3); f = lambda w: r * (1 + .13 * sin(3 * w + ph[0]) + .09 * sin(5 * w + ph[1]) + .06 * sin(zacken * w + ph[2])); P = [V(m[0] + cos(w) * f(w), m[1] + sin(w) * f(w) * .8, z) for w in np.linspace(0, TAU, n + 1)[:-1]]; c = V(m[0], m[1], z)
+    for i in range(n): R.viel([c, P[i], P[(i + 1) % n]], ton, 0, .5, None, UP)
+    for i in range(arme):
+        w = Z.uniform(0, TAU); l = r * Z.uniform(1.25, 1.9); q = V(m[0] + cos(w) * l, m[1] + sin(w) * l * .8, z); s = r * Z.uniform(.05, .13); R.viel([q + V(cos(a) * s, sin(a) * s, 0) for a in np.linspace(0, TAU, 10)[:-1]], ton, 0, .5, None, UP)
+def werkstatt():
+    """The Studio: Malerwerkstatt innen, Matten in der Mitte, grosses Rollbild an der Nordwand"""
+    anfang(131); B, R, L = Bau(), Roh(), Roh(); grund(B, lambda x, y: -.5, .5); WO, NO, SU = 11., 10.15, -11.2
+    x = -WO
+    while x < WO:      # Dielen
+        b = Z.uniform(.3, .42); K = [SU] + sorted(Z.uniform(-9, 9, 3)) + [NO + .2]
+        for a, c in zip(K[:-1], K[1:]): brett(R, V(x + b / 2, (a + c) / 2, -.035), (c - a - .012, b - .012, .07), Z.uniform(.42, .56), rot(UP, pi / 2), .3, .008)
+        x += b
+    MA = []      # Raster 2 x 1: je Feld von 1.9 m zwei Matten, abwechselnd laengs und quer
+    for i in range(-3, 3):
+        for j in range(-3, 3):
+            m = V((i + .5) * 1.9, (j + .5) * 1.9, 0); quer = (i + j) % 2 == 0
+            if math.hypot(m[0], m[1]) > 6.4: continue
+            for k in (-.475, .475): MA.append((m + (V(0, k, 0) if quer else V(k, 0, 0)), quer))
+    for m, quer in MA:
+        M = np.eye(3) if quer else rot(UP, pi / 2); t = Z.uniform(.82, .93); k = Z.random(); q = lambda x, y, z: M @ V(x, y, z) + m; brett(R, m + UP * .012, (1.885, .935, .05), t, M, .3, .008, k)
+        for s in (1, -1): R.viel([q(-.94, s * .465 - .04, .0385), q(.94, s * .465 - .04, .0385), q(.94, s * .465 + .0, .0385), q(-.94, s * .465 + .0, .0385)][::1], .2, .3, (k + .4) % 1, None, UP)
+        for i in range(17): y = -.4 + .05 * i; R.viel([q(-.935, y - .004, .0383), q(.935, y - .004, .0383), q(.935, y + .004, .0383), q(-.935, y + .004, .0383)], t * .87, .3, k, None, UP)
+    # Waende: Pfosten, Riegel, Papierfenster, Putz
+    def wand(a, b, felder, h=3.9):
+        a, b = V(*a, 0), V(*b, 0); d = b - a; l = np.linalg.norm(d); d /= l; q = np.cross(d, UP); M = np.stack([d, -q, UP], 1); G = Lage(B, R, L, a, M); n = len(felder); f = l / n      # innen liegt lokal bei -y
+        G.teil(quader(V(l / 2, .1, h / 2), (l, .1, h)), .8, .25)
+        for i in range(n + 1): G.teil(quader(V(i * f, 0, h / 2), (.2, .24, h)), .24, .35, fase=.015)
+        for z, s in ((.06, .2), (2.55, .16), (h - .05, .22)): G.teil(quader(V(l / 2, -.02, z), (l, .2, s)), .22, .35, fase=.012)
+        for i, c in enumerate(felder):
+            x = (i + .5) * f
+            if c == "l":
+                G.teil(quader(V(x, .02, 1.3), (f - .2, .03, 2.3)), .82, .95)
+                for j in range(1, 6): G.teil(quader(V(x - f / 2 + .1 + j * (f - .2) / 6, -.02, 1.3), (.03, .04, 2.3)), .18, .35)
+                for z in np.linspace(.3, 2.4, 7): G.teil(quader(V(x, -.025, z), (f - .2, .04, .03)), .18, .35)
+                G.teil(quader(V(x, -.02, .42), (f - .2, .05, .5)), .3, .35); p = G(V(x, -.6, 0)); licht(p, 1.2, .85)
+            if c == "b":
+                for j in range(int((f - .2) / .24)): brett(G, V(x - f / 2 + .22 + j * .24, -.02, 1.3), (2.35, .22, .04), Z.uniform(.36, .5), np.stack([V(0, 0, 1), V(1, 0, 0), V(0, -1, 0)], 1) @ np.eye(3), .1, .01)
+    wand((-WO, NO), (WO, NO), "blpppplb"); wand((-WO, SU + 3.4), (-WO, NO), "blblbl"); wand((WO, NO), (WO, SU + 3.4), "lblblb")
+    for y in (4.2, -1.2): balken_(B, (-WO, y, 4.3), (-WO + 1.6, y, 4.3), .26); balken_(B, (WO - 1.6, y, 4.3), (WO, y, 4.3), .26)
+    # Das grosse Rollbild
+    BW, z0, z1 = 5.2, .42, 4.1; f = lambda x, z, d=.0: V(x, NO - .2 - .02 - d - .02 * sin(z * 2.), z); B.teil(platte([[f(x, z) for x in np.linspace(-BW / 2, BW / 2, 5)] for z in np.linspace(z1, z0, 12)], .02), .3, .3, winkel=60); B.teil(platte([[f(x, z, .02) for x in np.linspace(-BW / 2 + .32, BW / 2 - .32, 5)] for z in np.linspace(z1 - .3, z0 + .3, 12)], .015), .97, .3, winkel=60)
+    for z in (z0, z1): B.teil(rohr([V(-BW / 2 - .2, NO - .26, z), V(BW / 2 + .2, NO - .26, z)], [.1, .1], 14), .2, .35); [B.teil(rohr([V(s * (BW / 2 + .18), NO - .26, z), V(s * (BW / 2 + .32), NO - .26, z)], [.13, .11], 14), .8, .2) for s in (1, -1)]
+    nn = V(0, -1, .25); mal = lambda P, ton, d=.05: Lage(B, R, L, (0, 0, 0)).viel([f(x, z, d) for x, z in P], ton, 0, .5, None, nn)
+    mx, mz, mr = .75, 2.95, .55; [mal([(mx, mz), (mx + cos(a) * mr, mz + sin(a) * mr), (mx + cos(a + .2) * mr, mz + sin(a + .2) * mr)], .74, .046) for a in np.linspace(0, TAU, 33)[:-1]]      # Mond
+    for ton, zb, hg, ph, d in ((.7, 1.75, .95, .4, .05), (.46, 1.4, .8, 2.1, .054), (.16, 1.0, .72, 4., .058)):      # Berge, nach unten auslaufend
+        X = np.linspace(-BW / 2 + .34, BW / 2 - .34, 40); g = lambda x: zb + hg * (.5 * sin(x * 1.25 + ph) + .28 * sin(x * 2.9 + ph * 2) + .12 * sin(x * 7 + ph)) * .8
+        for a, b in zip(X[:-1], X[1:]): mal([(a, g(a) - .34 - .16 * sin(a * 5)), (b, g(b) - .34 - .16 * sin(b * 5)), (b, g(b)), (a, g(a))], ton, d)
+    for i in range(9): x = -1.9 + .09 * i + .03 * sin(i * 3); mal([(x, 1.5 + .1 * i), (x + .05, 1.5 + .1 * i), (x + .16, 1.66 + .1 * i), (x + .1, 1.66 + .1 * i)], .1, .064)      # Kiefer am Rand
+    for i in range(16): w = Z.uniform(0, TAU); x, z = -1.45 + Z.normal(0, .34), 2.35 + Z.normal(0, .2); l = Z.uniform(.12, .26); [mal([(x, z), (x + cos(a) * l, z + sin(a) * l), (x + cos(a + .16) * l, z + sin(a + .16) * l)], .12, .067) for a in np.arange(.2, 3., .32)]
+    for x, z, s in ((-.2, 3.3, .16), (.1, 3.42, .12), (-.5, 3.2, .1)): mal([(x - s, z + s * .4), (x, z), (x, z + s * .16)], .12, .06); mal([(x, z), (x + s, z + s * .45), (x, z + s * .16)], .12, .06)      # Voegel
+    for i in range(4): mal([(2.02, 1.35 - .16 * i), (2.16, 1.35 - .16 * i), (2.16, 1.46 - .16 * i), (2.02, 1.46 - .16 * i)], .3, .06)
+    zyl((0, NO), .3); [zyl((q, NO), .5) for q in np.arange(-WO, WO + .1, .8)]; [zyl((s * WO, q), .5) for s in (1, -1) for q in np.arange(-7, NO, .8)]
+    # Regale, Pinselgestell, Tisch mit Reibstein
+    regal(B, R, L, V(-9., 9.4, 0), 3.3, 2.5, 0); regal(B, R, L, V(9., 9.4, 0), 3.3, 2.5, 0); regal(B, R, L, V(-10.4, 4.9, 0), 3., 2.2, pi / 2); regal(B, R, L, V(10.4, 4.6, 0), 3., 2.2, -pi / 2)
+    p = V(8.5, .6, 0); G = Lage(B, R, L, p, kippen(-1.25))
+    for s in (1, -1): G.teil(rohr([V(s * 1.15, 0, 0), V(s * 1.1, 0, 2.05)], [.07, .06], 10), .22, .35); G.teil(quader(V(s * 1.15, 0, .06), (.2, .9, .12)), .22, .35, fase=.02)
+    G.teil(rohr([V(q, 0, 1.98 + .16 * abs(q / 1.4) ** 2.4) for q in np.linspace(-1.4, 1.4, 13)], [(.06, .05)] * 13, 10), .2, .35); G.teil(quader(V(0, 0, 1.66), (2.2, .07, .09)), .24, .35)
+    for i, (l, r) in enumerate(((.9, .035), (1.15, .06), (1., .045), (1.3, .08), (.95, .04), (1.1, .055), (.85, .03))): x = -.9 + .3 * i; pinsel_(G, V(x, -.03, 1.6 - l * .7), l, r, Z.uniform(.4, .75)); G.teil(rohr([V(x, -.03, 1.62), V(x, -.03, 1.68)], [.012] * 2, 5), .1, 0)
+    [zyl(G(V(q, 0, 0)), .42) for q in (-.9, -.3, .3, .9)]
+    p = V(-8.1, -.2, 0); G = Lage(B, R, L, p, kippen(1.35)); G.teil(quader(V(0, 0, .42), (2.5, 1.05, .09)), .26, .35, fase=.02); [G.teil(quader(V(x, y, .2), (.1, .1, .4)), .22, .35) for x in (-1.1, 1.1) for y in (-.4, .4)]; brett(G, V(.1, -.06, .475), (1.5, .72, .012), .96, rot(UP, .05), .3, .004); [zyl(G(V(q, 0, 0)), .6) for q in (-.8, 0, .8)]
+    for i in range(5): a = -.45 + .22 * i; q = [V(.1 + a + .02 * sin(j * 2.1 + i), .2 - .1 * j, .4825) for j in range(5)]; [G.viel([u - V(.028, 0, 0), v - V(.02, 0, 0), v + V(.022, 0, 0), u + V(.026, 0, 0)], .08, 0, .5, None, UP) for u, v in zip(q[:-1], q[1:])]
+    G.teil(quader(V(-.95, .1, .51), (.36, .52, .1)), .16, .2, fase=.03); G.viel([V(-.95 + cos(w) * .12, .06 + sin(w) * .16, .5625) for w in np.linspace(0, TAU, 17)[:-1]], .02, 0, .9, None, UP); pinsel_(G, V(.98, -.2, .52), .5, .022, .7, rot((1, 0, 0), pi / 2 + .02) @ rot((0, 1, 0), .3)); [topf(B, G(V(x, y, .47)), r, t) for x, y, r, t in ((1.05, .32, .09, .35), (.86, .38, .07, .7))]
+    # Grosser Reibstein auf dem Boden
+    p = V(-6.6, -4.6, 0); G = Lage(B, R, L, p, kippen(.55)); G.teil(quader(V(0, 0, .16), (1.7, 1.15, .32)), .17, .2, fase=.06, seg=3); G.teil(rohr([V(0, 0, .315), V(0, 0, .335)], [(.72, .46)] * 2, 32, eck=.55), .3, .2); G.viel([V(cos(w) * abs(cos(w)) ** -.3 * .5 if abs(cos(w)) > .02 else 0, sin(w) * .42, .3385) for w in np.linspace(0, TAU, 33)[:-1]], .02, 0, .9, None, UP); G.teil(quader(V(.45, .1, .42), (.4, .14, .16), rot((0, 1, 0), .3)), .1, .2, fase=.02); zyl(p, .85); pinsel_(G, V(-.15, .1, .62), 1.35, .06, .5, rot((0, 1, 0), 1.05) @ rot((1, 0, 0), .5))
+    for m, r in (((-5.7, -5.8), .55), ((-7.8, -3.4), .3), ((6.9, -3.1), .34), ((7.6, 3.2), .28), ((-6.9, 2.1), .22), ((2.9, 7.4), .3)): fleck(R, m, r)
+    for x, y, r, t in ((-7.9, -5.6, .3, .4), (-8.5, -5.1, .22, .62), (-8.1, -6.3, .2, .3), (9.7, -1.9, .32, .36), (9.9, -2.6, .22, .6), (-9.8, 2.3, .26, .5), (9.6, 2.6, .24, .34), (-3.5, 9.5, .24, .4), (3.6, 9.5, .28, .55), (4.05, 9.2, .18, .32)): topf(B, V(x, y, 0), r, t, Z.random() < .6)
+    # Papierrollen, geknuelltes Papier, Stellwand
+    p = V(7.6, -5.4, 0); [rolle(B, p + V(-.75, (i - (3 - k) / 2) * .27 + .02 * k, .13 + .22 * k), p + V(.75 + Z.normal(0, .06), (i - (3 - k) / 2) * .27 + .02 * k + Z.normal(0, .03), .13 + .22 * k), .125) for k in range(3) for i in range(4 - k)]; [zyl(p + V(q, 0, 0), .5) for q in (-.5, 0, .5)]
+    for a, b in (((-5.4, 8.4, .08), (-4.3, 8.9, .08)), ((8.7, -3.7, .08), (9.8, -3.3, .08)), ((-9.3, -6.9, .08), (-8.2, -7.3, .08)), ((3.8, -8.6, .08), (5., -8.2, .08))): rolle(B, a, b, .08)
+    for a, b in (((5.6, 8.9, 0), (1.35, .3)), ((-3.2, -8.9, 0), (1.5, -.2)), ((-8.9, -8.1, 0), (1.2, .7))):      # halb ausgerolltes Papier
+        G = Lage(B, R, L, V(*a), kippen(b[1])); brett(G, V(0, 0, .012), (b[0], .62, .008), .96, None, .3, .003); G.teil(rohr([V(b[0] / 2, -.31, .07), V(b[0] / 2, .31, .07)], [.075] * 2, 12), .93, .3)
+        for k in range(4): x0 = -b[0] / 2 + .2 + k * .25; [G.viel([V(x0 + u - .02, y0, .0175), V(x0 + u + .02, y0, .0175), V(x0 + v + .025, y1, .0175), V(x0 + v - .015, y1, .0175)][::-1], .08, 0, .5, None, UP) for u, v, y0, y1 in ((0, .05, .2, .08), (-.04, .04, .05, -.06), (.03, -.02, -.08, -.22))]
+    for _ in range(26):
+        x, y = ring(6.2, 10); 
+        if frei((x, y), .12) and all(math.hypot(x - t[0], y - t[1]) > 1.5 for t in TORE): kiesel(Lage(B, R, L, (0, 0, 0)), V(x, y, .07), Z.uniform(.07, .12), .95, .9)
+    stellwand(B, R, V(9.7, -6.6, 0), -1.05, 3, .9, 1.35)
+    for x, y in ((-6.7, 7.6), (6.8, 7.6), (-9.7, -2.4), (9.2, -4.6), (-5.2, -8.3), (5.6, -7.6), (-9.6, 7.3), (9.6, 7.2)): andon(B, V(x, y, 0))
+    for a, b, n in (((-8.6, 8.6, 3.), (-3.1, 9.5, 3.1), 5), ((3.1, 9.5, 3.1), (8.6, 8.6, 3.), 5), ((-9.8, 7.9, 3.), (-9.8, 1.8, 3.), 5), ((9.8, 1.8, 3.), (9.8, 7.9, 3.), 5)):      # Blaetter zum Trocknen
+        a, b = V(*a), V(*b); fl = lambda t: a + (b - a) * t - UP * .16 * 4 * t * (1 - t); B.teil(rohr([fl(t) for t in np.linspace(0, 1, 13)], [.011] * 13, 5), .12, 0); d = (b - a) / np.linalg.norm(b - a); q = np.cross(d, UP); q = q if q[1] < 0 or abs(q[1]) < .1 else -q
+        for i in range(n):
+            o = fl((i + .5) / n); w, hh = .34, Z.uniform(.75, 1.05); L.viel([o - d * w - UP * hh, o + d * w - UP * hh, o + d * w, o - d * w], .96, 0, .2 + .1 * i, [0, 0, 0, 0], q); 
+            for k in range(3): x0 = -.2 + .2 * k; z0_ = Z.uniform(.12, .2); L.viel([o + d * (x0 - .03) - UP * (z0_ + .5) + q * .006, o + d * (x0 + .02) - UP * (z0_ + .5) + q * .006, o + d * (x0 + .04) - UP * z0_ + q * .006, o + d * (x0 - .025) - UP * z0_ + q * .006], .1, 0, .7, [0, 0, 0, 0], q)
+    LICHT.sort(key=lambda l: (abs(l[0]) > 10, math.hypot(l[0], l[1]))); fertig(B, R, L, "werkstatt", "werkstatt_laub")
+
+def haendlerstand():
+    """Kleiner Stand der Tuschehaendlerin: Theke, Bretterdach, Laterne, Rollen und Toepfe. Vorderseite nach -y (im Spiel zur Kamera)"""
+    anfang(151); B, R, L = Bau(), Roh(), Roh(); G = Lage(B, R, R, (0, 0, 0))
+    for x in (-1.15, 1.15): pfosten(G, (x, -.55, -.05), (x, -.62, 2.42), .055, .26); pfosten(G, (x, .55, -.05), (x, .55, 2.6), .055, .26)
+    for i in range(8): brett(G, V(-1.09 + i * .31, -.02, .06), (.3, 1.2, .05), Z.uniform(.42, .6), None, .1, .012)
+    for i in range(4): brett(G, V(0, -.68, .24 + .2 * i), (2.3, .19, .045), Z.uniform(.42, .66), np.stack([V(1, 0, 0), V(0, 0, 1), V(0, -1, 0)], 1), .1, .012)
+    for x in (-1.1, 0, 1.1): G.teil(quader(V(x, -.71, .52), (.09, .05, .86)), .24, .35, fase=.008)
+    for i in range(3): brett(G, V(0, -.72 + .2 * i, .97), (2.5, .19, .055), Z.uniform(.6, .78), None, .1, .012)
+    D = Lage(B, R, R, (0, -.08, 0), rot((1, 0, 0), .1)); schindeln(D, 2.7, .84, 2.42, .42, 3, .56, False); [kiesel(D, V(x, y, 2.86 - .5 * abs(y)), g, t) for x, y, g, t in ((-.9, -.5, .1, .8), (.1, -.52, .12, .7), (.95, -.46, .09, .85), (-.4, .45, .12, .7), (.6, .5, .1, .8))]; balken_(B, (-1.3, -.6, 2.4), (1.3, -.6, 2.4), .1); balken_(B, (-1.3, .55, 2.5), (1.3, .55, 2.5), .1)
+    for j in range(5): tuch(LaubL(Lage(B, R, R, (0, 0, 0))), V(-1.04 + .52 * j, -.99, 2.36), .5, .3 + .04 * (j % 2), .24 if j % 2 else .97, .3, V(1, 0, 0), .06)
+    for i in range(6): brett(G, V(-1. + i * .4, .6, 1.25), (2.3, .38, .04), Z.uniform(.66, .8), np.stack([V(0, 0, 1), V(1, 0, 0), V(0, -1, 0)], 1), .1, .012)
+    for z in (1.25, 1.65):      # Bord hinten mit Rollen und Toepfen
+        brett(G, V(0, .44, z), (2.2, .3, .04), .5, None, .1, .01); x = -.95
+        while x < .95:
+            if Z.random() < .55: r = Z.uniform(.05, .07); [rolle(B, (x + r * 2.1 * j, .3, z + .02 + r), (x + r * 2.1 * j, .56, z + .02 + r), r, Z.uniform(.85, .97), False) for j in range(3)]; x += r * 7
+            else: r = Z.uniform(.07, .1); G.teil(rohr([V(x + r, .42, z + .02 + r * q) for q in (0, .1, .9, 1.4, 1.5)], [r * .6, r * .7, r, r * .6, r * .66], 12), Z.uniform(.25, .7), .2, winkel=30); x += r * 2.5
+    for x, y, r, t in ((-.98, -.6, .09, .3), (-.76, -.52, .07, .66), (-.62, -.66, .055, .42)): B.teil(rohr([V(x, y, 1. + r * q) for q in (0, .1, .7, 1.3, 1.6, 1.72)], [r * .6, r * .7, r, r * .82, r * .5, r * .58], 14), t, .2, winkel=30); B.teil(rohr([V(x, y, 1. + r * 1.7), V(x, y, 1. + r * 1.74)], [r * .44] * 2, 12), .04, 0)
+    brett(G, V(.0, -.58, 1.002), (.62, .34, .006), .97, rot(UP, .08), .3, .002); G.viel([V(cos(w) * .1 * (1 + .1 * sin(3 * w)) - .02, -.58 + sin(w) * .1, 1.0065) for w in np.linspace(0, TAU, 25)[:-1]], .06, 0, .5, None, UP); G.viel([V(cos(w) * .07, -.575 + sin(w) * .072, 1.0075) for w in np.linspace(0, TAU, 21)[:-1]], .97, .3, .4, None, UP); pinsel_(G, V(.42, -.68, 1.02), .34, .016, .6, rot((0, 1, 0), 1.4) @ rot(UP, .3))
+    for k in range(3): [rolle(B, (.7 + .1 * i + .05 * k, -.72, 1.045 + .08 * k), (.7 + .1 * i + .05 * k, -.44, 1.045 + .08 * k), .046, .95) for i in range(4 - k)]
+    for i in range(4): x = -.75 + .5 * i; pinsel_(G, V(x, -.48, 1.92), .42, (.018, .03, .024, .02)[i], .55)
+    lampion(B, V(1.46, -.8, 1.66), .8); lampion(B, V(-.1, .05, 1.98), .62); B.teil(rohr([V(1.1, -.6, 2.14), V(1.48, -.8, 2.1)], [.025, .02], 7), .24, .35); B.teil(rohr([V(1.46, -.8, 2.12), V(1.46, -.8, 1.88)], [.008] * 2, 5), .1, 0)
+    kiste(B, R, V(-1.55, -.35, 0), .5, .2); topf(B, V(1.62, -.2, 0), .22, .36); topf(B, V(1.5, .3, 0), .16, .62, False); KREIS[:0] = [[-.75, 0, .85], [0, 0, .85], [.75, 0, .85]]; R.in_bau(B); B.schreib("stand", {"kreise": [[x, -y, r] for x, y, r in KREIS], "lichter": [[x, z, -y, s] for x, y, z, s in LICHT]})
+
+
+ALLE = {"schrein": schrein, "hain": hain, "graeber": graeber, "garten": garten, "burg": burg, "tor": tor, "gasse": gasse, "steg": steg, "schreinwasser": versunken, "glocke": glockenhof, "werkstatt": werkstatt, "stand": haendlerstand}
 for n in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ALLE): ALLE[n]()

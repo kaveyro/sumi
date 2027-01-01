@@ -3,6 +3,7 @@ class_name Modell
 static var _roh := {}
 static var _netze := {}
 
+static func gibt(name: String) -> bool: return _roh.has(name) or FileAccess.file_exists("res://modelle/%s.bin" % name)
 static func lade(name: String) -> Dictionary:
 	if _roh.has(name): return _roh[name]
 	var f := FileAccess.open("res://modelle/%s.bin" % name, FileAccess.READ)

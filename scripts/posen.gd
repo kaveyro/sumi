@@ -74,6 +74,7 @@ static func bereite() -> void:
 	sam["stich"] = {"aus": t1, "keys": [[.07, t2, 1.5], [.5, h(t2, {"GR": .56, "GH": 0}), .6], [.8, t1, 1.]], "treffer": .1, "ende": .95, "w0": -10., "w1": 10., "kipp": 0., "radius": 2.2, "winkel": 20., "ausfall": 3.2}
 	sam["feger"] = sam["quer"].merged({"radius": 2.7, "winkel": 100., "hoehe": .34, "kipp": 0., "ausfall": 1.}, true)
 	sam["block"] = h(ninja["par_quer"], {"ZH": 1, "HW": 8, "BW": 8, "HN": 6}); sam["block2"] = h(ninja["par_hoch"], {"HY": -.18, "HN": 0})
+	ninja["wurf0"] = h(g, {"HY": -.2, "HW": 26, "BW": 38, "BN": 4, "ZH": 0, "LX": .16, "LY": .16, "LZ": .1, "GW": -70, "GH": -.4, "KL": -120, "KW": 0}); ninja["wurf1"] = h(g, {"HY": -.26, "HZ": .12, "HW": -22, "BW": -46, "BN": 22, "ZH": 0, "LX": -.2, "LY": .06, "LZ": .62, "GW": -110, "GH": -.35, "KL": -160, "KW": 0})
 	ninja["trink"] = h(g, {"HY": -.1, "BN": -8, "KN": -26, "LX": -.02, "LY": .4, "LZ": .26, "GW": -100, "GH": -.4})
 	sam["weh0"] = h(w, {"HN": -26, "BN": -26, "HW": 24, "BW": 34, "KN": -22, "ZH": 0, "GW": -95, "GR": .48, "GH": .06, "KL": -110, "KS": 20, "LX": -.45, "LY": .1, "LZ": .15, "FRZ": -.05, "FLZ": -.5, "HY": -.16, "HZ": -.1})
 	sam["weh1"] = h(w, {"HN": -14, "BN": -16, "HR": 16, "BR": 18, "HW": -30, "BW": -40, "KN": -14, "ZH": 0, "GW": -110, "GR": .45, "GH": -.2, "KL": -150, "KS": -10, "LX": .0, "LY": .05, "LZ": .45, "FRX": .3, "FRZ": -.25, "FLZ": -.2, "HY": -.2})
@@ -83,7 +84,7 @@ static func bereite() -> void:
 	sam["prall"] = h(w, {"HY": -.1, "HZ": -.12, "HN": -22, "BN": -20, "HW": -18, "BW": -24, "KN": -14, "ZH": 0, "GW": -68, "GR": .42, "GH": .46, "KL": -122, "KS": 60, "LX": -.5, "LY": .14, "LZ": .1, "FRZ": -.3, "FLZ": .08})
 	sam["offen"] = h(w, {"HY": -.42, "HN": 22, "BN": 24, "KN": 30, "HR": 4, "HW": -8, "ZH": 0, "GW": -22, "GR": .44, "GH": -.42, "KL": -14, "KS": -50, "LX": -.22, "LY": -.46, "LZ": .22, "FRX": .16, "FRZ": .34, "FLX": -.15, "FLZ": -.3, "FLY": .03, "FLN": 62, "FLW": 12})
 
-	_waechter(w); _krieger(w)
+	_waechter(w); _krieger(w); _tiefe(w)
 
 # Rechte Hand hinten an der Huefte, linke weit vorn am Schaft: die Schwingen gehen um den ganzen Koerper
 static func _waechter(w: PackedFloat32Array) -> void:
@@ -155,6 +156,21 @@ static func _krieger(w: PackedFloat32Array) -> void:
 	reiher["sturz"] = {"aus": rr, "keys": [[.04, sz, 1.2], [.7, sz, 1.], [1.05, rr, 1.]], "treffer": .02, "ende": 1.1, "w0": -125., "w1": 60., "kipp": 90., "radius": 2.5, "winkel": 181., "ausfall": 0.}
 	reiher["tanz"] = (wae["kreisel"] as Dictionary).merged({"radius": 2.6, "zieht": 4.2, "mehr": [.14, .44, .74], "treffer": .14}, true); reiher["sturm"] = {"aus": fl, "keys": [[2.7, fl, 1.], [2.9, reiher["hocke"], 1.], [3.8, rr, 1.4]], "treffer": .1, "ende": 3.8, "w0": 0., "w1": 1., "kipp": 0., "radius": 1.3, "winkel": 181., "ausfall": 0.}
 
+static var tiefe := {}      # was im ertrunkenen Dorf lebt
+static func _tiefe(w: PackedFloat32Array) -> void:
+	# Ertrunkener: haengt schief, ein Arm schleift. Taucht unter und kommt mit einem Hieb von unten wieder hoch
+	for k: String in ["weh0", "weh1", "weh2", "prall", "offen", "block", "block2"]: tiefe[k] = sam[k]
+	var r := h(w, {"HY": -.2, "HN": 26, "HR": 9, "BN": 14, "KN": 4, "BR": 8, "ZH": 0, "GW": -46, "GR": .46, "GH": -.44, "KL": -40, "KS": -52, "LX": -.26, "LY": -.44, "LZ": .34}); tiefe["ruhe"] = r; tiefe["ruhe1"] = h(r, {"HR": -8, "BR": -10, "KN": 14}); tiefe["ruhe2"] = tiefe["ruhe1"]; tiefe["lauf"] = h(r, {"HN": 32, "FLX": -.12, "FRX": .12, "FLZ": 0, "FRZ": 0, "FLW": 0, "GW": -70})
+	var u := h(r, {"HY": -.5, "HN": 48, "BN": 30, "GW": -30, "GH": -.5, "LX": -.1, "LZ": .4}); var o := h(w, {"HY": .04, "HN": -14, "BN": -16, "KN": -12, "ZH": 0, "GW": 10, "GR": .5, "GH": .4, "KL": 20, "KS": 78, "LX": -.56, "LY": .3, "LZ": .1, "FLY": .2, "FRY": .24, "FLN": 40, "FRN": 40})
+	tiefe["taucht"] = u; tiefe["tauch"] = {"aus": u, "keys": [[.07, o, 1.4], [.24, h(o, {"HY": .1}), 1.], [.42, u, 1.], [.95, r, 1.2]], "treffer": .04, "ende": 1., "w0": -120., "w1": 60., "kipp": -88., "radius": 1.7, "winkel": 181., "ausfall": 0.}
+	# Moench: Stab in der Mitte gefasst, zum Segen hoch erhoben
+	moench = speer.duplicate(); var st := h(wae["steht"], {"HY": -.05, "HN": 8, "KN": 14, "GR": .4, "GH": -.2}); moench["ruhe"] = st; moench["ruhe1"] = st; moench["ruhe2"] = st
+	var hoch := h(wae["stampf"], {"GH": .34, "GR": .36, "KN": -18, "BN": -12, "LX": -.5, "LY": .34, "LZ": .2}); moench["segen"] = {"aus": hoch, "keys": [[.08, h(st, {"GH": -.34, "HY": -.2, "KN": 24, "BN": 16}), 1.4], [.8, st, 1.]], "treffer": .06, "ende": .9, "w0": 0., "w1": 1., "kipp": 0., "radius": 1., "winkel": 181., "ausfall": 0.}; moench["ring"] = moench["segen"]
+	# The Drowned Bell: Haltung des Torwaechters mit dem Hammer, Glockenschlaege aus dem Stand
+	glocke = wae.duplicate(); var lh := h(wae["spalt"]["aus"], {"HY": .02, "HN": -18, "BN": -18}); var ls := h(wae["spalt"]["keys"][1][1], {"HY": -.44, "KS": -30}); glocke["laeuten"] = {"aus": lh, "keys": [[.07, ls, 1.4], [.42, lh, .7], [.62, lh, 1.], [.69, ls, 1.4], [1.04, lh, .7], [1.24, lh, 1.], [1.31, ls, 1.4], [2.1, ls, 1.], [2.5, wae["ruhe"], 1.]], "treffer": .06, "ende": 2.5, "w0": 0., "w1": 1., "kipp": 90., "radius": 2.4, "winkel": 181., "ausfall": 0.}
+	glocke["flut"] = {"aus": h(wae["stampf"], {"GH": .3, "BN": -14, "KN": -16}), "keys": [[.08, h(wae["knie"], {"HY": -.44}), 1.4], [1.6, h(wae["knie"], {"HY": -.42}), 1.], [2., wae["ruhe"], 1.]], "treffer": .06, "ende": 2., "w0": 0., "w1": 1., "kipp": 0., "radius": 1., "winkel": 181., "ausfall": 0.}
+	glocke["tauch"] = {"aus": h(wae["hocke"], {"HY": -.5}), "keys": [[.07, h(o, {"ZH": 1, "GH": .5, "KS": 110}), 1.3], [.26, h(o, {"ZH": 1, "GH": .52, "KS": 120}), 1.], [.36, h(ls, {"HY": -.5}), 1.4], [1.1, ls, 1.], [1.5, wae["ruhe"], 1.]], "treffer": .04, "ende": 1.5, "w0": -120., "w1": 60., "kipp": 90., "radius": 2.6, "winkel": 181., "ausfall": 0.}
+static var moench := {}; static var glocke := {}
 static func ablauf(start: PackedFloat32Array, keys: Array, t: float) -> PackedFloat32Array:
 	var a := start; var t0 := 0.
 	for k: Array in keys:

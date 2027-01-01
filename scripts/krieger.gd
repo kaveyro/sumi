@@ -14,12 +14,12 @@ const EIGENE := ["pfeil", "regen", "tritt", "ramme"]; const RENNT := 11.5
 var typ := SPEER; var geschosse: Array[Dictionary] = []; var faelle: Array[Dictionary] = []; var fremd := false; var fremdGold := false; var schild := MeshInstance3D.new(); var schildDa := false; var offenT := 0.; var faden: Array[MeshInstance3D] = []; var pfeilM := MeshInstance3D.new(); var spann := 0.; var fehl := false; static var _dq: PlaneMesh; static var _fs: StandardMaterial3D
 
 func _gestalt() -> void:
-	var st := sp.lauf.stufe - 1.; wer = 5 + typ; var F: Array = FIGUR[typ]; punkte = 1; punkteMax = 1; blockMax = randi_range(1, 3); ruhe = "ruhe"
+	var st := sp.lauf.st(); wer = 5 + typ; var F: Array = FIGUR[typ]; punkte = 1; punkteMax = 1; blockMax = randi_range(1, 3); ruhe = "ruhe"
 	match typ:
 		SPEER: S_ = Posen.speer; satz = Posen.speer; auf = false; griffweite = .5; spitze = 1.35; lebenMax = 9.5 + st * .9; fern = randf_range(3.8, 4.5); tempo_ = 4.8; wende = .8; halt = 2.1
 		BOGEN: S_ = Posen.bogen; satz = Posen.bogen; lebenMax = 6. + st * .7; fern = randf_range(6.2, 7.4); sicht = 12.; tempo_ = 4.4; spitze = .9
 		TOR: S_ = Posen.tor; satz = Posen.tor; helm = true; lebenMax = 11. + st * .9; fern = 3.1; tempo_ = 3.9; wende = .3; zaeh = .2; blockMax = randi_range(2, 4); schildDa = true
-	leben = lebenMax; bau(F[0], F[1], F[2]); scale = Vector3.ONE * ([1.02, .98, 1.1][typ] + randf_range(-.02, .02))
+	lebenMax *= zf(); leben = lebenMax; bau(F[0], F[1], F[2]); scale = Vector3.ONE * ([1.02, .98, 1.1][typ] + randf_range(-.02, .02))
 	for m: MeshInstance3D in [schild, pfeilM]: m.material_override = material(); add_child(m)
 	schild.visible = typ == TOR; if typ == TOR: schild.mesh = Modell.netz("torschild", Modell.lade("torschild"))
 	pfeilM.visible = false; if typ == BOGEN: pfeilM.mesh = Modell.netz("pfeil", Modell.lade("pfeil")); _sehne()
@@ -98,7 +98,7 @@ func _pose_eigen() -> PackedFloat32Array:
 	return q_
 func rest() -> float:
 	var w := 9.; var n := sp.ninja.global_position
-	for x in geschosse: if not x["zurueck"]: var z: Vector3 = n - (x["o"] as Vector3); z.y = 0.; var u := z.dot(x["d"]); if u > -.3 and (z - (x["d"] as Vector3) * u).length() < .9: w = minf(w, maxf(0., u - .5) / float(x["v"]))
+	for x in geschosse: if not x["zurueck"]: var z: Vector3 = n - (x["o"] as Vector3); z.y = 0.; var u := z.dot(x["d"]); if u > -.9 and (z - (x["d"] as Vector3) * u).length() < .9: w = minf(w, maxf(0., u - .5) / float(x["v"]))
 	for x in faelle: if x["t"] < x["d"] and n.distance_to(x["o"]) < float(x["g"]) + .3: w = minf(w, float(x["d"]) - float(x["t"]))
 	if w < 9.: return w
 	var ab := global_position.distance_to(n)
@@ -161,19 +161,21 @@ func _drohe(dt: float) -> void: super(dt); if typ == TOR: schild.material_overla
 # ---- Was fliegt
 func schiesse(o: Vector3, d: Vector3, tempo: float, art_: String) -> void:
 	d.y = 0.; d = d.normalized(); var m := MeshInstance3D.new(); m.mesh = Modell.netz(art_, Modell.lade(art_)); m.material_override = material(); m.top_level = true; add_child(m); m.set_instance_shader_parameter("akzent", FARBE[1] if typ == BOGEN else Vector3.ONE); m.scale = Vector3.ONE
-	var s := MeshInstance3D.new(); s.mesh = _kq; s.top_level = true; s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; s.extra_cull_margin = 3.; add_child(s); geschosse.append({"o": o, "d": d, "v": tempo, "t": 0., "m": m, "s": s, "zurueck": false, "knapp": false, "art": art_}); _lege(geschosse.back())
+	var s := MeshInstance3D.new(); s.mesh = _kq; s.top_level = true; s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; s.extra_cull_margin = 3.; add_child(s); geschosse.append({"o": o, "d": d, "v": tempo, "t": 0., "m": m, "s": s, "zurueck": false, "knapp": false, "art": art_, "vor": global_position}); _lege(geschosse.back())
 func _lege(x: Dictionary) -> void:
 	var o: Vector3 = x["o"]; var d: Vector3 = x["d"]; var q := d.cross(Vector3.UP).normalized(); var gr := 1.25; (x["m"] as Node3D).global_transform = Transform3D(Basis(q, d, q.cross(d)).scaled_local(Vector3.ONE * gr), o - d * .6 * gr); _stab(x["s"], o + d * .3, o - d * minf(3.2, .5 + float(x["t"]) * float(x["v"])), .2, 1., Spiel.JADE if x["zurueck"] else BLAU)
 func _fliege(dt: float) -> void:
 	var n := sp.ninja
 	for i in range(geschosse.size() - 1, -1, -1):
-		var x := geschosse[i]; var d: Vector3 = x["d"]; x["t"] += dt; x["o"] += d * float(x["v"]) * dt; var o: Vector3 = x["o"]; var fort: bool = x["t"] > 2.2
+		var x := geschosse[i]; var d: Vector3 = x["d"]; x["t"] += dt; x["o"] += d * float(x["v"]) * dt; var o: Vector3 = x["o"]; var vor: Vector3 = x["vor"]; x["vor"] = o; var fort: bool = x["t"] > 2.2
 		if x["zurueck"]:
 			var z := global_position + Vector3(0, 1.2, 0) - o; if z.length() < 1.1: fort = true; if lebt(): _zurueck(d, x)
 			else: z.y = 0.; x["d"] = z.normalized()
 		else:
-			var z := n.global_position - o; z.y = 0.; var u := z.dot(d); var nah := u < .5 and u > -.45 and (z - d * u).length() < .5
-			if nah and n.zustand == Ninja.SPRUNG and not x["knapp"]: x["knapp"] = true; if x["art"] == "pfeil" or i == 0: sp.knapp()
+			var nah := Spiel.streift(vor, o + d * .2, n.global_position, .5) and (n.global_position - vor).dot(d) > -.3
+			if nah and n.zustand == Ninja.SPRUNG and not x["knapp"]:
+				x["knapp"] = true
+				if x["art"] == "pfeil" or i == 0: sp.knapp()
 			elif nah and n.unverwundbar <= 0. and n.zustand != Ninja.FINAL and n.zustand != Ninja.TOT:
 				fremd = true; if art.is_empty(): art = Posen.sam["quer"]
 				match n.wehrt(self):
@@ -189,18 +191,19 @@ func _fliege(dt: float) -> void:
 		var x := faelle[i]; x["t"] += dt; var u: float = x["t"] / x["d"]; var o: Vector3 = x["o"]; (x["f"] as MeshInstance3D).set_instance_shader_parameter("t", clampf(u, 0., 1.)); (x["f"] as Node3D).visible = u < 1.
 		for j in (x["p"] as Array).size(): var m: MeshInstance3D = x["p"][j]; var y := maxf(0., (float(x["d"]) - float(x["t"]) + .012 * j) * 34.); m.visible = y < 9.; var ri := Vector3(.16 * sin(j * 2.1), -1., .16 * cos(j * 1.7)).normalized(); var q := ri.cross(Vector3.RIGHT).normalized(); m.global_transform = Transform3D(Basis(q, ri, q.cross(ri)).scaled_local(Vector3.ONE * 1.2), o + Vector3(sin(j * 2.4), 0, cos(j * 2.4)) * float(x["g"]) * (.62 if j > 0 else 0.) + Vector3(0, y + .8, 0) - ri * y * 0.); m.set_instance_shader_parameter("da", 1. - smoothstep(float(x["d"]) + .7, float(x["d"]) + 1.1, float(x["t"])))
 		if u >= 1. and not x["los"]:
-			x["los"] = true; sp.klang.spiel("stich", o, -4., 1.2); sp.klang.spiel("wumm", o, -9., 1.3); sp.druckwelle(o, float(x["g"]), Spiel.GOLD, .3, true); sp.ruettel = maxf(sp.ruettel, .3); if n.global_position.distance_to(o) < float(x["g"]) + .1: n.treffer(o, 1)
+			x["los"] = true; sp.klang.spiel("stich", o, -4., 1.2); sp.klang.spiel("wumm", o, -9., 1.3); sp.druckwelle(o, float(x["g"]), Spiel.GOLD, .3, true); if (x["p"] as Array).is_empty(): sp.fontaene(o)
+			sp.ruettel = maxf(sp.ruettel, .3); if n.global_position.distance_to(o) < float(x["g"]) + .1: n.treffer(o, 1)
 		if x["t"] > float(x["d"]) + 1.15: (x["f"] as Node).queue_free(); for m: Node in x["p"]: m.queue_free()
 		if x["t"] > float(x["d"]) + 1.15: faelle.remove_at(i)
 # Schatten am Boden, dann schlaegt es ein: nur ausweichen
 func falle(o: Vector3, dauer: float, gr: float, art_: String) -> void:
 	if _dq == null: _dq = PlaneMesh.new(); _dq.size = Vector2.ONE * 2.; _dq.material = Bilder.stoff("drohung", 0)
 	o = sp.halte(o, .3); o.y = 0.; var f := MeshInstance3D.new(); f.mesh = _dq; f.top_level = true; f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(f); f.global_transform = Transform3D(Basis().scaled(Vector3(gr, 1, gr)), o + Vector3(0, .1, 0)); var P := []
-	for j in 5: var m := MeshInstance3D.new(); m.mesh = Modell.netz(art_, Modell.lade(art_)); m.material_override = material(); m.top_level = true; m.visible = false; add_child(m); P.append(m)
+	for j in (5 if art_ != "" else 0): var m := MeshInstance3D.new(); m.mesh = Modell.netz(art_, Modell.lade(art_)); m.material_override = material(); m.top_level = true; m.visible = false; add_child(m); P.append(m)
 	faelle.append({"o": o, "t": 0., "d": dauer, "g": gr, "f": f, "p": P, "los": false}); sp.klang.spiel("ting", o, -9., 1.4)
 # Der eigene Pfeil kommt zurueck
 func _zurueck(d: Vector3, _x: Dictionary) -> void:
-	var o := global_position + Vector3(0, 1.25, 0); sp.funke(o, 2., Spiel.JADE); sp.klang.spiel("stich", o, 0., 1.1); sp.treffer_gezaehlt(1); sp.stopp = maxf(sp.stopp, .06); haltung -= 2.4; treffer(2.4, d, d.cross(Vector3.UP), Basis(Vector3.UP, Ninja.winkel(d)), 1.25, 1.1)
+	var o := global_position + Vector3(0, 1.25, 0); sp.funke(o, 2., Spiel.JADE); sp.klang.spiel("stich", o, 0., 1.1); sp.treffer_gezaehlt(1); sp.stopp = maxf(sp.stopp, .06); haltung -= 2.4; treffer(2.4, d, d.cross(Vector3.UP), Basis(Vector3.UP, Ninja.winkel(d)), 1.25, 1.1); if not lebt(): sp.tat("pfeil")
 func _raeume() -> void:
 	for x in geschosse: (x["m"] as Node).queue_free(); (x["s"] as Node).queue_free()
 	for x in faelle: (x["f"] as Node).queue_free(); for m: Node in x["p"]: m.queue_free()

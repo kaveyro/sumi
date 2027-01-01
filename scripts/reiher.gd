@@ -1,20 +1,24 @@
 class_name Reiherin extends Krieger
 # The Heron, Boss zur Laufmitte. Zwei Phasen, jede endet mit einem Finisher:
 # 1 sie steht still und schlaegt aus der Ruhe zu: Zuege quer ueber den Hof, Wurffedern, Sturz aus der Hoehe. 2 die Maske ist zerbrochen: laengere Zuege, Federregen
-const TON := Vector3(.72, .5, 1.); const AUGEN_ := Vector3(.85, .5, 1.); const LEBEN__ := [70., 80.]; const MASS := 1.22; const FEST := ["zug", "federn", "sturz", "tanz", "sturm"]
+const TON := Vector3(.72, .5, 1.); const AUGEN_ := Vector3(.85, .5, 1.); const MASS := 1.22; const FEST := ["zug", "federn", "sturz", "tanz", "sturm"]
 const ABLAUF := [
 	[[["quer", .6], ["quer", .42], ["hoch", .62]], [["zug", .98]], [["federn", .85]], [["zug", .92], ["zug", .6]], [["sturz", 1.35]], [["tanz", .85]], [["feger", 1.1]], [["hoch", .64], ["zug", .74]]],
 	[[["zug", .8], ["zug", .46], ["zug", .46]], [["federn", .64], ["federn", .5], ["zug", .64]], [["sturm", .9]], [["sturz", 1.2], ["tanz", .66]], [["quer", .48], ["quer", .34], ["quer", .34], ["feger", 1.]], [["tanz", .72], ["zug", .62]], [["stich", 1.], ["quer", .52]]]]
 const NAH__ := {"quer": 3.3, "hoch": 3.2, "zug": 7.4, "federn": 9., "sturz": 10., "tanz": 4.4, "feger": 3.2, "sturm": 11., "stich": 4.9}
+var leben_ := [70., 80.]; var fest := FEST; var ton_ := TON; var flug := "feder"; var musik_ := "reiher"
+func _ketten() -> Array: return ABLAUF[abschnitt]
+func _weit(k: String) -> float: return NAH__.get(k, 3.3)
+func _kraft(i: int) -> float: return leben_[i] * zf()
 var abschnitt := 0; var letzte := -1; var szene := ""; var von := Vector3.ZERO; var ziel := Vector3.ZERO; var altT := -1.; var L := 5.; var fort_ := false; var treff := 0; var flaum: Array[Dictionary] = []
 
 func _gestalt() -> void:
 	S_ = Posen.reiher; satz = Posen.reiher.duplicate(); for k: String in ["hoch", "quer", "stich", "feger"]: satz.erase(k)      # diese vier kommen aus den Aufnahmen
 	rang = 2; boss = true; helm = false; wer = 8; punkte = 2; punkteMax = 2; titel = "THE HERON"; griffweite = -.17; dick = .5; spitze = 1.15; tempo_ = 5.2; fern = 4.; blockMax = 2; sicht = 11.; typ = SPEER; ruhe = "ruhe"
-	lebenMax = LEBEN__[0]; leben = lebenMax; bau("samurai_reiher", "kopf_reiher", "nodachi"); setze("saat", saat); setze("da", 0.); setze("akzent", TON); setze("glut", AUGEN_); scale = Vector3.ONE * MASS; Modell.netz("samurai_reiher+kopf_reiher2", Modell.misch("samurai_reiher", "kopf_reiher2"), true)
+	lebenMax = _kraft(0); leben = lebenMax; bau("samurai_reiher", "kopf_reiher", "nodachi"); setze("saat", saat); setze("da", 0.); setze("akzent", TON); setze("glut", AUGEN_); scale = Vector3.ONE * MASS; Modell.netz("samurai_reiher+kopf_reiher2", Modell.misch("samurai_reiher", "kopf_reiher2"), true)
 func _klinge_von() -> Vector3: return griff + klinge * .15
 func _klinge_bis() -> Vector3: return griff + klinge * 1.5
-func naehe() -> float: return NAH__[kette[0][0]]
+func naehe() -> float: return _weit(kette[0][0])
 func lebt() -> bool: return super() and not fort_
 
 # ---- Federn, die beim Landen und Verschwinden aufstieben
@@ -34,7 +38,7 @@ func _bei(x: float) -> bool: return t >= x and altT < x
 func _beginne(n: String) -> void: szene = n; zustand = EIGEN; t = 0.; altT = -1.; marke = false; kette = []; start = p.duplicate(); start[Posen.DR] = 0.; von = global_position; von.y = 0.; siegel = 0; innen = 0.; direkt = false; luft = 0.; fort_ = false; eigen = false; bann = 0.; _raeume()
 func auftritt() -> void: global_position = Vector3(0, 0, -4.6); yaw = PI; stelle(S_["taucht"]); fx = PackedFloat32Array(); _beginne("auftritt"); von = Vector3(0, 0, -4.6); sp.blicke(Vector3(0, 0, -4.1), 2.9, -22., 11.); sp.ninja.unverwundbar = 3.
 func steht_auf(d: Vector3) -> void:
-	punkte -= 1; abschnitt += 1; lebenMax = LEBEN__[abschnitt]; leben = lebenMax; amEnde = false; serie = 0; blockN = 0; letzte = -1; bl = .2; setze("blut", bl); schlagart = "hoch"; _beginne("maske"); ziel = d
+	punkte -= 1; abschnitt += 1; lebenMax = _kraft(abschnitt); leben = lebenMax; amEnde = false; serie = 0; blockN = 0; letzte = -1; bl = .2; setze("blut", bl); schlagart = "hoch"; _beginne("maske"); ziel = d
 func _szene(dt: float) -> Vector3:
 	var n := sp.ninja; var o := global_position; o.y = 0.; var hin := o; n.unverwundbar = maxf(n.unverwundbar, .3)
 	match szene:
@@ -60,13 +64,13 @@ func _los() -> void: super(); fort_ = false; setze("da", 1.); warte = randf_rang
 # ---- Angriffe
 func _waehle_kette() -> void:
 	kettenI = 0; if probe != "": kette = [[probe, .9]]; return
-	var K: Array = ABLAUF[abschnitt]; var ab := global_position.distance_to(sp.ninja.global_position); var w: Array[int] = []
-	for i in K.size(): if i != letzte: var weit_ := float(NAH__[K[i][0][0]]) > 4.6; for j in (3 if weit_ == (ab > 4.6) else 1): w.append(i)
+	var K := _ketten(); var ab := global_position.distance_to(sp.ninja.global_position); var w: Array[int] = []
+	for i in K.size(): if i != letzte: var weit_ := _weit(K[i][0][0]) > 4.6; for j in (3 if weit_ == (ab > 4.6) else 1): w.append(i)
 	letzte = w.pick_random(); kette = (K[letzte] as Array).duplicate()
 func _gegenschlag() -> void: kettenI = 0; kette = [["quer", .5], ["quer", .38]]
 func _hole_aus(schnell := 1.) -> void:
 	if kette.is_empty(): _waehle_kette()
-	super(schnell); eigen = schlagart in FEST; altT = -1.; treff = 0; start[Posen.DR] = 0.; von = global_position; von.y = 0.; ziel = von; fort_ = false
+	super(schnell); eigen = schlagart in fest; altT = -1.; treff = 0; start[Posen.DR] = 0.; von = global_position; von.y = 0.; ziel = von; fort_ = false
 	if not eigen: art = art.merged({"radius": float(art["radius"]) + .8}, true)
 	elif schlagart == "zug": sp.klang.spiel("zieh", global_position, -5., .9)
 func _aus_eigen(dt: float, ab: float, r: Vector3) -> Vector3:
@@ -94,7 +98,7 @@ func _schlaegt(ab: float) -> void:
 		"zug":
 			von = o; L = clampf(ab + 2.7, 4.2, 8.8); ziel = sp.halte(o + d * L, .5); L = maxf(.5, ziel.distance_to(o)); direkt = true; var h := Hieb.neu(sp, self, Basis(Vector3.UP, yaw), 1.2, 0, 0, 1, .62, .5, L + 1.4); h.wer = null; h.global_position = o + Vector3(0, 1.2, 0) - d * .6; sp.klang.spiel("iai", o, 0., 1.05); sp.klang.spiel("hieb0", o, -3., .8); _stiebe(o + Vector3(0, .6, 0), 5, .5)
 		"federn":
-			var za := 5 + 2 * abschnitt; for i in za: schiesse(o + Vector3(0, 1.25, 0) + d * .6, d.rotated(Vector3.UP, deg_to_rad((i - (za - 1) * .5) * 13.)), 11.5, "feder")
+			var za := 5 + 2 * abschnitt; for i in za: schiesse(o + Vector3(0, 1.25, 0) + d * .6, d.rotated(Vector3.UP, deg_to_rad((i - (za - 1) * .5) * 13.)), 11.5 if flug == "feder" else 15., flug)
 			getan = true; sp.klang.spiel("wirbel", o, -2., 1.3)
 		"sturz":
 			sp.klang.spiel("wumm", o, 1., .8); sp.klang.spiel("stich", o, 0., .8); sp.druckwelle(o, 2.8, Spiel.GOLD, .5, true); sp.ruettel = .8; _stiebe(o + Vector3(0, .3, 0), 14, 1.2); if ab < float(art["radius"]) + .2: _trifft(sp.ninja)
@@ -151,7 +155,7 @@ func rest() -> float:
 			"tanz": var T: Array = art["mehr"]; return ausT - t + float(T[0]) if zustand == AUS else (float(T[treff]) - t if treff < T.size() else 9.)
 			"sturm", "sturz": return 9.
 	return super()
-func reicht(o: Vector3) -> bool: return true if eigen and schlagart in ["zug", "federn", "sturz", "sturm"] else super(o)
+func reicht(o: Vector3) -> bool: return true if eigen and schlagart in ["zug", "federn", "sturz", "sturm", "tauch", "laeuten", "flut"] else super(o)
 func gefaehrlich() -> bool: return super() if schlagart != "sturm" or zustand in [AUS, SCHLAG] else false
 func brich() -> void: super(); fort_ = false; setze("da", 1.)
 func _zurueck(d: Vector3, _x: Dictionary) -> void:

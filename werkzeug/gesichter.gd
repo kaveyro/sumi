@@ -3,7 +3,10 @@ extends Node
 # bash tests/bild.sh 40 szene=gesichter [nur=gabe], danach einmal mit --headless --import oeffnen
 const G := Vector2i(1800, 720)
 # Name, Leib, Kopf, Kamera seitlich und hoch (Grad), Mitte ueber dem Kopfgelenk, Bildhoehe in Metern
-const L := [["ninja", "ninja", "", -24., -9., .15, .34], ["oni", "samurai_oni", "kopf_oni", 20., -4., .165, .36], ["ronin", "samurai_ronin", "kopf_ronin_angst", 22., 2., .155, .33], ["tengu", "samurai_tengu", "kopf_tengu", 24., 0., .15, .36], ["waechter", "samurai_waechter", "kopf_waechter", 22., -2., .15, .4], ["waechter2", "samurai_waechter", "kopf_waechter2", -24., -2., .15, .38], ["speer", "samurai_speer", "kopf_speer", 22., 0., .16, .4], ["bogen", "samurai_bogen", "kopf_bogen", -20., 0., .16, .38], ["schild", "samurai_schild", "kopf_schild", 20., 2., .16, .4], ["reiher", "samurai_reiher", "kopf_reiher", 30., 0., .15, .38], ["reiher2", "samurai_reiher", "kopf_reiher2", -16., 0., .15, .38]]
+const L := [["ninja", "ninja", "", -24., -9., .15, .34], ["oni", "samurai_oni", "kopf_oni", 20., -4., .165, .36], ["ronin", "samurai_ronin", "kopf_ronin_angst", 22., 2., .155, .33], ["tengu", "samurai_tengu", "kopf_tengu", 24., 0., .15, .36], ["waechter", "samurai_waechter", "kopf_waechter", 22., -2., .15, .4], ["waechter2", "samurai_waechter", "kopf_waechter2", -24., -2., .15, .38], ["speer", "samurai_speer", "kopf_speer", 22., 0., .16, .4], ["bogen", "samurai_bogen", "kopf_bogen", -20., 0., .16, .38], ["schild", "samurai_schild", "kopf_schild", 20., 2., .16, .4], ["reiher", "samurai_reiher", "kopf_reiher", 30., 0., .15, .38], ["reiher2", "samurai_reiher", "kopf_reiher2", -16., 0., .15, .38],
+	["ertrunken", "samurai_ertrunken", "kopf_ertrunken", 18., 0., .155, .36], ["moench", "samurai_moench", "kopf_moench", 20., 0., .16, .42], ["schatten", "samurai_schatten", "kopf_schatten", -24., -9., .15, .36], ["glocke", "samurai_glocke", "kopf_glocke", 24., -4., .15, .42], ["glocke2", "samurai_glocke", "kopf_glocke2", 14., -2., .15, .42], ["haendler", "samurai_haendler", "kopf_haendler", 22., 0., .16, .4]]
+# Akzent und Glut der Figuren des zweiten Gebiets
+const NEU := {"ertrunken": [Vector3(.28, .56, .66), Vector3(.6, .92, 1.)], "moench": [Vector3(.36, .5, .86), Vector3(.7, .85, 1.)], "schatten": [Vector3(.78, .3, .7), Vector3(1., .4, .85)], "glocke": [Vector3(.34, .66, .7), Vector3(.55, .88, 1.)], "glocke2": [Vector3(.34, .66, .7), Vector3(.55, .88, 1.)], "haendler": [Vector3(.93, .6, .34), Vector3(1., .72, .3)]}
 # Ganze Figuren des Ninja: Name, Groesse, Haltung [Name, Schluesselbild], Oeffnung, seitlich, hoch, Rollen, Mitte, Bildhoehe, Licht seitlich, Fahrt der Figur (m/s, zieht Schal und Haar)
 const K := Vector2i(1260, 900)
 const F := [["gabe_klinge", K, ["h1", 1], 34., -32., -12., 8., Vector3(0, 1.02, 0), 1.75, 60., Vector3(0, 0, -5)],
@@ -24,6 +27,7 @@ func _kopf(v: SubViewport, x: Array) -> Camera3D:
 	_licht(v, -48. * signf(float(x[3])), -34.); var k := Koerper.new(); v.add_child(k); k.bau(x[1], x[2]); k.setze("da", 1.); if (x[2] as String).begins_with("kopf_waechter"): k.setze("akzent", Waechter.ZIER); k.setze("glut", Waechter.AUGEN)
 	var i := ["speer", "bogen", "schild"].find(x[0]); if i >= 0: k.setze("akzent", Krieger.FARBE[i]); k.setze("glut", Krieger.AUGE[i])
 	if (x[0] as String).begins_with("reiher"): k.setze("akzent", Reiherin.TON); k.setze("glut", Reiherin.AUGEN_)
+	if NEU.has(x[0]): k.setze("akzent", NEU[x[0]][0]); k.setze("glut", NEU[x[0]][1])
 	var q: PackedFloat32Array = (Posen.ninja if x[0] == "ninja" else Posen.sam)["ruhe"].duplicate(); q[Posen.KN] = 0.; q[Posen.KW] = 0.; k.stelle(q); k.schwert.visible = false
 	return _kamera(v, k.D[Koerper.KOPF].origin + Vector3(0, x[5], 0), x[3], x[4], x[6], 14.)
 func _figur(v: SubViewport, x: Array) -> Camera3D:

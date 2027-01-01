@@ -16,27 +16,29 @@
 
   const summe = Object.values(window.PAKETE).reduce((a, b) => a + b, 0); let da = 0;
   // Jede Datei laeuft fuer sich. Stockt eine Verbindung 15 s oder reisst sie ab, holt ein neuer Versuch den Rest: Was schon da ist, wird uebersprungen.
-  const hole = async n => {
+  // Cloudflare nimmt hoechstens 25 MiB je Datei, das Spielpaket kommt deshalb in Stuecken
+  const hole = async (...namen) => new Response(new Blob((await Promise.all(namen.map(rohdatei))).flat()).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const rohdatei = async n => {
     const teile = []; let hat = 0;
     for (let v = 0; ; v++) { const ab = new AbortController(); let uhr; const wach = () => { clearTimeout(uhr); uhr = setTimeout(() => ab.abort(), 15000); }; try {
       wach(); const r = await fetch(n, { signal: ab.signal, cache: v ? 'no-store' : 'default' }); if (!r.ok) throw new Error(n + ' ' + r.status); const l = r.body.getReader(); let weg = hat;
       for (;;) { let { done, value } = await l.read(); if (done) break; wach(); const s = Math.min(weg, value.length); weg -= s; if (s) value = value.subarray(s); if (!value.length) continue; hat += value.length; da += value.length; teile.push(value); balken(Math.min(da / summe, 1) * .75); stand(`Loading ${(da / 1e6).toFixed(0)} of ${(summe / 1e6).toFixed(0)} MB`); }
       clearTimeout(uhr); break; } catch (f) { clearTimeout(uhr); if (v > 3) throw f; console.warn('neuer Versuch', n, hat, f.message); await new Promise(r => setTimeout(r, 800 * (v + 1))); } }
-    return new Response(new Blob(teile).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    return teile;
   };
   // Windows uebersetzt Shader langsam und Godot wartet auf jeden einzeln. Hier alle auf einmal, Godot findet sie dann im Zwischenspeicher des Browsers.
   const vorlauf = async () => {
     if (suche.has('ohneshader')) return;
     try {
       const { e: erw, z, p } = JSON.parse(new TextDecoder().decode(await hole('shader.bin'))), g = document.createElement('canvas').getContext('webgl2', { alpha: false, antialias: false }); for (const e of g.getSupportedExtensions()) if (erw.includes(e)) g.getExtension(e);      // genau Godots Auswahl, sie gehoert zum Schluessel des Zwischenspeichers
-      const K = g.getExtension('KHR_parallel_shader_compile'); if (!K) return;      // Firefox: vorab uebersetzen hielte dort die Seite nur noch laenger an
+      const K = g.getExtension('KHR_parallel_shader_compile'); if (!K) { window.GEDULD = '. Firefox may stop for up to 20 seconds here, once.'; return; }      // Firefox: vorab uebersetzen hielte dort die Seite nur noch laenger an
       const l = p.map(({ q, a, t }) => { const o = g.createProgram(); q.forEach((s, i) => { const h = g.createShader(i ? g.FRAGMENT_SHADER : g.VERTEX_SHADER); g.shaderSource(h, s.map(n => z[n]).join('\n')); g.compileShader(h); g.attachShader(o, h); }); for (const [i, n] of a) g.bindAttribLocation(o, i, n); if (t) g.transformFeedbackVaryings(o, t[0], t[1]); g.linkProgram(o); return o; });
       const t0 = performance.now(); for (let n = 0; n < l.length && performance.now() - t0 < 60000;) { await new Promise(r => setTimeout(r, 50)); n = l.filter(o => g.getProgramParameter(o, K.COMPLETION_STATUS_KHR)).length; if (da >= summe) { stand('Grinding the ink'); balken(.75 + .15 * n / l.length); } }
       zeit('shader'); g.halt = l; return g;
     } catch (e) { console.warn('Shader-Vorlauf uebersprungen', e); }
   };
   const lade = async () => {
-    $('los').hidden = true; const vor = vorlauf(), [wasm, pck, daten] = await Promise.all([hole('index.wasm.gz.bin'), hole('index.pck.gz.bin'), hole('daten.bin')]); zeit('geladen'); stand('Grinding the ink'); window.VORLAUF = await vor;      // festhalten, sonst raeumt der Browser die Programme weg
+    $('los').hidden = true; const vor = vorlauf(), [wasm, pck, daten] = await Promise.all([hole('index.wasm.gz.bin'), hole(...Object.keys(window.PAKETE).filter(n => n.startsWith('pck')).map(n => `index.${n}.bin`)), hole('daten.bin')]); zeit('geladen'); stand('Grinding the ink'); window.VORLAUF = await vor; stand('Grinding the ink' + (window.GEDULD || ''));      // festhalten, sonst raeumt der Browser die Programme weg
     // Godot fragt nach index.wasm: aus dem Speicher antworten
     const echt = window.fetch; window.fetch = (u, o) => String(u && u.url || u).split('?')[0].endsWith('index.wasm') ? Promise.resolve(new Response(wasm, { headers: { 'Content-Type': 'application/wasm' } })) : echt(u, o); await new Promise(r => setTimeout(r, 50));
     const args = ['--main-pack', 'index.pck', '--', 'web', ...(suche.get('args') || '').split(',').filter(Boolean)];

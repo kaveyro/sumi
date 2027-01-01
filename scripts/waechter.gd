@@ -12,7 +12,7 @@ var abschnitt := 0; var letzte := -1; var szene := ""; var von := Vector3.ZERO; 
 
 func _gestalt() -> void:
 	S_ = Posen.wae; rang = 2; boss = true; helm = true; wer = 3; punkte = 3; punkteMax = 3; titel = "THE GATEKEEPER"; auf = false; griffweite = .5; dick = .7; spitze = 1.5; tempo_ = 4.4; fern = 4.4; blockMax = 2; ruhe = "ruhe"
-	lebenMax = LEBEN_[0]; leben = lebenMax; bau("samurai_waechter", "kopf_waechter", "naginata"); setze("saat", saat); setze("da", 0.); setze("akzent", ZIER); setze("glut", AUGEN); scale = Vector3.ONE * GROSS
+	lebenMax = LEBEN_[0] * zf(); leben = lebenMax; bau("samurai_waechter", "kopf_waechter", "naginata"); setze("saat", saat); setze("da", 0.); setze("akzent", ZIER); setze("glut", AUGEN); scale = Vector3.ONE * GROSS
 	Modell.netz("samurai_waechter+kopf_waechter2", Modell.misch("samurai_waechter", "kopf_waechter2"), true); for n: String in ["naginata_kurz", "naginata_rest"]: Modell.netz(n, Modell.lade(n))
 func _licht_bau() -> void:
 	super(); if _fq == null: _fq = PlaneMesh.new(); _fq.size = Vector2.ONE * (float(Posen.wae["sprung"]["radius"]) + .25) * 2.; _fq.material = Bilder.stoff("drohung", 0)
@@ -29,7 +29,7 @@ func _beginne(n: String) -> void: szene = n; zustand = EIGEN; t = 0.; altT = -1.
 func _bei(x: float) -> bool: return t >= x and altT < x
 func auftritt() -> void: global_position = Vector3(0, 0, -7.6); yaw = PI; stelle(S_["steht"]); fx = PackedFloat32Array(); _beginne("auftritt"); start = S_["steht"].duplicate(); sp.blicke(Vector3(0, 0, -7.2), 2.7, -20., 12.5); sp.ninja.unverwundbar = 3.
 func steht_auf(d: Vector3) -> void:
-	punkte -= 1; abschnitt += 1; lebenMax = LEBEN_[abschnitt]; leben = lebenMax; amEnde = false; serie = 0; blockN = 0; letzte = -1; bl = .15 * abschnitt; setze("blut", bl); schlagart = "hoch"; eigen = false
+	punkte -= 1; abschnitt += 1; lebenMax = LEBEN_[abschnitt] * zf(); leben = lebenMax; amEnde = false; serie = 0; blockN = 0; letzte = -1; bl = .15 * abschnitt; setze("blut", bl); schlagart = "hoch"; eigen = false
 	_beginne("torschnitt" if abschnitt == 1 else "bruch"); ziel = d
 	if abschnitt == 2: _schaft_bricht(d)
 func _szene(dt: float) -> Vector3:

@@ -94,6 +94,54 @@ def reiher():      # The Heron: schwebende Koto ueber leichten Trommeln, in der 
         if t % 4 == 3: [s.leg(TAIKO(), t * 16 + i, .25 + .04 * i, 0) for i in range(8, 16)]
         if t % 2 == 0: [s.leg(chor(ton(W[t] + q), 32 * s.s * 1.03, .3, True), t * 16, .26, p) for q, p in ((-5, 0.), (0, -.4), (3, .4))]
     s.melodie(M, streich, .66, -.15); s.melodie(M, streich, .42, .4, -1); s.aus("reiher_2", 2.2, .24, 5200, .8)
+def glocke():      # The Drowned Bell: schwerer Schritt im Dreier, die Glocke gibt den Takt. Zweite Phase: Shamisen, Eisen, hoher Chor
+    BPM, N = 126, 16; W = [0, 0, 0, 0, -2, -2, 1, 1, 0, 0, 3, 3, -1, -1, 1, -2]
+    gl = lambda f: np.sum([a * np.sin(TAU * f * r * T(3.4)) * np.exp(-T(3.4) * k) for r, a, k in ((1, 1, 1.), (1.2, .5, 1.3), (2, .7, 1.7), (3, .4, 2.6), (4.05, .25, 3.6), (5.4, .15, 5.))], 0) * np.minimum(T(3.4) * 500, 1)
+    s = Stueck(BPM, N)
+    for t in range(N):
+        for i, g in ((0, 1.1), (6, .6), (8, .9), (14, .5 if t % 2 else 0)): s.leg(ODAIKO(), t * 16 + i, g * .95) if g else None
+        for i in ((4, 12) if t % 4 < 3 else (4, 7, 10, 12, 13, 14, 15)): s.leg(TAIKO(), t * 16 + i, .55, .3 if i % 2 else -.3)
+        if t % 2 == 0: s.leg(gl(ton(W[t] - 5)), t * 16, .5, .2); s.leg(gl(ton(W[t] - 10)), t * 16, .4, -.2)
+        for i, n in enumerate([0, 0, 0, 1, 0, 0, 3, 1]): s.leg(stoss(ton(W[t] + n - 10), .3), t * 16 + i * 2, .8 if i % 4 == 0 else .5, -.2)
+        if t % 4 == 0: [s.leg(chor(ton(W[t] + q), 64 * s.s * 1.02, 1.), t * 16, .34, p) for q, p in ((-10, 0.), (-5, -.4), (-3, .4))]
+    s.aus("glocke_1", 2.8, .27, 4200, .82)
+    s = Stueck(BPM, N); RF = ["0.0.1.0.3.0.1.b.", "0.0.1.0.4.3.1.0."]; um = lambda c, w: "." if c == "." else "edcba0123456789"[max(0, min(14, "edcba0123456789".index(c) + w))]
+    M = [(0, 0, 5, 4), (1, 0, 6, 2), (1, 2, 5, 2), (2, 0, 3, 4), (3, 0, 4, 2), (3, 2, 1, 2), (4, 0, 3, 4), (5, 0, 2, 2), (5, 2, 3, 2), (6, 0, 6, 3), (6, 3, 7, 1), (7, 0, 6, 4), (8, 0, 8, 4), (9, 0, 7, 2), (9, 2, 5, 2), (10, 0, 8, 2), (10, 2, 10, 2), (11, 0, 8, 4), (12, 0, 7, 3), (12, 3, 6, 1), (13, 0, 4, 4), (14, 0, 6, 2), (14, 2, 4, 2), (15, 0, 3, 4)]
+    for t in range(N):
+        s.zeile(t, "".join(um(c, W[t]) for c in RF[t % 2]), shami, .55, .3, -1)
+        for i in range(0, 16, 2): s.leg(SHIME(), t * 16 + i, .45 if i % 8 == 4 else .22, -.4)
+        for i in (4, 12): s.leg(metall(930, .7, 7) + .5 * metall(1710, .7, 9), t * 16 + i, .2, .4)
+        if t % 4 == 3: [s.leg(TAIKO(), t * 16 + i, .25 + .045 * i, 0) for i in range(8, 16)]
+    s.melodie(M, lambda f, d: chor(f, d, .08, True), .7, .1); s.melodie(M, streich, .6, -.25, -1); s.melodie(M, streich, .35, .4); s.aus("glocke_2", 2.4, .24, 5200, .8)
+def dorf():      # The Drowned Village: langsamer, tiefer, viel Raum. Drei Schichten wie im ersten Gebiet
+    BPM, N = 92, 12; K = ["0...3.....4.....", "3.....1.........", "b...1.....3.....", "1.....0.........", "0...5.....6.....", "5.....3.........", "a...0.....1.....", "0.....b.........", "3...6.....8.....", "6.....5...3.....", "1...4.....3.....", "1.....0........."]; W = [0, 0, -2, -2, 0, 0, -1, -1, 1, 1, 1, 0]
+    s = Stueck(BPM, N); tr = lambda f: np.sin(TAU * (f * T(.22) + f * 1.4 * T(.22) ** 2)) * np.exp(-T(.22) * 22)
+    for t, z in enumerate(K):
+        s.zeile(t, z, lambda f: koto(f, 3.4), .75, -.3); s.zeile(t, "." * 6 + z[:10], lambda f: koto(f, 2.6), .3, .6, 1); s.leg(ODAIKO(), t * 16, .8); s.leg(ODAIKO(), t * 16 + 10, .35)
+        for i in range(3): s.leg(tr(Z.uniform(700, 1500)), t * 16 + Z.uniform(0, 16), .16, Z.uniform(-.9, .9))
+        s.leg(chor(ton(W[t] - 10), 16 * s.s * 1.1, .9), t * 16, .22)
+    s.aus("dorf_grund", 3.6, .38, 4200, .72)
+    s = Stueck(BPM, N)
+    for t in range(N):
+        for i, g in ((0, 1.), (3, .5), (6, .75), (10, .85), (13, .4)): s.leg(ODAIKO(), t * 16 + i, .85 * g)
+        for i in range(0, 16): s.leg(SHIME() if i % 4 else TAIKO(), t * 16 + i, (.5 if i % 4 == 0 else .14 + .1 * (i % 2)) * (1 + .4 * (t % 4 == 3) * i / 16), .45 if i % 2 else -.35)
+        for i, n in enumerate([0, 0, 1, 0, 3, 1, 0, -1]): s.leg(stoss(ton(W[t] + n - 10), .34), t * 16 + i * 2, .65 if i % 4 == 0 else .42, .1)
+        for i, l in ((0, 5.), (6, 3.), (10, 5.)): s.leg(bass(ton(W[t] - 10), l * s.s), t * 16 + i, .4)
+    s.aus("dorf_kampf", 1.8, .22, 4200, .74)
+    s = Stueck(BPM, N); M = [(0, 0, 5, 3), (0, 3, 6, 1), (1, 0, 5, 4), (2, 0, 3, 3), (2, 3, 1, 1), (3, 0, 2, 4), (4, 0, 5, 2), (4, 2, 8, 2), (5, 0, 7, 4), (6, 0, 4, 3), (6, 3, 5, 1), (7, 0, 3, 4), (8, 0, 6, 2), (8, 2, 9, 2), (9, 0, 8, 4), (10, 0, 6, 2), (10, 2, 4, 2), (11, 0, 5, 3.8)]
+    s.melodie(M, streich, .7, -.15); s.melodie(M, streich, .4, .4, -1); s.melodie(M, floete, .2, .3); [s.leg(chor(ton(W[t] + q), 16 * s.s * 1.04, .4), t * 16, .24, p) for t in range(N) for q, p in ((-5, -.3), (-2, .3))]; s.aus("dorf_weise", 3., .32, 4500, .72)
+def nass_():      # Regen auf Stroh, Wasser unter Planken, eine Glocke irgendwo unten, und die stille Werkstatt
+    D_ = 16; n = D_ * SR; t = np.arange(n) / SR; well = lambda k, ph=0.: .5 + .5 * np.sin(TAU * k * t / D_ + ph)
+    def feld(L, m=.3, raum=1.8, hell=8000): b = np.zeros((2, n)); [[leg(b[c], x, tt, g * (1 + (p if c else -p)), True) for c in (0, 1)] for x, tt, g, p in L]; return hall(b, raum, m, hell, True)
+    def tropf(z, lo, hi, a, lang=.03): return [(np.sin(TAU * (f * T(d) + f * 7 * T(d) ** 2)) * np.sin(np.pi * T(d) / d), Z.uniform(0, D_), Z.uniform(.2, 1.) * a, Z.uniform(-.9, .9)) for f, d in zip(Z.uniform(lo, hi, z), Z.uniform(lang * .5, lang * 1.6, z))]
+    regen = lambda a: np.array([filt(R(n), 700, 9000) * .5 + filt(R(n), 120, 700) * .3 for _ in (0, 1)]) * a; platsch = lambda k: np.array([filt(R(n), 90, 520) * (well(k, c) ** 3) for c in (0, 1.3)])
+    G = lambda f: np.sum([a * np.sin(TAU * f * r * T(4.)) * np.exp(-T(4.) * k) for r, a, k in ((1, 1, .9), (1.2, .5, 1.2), (2, .5, 1.6), (3, .2, 2.4))], 0) * np.minimum(T(4.) * 30, 1)
+    knarr = lambda: filt(saege(Z.uniform(55, 80), .7, 2, .02, .05), 160, 1100) * huell(int(.7 * SR), .2, .4)
+    schreib("ort_gasse", regen(.55) + feld(tropf(420, 700, 2600, .5)), .3)
+    schreib("ort_steg", regen(.38) + platsch(6) * 1.3 + feld(tropf(160, 400, 1500, .6, .05) + [(knarr(), a, .8, p) for a, p in ((1.8, -.5), (6.4, .6), (11.9, -.2))]), .32)
+    schreib("ort_schrein", regen(.3) + feld([(G(147), 2., .5, .3), (G(147), 10., .35, .3)] + tropf(260, 600, 2200, .45), .45, 3.2), .28)
+    schreib("ort_glocke", platsch(4) * 1.1 + regen(.22) + feld([(G(73), 1., 1., 0), (G(73), 9., .8, 0)] + tropf(90, 300, 1100, .7, .07), .5, 3.4), .32)
+    knack = np.array([filt((Z.random(n) > .99985) * R(n) * 40, 700, 6000) for _ in (0, 1)]); schreib("ort_werkstatt", knack * .06 + np.array([filt(R(n), 60, 300) * (.6 + .4 * well(5, c)) for c in (0, 2)]) * .22 + feld([(koto(ton(k), 3.), a, .22, p) for k, a, p in ((0, 1., -.4), (3, 2.4, .3), (5, 6.2, .1), (4, 9.5, -.3), (1, 12.8, .4))], .45, 3.), .26); print("nass")
 def titel():
     s = Stueck(66, 12); K = ["0.3.5...3.4.....", "2.3.5.7...6.5...", "1.3.6...4.3.....", "b.0.3...2.1.....", "0.3.5...7.5.....", "4.5.7.9...8.7...", "1.4.6...7.6.....", "b.1.3.6.....5...", "0.3.5.8...7.5...", "a.2.4...3.2.....", "b.0.3...1.b.....", "0..............."]
     for t, z in enumerate(K): s.zeile(t, z, lambda f: koto(f, 3.2), .75, -.3); s.zeile(t, z[0] + "." * 15, lambda f: koto(f, 4.), .8, -.1, -1)
@@ -120,4 +168,4 @@ def natur():
     rinnt = feld([(np.sin(TAU * (f * T(d) + f * 5 * T(d) ** 2)) * np.sin(np.pi * T(d) / d), Z.uniform(0, 16), Z.uniform(.05, .3), Z.uniform(-.2, .9)) for f, d in zip(Z.uniform(500, 1700, 420), Z.uniform(.015, .05, 420))], .25)
     tock = lambda: schlagk(420, .5, 13, .2, .5) + .6 * schlagk(655, .5, 20, .1, .2); schreib("ort_garten", rinnt * .8 + blaetter(.22) + feld([(tock(), 6., 1.6, .5), (tock(), 6.21, .4, .5), (vogel(3300), 1.7, .5, -.6), (vogel(3650, 1), 12.4, .4, -.4)], .4, 2.6), .34)
     knack = np.array([filt((Z.random(n) > .99975) * R(n) * 40 + (Z.random(n) > .998) * R(n) * 5, 700, 7000) for _ in (0, 1)]); schreib("ort_burg", knack * .5 + np.array([filt(R(n), 60, 420) * (.6 + .4 * well(7, c)) for c in (0, 2)]) * .5 + feld([(filt(ODAIKO(), 0, 300), a, 1.1, -.5) for a in (1., 1.9, 9., 9.9)], .5, 3.), .34); print("natur")
-for n in sys.argv[sys.argv.index("--") + 1:]: {"natur": natur, "kampf": kampf, "boss": boss, "reiher": reiher, "titel": titel}[n]()
+for n in sys.argv[sys.argv.index("--") + 1:]: {"natur": natur, "kampf": kampf, "boss": boss, "reiher": reiher, "titel": titel, "glocke": glocke, "dorf": dorf, "nass": nass_}[n]()

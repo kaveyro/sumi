@@ -18,7 +18,7 @@ const KETTEN := [
 var rang := 0      # 0 Samurai, 1 Hauptmann, 2 General
 var kette: Array = []; var kettenI := 0; var lebenMax := 5.; var punkte := 1; var serie := 0; var serieT := 0.; var blockN := 0; var blockMax := 3; var abgelenkt_ := false; var amEnde := false; var wild := 1.;
 # Haken fuer Bosse und Krieger mit eigenen Angriffen, siehe waechter.gd, krieger.gd und reiher.gd
-var satz := {}; var halt := 1.1; var wende := 1.; var sicht := 6.; var zaeh := .55; var boss := false; var bann := 0.; var geerbt := false
+var satz := {}; var halt := 1.1; var wende := 1.; var sicht := 6.; var zaeh := .55; var boss := false; var bann := 0.; var hetze := 0.; var geerbt := false
 func gerade() -> bool: return schlagart in ["stich", "stoss"]
 func _fein(q: PackedFloat32Array) -> PackedFloat32Array: return q
 var S_ := {}; var eigen := false; var auf := true; var direkt := false; var luft := 0.; var dick := .38; var dreh_ := 0.; var tempo_ := 4.6; var spitze := .72; var titel := "ONI CAPTAIN"; var punkteMax := 1; var zeigt := false
@@ -37,7 +37,10 @@ func _ready() -> void:
 	Posen.bereite(); if S_.is_empty(): S_ = Posen.sam
 	_gestalt(); stelle(S_[ruhe]); _licht_bau(); weg.connect(func() -> void: queue_free())
 func _gestalt() -> void:
-	helm = rang > 0 or randf() < clampf(.02 + sp.haerte() * .05, 0., .35); wer = 0 if helm else randi_range(1, 2); var st := sp.lauf.stufe - 1.; lebenMax = [13., 9.5, 8.][wer] + st * .9 + [0., 9., 34.][rang]; leben = lebenMax; innen = 0.; punkte = 2 if rang == 2 else 1; punkteMax = punkte; blockMax = randi_range(1, 3); fern = randf_range(2.7, 3.5); bau(LEIBER[wer], KOEPFE[wer]); setze("saat", saat); setze("da", 0.); setze("akzent", AKZENT[wer]); setze("glut", GLUT[wer] if rang == 0 else Vector3(1., .5, .06)); ruhe = ["ruhe", "ruhe", "ruhe1", "ruhe2"].pick_random(); scale = Vector3.ONE * (randf_range(.98, 1.05) + [0., .1, .2][rang]);
+	helm = rang > 0 or randf() < clampf(.02 + sp.haerte() * .05, 0., .35); wer = 0 if helm else randi_range(1, 2); var st := sp.lauf.st(); lebenMax = [13., 9.5, 8.][wer] + st * .9 + [0., 9., 34.][rang]; if rang == 1 and sp.lauf.art == Lauf.DUELL: lebenMax += 12.
+	lebenMax *= zf(); leben = lebenMax; innen = 0.; punkte = 2 if rang == 2 else 1; punkteMax = punkte; blockMax = randi_range(1, 3); fern = randf_range(2.7, 3.5); bau(LEIBER[wer], KOEPFE[wer]); setze("saat", saat); setze("da", 0.); setze("akzent", AKZENT[wer]); setze("glut", GLUT[wer] if rang == 0 else Vector3(1., .5, .06)); ruhe = ["ruhe", "ruhe", "ruhe1", "ruhe2"].pick_random(); scale = Vector3.ONE * (randf_range(.98, 1.05) + [0., .1, .2][rang]);
+# Schwur "Thick Ink" und die Tiefe der endlosen Rolle machen alle zaeher
+func zf() -> float: return (1.33 if Werk.schwur.has("zaeh") else 1.) * (1. + maxf(0., sp.lauf.stufe - 6.) * .03 if sp.lauf.modus == "rolle" else 1.)
 func lebt() -> bool: return zustand != EIGEN and zustand != TOT and zustand != FINAL and not todgeweiht
 
 func _process(dt: float) -> void:
@@ -45,7 +48,7 @@ func _process(dt: float) -> void:
 	haltungT -= dt; serieT -= dt; if serieT <= 0.: serie = 0
 	if haltungT <= 0. and zustand not in [PRALL, OFFEN, FINAL]: innen = maxf(0., innen - dt * (.35 + .9 * leben / lebenMax))      # wer verwundet ist, erholt sich langsamer
 	if siegel > 0: siegelT -= dt; if siegelT <= 0. and zustand != FINAL: sp.sprengen(self)
-	bann -= dt
+	bann -= dt; hetze -= dt
 	_zeichen(dt)
 	if todgeweiht: return
 	match zustand:
@@ -135,7 +138,7 @@ func _hole_aus(schnell := 1.) -> void:
 	if kette.is_empty(): _waehle_kette()
 	zustand = AUS; t = 0; geblinkt = false; getan = false; angriffe += 1; start = p.duplicate(); mische = 0; schlagart = kette[kettenI][0]
 	art = satz[schlagart] if satz.has(schlagart) else (Posen.wae if eigen else Posen.sam)[schlagart]; if Bewegung.an and not satz.has(schlagart) and schlagart in ["hoch", "quer"]: art = art.merged(Bewegung.BOGEN["s_" + schlagart], true)
-	ausT = float(kette[kettenI][1]) * randf_range(.95, 1.08) * maxf(.8, 1.06 - sp.haerte() * .028) * schnell * (.92 if wild < 1. else 1.); sp.warnung(self, ausT); stern.set_instance_shader_parameter("ton", Spiel.GOLD if gefaehrlich() else BLAU)
+	ausT = float(kette[kettenI][1]) * randf_range(.95, 1.08) * maxf(.8, 1.06 - sp.haerte() * .028) * (.86 if Werk.schwur.has("schnell") else 1.) * (.9 if sp.hat("f_gier") > 0 else 1.) * (.88 if hetze > 0. else 1.) * schnell * (.92 if wild < 1. else 1.); sp.warnung(self, ausT); stern.set_instance_shader_parameter("ton", Spiel.GOLD if gefaehrlich() else BLAU)
 # Mein Schlag kommt an: pariert, geblockt oder getroffen
 func _trifft(n: Ninja) -> void:
 	match n.wehrt(self):
@@ -158,7 +161,8 @@ func _gegenschlag() -> void:
 	kette = []; _waehle_kette(); if kette[0][0] == "stich": kette = [["quer", .5]]
 func treffer(schaden: float, richtung: Vector3, hiebdir: Vector3, ebene: Basis, hoehe: float, wucht: float) -> void:
 	if zustand in [FINAL, EIGEN]: return
-	leben -= schaden; haltung -= .35 * schaden; haltungT = 2.2; serie += 1; serieT = 1.2; var o := global_position + Vector3(0, hoehe, 0); var d := (hiebdir * .8 + richtung * .5).normalized()
+	leben -= schaden; haltung -= .35 * schaden; haltungT = 2.2; if hetze > 0.: schaden *= .75
+	serie += 1; serieT = 1.2; var o := global_position + Vector3(0, hoehe, 0); var d := (hiebdir * .8 + richtung * .5).normalized()
 	if leben <= .01:
 		if not helm: stirb(ebene, hoehe, d, wucht, 0.); return
 		leben = .02; amEnde = true; innen = leben      # Helmtraeger fallen nur durch einen Finisher

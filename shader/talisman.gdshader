@@ -15,7 +15,7 @@ void vertex() {
 void fragment() { NUR_BILD
 	if (weht > 0.5) { vec3 zk = normalize(CAMERA_POSITION_WORLD - spielerort), d = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz - spielerort; float u = dot(d, zk); if (u > 0.6 && length(d - zk * u) < 2.6) discard; }      // nie zwischen Kamera und Kampf
 	vec2 p = abs(UV - 0.5) * vec2(0.42, 1.0); float d = min(0.21 - p.x, 0.5 - p.y); vec2 q = vec2((UV.x - 0.5) * 0.42 / 0.36 + 0.5, (UV.y - 0.45) / 0.36 + 0.5); float g = 0.0;
-	if (all(greaterThan(q, vec2(0.0))) && all(lessThan(q, vec2(1.0)))) g = texture(bild, (q + vec2(mod(nr, 4.0), floor(nr / 4.0))) * vec2(0.25, 0.125)).r;
+	if (all(greaterThan(q, vec2(0.0))) && all(lessThan(q, vec2(1.0)))) g = texture(bild, (q + vec2(mod(nr, 4.0), floor(nr / 4.0))) * vec2(0.25, 1.0 / 12.0)).r;
 	float l = step(abs(p.x - 0.16), 0.008) + step(p.x, 0.07) * step(abs(abs(UV.y - 0.5) - 0.37), 0.012) + step(p.x, 0.12) * step(abs(abs(UV.y - 0.5) - 0.42), 0.01); float s = max(smoothstep(0.35, 0.6, g), min(l, 1.0));
 	vec3 papier = mix(vec3(0.02, 0.045, 0.045), vec3(0.0, 0.2, 0.07), glut); ALBEDO = mix(d < 0.022 ? vec3(0.004) : papier, ton * (1.05 + 0.7 * glut) + glut * 0.5 * puls, s); ALPHA = 1.0;
 	ALBEDO = zeige(ALBEDO);

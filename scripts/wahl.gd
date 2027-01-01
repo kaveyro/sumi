@@ -2,7 +2,7 @@ class_name Wahl extends Control
 # Drei Karten zur Auswahl. Maus, Tasten 1-3, A/D und Schlag, oder Stick und X/A.
 # Jede Karte wird doppelt so gross in ein eigenes Bild gemalt, damit sie als Ganzes kippen und zerschnitten werden kann.
 const B := 420.; const H := 590.; const L := 56.; const RAND := 120.
-const SZENE := {Lauf.KLINGE: ["gabe_klinge", 0], Lauf.WIND: ["gabe_wind", 1], Lauf.LICHT: ["gabe_licht", 2], Lauf.BLUT: ["gabe_blut", 3], Lauf.HERZ: ["gabe_herz", 4], Lauf.SIEGELART: ["gabe_licht", 2]}
+const SZENE := {Lauf.KLINGE: ["gabe_klinge", 0], Lauf.WIND: ["gabe_wind", 1], Lauf.LICHT: ["gabe_licht", 2], Lauf.BLUT: ["gabe_blut", 3], Lauf.HERZ: ["gabe_herz", 4], Lauf.SIEGELART: ["gabe_licht", 2], Lauf.NADEL: ["gabe_klinge", 0], Lauf.FLUCH: ["gabe_blut", 3], Lauf.HAENDLER: ["gabe_herz", 4]}
 const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945)
 var sp: Spiel; var karten: Array[String] = []; var blatt: Array[ColorRect] = []; var feld: Array[SubViewport] = []; var grund: Array[ColorRect] = []; var tinte: Array[Control] = []; var text: Array[Control] = []; var schleier := ColorRect.new(); var kopf := Control.new(); var wahl := 0; var t := 0.; var an: Array[float] = [0., 0., 0.]; var maus := Vector2.ZERO; var offen := false; var genommen := -1; var gT := 0.; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort")
 
@@ -20,7 +20,7 @@ func auf(k: Array[String]) -> void:
 	karten = k; offen = true; visible = true; t = 0.; wahl = mini(1, k.size() - 1); genommen = -1; gT = 0.; an = [0., 0., 0.]; maus = get_local_mouse_position()
 	for i in 3:
 		blatt[i].visible = i < k.size(); if i >= k.size(): continue
-		var s: Array = SZENE[int(Lauf.GABEN[k[i]][0])]; var m := grund[i].material as ShaderMaterial; m.set_shader_parameter("szene", Bilder.hol(s[0])); m.set_shader_parameter("art", s[1]); feld[i].render_target_update_mode = SubViewport.UPDATE_ALWAYS; (blatt[i].material as ShaderMaterial).set_shader_parameter("cut", 0.)
+		var G: Array = Lauf.GABEN[k[i]]; var s: Array = SZENE[int(G[0]) if SZENE.has(G[0]) else (int(G[4]) if G[0] == Lauf.MEISTER else int(G[5][0]))]; var m := grund[i].material as ShaderMaterial; m.set_shader_parameter("szene", Bilder.hol(s[0])); m.set_shader_parameter("art", s[1]); feld[i].render_target_update_mode = SubViewport.UPDATE_ALWAYS; (blatt[i].material as ShaderMaterial).set_shader_parameter("cut", 0.)
 func zu() -> void:
 	offen = false; visible = false
 	for v in feld: v.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -59,6 +59,7 @@ func ereignis(e: InputEvent) -> void:
 	if e is InputEventKey and (e as InputEventKey).pressed:
 		var k := (e as InputEventKey).physical_keycode; if k >= KEY_1 and k < KEY_1 + n: nimm(k - KEY_1); return
 		if k == KEY_ENTER: nimm(wahl); return
+	if e.is_action_pressed("iai") and sp.lauf.darf_neu(): sp.lauf.neu_ziehen(); return
 	if e.is_action_pressed("links"): wahl = (wahl + n - 1) % n
 	elif e.is_action_pressed("rechts"): wahl = (wahl + 1) % n
 	elif e.is_action_pressed("hieb") or e.is_action_pressed("sprung"): nimm(wahl)
@@ -77,5 +78,6 @@ func _text(i: int) -> void:
 	c.draw_string(laut, Vector2(28, 416), name_, HORIZONTAL_ALIGNMENT_LEFT, -1, s, SCHWARZ); c.draw_multiline_string(wort, Vector2(28, 454), g[3], HORIZONTAL_ALIGNMENT_LEFT, B - 56., 24, 4, SCHWARZ)
 	if not sp.stick: Bilder.kasten(c, Rect2(B - 62, H - 54, 34, 32), SCHWARZ if i == wahl else HELL, 3., HELL if i == wahl else SCHWARZ); c.draw_string(laut, Vector2(B - 65, H - 30), str(i + 1), HORIZONTAL_ALIGNMENT_CENTER, 38, 21, HELL if i == wahl else SCHWARZ)
 func _kopf() -> void:
-	var a := 1. - pow(1. - clampf(t / .22, 0., 1.), 3.); var s := "CHOOSE YOUR SEAL" if not karten.is_empty() and Lauf.GABEN[karten[0]][0] == Lauf.SIEGELART and sp.lauf.siegelart() == "" else "CHOOSE A GIFT"; var b := laut.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 50).x; var o := Vector2(size.x * .5 - b * .5 - 1400. * (1. - a), size.y * .54 - H * .5 - 88.); Bilder.kasten(kopf, Rect2(o + Vector2(-34, -52), Vector2(b + 68, 68)), SCHWARZ, 6., HELL); kopf.draw_string(laut, o, s, HORIZONTAL_ALIGNMENT_LEFT, -1, 50, HELL)
-	var h := "Stick  choose     %s  take" % sp.anzeige.pad("X") if sp.stick else "Click a card, or press 1, 2 or 3"; var hb := wort.get_string_size(h, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x; var u := Vector2(size.x * .5 - hb * .5, size.y - 40.); Bilder.kasten(kopf, Rect2(u + Vector2(-22, -28), Vector2(hb + 44, 40)), HELL, 3., SCHWARZ); kopf.draw_string(wort, u, h, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, SCHWARZ)
+	var a := 1. - pow(1. - clampf(t / .22, 0., 1.), 3.); var s := "CHOOSE YOUR SEAL" if not karten.is_empty() and Lauf.GABEN[karten[0]][0] == Lauf.SIEGELART and sp.lauf.siegelart() == "" else ("CHOOSE YOUR CURSE" if not karten.is_empty() and Lauf.GABEN[karten[0]][0] == Lauf.FLUCH else ("TAKE THE MASTER'S ART" if not karten.is_empty() and Lauf.GABEN[karten[0]][0] == Lauf.MEISTER else "CHOOSE A GIFT")); var b := laut.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 50).x; var o := Vector2(size.x * .5 - b * .5 - 1400. * (1. - a), size.y * .54 - H * .5 - 88.); Bilder.kasten(kopf, Rect2(o + Vector2(-34, -52), Vector2(b + 68, 68)), SCHWARZ, 6., HELL); kopf.draw_string(laut, o, s, HORIZONTAL_ALIGNMENT_LEFT, -1, 50, HELL)
+	var h := "Stick  choose     %s  take" % sp.anzeige.pad("X") if sp.stick else "Click a card, or press 1, 2 or 3"; if sp.lauf.darf_neu(): h += "     %s  second glance" % (sp.anzeige.pad("Y") if sp.stick else "E")
+	var hb := wort.get_string_size(h, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x; var u := Vector2(size.x * .5 - hb * .5, size.y - 40.); Bilder.kasten(kopf, Rect2(u + Vector2(-22, -28), Vector2(hb + 44, 40)), HELL, 3., SCHWARZ); kopf.draw_string(wort, u, h, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, SCHWARZ)
