@@ -104,7 +104,7 @@ func _process(dt: float) -> void:
 			elif not getroffen:      # fester Weg statt Tempo mal Zeit: er kommt immer hinter dem Gegner an
 				v = Vector3.ZERO; var u := clampf((t - .16) / .06, 0., 1.)
 				while iaiS < u: position = iaiVon.lerp(iaiZu, iaiS); global_position = position; rotation.y = yaw; _geist(); iaiS += .18
-				position = iaiVon.lerp(iaiZu, u); if u >= 1.: getroffen = true; sp.iai_schnitt(self, iaiVon, iaiZu, iaiG)
+				position = iaiVon.lerp(iaiZu, u); if u >= 1.: getroffen = true; sp.iai_schnitt(self, iaiVon, iaiZu, iaiG if is_instance_valid(iaiG) else null)      # das Ziel kann im selben Augenblick verschwunden sein
 			else: v = Vector3.ZERO
 			if t > .36: _puffer(e)
 			if zustand == IAI and t > .62: _frei()
