@@ -135,6 +135,7 @@ var zeilen: Array = []; var zeilA := 0.;
 func _t(a: String, s: String) -> Array: return [pad("Stick" if a == "laufen" else Tasten.name(a, 1)) if sp.stick else (Tasten.wege() if a == "laufen" else Tasten.name(a, 0)), s]
 func _lehre() -> Array:
 	if sp.lauf.modus == "lehre": return []
+	if sp.begleiter.gilt() and sp.begleiter.bereit and int(kann.get("ruf", 0)) < 2 and sp.gegner.size() > 1 and sp.lauf.zeit > 20.: return [_t("ruf", "call %s, once per room" % str(Begleiter.WER[Werk.begleiter][0]).trim_prefix("The ").trim_prefix("A ").to_lower().insert(0, "the "))]
 	for g in sp.gegner:
 		if not is_instance_valid(g): continue
 		if int(kann.get("finisher", 0)) < 2 and g.zustand == Samurai.OFFEN: return [_t("hieb", "finish them")]
@@ -179,6 +180,8 @@ func _flaschen(schwarz: Color, hell: Color) -> void:
 	var x0 := 82. + sp.ninja.maxFlaschen * 40. + 4.
 	for i in sp.ninja.maxNadeln:
 		var o := Vector2(x0 + i * 21., 168.); for z: Array in [[1.42, hell], [1., schwarz], [.62, hell if i >= sp.ninja.nadeln else schwarz]]: var m: float = z[0]; schilder.draw_colored_polygon(PackedVector2Array([o + Vector2(5, -19) * m, o + Vector2(7, 3) * m, o + Vector2(-2, 21) * m, o + Vector2(-5, 2) * m]), z[1])
+	if sp.begleiter.gilt():      # wer gerufen werden kann: voll = bereit
+		x0 += sp.ninja.maxNadeln * 21. + 16.; var B := sp.begleiter; var c := Vector2(x0, 166.); schilder.draw_circle(c, 23., hell); schilder.draw_circle(c, 19., schwarz if B.bereit else Color(.62, .62, .6)); schilder.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(c - Vector2(15, 15), Vector2(30, 30)), Rect2((int(Begleiter.WER[Werk.begleiter][2]) % 4) * 256, (int(Begleiter.WER[Werk.begleiter][2]) / 4) * 256, 256, 256), Color(.4, 1., .78) if B.bereit else hell); x0 += 34. - sp.ninja.maxNadeln * 21. - 22. + 4.
 	x0 += sp.ninja.maxNadeln * 21. + 22.; var werk := sp.lauf.modus == "werk"; var soll := float(Werk.pigment if werk else sp.lauf.mon); monZ = move_toward(monZ, soll, maxf(absf(soll - monZ) * .12, .5)); var s := str(roundi(monZ)); var f := Bilder.schrift("laut"); var p := Vector2(x0, 168.); if soll < 1. and not werk and monZ < 1.: return
 	schilder.draw_circle(p + Vector2(12, 0), 20., hell); schilder.draw_circle(p + Vector2(12, 0), 16., Color(.86, .56, .1) if not werk else Color(.8, .02, .04)); schilder.draw_rect(Rect2(p + Vector2(7, -5), Vector2(10, 10)), hell); schilder.draw_string_outline(f, p + Vector2(42, 12), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 33, 12, hell); schilder.draw_string(f, p + Vector2(42, 12), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 33, schwarz)
 var monZ := 0.
@@ -225,7 +228,7 @@ func _process(dt: float) -> void:
 	elif not sp.lauf.nah.is_empty(): za = 0.
 	elif sp.lauf.phase == Lauf.TORE or sp.lauf.phase == Lauf.ORT: neu_ = [_t("laufen", "walk through a gate" if sp.lauf.phase == Lauf.TORE else "look around, then take the gate")]
 	else:
-		neu_ = _lehre(); if neu_.is_empty() and hinweis > 0.: neu_ = [_t("laufen", "move"), _t("hieb", "strike"), _t("wache", "guard"), _t("sprung", "dash"), _t("iai", "seal"), _t("wurf", "needle"), _t("trank", "drink")]; za = hinweis
+		neu_ = _lehre(); if neu_.is_empty() and hinweis > 0.: neu_ = [_t("laufen", "move"), _t("hieb", "strike"), _t("wache", "guard"), _t("sprung", "dash"), _t("iai", "seal"), _t("wurf", "needle"), _t("trank", "drink")] + ([_t("ruf", "call")] if sp.begleiter.gilt() else []); za = hinweis
 	if neu_.is_empty(): za = 0.
 	elif zeilA < .05 or neu_.size() == zeilen.size(): zeilen = neu_
 	else: za = 0.
@@ -259,7 +262,9 @@ func _menue_bau() -> void:
 	for w: String in Werk.SCHALE: L.append([Werk.SCHALE[w][0], _faerbe.bind(w), func() -> String: return "worn" if Werk.schal == w else ("" if Werk.traegt(w) else "locked"), Callable(), "Wear it." if Werk.SCHALE[w][2] == "" else "%s: %s" % [Werk.TATEN[Werk.SCHALE[w][2]][0], Werk.TATEN[Werk.SCHALE[w][2]][1]]])
 	m.seiten["schale"] = L + [zu]; L = []
 	for w: String in Netsuke.WERT: L.append([Netsuke.WERT[w][0], _haenge.bind(w), func() -> String: return ("worn    " if Netsuke.haengt == w else "") + Lauf.roem(Netsuke.stufe(w)) if Netsuke.darf(w) else "locked", Callable(), Netsuke.zeile.bind(w)])
-	m.seiten["netsuke"] = L + [zu]; m.seiten["taten"] = [["Turn the page", func() -> void: m.blatt = (m.blatt + 1) % m.blaetter(), func() -> String: return "%d / %d" % [m.blatt + 1, m.blaetter()], func(d: int) -> void: m.blatt = posmod(m.blatt + d, m.blaetter()), ""], zu]
+	m.seiten["netsuke"] = L + [zu]; L = []
+	for w: String in Begleiter.WER: L.append([Begleiter.WER[w][0], func() -> void: sp.klang.spiel("zieh" if Begleiter.waehle(w) else "leer", sp.ninja.global_position, -6.); sp.lauf.neue_orte(), func() -> String: return ("walks with you    " if Werk.begleiter == w else "") + Lauf.roem(Begleiter.stufe(w)) if Begleiter.stufe(w) > 0 else "unknown", Callable(), Begleiter.zeile.bind(w)])
+	m.seiten["freunde"] = L + [zu]; m.seiten["taten"] = [["Turn the page", func() -> void: m.blatt = (m.blatt + 1) % m.blaetter(), func() -> String: return "%d / %d" % [m.blatt + 1, m.blaetter()], func(d: int) -> void: m.blatt = posmod(m.blatt + d, m.blaetter()), ""], zu]
 	var los := func(ueb: bool, wo: int, modus: String) -> Callable: return func() -> void: menue(false); sp.beginne(ueb, wo, modus)
 	m.seiten["proben"] = [["Daily Scroll", los.call(false, Lauf.LAENGE, "tag"), func() -> String: return "best room %d" % Werk.beste["tagRaum"] if Werk.beste["tag"] == Time.get_date_string_from_system() else "not tried today", Callable(), "The same gates, gifts and weapon for everyone, new every day."],
 		["Trial of Masters", los.call(false, 3, "bosse"), func() -> String: return Endseite.uhr(Werk.beste["bosse"]) if float(Werk.beste["bosse"]) > 0. else "-", Callable(), "The Heron, the Gatekeeper and the Bell, one after the other."],
@@ -277,9 +282,9 @@ func _menue_bau() -> void:
 		["Guard", schalter.call("halten"), wort.call("halten", "press once", "hold"), schalter.call("halten"), "Hold the button, or press once to raise and once to lower."],
 		["Steady hand", schalter.call("hilf_haut"), func() -> String: return "%d%% of hits" % roundi(sp.ruhige_hand() * 100.) if Einst.w["hilf_haut"] else "off", schalter.call("hilf_haut"), "Some hits cost nothing. Every defeat makes it a little more, up to 60%."],
 		["Back", func() -> void: m.zeige("einst", 5), Callable(), Callable(), "Back to the settings."]]
-	(m.seiten["tasten"] as Array).insert(11, ["Button symbols", art, func() -> String: return ["automatic", "PlayStation", "Xbox"][int(Einst.w["knoepfe"])], art, "Steam can pass a PS5 controller off as an Xbox one. Pick yours here."])
+	(m.seiten["tasten"] as Array).insert(12, ["Button symbols", art, func() -> String: return ["automatic", "PlayStation", "Xbox"][int(Einst.w["knoepfe"])], art, "Steam can pass a PS5 controller off as an Xbox one. Pick yours here."])
 	if OS.has_feature("web"):      # Quit gibt es im Browser nicht, dafuer die Freigabe fuer PS5-Controller, siehe web/quelle/ps5.js
-		(m.seiten["pause"] as Array).pop_back(); (m.seiten["tasten"] as Array).insert(12, ["PS5 controller", func() -> void: JavaScriptBridge.eval("window.PS5()"), func() -> String: return "connect", Callable(), "If yours does not respond over Bluetooth. Chrome and Edge only."])
+		(m.seiten["pause"] as Array).pop_back(); (m.seiten["tasten"] as Array).insert(13, ["PS5 controller", func() -> void: JavaScriptBridge.eval("window.PS5()"), func() -> String: return "connect", Callable(), "If yours does not respond over Bluetooth. Chrome and Edge only."])
 	var c := CanvasLayer.new(); c.layer = 5; add_child(c); c.add_child(m)
 func _schleife(w: String) -> void:
 	sp.klang.spiel("bruch" if Werk.kaufe(w) else "leer", Vector3.ZERO, -5.); if sp.lauf.modus == "werk": sp.ninja.ruestung(Werk.waffe); sp.lauf._werkorte()

@@ -2,7 +2,7 @@ class_name Rolle extends Control
 # Die Rolle: oben der Weg durch den Lauf, darunter jede genommene Gabe mit Rang und Wirkung. Tab, M oder die Ansichtstaste, das Spiel steht so lange
 const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const ROT := Color(.8, .02, .04); const SPALTEN := 3; const REIHEN := 6; const HOCH := 84.
 # Farbe je Schule, dieselbe wie der Rahmen ihres Meisters
-const REIHE := [Lauf.UMBAU, Lauf.SIEGELART, Lauf.KLINGE, Lauf.WIND, Lauf.LICHT, Lauf.BLUT, Lauf.HERZ, Lauf.NADEL, Lauf.PAAR, Lauf.MEISTER, Lauf.HAENDLER, Lauf.FLUCH]
+const REIHE := [Lauf.UMBAU, Lauf.SIEGELART, Lauf.KLINGE, Lauf.WIND, Lauf.LICHT, Lauf.BLUT, Lauf.HERZ, Lauf.NADEL, Lauf.PAAR, Lauf.MEISTER, Lauf.HAENDLER, Lauf.FUND, Lauf.FLUCH]
 const VON := {Lauf.SIEGELART: "stamp", Lauf.LICHT: "stamp", Lauf.KLINGE: "knife", Lauf.WIND: "brush", Lauf.BLUT: "cinnabar", Lauf.HERZ: "paper", Lauf.NADEL: "needle", Lauf.HAENDLER: "seller", Lauf.UMBAU: "inkstone"}
 const KURZ := {Lauf.KLINGE: "Blade", Lauf.WIND: "Wind", Lauf.LICHT: "Seal", Lauf.BLUT: "Blood", Lauf.HERZ: "Heart", Lauf.NADEL: "Needle", Lauf.ONI: "Oni", Lauf.RAST: "Rest", Lauf.KOENIG: "The Gate", Lauf.KRANICH: "The Heron", Lauf.HAENDLER: "Ink Seller", Lauf.DUELL: "Duel", Lauf.FLUCH: "Shrine", Lauf.GLOCKE: "The Bell", Lauf.DORF: "Village", Lauf.SCHNEE: "White Pass", Lauf.WEISS: "The Twin", Lauf.THEATER: "Theatre", Lauf.SPIELER: "Puppeteer", Lauf.UNGEMALT: "Unpainted", Lauf.SHOGUN: "The Shogun", Lauf.MALER: "The Painter", Lauf.FREMDER: "Someone"}
 var sp: Spiel; var offen := false; var t := 0.; var seite := 0; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var _halt := false; var _stand := false
@@ -24,7 +24,7 @@ func _ids() -> Array:
 func _seiten() -> int: return maxi(1, ceili(float(_ids().size()) / (SPALTEN * REIHEN)))
 func _blaettere(d: int) -> void: if _seiten() > 1: seite = posmod(seite + d, _seiten()); sp.klang.spiel("blink", Vector3.ZERO, -12.)
 func _process(dt: float) -> void: if offen: t += minf(dt / maxf(Engine.time_scale, .001), .05); queue_redraw()
-static func ton(schule: int) -> Color: return Stimmen.LEUTE[VON[schule]][2] if VON.has(schule) else (Color(.95, .7, .2) if schule in [Lauf.PAAR, Lauf.MEISTER] else ROT)
+static func ton(schule: int) -> Color: return Stimmen.LEUTE[VON[schule]][2] if VON.has(schule) else (Color(.95, .7, .2) if schule in [Lauf.PAAR, Lauf.MEISTER, Lauf.FUND] else ROT)
 func _zeichen(nr: int, o: Vector2, g: float, f: Color) -> void: draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(o - Vector2(g, g) * .5, Vector2(g, g)), Rect2((nr % 4) * 256, (nr / 4) * 256, 256, 256), f)
 func _mitte(s: String, o: Vector2, g: int, f: Color, schrift: Font) -> void: draw_string(schrift, Vector2(o.x - 120., o.y), s, HORIZONTAL_ALIGNMENT_CENTER, 240., g, f)
 # Welche Stationen die Karte zeigt: [Raum, Art], Art 0 = noch offen

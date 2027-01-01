@@ -19,6 +19,7 @@ static func richt(w: float) -> Vector3: return Vector3(-sin(w), 0, -cos(w))
 static func winkel(r: Vector3) -> float: return atan2(-r.x, -r.z)
 
 func druecke(a: String) -> void:
+	sp.raetsel.druck(a)
 	match a:
 		"hieb": if zustand in [FREI, HIEB, PARADE, WACHE] and vollstrecke(): return
 		"wache":
@@ -89,7 +90,7 @@ func _process(dt: float) -> void:
 			if t > .5 and t - dt <= .5: setze("blut", .55 * (1. - float(leben) / maxLeben)); sp.klang.spiel("platsch", global_position, -8., 1.5); sp.klang.spiel("ting", global_position, -6., .8)
 			if t > .8: _frei()
 		WURF:
-			v = v.lerp(e * LAUF * .5, 1. - exp(-dt * 12.)); yaw = lerp_angle(yaw, winkel(ziel), 1. - exp(-dt * 40.)); if t > .07 and not geworfen: geworfen = true; sp.wirf(self, ziel)
+			v = v.lerp(e * LAUF * .5, 1. - exp(-dt * 12.)); yaw = lerp_angle(yaw, winkel(ziel), 1. - exp(-dt * 40.)); if t > .07 and not geworfen: geworfen = true; sp.wirf(self, ziel); sp.raetsel.wurf(ziel)
 			if t > .17: _puffer(e)
 			if zustand == WURF and t > .3: _frei()
 		SPRUNG:
@@ -183,7 +184,7 @@ func _puffer(e: Vector3) -> void:
 		"sprung":
 			if dashs >= 1 + sp.hat("schritt") + sp.hat("m_wind"): puffer = a; return      # erst Luft holen
 			dashs += 1; dashRuhe = .22; dashHit.clear(); sturm = false; dashF = sp.platz.dash_tempo(self); sp.dash_beginn(self)
-			_merke(); zustand = SPRUNG; t = 0; ziel = e.normalized() if e.length() > .2 else richt(yaw); yaw = winkel(ziel); unverwundbar = .26 + sp.platz.dash_schutz(); geistT = 0; kombo = 0; sp.klang.spiel("sprung", global_position, -5.); for i in 9: sp.blut.tropfen(global_position + Vector3(0, .1, 0), -ziel * randf_range(1, 5) + Blut.zufall() * 1.2 + Vector3.UP * 1.5, randf_range(.03, .08), false)
+			_merke(); zustand = SPRUNG; t = 0; ziel = e.normalized() if e.length() > .2 else richt(yaw); yaw = winkel(ziel); sp.raetsel.dash(ziel); unverwundbar = .26 + sp.platz.dash_schutz(); geistT = 0; kombo = 0; sp.klang.spiel("sprung", global_position, -5.); for i in 9: sp.blut.tropfen(global_position + Vector3(0, .1, 0), -ziel * randf_range(1, 5) + Blut.zufall() * 1.2 + Vector3.UP * 1.5, randf_range(.03, .08), false)
 			sp.blut.fleck(global_position, Vector2(1.5, .9), 4 + randi() % 4, atan2(-ziel.z, -ziel.x), .42, 0., false)
 		"wache": _wache()
 		"wurf":

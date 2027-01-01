@@ -16,10 +16,10 @@ const GEBIETE := [["The Courtyards", 1, 8, ["arena", "hain", "graeber", "garten"
 const WEGE := [DORF, SCHNEE, THEATER]; const ENDEN := [GLOCKE, WEISS, SPIELER]; const MEISTERARTEN := [KRANICH, KOENIG, GLOCKE, WEISS, SPIELER]
 # Art eines Raums = Nummer des Schriftzeichens am Tor
 const KLINGE := 16; const WIND := 17; const LICHT := 18; const BLUT := 19; const HERZ := 20; const ONI := 21; const RAST := 22; const KOENIG := 23; const SIEGELART := 28; const KRANICH := 30
-const HAENDLER := 32; const DUELL := 33; const FLUCH := 34; const GLOCKE := 35; const DORF := 36; const NADEL := 37; const MEISTER := 38; const PAAR := 39; const WERKSTATT := 40; const AUFBRUCH := 44; const SCHNEE := 48; const WEISS := 50; const FREMDER := 52; const RUECKSEITE := 53; const THEATER := 43; const SPIELER := 55; const SHOGUN := 56; const UNGEMALT := 57; const MALER := 58; const TIEF := 19; const UMBAU := 900
+const HAENDLER := 32; const DUELL := 33; const FLUCH := 34; const GLOCKE := 35; const DORF := 36; const NADEL := 37; const MEISTER := 38; const PAAR := 39; const WERKSTATT := 40; const AUFBRUCH := 44; const SCHNEE := 48; const WEISS := 50; const FREMDER := 52; const RUECKSEITE := 53; const THEATER := 43; const SPIELER := 55; const SHOGUN := 56; const UNGEMALT := 57; const MALER := 58; const TIEF := 19; const UMBAU := 900; const FUND := 901
 const SCHULEN := [KLINGE, WIND, LICHT, BLUT, HERZ, NADEL]
 const SCHILD := {KLINGE: ["BLADE", "reach, edge and steel"], WIND: ["WIND", "dash and shadow"], LICHT: ["SEAL", "ink and thunder"], BLUT: ["BLOOD", "wounds that pay"], HERZ: ["HEART", "patience and paper"], ONI: ["ONI", "a captain waits, two gifts"], RAST: ["REST", "heal and breathe"], KOENIG: ["THE KEEP", "the Gatekeeper waits"], KRANICH: ["THE HERON", "she waits on one leg"], SIEGELART: ["SEAL ART", ""],
-	HAENDLER: ["INK SELLER", "spend your mon"], DUELL: ["DUEL", "one foe, a gift of double weight"], FLUCH: ["BLACK SHRINE", "power, at a price"], GLOCKE: ["THE BELL", "it tolls under water"], DORF: ["THE VILLAGE", "the road goes under"], SCHNEE: ["THE WHITE PASS", "the road goes up"], WEISS: ["THE SUMMIT", "nothing is painted here"], NADEL: ["NEEDLE", "threads and pins"], MEISTER: ["MASTER", ""], PAAR: ["PAIRED ART", ""], UMBAU: ["REFORGED", ""], AUFBRUCH: ["THE ROAD", "begin a run"], FREMDER: ["SOMEONE", "waits, and not for a fight"], RUECKSEITE: ["THE OTHER SIDE", "behind the paper"], THEATER: ["THE THEATRE", "the road goes inside"], SPIELER: ["THE LAST STAGE", "someone holds the strings"], UNGEMALT: ["THE UNPAINTED", "the white past the last room"], WERKSTATT: ["THE STUDIO", "go home, this run is won"], SHOGUN: ["THE SHOGUN", "he has understood"], MALER: ["THE DESK", "someone is still painting"]}
+	HAENDLER: ["INK SELLER", "spend your mon"], DUELL: ["DUEL", "one foe, a gift of double weight"], FLUCH: ["BLACK SHRINE", "power, at a price"], GLOCKE: ["THE BELL", "it tolls under water"], DORF: ["THE VILLAGE", "the road goes under"], SCHNEE: ["THE WHITE PASS", "the road goes up"], WEISS: ["THE SUMMIT", "nothing is painted here"], NADEL: ["NEEDLE", "threads and pins"], MEISTER: ["MASTER", ""], PAAR: ["PAIRED ART", ""], UMBAU: ["REFORGED", ""], FUND: ["BEHIND THE PAPER", ""], AUFBRUCH: ["THE ROAD", "begin a run"], FREMDER: ["SOMEONE", "waits, and not for a fight"], RUECKSEITE: ["THE OTHER SIDE", "behind the paper"], THEATER: ["THE THEATRE", "the road goes inside"], SPIELER: ["THE LAST STAGE", "someone holds the strings"], UNGEMALT: ["THE UNPAINTED", "the white past the last room"], WERKSTATT: ["THE STUDIO", "go home, this run is won"], SHOGUN: ["THE SHOGUN", "he has understood"], MALER: ["THE DESK", "someone is still painting"]}
 const SPRUCH := {"arena": "They broke their bows here.", "hain": "Listen before you cut.", "graeber": "No one lies deep.", "garten": "Leave only red footprints.", "burg": "One gate left.", "mond": "Do not move first.", "gasse": "The river came in and stayed.", "steg": "No boat left in time.", "schrein": "They prayed until it reached their lips.", "glocke": "It has not stopped tolling.", "hang": "Watch the shadows, not the snow.", "kloster": "They swore not to speak. No one is left to break it.", "eissee": "The one below walks when you walk.", "gipfel": "Paper, all the way down.", "werkstatt": "The brush is still wet.", "rueckseite": "He tried his colours here.", "saal": "Every seat is taken. No one is breathing.", "kulissen": "Not every shadow here belongs to someone.", "schnuerboden": "Look up before you look ahead.", "buehne": "Somebody is holding all of this.", "skizze": "It is only here because you are.", "linien": "He measured everything twice and drew it never.", "zelt": "One man down here read the picture to the end.", "pult": "There is a lamp. There is snow on the window."}
 # Wenige Gegner, dafuer Duelle. Zahl = so viele auf einmal, negativ = einer von Rang
 const HAUPTMANN := -1; const GENERAL := -2; const REIHER := -3; const SCHATTEN := -4; const TIEFE := -5; const LEERE := -6; const LAWINE := -7; const ZWEITE := -8; const FAEDEN := -9; const HERR := -10; const HAND := -11
@@ -123,6 +123,12 @@ const GABEN := {
 	"u_zug": [UMBAU, "Pull the Thread", 1, "Dash through a stroke of yours and it flies ahead of you.", 17, "pinsel"],
 	"u_rot": [UMBAU, "Red Ink", 1, "Whoever touches your strokes starts Bleeding.", 15, "pinsel"],
 	"u_punkt": [UMBAU, "Full Stop", 1, "A deflection bursts every stroke still standing.", 46, "pinsel"],
+	# Nur hinter dem Papier zu finden, je geloestem Bildersatz eine (Raetsel)
+	"g_still": [FUND, "Where Nothing Falls", 1, "The first blow that would wound you in every room, does not.", 30],
+	"g_antwort": [FUND, "The Answer", 1, "Every third deflection tolls: everyone near loses their footing.", 35],
+	"g_fuchs": [FUND, "The Other Half", 1, "A second fox repeats the last strike of your chain, twice.", 50],
+	"g_lampe": [FUND, "One Lamp", 1, "A finisher throws a long shadow: everyone near freezes for a moment.", 43],
+	"g_rot": [FUND, "The Red", 1, "At one health you strike half again as hard, and a finisher closes a wound.", 19],
 	# Umbauten der Waffe, ein Platz je Waffe steht als letzter Wert (Umbau)
 	"u_scheide": [UMBAU, "Sheathed Edge", 1, "Hold back for a second, and your next strike cuts in a line across the field, twice as hard.", 16, "katana"],
 	"u_spiegel": [UMBAU, "Mirror Polish", 1, "After a deflection, your next strike is the last of your chain.", 26, "katana"],
@@ -204,7 +210,7 @@ func neu() -> void:
 		n.leben = n.maxLeben; n.flaschen = n.maxFlaschen; betrete(KOENIG if stufe < TOR1 else ende()); return
 	betrete(0, sp.argumente.get("raum", "arena")); vorab = Werk.hat.has("anfang") and not sp.pruefung; if vorab: phase = FERTIG; warteT = 1.1
 # Schriftzeichen einer Gabe in Listen
-static func bild(id: String) -> int: return GABEN[id][4] if GABEN[id][0] == UMBAU else GABEN[id][0]
+static func bild(id: String) -> int: return GABEN[id][4] if GABEN[id][0] in [UMBAU, FUND] else GABEN[id][0]
 func hat(id: String) -> int: return gaben.get(id, 0)
 func verflucht() -> bool: return FLUECHE.any(func(k: String) -> bool: return hat(k) > 0)
 func haerte() -> float: return st() * .95 + sp.welle * .5 + (1.2 if art in [ONI, DUELL] else 0.)
@@ -249,6 +255,7 @@ func betrete(a: int, name := "") -> void:
 				if modus == "rolle": i = _rollenstufe()
 				if tief: wellen.assign([2, 2] if stufe <= LAENGE + 1 else [2, 3]); folge = "UUUUU"
 				else: wellen.assign(WELLEN[i]); folge = TRUPP[i] if not _pass() and not _theater() else str(TRUPP_P.get(i + 1, "PTPPT")) if _theater() else str(TRUPP_W.get(i + 1, "LWLWLW")); if folge != "" and Werk.schwur.has("menge") and modus != "werk": wellen[-1] += 1
+		if hat("g_still") > 0: n.wachs = true
 		phase = KAMPF; sp.pause = 1.3; if int(folgen.get("schirm", 0)) > 0: folgen["schirm"] -= 1; n.wachs = true
 		if folgen.has("glocke") and a not in MEISTERARTEN + [SHOGUN, MALER]: erschuettert = true; folgen.erase("glocke")
 		if modus in ["", "tag", "rolle"] and not sp.uebung and (not sp.pruefung or Auftrag.zwang != "" or sp.argumente.has("auftrag")): _beigaben(a)
@@ -284,6 +291,7 @@ func gefunden(o: Vector3) -> void:
 		geheimweg = o; sp.anzeige.meldung("A Tear in the Paper", "Something lies behind it. Finish this first."); if phase == TORE: _hintertor()
 	else:
 		var i: int = F[wurf.randi_range(0, F.size() - 1)]; Werk.bilder[Bildrolle.ALLE[i][0]] = true; Werk.sichere(); mon += 15; monGesamt += 15; sp.anzeige.bildfund(i); if Werk.bilder.size() >= 8: sp.tat("rollen")
+func geheimtor() -> void: _tor(RUECKSEITE, 158.)
 func _hintertor() -> void: _tor(RUECKSEITE, rad_to_deg(atan2(geheimweg.x, -geheimweg.z))); geheimweg = Vector3.INF
 func _fremder() -> void: ereignis = Ereignis.new(self); ereignis.beginne(sp.argumente.get("wer", Ereignis.waehle(self)))
 # Bei Begegnungen haengt das Schild unter dem Ninja, damit man sieht, wer oben spricht
@@ -291,8 +299,17 @@ func unten() -> bool: return art in [FREMDER, RUECKSEITE] and not orte.is_empty(
 func _orte_leer() -> void:
 	for x in orte: (x["z"] as Node).queue_free()
 	orte.clear(); nah = {}
+# Hinter einem geloesten Satz: seine Bilder, aufgehaengt, und davor die eine Gabe
+func _geheimraum(g: int) -> void:
+	sp.raetsel.offen = -1; _tore_auf(); var R: Array = Raetsel.ALLE[g]; var B := Raetsel.bilder(g); sp.anzeige.raum(stufe, R[2], "He hung these where only you would look.", Color(.95, .72, .3))
+	for i in B.size():
+		var w := deg_to_rad(lerpf(-44., 44., i / maxf(1., B.size() - 1.))); var o := Vector3(sin(w) * 5.6, 0, 1.6 - cos(w) * 4.2); var m := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(3.1, 1.75); m.mesh = q; var s := StandardMaterial3D.new(); s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; s.albedo_texture = Bildrolle.textur(B[i]); s.cull_mode = BaseMaterial3D.CULL_DISABLED; m.material_override = s; add_child(m); m.global_position = o + Vector3(0, 1.75, 0); m.rotation = Vector3(-.42, -w * .8, 0); extra.append(m)
+		var r := MeshInstance3D.new(); var k := BoxMesh.new(); k.size = Vector3(3.3, 1.95, .05); r.mesh = k; var t := StandardMaterial3D.new(); t.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; t.albedo_color = Color(.03, .03, .03); r.material_override = t; m.add_child(r); r.position = Vector3(0, 0, -.05)
+	var id: String = R[1]; var G: Array = GABEN[id]; if hat(id) > 0: ort(Vector3(0, 0, 1.6), 32, "His Small Change", "90 mon. You already carry the rest.", "take", func() -> bool: mon += 90; monGesamt += 90; sp.klang.spiel("muenze", Vector3.ZERO, 0., .8); _orte_leer.call_deferred(); return false); return
+	ort(Vector3(0, 0, 1.6), G[4], G[1], G[3], "take", func() -> bool: gib(id); sp.klang.spiel("ting", sp.ninja.global_position, 0., .6); sp.druckwelle(sp.ninja.global_position, 2.6, Spiel.GOLD, .8, true); sp.anzeige.meldung(G[1], G[3], true); _orte_leer.call_deferred(); return false, 0, {"ton": Spiel.GOLD * 1.2})
 # Hinter dem Papier: eine Kiste, drei Dinge, eines davon darf mit
 func _rueckseite() -> void:
+	if sp.raetsel.offen >= 0: _geheimraum(sp.raetsel.offen); return
 	_tore_auf(); sp.tat("rueckseite"); _ding("kiste", Vector3(0, 0, -1.2), 0.); _ding("rolle", Vector3(-2.5, 0, -1.6), .3); _ding("rolle", Vector3(2.5, 0, -1.6), -.3); var eins := func(f: Callable) -> bool: f.call(); _orte_leer.call_deferred(); return false
 	var a: int = SCHULEN[wurf.randi_range(0, 4)]
 	ort(Vector3(-2.3, 0, .6), a, "A Spare Stroke", "one gift, and it counts twice", "take", eins.bind(func() -> void: art = a; noch = 1; doppelt = true; _wahl()))
@@ -341,7 +358,7 @@ func _offen(k: String) -> bool:
 		SIEGELART: return hat(k) > 0
 		NADEL: return Platz.WO.has(k) or Werk.hat.has("nadeln")
 		PAAR: return Werk.hat.has("paare") and (G[5] as Array).all(func(x: int) -> bool: return traegt(x) > 0)
-		MEISTER, FLUCH, HAENDLER, UMBAU: return false
+		MEISTER, FLUCH, HAENDLER, UMBAU, FUND: return false
 	return k != "kuerbis" or hat("f_duerre") == 0
 # Liegt auf dem Platz dieser Gabe schon eine andere?  Dann tauscht sie, der Rang bleibt
 func ersetzt(k: String) -> String:
@@ -604,7 +621,15 @@ func _sprich(wer: String) -> bool:
 	var f := Stimmen.fakten(sp, false); var x := Stimmen.gespraech(wer, "studio", f); Stimmen.traf(wer); var g: Statist = leute[wer]
 	if x.is_empty(): g.sage(Stimmen.satz(wer, "studio", f)); sp.klang.spiel(Stimmen.LEUTE[wer][3], g.global_position, -4., Stimmen.LEUTE[wer][4]); return false
 	Stimmen.merke(x); g.redeT = 0.; sp.anzeige.rede.auf(wer, x["zeilen"], _werkorte); return false
-const KORDEL := Vector3(2.1, 0, -6.6); const KATZE := Vector3(1.7, 0, 3.4)
+func neue_orte() -> void: if modus == "werk": _werkorte.call_deferred()
+# Wer mitgeht, wartet an der niedrigen Tuer
+var gast: Statist; var gastWer := ""
+func _gast(k: String) -> void:
+	if k == gastWer and is_instance_valid(gast): return
+	if is_instance_valid(gast): extra.erase(gast); gast.queue_free()
+	gast = null; gastWer = k; if k == "": return
+	var F: Array = Begleiter.WER[k][3]; gast = _figur(F[0], F[1], F[2], TUER + Vector3(1.5, 0, -.4)); gast.setze("akzent", F[3]); gast.setze("glut", F[4]); gast.scale = Vector3.ONE * .96 * float(F[5]); gast.hoehe = 3.5 * float(F[5])
+const TUER := Vector3(5.6, 0, 6.2); const KORDEL := Vector3(2.1, 0, -6.6); const KATZE := Vector3(1.7, 0, 3.4)
 func _streichle() -> bool: sp.klang.spiel("laut_schnurr", KATZE, 2.); sp.zeichen(KATZE + Vector3(0, 1.1, 0), 20); Stimmen.treffen["katze"] = int(Stimmen.treffen.get("katze", 0)) + 1; Stimmen.sichere(); return false
 func _nimm_waffe(w: String, o: Vector3) -> bool:
 	if not Werk.darf(w) and not Werk.kaufe(w): sp.klang.spiel("leer", o, -4.); sp.anzeige.meldung("Locked", "Unlock the %s first." % Werk.braucht(w) if Werk.WERKE.has(Werk.WERKE[w][3]) else "The Painter still holds it. Bring him to his knees."); return false
@@ -631,6 +656,7 @@ func _werkorte() -> void:
 	var f := Stimmen.fakten(sp, false)
 	for wer: String in leute:      # wer Neues zu sagen hat, leuchtet
 		var neu_ := not Stimmen.gespraech(wer, "studio", f).is_empty(); var p: Vector3 = WOHNT[wer]; ort(p - p.normalized() * 1.25, Stimmen.LEUTE[wer][5], Stimmen.LEUTE[wer][0], "has something to say" if neu_ else "listening", "talk", _sprich.bind(wer), 0, {"still": true, "ton": Spiel.GOLD * 1.1 if neu_ else Vector3.ONE * .6})
+	var bg := Werk.begleiter if Werk.begleiter != "" and Begleiter.stufe(Werk.begleiter) > 0 else ""; ort(TUER, 19, "The Low Door", "nobody walks with you" if bg == "" else "%s walks with you" % Begleiter.WER[bg][0], "open", _oeffne.bind("freunde", TUER), 0, {"still": true, "ton": Spiel.JADE * 1.1 if bg != "" else Vector3.ONE * .95}); _gast(bg)
 	var nh := Netsuke.haengt; ort(KORDEL, 51, "The Cord Box", "nothing hangs from your belt" if nh == "" else "%s %s hangs from your belt" % [Netsuke.WERT[nh][0], roem(Netsuke.stufe(nh))], "open", _oeffne.bind("netsuke", KORDEL), 0, {"still": true, "ton": Spiel.JADE * 1.1 if nh != "" else Vector3.ONE * .95})
 	ort(Vector3(3.6, 0, 5.4), 26, "The Mirror", "look under the mask", "look", func() -> bool: sp.anzeige.gesicht.auf(Callable(), true); return false, 0, {"still": true})
 	if Modell.gibt("katze"): ort(KATZE + Vector3(0, 0, .5), 20, "Half a Cat", "the rest was never painted", "pet", _streichle, 0, {"still": true, "ton": Vector3.ONE * .7})

@@ -50,9 +50,9 @@ func _wahl() -> Array:
 		"glocke": return [[35, "Ring It Once", "your next foes arrive already shaken", "ring", _w_einmal, 0], [Lauf.ONI, "Ring It Three Times", "someone answers. Beat them, and a gift counts twice.", "ring", _w_dreimal, 0]]
 		"spiegel": return [[26, "Reach In", "a gift grows one rank. You fall one hit sooner.", "reach", _w_spiegel, 0], [25, "Break It", "two more needles for this run, and one wound", "break", _w_bruch, 0], [Lauf.LICHT, "Look Away", "a full brush, and a full gourd", "turn", func() -> bool: n.tinte = n.maxTinte; n.flaschen = n.maxFlaschen; return true, 0]]
 		"grab": return [[Lauf.HERZ, "Sweep the Leaves", "two wounds close", "sweep", func() -> bool: _heile(2); return true, 0], [32, "Take the Offerings", "55 mon. The one below will want a word.", "take", _w_raub, 0], [20, "Leave a Name", "once, a killing blow leaves you standing" if L.hat("atem") == 0 else "you take one more hit before you fall", "write", _w_name, 40]]
-		"kind": return [[0, "The Left Hand", "a gift, or a wasp", "choose", _w_hand.bind(0), 0], [1, "The Right Hand", "a wasp, or a gift", "choose", _w_hand.bind(1), 0], [20, "Tell a Story", "a story for 25 mon. It pays in buttons.", "tell", func() -> bool: _mon(25); return _sagt("And then what happened? No. Do not say. I will make it up."), 0]]
+		"kind": return [[0, "The Left Hand", "a gift, or a wasp", "choose", _w_hand.bind(0), 0], [1, "The Right Hand", "a wasp, or a gift", "choose", _w_hand.bind(1), 0], [20, "Tell a Story", "a story for 25 mon. It pays in buttons.", "tell", func() -> bool: Begleiter.hilf(sp, "kind"); _mon(25); return _sagt("And then what happened? No. Do not say. I will make it up."), 0]]
 		"faden": return [[46, "Two Gifts, One Thread", "a paired art, for two wounds" if _paar() != "" else "a gift of double weight, for two wounds", "bleed", _w_naht, 0], [37, "A Handful of Needles", "two more needles for this run", "buy", func() -> bool: n.maxNadeln += 2; n.nadeln += 2; return _sagt("Mind the wet end."), 25], [Lauf.BLUT, "Be Sewn Up", "all your wounds close. You fall one hit sooner.", "lie down", _w_naehen, 0]]
-		"schirm": return [[50, "Take the Umbrella", "turns one blow in each of the next three rooms", "take", func() -> bool: L.folgen["schirm"] = 3; return _sagt("Do not run with it open. Everyone runs with it open."), 0], [Lauf.KLINGE, "Take the Ribs", "your strikes deal 12% more damage", "take", func() -> bool: L.gib("schliff"); return _sagt("They were happy as ribs. They will adjust."), 0]]
+		"schirm": return [[50, "Take the Umbrella", "turns one blow in each of the next three rooms", "take", func() -> bool: L.folgen["schirm"] = 3; Begleiter.hilf(sp, "schirm"); return _sagt("Do not run with it open. Everyone runs with it open."), 0], [Lauf.KLINGE, "Take the Ribs", "your strikes deal 12% more damage", "take", func() -> bool: L.gib("schliff"); return _sagt("They were happy as ribs. They will adjust."), 0]]
 	return []
 func _orte() -> void:
 	var W := _wahl(); var n := W.size()
@@ -77,12 +77,12 @@ func _kampf(wellen: Array[int], folge: String, danach: Callable) -> void:
 func _wieder_auf() -> void: L._tore_auf()
 
 # ---- Was geschieht
-func _w_hilf() -> bool: _wunde(); L.folgen["wolf"] = true; return _sagt("You smell like paper. I will find you.")
+func _w_hilf() -> bool: _wunde(); Begleiter.hilf(sp, "wolf"); L.folgen["wolf"] = true; return _sagt("You smell like paper. I will find you.")
 func _w_nimm() -> bool:
 	sp.blut.stoss(ort + Vector3(0, .8, 0), Vector3.ZERO, 2.4, true, .6); _sagt("Yes. That is how we would have done it."); _karten(Lauf.KLINGE); return true
 func _duell(gewonnen: Callable, verloren: Callable) -> bool:
 	var e := sp.ninja.erlitten; _kampf([1] as Array[int], ".", func() -> void:
-		if sp.ninja.erlitten == e: sp.klang.spiel("gong", Vector3.ZERO, -4., 1.4); gewonnen.call(); _sagt("Not once. He will be quiet for a week. Thank you.")
+		if sp.ninja.erlitten == e: sp.klang.spiel("gong", Vector3.ZERO, -4., 1.4); gewonnen.call(); sp.nach(2.2, func() -> void: Begleiter.hilf(sp, "moench"), L); _sagt("Not once. He will be quiet for a week. Thank you.")
 		else: verloren.call(); _sagt("Ah. There. He saw it too. Now I must hear about it.")
 		_wieder_auf()); return true
 func _w_wette(k: String) -> bool: return _duell(func() -> void: L.hoch(k); L.hoch(k); sp.anzeige.meldung("The Silent Wager", "%s grows." % Lauf.GABEN[k][1]), func() -> void: L.verliere(k); sp.anzeige.meldung("The Silent Wager", "%s is gone." % Lauf.GABEN[k][1]))
