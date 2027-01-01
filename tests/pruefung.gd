@@ -390,7 +390,19 @@ func _werk_pruefen() -> void:
 	for w: String in Werk.WERKE: if not Werk.hat.has(w): Werk.kaufe(w)
 	for w: String in Werk.WERKE: if not Werk.hat.has(w): Werk.kaufe(w)
 	_ok("Alles freigeschaltet", Werk.hat.size() == Werk.WERKE.size())
-	for s: String in ["werke", "schwuere", "schale", "taten", "proben"]: sp.anzeige.menue(true, s); await _warte(12); _ok("Seite %s: jeder Eintrag im Bild" % s, sp.anzeige.m.visible and sp.anzeige.m.knopf.all(func(k: Button) -> bool: return k.position.y + k.size.y < 1000.)); sp.anzeige.menue(false); await _warte(4)
+	# Netsuke: haengen, wachsen, wirken
+	for w: String in Netsuke.WERT:
+		for r in 3: _ok("Netsuke %s, Rang %d hat einen Text" % [w, r + 1], Netsuke.text(w, r + 1).length() > 20 and not Netsuke.text(w, r + 1).contains("%d"))
+	L._oeffne("netsuke", Vector3.ZERO); await _warte(12); sp.anzeige._haenge("seller"); sp.anzeige.menue(false); await _warte(3); _ok("Netsuke haengt", Netsuke.haengt == "seller"); L.modus = ""; sp.neu(); await _warte(5); _ok("Worn Coin: 30 Mon zum Anfang", L.mon == 30)
+	Netsuke.raeume["seller"] = 9; _ok("Netsuke waechst beim zehnten Raum", Netsuke.wachse(L) == 2 and Netsuke.stufe("seller") == 2); sp.neu(); await _warte(5); _ok("Worn Coin II: 60 Mon", L.mon == 60)
+	Netsuke.haengt = "needle"; Netsuke.raeume["needle"] = 30; var immer := true
+	for i in 12: sp.neu(); L.stufe = 1 + i % 3; L._tore_auf(); immer = immer and L.tore.any(func(t: Dictionary) -> bool: return t["art"] == Lauf.NADEL); L._tore_weg()
+	_ok("Bent Needle III: die ersten drei Wahlen zeigen die Nadel", immer); sp.neu(); await _warte(5); L.gaben = {"bersten": 1}; L.art = Lauf.NADEL; L.noch = 1; var ng: String = L.ziehe(Lauf.NADEL)[0]; L.nimm(ng); _ok("und ihre erste Gabe zaehlt doppelt", L.hat(ng) == mini(2, int(Lauf.GABEN[ng][2])) and not Netsuke.doppelt)
+	Netsuke.haengt = "gate"; Netsuke.raeume["gate"] = 12; sp.neu(); await _warte(5); N_.leben = 1; N_.unverwundbar = 0.; N_.zustand = Ninja.FREI; N_.treffer(Vector3(1, 0, 0)); _ok("Gate Nail II: steht mit zwei Leben wieder auf", N_.leben == 2 and not sp.vorbei); await _warte(150); N_.leben = 1; N_.unverwundbar = 0.; N_.treffer(Vector3(1, 0, 0)); _ok("aber nur einmal je Lauf", N_.leben == 0)
+	Netsuke.haengt = "shade"; Netsuke.raeume["shade"] = 0; sp.neu(); await _warte(5); var mk := sp.macht(); N_.leben = 2; _ok("Torn Mask: mehr Schaden bei zwei Leben", absf(sp.macht() / mk - 1.2) < .01); L.modus = "tag"; _ok("In der Tagesrolle wirkt kein Netsuke", absf(sp.macht() / mk - 1.) < .01)
+	Netsuke.haengt = "katze"; Netsuke.raeume["katze"] = 0; L.modus = ""; sp.neu(); await _warte(5); L.gaben = {"bersten": 1}; var hb: Variant = Werk.hat.get("blick"); Werk.hat.erase("blick"); L.art = Lauf.WIND; L._wahl(); await _warte(5); _ok("Cat Whisker: einmal neu ziehen", L.darf_neu()); L.neu_ziehen(); await _warte(5); _ok("danach nicht mehr", not L.darf_neu()); if hb != null: Werk.hat["blick"] = hb
+	Netsuke.haengt = ""; sp.ins_atelier(); await _warte(110)
+	for s: String in ["werke", "schwuere", "schale", "netsuke", "taten", "proben"]: sp.anzeige.menue(true, s); await _warte(12); _ok("Seite %s: jeder Eintrag im Bild" % s, sp.anzeige.m.visible and sp.anzeige.m.knopf.all(func(k: Button) -> bool: return k.position.y + k.size.y < 1000.)); sp.anzeige.menue(false); await _warte(4)
 	# Jede Waffe: ganze Folge, Dash-Hieb, Nadel und Finisher ohne Fehler
 	sp.frei_wellen = false; L.modus = ""; Werk.taten["tor"] = true
 	for w: String in ["katana", "nodachi", "kodachi"]:

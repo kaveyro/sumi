@@ -343,7 +343,7 @@ func ninja_trifft(n: Ninja, s: Dictionary) -> void:
 	if tote >= 3: lahm = .5; lahmF = .3
 
 # Alles, was jeden Schlag staerker macht
-func macht() -> float: return (1. + .12 * hat("schliff")) * (1.6 if hat("f_glas") > 0 else 1.) * platz.opfer()
+func macht() -> float: return (1. + .12 * hat("schliff")) * (1.6 if hat("f_glas") > 0 else 1.) * platz.opfer() * (1. + .01 * Netsuke.wert(lauf, "shade") if ninja.leben <= 2 else 1.)
 func tat(n: String) -> void: if not uebung and Werk.tat(n) and anzeige != null: anzeige.meldung(Werk.TATEN[n][0], Werk.TATEN[n][1], true)
 func _nachhieb(o: Vector3, d: Vector3, i: int, schaden: float) -> void:
 	var w := randf_range(-60, 60) + (0. if i % 2 == 0 else 180.); var h := Hieb.neu(self, ninja, Basis(Vector3.UP, Ninja.winkel(d)) * Basis(Vector3.BACK, deg_to_rad(w)), 1., -80, 80, 2.6, .5, .24); h.wer = null; h.global_position = o + d * (.7 + .25 * i) + Vector3(0, 1.05, 0); klang.spiel("hieb%d" % (i % 3), o, -8., 1.35)
@@ -511,9 +511,12 @@ func dash_schnitt(n: Ninja) -> void:
 	welt.rund(n.global_position, .7)
 	for g: Samurai in gegner.duplicate(): if is_instance_valid(g) and not g in n.dashHit and g.global_position.distance_to(n.global_position) < 1.25: n.dashHit.append(g); klang.spiel("schnitt1", g.global_position, -4.); trifft(g, float(hat("windklinge")), n.ziel)
 # Letzter Atem: einmal je Lauf
+var rettet := 1      # mit so viel Leben steht er wieder
 func rette() -> bool:
-	if hat("atem") == 0 or lauf.atemWeg: return false
-	lauf.atemWeg = true; lahm = 1.; lahmF = .2; umkehr = .12; zoom = 1.6; klang.spiel("einzug", ninja.global_position, 1.)
+	var nagel := Netsuke.wert(lauf, "gate") if not Netsuke.auf_ else 0; rettet = 1; if (hat("atem") == 0 or lauf.atemWeg) and nagel == 0: return false
+	if hat("atem") > 0 and not lauf.atemWeg: lauf.atemWeg = true
+	else: Netsuke.auf_ = true; rettet = nagel; klang.spiel("gong", ninja.global_position, -3., .8)
+	lahm = 1.; lahmF = .2; umkehr = .12; zoom = 1.6; klang.spiel("einzug", ninja.global_position, 1.)
 	for g in gegner: if is_instance_valid(g) and g.lebt() and g.global_position.distance_to(ninja.global_position) < 5.: var d := (g.global_position - ninja.global_position).normalized(); g.zustand = Samurai.WEH; g.t = -.6; g.marke = false; g.start = g.p.duplicate(); g.v = d * 11.; g.ruckeln(d, 1.)
 	nach(.01, func() -> void: ninja.unverwundbar = 1.8); return true
 

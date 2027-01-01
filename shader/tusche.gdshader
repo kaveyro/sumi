@@ -117,7 +117,7 @@ void fragment() {
 			float mo = smoothstep(0.7, 0.715, texture(rausch, wp.xz * 0.085 + 0.63).r * 0.86 + n2 * 0.06 + 0.16 * smoothstep(3.5, 10.0, rr)) * (ort == 5 ? 0.0 : 1.0); v_mal = vec4(mix(laub_ton, vec3(0.35, 0.5, 0.25), 0.45) * 0.62, mo * 0.45);
 			if (ort == 1 && m == 2) { float z = max(smoothstep(0.93, 0.9, rr), max(smoothstep(0.04, 0.0, abs(rr - 1.75) - 0.27), smoothstep(0.04, 0.0, abs(rr - 2.85) - 0.2))); z *= smoothstep(0.38, 0.44, ab); v_mal = mix(v_mal, vec4(1.0, 0.98, 0.92, 0.5), z); }
 			if (ort == 5) {      // das Wappen des Torwaechters, und ein Goldband um den Platz
-				vec2 g = wp.xz / 6.4 + 0.5; float z = 0.0; if (all(greaterThan(g, vec2(0.01))) && all(lessThan(g, vec2(0.99)))) z = smoothstep(0.4, 0.6, textureLod(zeichen, (vec2(3.0, 5.0) + g) / vec2(4.0, 12.0), 1.0).r);
+				vec2 g = wp.xz / 6.4 + 0.5; float z = 0.0; if (all(greaterThan(g, vec2(0.01))) && all(lessThan(g, vec2(0.99)))) z = smoothstep(0.4, 0.6, textureLod(zeichen, (vec2(3.0, 5.0) + g) / vec2(4.0, 13.0), 1.0).r);
 				z = max(z, smoothstep(0.04, 0.0, abs(rr - 4.35) - 0.16)); z *= smoothstep(0.33, 0.39, ab); v_mal = mix(v_mal, vec4(1.0, 0.88, 0.74, 0.42), z); float gb = max(smoothstep(0.03, 0.0, abs(rr - 8.7) - 0.09), smoothstep(0.03, 0.0, abs(rr - 9.05) - 0.03)) * smoothstep(0.3, 0.36, ab); v_mal = mix(v_mal, vec4(1.0, 0.66, 0.18, 0.85), gb);
 			}
 			if (regen > 0.01) {      // Pfuetzen und Ringe der Tropfen

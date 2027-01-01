@@ -42,12 +42,14 @@ const TATEN := {
 static var pigment := 0; static var hat := {}; static var taten := {}; static var schwur := {}; static var waffe := "katana"; static var schal := "jade"; static var summe := {"tote": 0, "paraden": 0, "finisher": 0}; static var beste := {"tag": "", "tagRaum": 0, "rolle": 0, "bosse": 0.}; static var fest := false; static var frisch: Array[String] = []
 
 static func lade(pruefung: bool) -> void:
-	fest = pruefung; pigment = 0; hat = {}; taten = {}; schwur = {}; waffe = "katana"; schal = "jade"; frisch = []; if fest: return
+	fest = pruefung; pigment = 0; hat = {}; taten = {}; schwur = {}; waffe = "katana"; schal = "jade"; frisch = []; Netsuke.raeume = {}; Netsuke.haengt = ""; if fest: return
 	var c := ConfigFile.new(); if c.load(DATEI) != OK: return
 	pigment = int(c.get_value("werk", "pigment", 0)); waffe = str(c.get_value("werk", "waffe", "katana")); schal = str(c.get_value("werk", "schal", "jade"))
 	for x: String in c.get_value("werk", "hat", []): if WERKE.has(x): hat[x] = true
 	for x: String in c.get_value("werk", "taten", []): if TATEN.has(x): taten[x] = true
 	for x: String in c.get_value("werk", "schwur", []): if SCHWUERE.has(x): schwur[x] = true
+	var nr: Dictionary = c.get_value("netsuke", "raeume", {}); for x: String in nr: if Netsuke.WERT.has(x): Netsuke.raeume[x] = int(nr[x])
+	Netsuke.haengt = str(c.get_value("netsuke", "haengt", "")); if not Netsuke.WERT.has(Netsuke.haengt): Netsuke.haengt = ""
 	for k: String in summe: summe[k] = int(c.get_value("summe", k, 0))
 	for k: String in beste: beste[k] = c.get_value("beste", k, beste[k])
 	if not darf(waffe): waffe = "katana"
@@ -55,6 +57,7 @@ static func lade(pruefung: bool) -> void:
 static func sichere() -> void:
 	if fest: return
 	var c := ConfigFile.new(); c.load(DATEI); c.set_value("werk", "pigment", pigment); c.set_value("werk", "waffe", waffe); c.set_value("werk", "schal", schal); c.set_value("werk", "hat", hat.keys()); c.set_value("werk", "taten", taten.keys()); c.set_value("werk", "schwur", schwur.keys())
+	c.set_value("netsuke", "raeume", Netsuke.raeume); c.set_value("netsuke", "haengt", Netsuke.haengt)
 	for k: String in summe: c.set_value("summe", k, summe[k])
 	for k: String in beste: c.set_value("beste", k, beste[k])
 	c.save(DATEI)

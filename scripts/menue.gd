@@ -1,7 +1,7 @@
 class_name Menue extends Control
 # Pausenmenue als Manga-Seite. Die Knoepfe sind unsichtbar und nur fuer Maus, Tasten und Stick da, gemalt wird alles in _male und _tinte.
 const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const OBEN := 366.
-const KOPF := {"einst": "SETTINGS", "tasten": "CONTROLS", "hilfen": "ASSISTS", "werke": "THE GRINDING STONE", "schwuere": "THE OATH SCROLL", "schale": "THE DYE CHEST", "taten": "THE WALL OF DEEDS", "proben": "TRIALS"}
+const KOPF := {"einst": "SETTINGS", "tasten": "CONTROLS", "hilfen": "ASSISTS", "werke": "THE GRINDING STONE", "schwuere": "THE OATH SCROLL", "schale": "THE DYE CHEST", "netsuke": "THE CORD BOX", "taten": "THE WALL OF DEEDS", "proben": "TRIALS"}
 var ob := OBEN; var ZEILE := 62.; var seiten := {}; var seite_ := ""; var gemerkt := 0; var sp: Spiel; var eintraege: Array = []; var knopf: Array[Button] = []; var an: Array[float] = []; var seite := ColorRect.new(); var tinte := Control.new(); var text := Control.new(); var t := 0.; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort")
 
 func _ready() -> void:
@@ -62,6 +62,7 @@ func _male() -> void:
 	var L := sp.lauf; var hoch := -500. * _ein(.05); var kopf: String = KOPF[seite_] if seite_ != "pause" else ("PRACTICE  -  " + str({Lauf.MITTE: "THE HERON", Lauf.TOR1: "THE GATEKEEPER"}.get(sp.uebungRaum, "THE DROWNED BELL")) if sp.uebung else ("ROOM %d" % maxi(L.stufe, 1) if L.modus != "werk" else "BETWEEN RUNS") + "  -  " + (Lauf.RAEUME[L.raum][1] as String).to_upper()); _kasten_text(Vector2(790, 268 + hoch), kopf, 27, laut, SCHWARZ, HELL)
 	if seite_ == "werke": _kasten_text(Vector2(784, 314 + hoch), "%d pigment. Every run brings some, every deed eight." % Werk.pigment, 21, wort, HELL, SCHWARZ)
 	if seite_ == "schwuere": _kasten_text(Vector2(784, 314 + hoch), "%d sworn     pigment x %.1f" % [Werk.schwur.size(), Werk.faktor()], 21, wort, HELL, SCHWARZ)
+	if seite_ == "netsuke": _kasten_text(Vector2(784, 314 + hoch), "One charm per run. It grows while you wear it.", 21, wort, HELL, SCHWARZ)
 	if seite_ == "taten": _taten(hoch)
 	if seite_ == "pause": _kasten_text(Vector2(784, 314 + hoch), "%d slain     best chain %d     runs %d, won %d" % [sp.getoetet_n, sp.besteKombo, L.rekord["laeufe"], L.rekord["siege"]], 21, wort, HELL, SCHWARZ)
 	for i in knopf.size():
@@ -80,7 +81,7 @@ func _male() -> void:
 	if seite_ != "pause":
 		var hilfe := ("Left / right  change          " if seite_ in ["einst", "schwuere", "hilfen"] else "") + "Enter  choose          Esc  back" if not sp.stick else ("{D-pad side}  change          " if seite_ in ["einst", "schwuere", "hilfen"] else "") + "{%s}  choose          {%s}  back" % [sp.anzeige.pad("A"), sp.anzeige.pad("B")]
 		# Erklaerung und Tasten auf hellem Grund, auf dem Punktraster waeren sie kaum zu lesen
-		var was := ""; for i in knopf.size(): if knopf[i].has_focus() and seite_ != "taten": was = eintraege[i][4]
+		var was := ""; for i in knopf.size(): if knopf[i].has_focus() and seite_ != "taten": was = eintraege[i][4] if eintraege[i][4] is String else str((eintraege[i][4] as Callable).call())
 		if hoert != "": was = "Press it now.  Esc keeps the old one."
 		var gr := Bilder.g(34.); while gr > 24 and wort.get_string_size(was, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > size.x - 830.: gr -= 1
 		if was != "": Bilder.kasten(text, Rect2(Vector2(746, 936. - gr * 1.24 + tief), Vector2(wort.get_string_size(was, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x + 52., gr * 1.76)), HELL, 4., SCHWARZ); text.draw_string(wort, Vector2(772, 936 + tief), was, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, SCHWARZ)

@@ -162,7 +162,7 @@ func neu() -> void:
 	if modus == "tag": var d := Time.get_date_dict_from_system(); tagName = "%04d-%02d-%02d" % [d["year"], d["month"], d["day"]]; wurf.seed = hash("sumi" + tagName)
 	elif sp.pruefung and sp.argumente.has("saat"): wurf.seed = int(sp.argumente["saat"])
 	else: wurf.randomize()
-	beutel = ["hain", "graeber", "garten"]; mische(beutel); var n := sp.ninja
+	beutel = ["hain", "graeber", "garten"]; mische(beutel); var n := sp.ninja; Netsuke.neu(self)
 	if lehre != null: lehre.queue_free(); lehre = null
 	if modus == "lehre": raum = "arena"; stufe = 1; art = 0; route.append(0); wellen.clear(); folge = ""; sp.raum(raum); phase = KAMPF; sp.anzeige.hinweis = 0.; lehre = Schule.new(); lehre.sp = sp; add_child(lehre); sp.nach(.9, lehre.los, lehre); return
 	if modus == "werk": stufe = -1; betrete(WERKSTATT, "werkstatt"); return
@@ -191,7 +191,7 @@ func betrete(a: int, name := "") -> void:
 				if a == DORF: beutel = []
 				if beutel.is_empty(): beutel = (GEBIETE[gebiet()][3] as Array).duplicate() if modus != "rolle" else GEBIETE[0][3] + GEBIETE[1][3]; mische(beutel); if beutel[0] == raum: beutel.push_back(beutel.pop_front())
 				name = beutel.pop_front()
-	raum = name; sp.raum(name); wellen.clear(); var n := sp.ninja; if hat("tau") > 0: n.tinte = n.maxTinte
+	raum = name; sp.raum(name); wellen.clear(); var n := sp.ninja; n.tinte = n.maxTinte if hat("tau") > 0 else minf(n.tinte + Netsuke.wert(self, "inkstone"), n.maxTinte)
 	n.nadeln = n.maxNadeln; n.wachs = hat("zaeh") > 0
 	if a == RAST: phase = FERTIG; warteT = 1.3; n.leben = mini(n.leben + 3, n.maxLeben); n.flaschen = n.maxFlaschen; sp.klang.ziel = 0.
 	elif a in [HAENDLER, FLUCH, WERKSTATT]: phase = ORT; sp.klang.ziel = 0.; sp.nach(.2, {HAENDLER: _laden, FLUCH: _schrein, WERKSTATT: _werkstatt}[a])
@@ -215,7 +215,9 @@ func _rollenstufe() -> int: var L := [0, 1, 2, 3, 5, 6, 8, 9, 11, 12]; return L[
 func naechste_welle() -> void:
 	sp.welle += 1; var w: int = wellen.pop_front(); sp.naechsterRang = maxi(0, -w); sp.zuSpawnen = maxi(1, w); sp.spawnT = .3; sp.klang.spiel("welle"); sp.klang.ziel = clampf(.5 + st() * .07 + sp.welle * .08, 0, 1)
 func raum_fertig() -> void:
-	phase = FERTIG; warteT = 2.; sp.klang.ziel = .2; sp.tat("erste"); nachher = gegner_im_duell(); if zaehlt(): Stimmen.schlug(nachher)
+	phase = FERTIG; warteT = 2.; sp.klang.ziel = .2; sp.tat("erste"); nachher = gegner_im_duell(); var nr := Netsuke.wachse(self)
+	if nr > 0: sp.anzeige.meldung("%s %s" % [Netsuke.WERT[Netsuke.haengt][0], roem(nr)], Netsuke.text(Netsuke.haengt, nr)); sp.klang.spiel("gong", sp.ninja.global_position, -8., 1.5)
+	if zaehlt(): Stimmen.schlug(nachher)
 	if art in [KRANICH, KOENIG, GLOCKE]: _meister_besiegt()
 	if modus == "rolle" and stufe >= 20: sp.tat("weit")
 	if stufe < ziel(): var n := sp.ninja; n.leben = mini(n.leben + (3 if art == KOENIG else 1), n.maxLeben); if hat("f_duerre") == 0: n.flaschen = n.maxFlaschen if art == KOENIG else mini(n.flaschen + 1, n.maxFlaschen)
@@ -284,7 +286,7 @@ func gib(id: String) -> void:
 		"f_duerre": n.maxFlaschen = 0; n.flaschen = 0
 	sp.druckwelle(n.global_position, 1.8, Vector3(.9, .02, .05) if GABEN[id][0] == FLUCH else Spiel.JADE, .6, true)
 func nimm(id: String) -> void:
-	gib(id); if doppelt and _nochmal(id): gib(id)
+	gib(id); var nz := Netsuke.zaehlt_doppelt(self, LICHT if GABEN[id][0] == SIEGELART else int(GABEN[id][0])); if (doppelt or nz) and _nochmal(id): gib(id)
 	sp.anzeige.meldung(str(GABEN[id][1]) + ("" if int(GABEN[id][2]) < 2 else " " + roem(hat(id))), ("{%s}  shows your gifts and the road" if sp.stick else "%s  shows your gifts and the road") % sp.anzeige._t("rolle", "")[0])
 	if vorab: vorab = false; phase = KAMPF; sp.pause = 1.; return
 	if id == "f_schwur": noch = 3; doppelt = false; art = 0
@@ -306,8 +308,12 @@ func _meister(k: Array[String]) -> String:
 	if GABEN[k[0]][0] == SIEGELART and siegelart() == "": return "stamp"
 	return {KLINGE: "knife", WIND: "brush", LICHT: "stamp", BLUT: "cinnabar", HERZ: "paper", RAST: "paper", NADEL: "needle"}.get(art, "")
 # Zweiter Blick: einmal je Gebiet neu ziehen
-func darf_neu() -> bool: return Werk.hat.has("blick") and blicke <= gebiet() and siegelart() != "" and art != FLUCH
-func neu_ziehen() -> void: if darf_neu(): blicke = gebiet() + 1; var k := ziehe(art); sp.klang.spiel("wirbel", Vector3.ZERO, -8., 1.3); sp.anzeige.wahl.auf(k, sp.anzeige.wahl.meister)
+func darf_neu() -> bool: return ((Werk.hat.has("blick") and blicke <= gebiet()) or Netsuke.blicke > 0) and siegelart() != "" and art != FLUCH
+func neu_ziehen() -> void:
+	if not darf_neu(): return
+	if Werk.hat.has("blick") and blicke <= gebiet(): blicke = gebiet() + 1
+	else: Netsuke.blicke -= 1
+	var k := ziehe(art); sp.klang.spiel("wirbel", Vector3.ZERO, -8., 1.3); sp.anzeige.wahl.auf(k, sp.anzeige.wahl.meister)
 
 # ---- Worte
 var redeStufe := -9; var traf := 0; var nachher := ""
@@ -346,7 +352,8 @@ func _besonders(n: int) -> int:
 	var a := [ONI, DUELL]; if Werk.hat.has("fluch") and not verflucht(): a.append(FLUCH)
 	return a[wurf.randi_range(0, a.size() - 1)]
 func _tore_auf() -> void:
-	phase = TORE; var n := stufe + 1; var a: Array = SCHULEN.duplicate(); mische(a); a = a.slice(0, 2)
+	phase = TORE; var n := stufe + 1; var a: Array = SCHULEN.duplicate(); mische(a); var nt := Netsuke.tor(self, n); if nt > 0: a.erase(nt); a.push_front(nt)
+	a = a.slice(0, 2); if nt > 0: mische(a)
 	if modus == "bosse": a = [[KRANICH, KOENIG, GLOCKE][mini(stufe, 2)]]
 	elif modus == "rolle":
 		if n % 6 == 0: a = [[KRANICH, KOENIG, GLOCKE][(n / 6 - 1) % 3]]
@@ -486,8 +493,8 @@ func _sprich(wer: String) -> bool:
 	var f := Stimmen.fakten(sp, false); var x := Stimmen.gespraech(wer, "studio", f); Stimmen.traf(wer); var g: Statist = leute[wer]
 	if x.is_empty(): g.sage(Stimmen.satz(wer, "studio", f)); sp.klang.spiel(Stimmen.LEUTE[wer][3], g.global_position, -4., Stimmen.LEUTE[wer][4]); return false
 	Stimmen.merke(x); g.redeT = 0.; sp.anzeige.rede.auf(wer, x["zeilen"], _werkorte); return false
-const KATZE := Vector3(1.7, 0, 3.4)
-func _streichle() -> bool: sp.klang.spiel("laut_schnurr", KATZE, 2.); sp.zeichen(KATZE + Vector3(0, 1.1, 0), 20); return false
+const KORDEL := Vector3(2.1, 0, -6.6); const KATZE := Vector3(1.7, 0, 3.4)
+func _streichle() -> bool: sp.klang.spiel("laut_schnurr", KATZE, 2.); sp.zeichen(KATZE + Vector3(0, 1.1, 0), 20); Stimmen.treffen["katze"] = int(Stimmen.treffen.get("katze", 0)) + 1; Stimmen.sichere(); return false
 func _nimm_waffe(w: String, o: Vector3) -> bool:
 	if not Werk.darf(w) and not Werk.kaufe(w): sp.klang.spiel("leer", o, -4.); sp.anzeige.meldung("Locked", "Unlock the %s first." % Werk.WERKE[Werk.WERKE[w][3]][0]); return false
 	Werk.waffe = w; Werk.sichere(); sp.ninja.ruestung(w); sp.klang.spiel("zieh", o); sp.funke(o + Vector3(0, 1.2, 0), 1.6, Spiel.JADE); _werkorte.call_deferred(); return false
@@ -506,6 +513,7 @@ func _werkorte() -> void:
 	var f := Stimmen.fakten(sp, false)
 	for wer: String in leute:      # wer Neues zu sagen hat, leuchtet
 		var neu_ := not Stimmen.gespraech(wer, "studio", f).is_empty(); var p: Vector3 = WOHNT[wer]; ort(p - p.normalized() * 1.25, Stimmen.LEUTE[wer][5], Stimmen.LEUTE[wer][0], "has something to say" if neu_ else "listening", "talk", _sprich.bind(wer), 0, {"still": true, "ton": Spiel.GOLD * 1.1 if neu_ else Vector3.ONE * .6})
+	var nh := Netsuke.haengt; ort(KORDEL, 51, "The Cord Box", "nothing hangs from your belt" if nh == "" else "%s %s hangs from your belt" % [Netsuke.WERT[nh][0], roem(Netsuke.stufe(nh))], "open", _oeffne.bind("netsuke", KORDEL), 0, {"still": true, "ton": Spiel.JADE * 1.1 if nh != "" else Vector3.ONE * .95})
 	ort(Vector3(3.6, 0, 5.4), 26, "The Mirror", "look under the mask", "look", func() -> bool: sp.anzeige.gesicht.auf(Callable(), true); return false, 0, {"still": true})
 	if Modell.gibt("katze"): ort(KATZE + Vector3(0, 0, .5), 20, "Half a Cat", "the rest was never painted", "pet", _streichle, 0, {"still": true, "ton": Vector3.ONE * .7})
 const WERKPLATZ := [Vector3(-5.2, 0, -2.4), Vector3(-5.9, 0, .2), Vector3(-5.2, 0, 2.8), Vector3(5.3, 0, -1.6), Vector3(5.9, 0, 1.2), Vector3(4.9, 0, 3.9), Vector3(-3.2, 0, 5.2)]
