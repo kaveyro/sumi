@@ -46,7 +46,7 @@ static func name(a: String, geraet: int) -> String:
 	var k: int = L[0]; if geraet == 1: return KNOPF.get(k, "?")
 	if k < 0: return {-1: "Left mouse", -2: "Right mouse", -3: "Middle mouse", -8: "Mouse 4", -9: "Mouse 5"}.get(k, "Mouse %d" % -k)
 	if k in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]: return {KEY_LEFT: "Left", KEY_RIGHT: "Right", KEY_UP: "Up", KEY_DOWN: "Down"}[k]
-	var s := ""; if DisplayServer.get_name() != "headless": s = OS.get_keycode_string(DisplayServer.keyboard_get_label_from_physical(k as Key))      # was auf der Taste steht, auch auf deutschen Tastaturen
+	var s := ""; if DisplayServer.get_name() not in ["headless", "web"]: s = OS.get_keycode_string(DisplayServer.keyboard_get_label_from_physical(k as Key))      # was auf der Taste steht, auch auf deutschen Tastaturen
 	return s if s != "" else OS.get_keycode_string(k as Key)
 static func wege() -> String:
 	var T := [name("vor", 0), name("links", 0), name("zurueck", 0), name("rechts", 0)]; return "".join(PackedStringArray(T)) if T.all(func(s: String) -> bool: return s.length() == 1) else " ".join(PackedStringArray(T))

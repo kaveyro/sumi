@@ -6,7 +6,7 @@
 
 ![Ein Ninja in Tusche und Jade vor roter Sonne](docs/title.jpg)
 
-Roguelite von oben, im Prinzip „Nine Sols top-down“ mit eigenen Figuren und eigener Welt: wenige, gefährliche Gegner, Paraden, Siegel und Finisher. Comic-Konturen und Tusche, dazu gezielte Farbe. Vierzehn Räume in zwei Gebieten, elf Schauplätze mit Werkstatt, acht Gegnerarten (Oni im Helm, Ronin, Tengu, Speerträger, Bogenschütze, Torschild, Ertrunkener, Glockenmönch), drei Waffen, drei Siegelarten, über 50 Gaben, die Meister The Heron, The Gatekeeper und The Drowned Bell, dazu das Duell mit The Shade. Wie es weitergeht, steht in `PLAN.md`.
+Roguelite von oben, im Prinzip „Nine Sols top-down“ mit eigenen Figuren und eigener Welt: wenige, gefährliche Gegner, Paraden, Siegel und Finisher. Comic-Konturen und Tusche, dazu gezielte Farbe. Vierzehn Räume je Lauf, drei Gebiete (nach The Gatekeeper wählt man Dorf oder Pass), fünfzehn Schauplätze mit Werkstatt, elf Gegnerarten (Schneeläufer, Wolfskrieger, Lawinenträger, Oni im Helm, Ronin, Tengu, Speerträger, Bogenschütze, Torschild, Ertrunkener, Glockenmönch), vier Waffen, drei Siegelarten, über 50 Gaben, die Meister The Heron, The Gatekeeper und The Drowned Bell, dazu das Duell mit The Shade. Wie es weitergeht, steht in `PLAN.md`.
 
 Start aus dem Quelltext: `Sumi starten.bat` (Godot 4.8 unter C:/Godot), nach dem Klonen vorher einmal `Godot --headless --path . --import`
 
@@ -64,6 +64,12 @@ Werte: `LEBEN_`, `REIHEN` (Ketten je Phase), `NAH_` (Abstand, ab dem er angreift
 - **The Shade** (`scripts/schatten.gd`), Raum 11 und in Duellräumen: kämpft mit zwei Klingen und weicht aus wie der Spieler.
 - **The Drowned Bell** (`scripts/glocke.gd`), Raum 14, zwei Phasen: Glockenhammer, goldene Ringe, Untertauchen, Flut. Beide erben von `reiher.gd`.
 
+## The White Pass (2.3)
+- **Weg:** Nach Raum 8 stehen zwei Tore offen, `weg` in `lauf.gd` (0 Dorf, 1 Pass). Räume `hang`, `kloster`, `eissee`, Gipfel `gipfel`, gebaut von `werkzeug/schnee.py`, Figuren und Waffen von `werkzeug/weisse.py`. Flocken: `schnee.gdshader`, Boden ab `ort` 11 in `tusche.gdshader`.
+- **Schneeläufer** (`laeufer.gd`): unsichtbar, solange er schleicht, nur Schatten und Spuren verraten ihn (`tarn`). **Wolfskrieger** (`wolf.gd`): springen im Rudel, fällt einer, hetzen die anderen. **Lawinenträger** (`traeger.gd`): Schlegel und Lawine; als The Landslide mit mehr Leben das Duell in Raum 11.
+- **The Pale Twin** (`zwilling.gd`), Raum 14: erbt von The Shade und trägt die zwei stärksten Schulen des letzten Laufs (`Werk.letzte`): Klinge wirft Sicheln, Wind stürmt nach, Seal legt Siegel, Blood heilt, Heart fängt Hiebe ab, Needle wirft öfter. Probe: `S=40 bash tests/ort.sh <<< "name=x szene=durchlauf ab=14 weg=1 bilder=200"`.
+- **Kusarigama:** Kette in `strang.gd`, Zug und Umbauten in `umbau.gd` (`_zieh`). Der letzte Hieb greift um die Deckung herum.
+
 ## Farbe
 Jade = du (Schal, Parade, Siegel), Blau = Angriff, den man pariert, Gold = Angriff, dem man ausweicht, Rot = nur Blut. Jeder Schauplatz hat einen eigenen Klang aus Licht, Schatten, Laub und Leuchtlinien (`FARBEN` in `spiel.gd`). Die Linien im Boden rechnet `tusche.gdshader`, die Talismane `talisman.gdshader`, die Sprengung `siegel.gdshader`. Farbwerte im Skript sind linear.
 
@@ -77,6 +83,8 @@ Raum leeren, eine von drei Gaben wählen (Klick, 1 bis 3 oder Stick und Schlag),
 **Umbauten (2.2):** Nach The Heron und The Shade gilt die letzte Wahl der Waffe, höchstens zwei je Lauf, fünf Möglichkeiten je Waffe. Wirkungen in `scripts/umbau.gd`, Vergleich: `WAFFE=nodachi bash tests/mess.sh "1 2 3" - u_wurf:1`, Prüfung: `bash tests/teil.sh umbau`.
 
 **Zerstörbare Welt (nach 2.2):** Bambus, Kiefern, Kisten, Fässer, Zäune, Grabsteine, Laternen, Töpfe, Regale und mehr (rund 600 Dinge in elf Räumen) gehen durch Hiebe, Siegel, Sicheln und Gegnerangriffe kaputt. Stein hält zwei, eine Kiefer vier Hiebe aus. In `werkzeug/arena.py` meldet jede Baufunktion über `ding` oder `@als`, welche Punkte des Raumnetzes ihr gehören (`dinge` im Kopf der .bin); `scripts/welt.gd` verschiebt genau diese Punkte und lässt Stücke fallen. Beim nächsten Betreten ist alles wieder ganz. Mauern, Häuser, Torii und Felsen bleiben fest. Prüfung: `bash tests/teil.sh welt`, Bild: `bash tests/ort.sh <<< "name=x szene=platz was=welt:hain:bambus bilder=72,110"`. Klänge dazu: `klang.py -- welt`.
+
+**Netsuke (2.3):** zwölf Anhänger in `scripts/netsuke.gd`, einer je Lauf, gewählt an The Cord Box im Studio, drei Ränge durch getragene Räume. **Bedienung (2.3):** `scripts/tasten.gd` hält die freie Belegung, `einst.gd` Schriftgröße und Hilfen (Tempo, Paradefenster, Steady hand: ein Teil der Treffer kostet nichts).
 
 **Übersicht und Übung (2.1):** `scripts/rolle.gd` zeigt auf Tab Weg und Gaben, `scripts/schule.gd` ist die Übung in acht Schritten.
 

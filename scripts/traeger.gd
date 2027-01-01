@@ -5,7 +5,7 @@ const KETTEN_M := [[["lawine", 1.1], ["spalt", .8]], [["weit", .74], ["rueck", .
 var meister := false; var altT := -1.; var bahnD := Vector3.FORWARD; var treff := 0
 func _gestalt() -> void:
 	S_ = Posen.glocke; satz = Posen.glocke.merged({"lawine": Posen.glocke["spalt"], "stampf": Posen.glocke["flut"]}, true); typ = SPEER; wer = 18; punkte = 1; helm = meister; auf = false; griffweite = .42; spitze = 1.4; dick = .6; tempo_ = 3.5; fern = 3.6; blockMax = 3; zaeh = .25; wende = .6; halt = 2.1; sicht = 10.; ruhe = "ruhe"; titel = "THE LANDSLIDE"
-	rang = 1 if meister else 0; lebenMax = (52. if meister else 15. + sp.lauf.st() * 1.) * zf(); leben = lebenMax
+	rang = 1 if meister else 0; lebenMax = (52. if meister else 13. + sp.lauf.st() * 1.) * zf(); leben = lebenMax
 	bau("samurai_traeger", "kopf_traeger", "hammer"); scale = Vector3.ONE * (1.36 if meister else 1.18); setze("saat", saat); setze("da", 0.); setze("akzent", Vector3(.4, .62, .78)); setze("glut", Vector3(.45, .85, 1.))
 func gerade() -> bool: return schlagart == "lawine"
 func gefaehrlich() -> bool: return schlagart in ["lawine", "stampf"]
