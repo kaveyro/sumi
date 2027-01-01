@@ -66,7 +66,7 @@ func _szene(dt: float) -> Vector3:
 func _los() -> void:
 	super(); eigen = false; direkt = false; luft = 0.; start[Posen.DR] = 0.; if abschnitt < 2: warte = randf_range(.55, 1.15) - .15 * abschnitt
 	else: warte = randf_range(.4, .8)
-func _stampf(gr: float) -> void: var o := global_position; sp.druckwelle(o, gr, Spiel.GOLD, .6, true); sp.klang.spiel("wumm", o, 2., .6); sp.ruettel = .9; sp.blut.stoss(o + Vector3(0, .3, 0), Vector3.ZERO, 3.2, false, .6); sp.blut.fleck(o, Vector2(3., 2.8), randi() % 4, randf() * TAU, .45, 0., false)
+func _stampf(gr: float) -> void: var o := global_position; sp.welt.rund(o, gr * .8, 3); sp.druckwelle(o, gr, Spiel.GOLD, .6, true); sp.klang.spiel("wumm", o, 2., .6); sp.ruettel = .9; sp.blut.stoss(o + Vector3(0, .3, 0), Vector3.ZERO, 3.2, false, .6); sp.blut.fleck(o, Vector2(3., 2.8), randi() % 4, randf() * TAU, .45, 0., false)
 # Der Schaft ist durch: die untere Haelfte fliegt davon, die Klinge bleibt ihm in der Hand
 func _schaft_bricht(d: Vector3) -> void:
 	var T := schwert.global_transform; var r := Modell.netz("naginata_rest", Modell.lade("naginata_rest")); var h := PackedVector3Array(); for x: float in [-.04, .04]: for y: float in [-.7, .7]: for z: float in [-.04, .04]: h.append(Vector3(x, y, z))
@@ -109,6 +109,7 @@ func _schlaegt(ab: float) -> void:
 		"kreisel": pass
 		_: _hiebbild(); sp.klang.spiel("hieb%d" % (randi() % 3), o, -5., .62)
 func _hiebbild() -> void:
+	sp.welt.faecher(global_position, yaw, -85., 85., float(art["radius"]) * .9, 3)
 	var gold := gefaehrlich(); var h := Hieb.neu(sp, self, Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, deg_to_rad(float(art["kipp"]))), float(art.get("hoehe", 1.5)), float(art["w0"]), float(art["w1"]), float(art["radius"]), 1.05, .34); if gold: h.faerbe(Spiel.GOLD)
 func _schlag_eigen(dt: float, ab: float, r: Vector3) -> Vector3:
 	var T: Array = art.get("mehr", [art["treffer"]]); dreh_ = 0.; var soll := Ninja.richt(yaw) * (ausfall / .12 if t < .12 else 0.); var n := sp.ninja

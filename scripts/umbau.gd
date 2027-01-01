@@ -50,6 +50,7 @@ func hieb(n: Ninja, f: float, letzt: bool, schaden: float) -> void:
 # Gerader Schnitt weit nach vorn. Wen der Hieb selbst schon erreicht, trifft er nicht doppelt
 func _linie(n: Ninja, weit: float, s: float) -> void:
 	var o := n.global_position; var d := n.ziel; var h := Hieb.neu(sp, n, Basis(Vector3.UP, Ninja.winkel(d)), 1.05, 0, 0, 1, .45, .42, weit); h.wer = null; h.faerbe(STAHL); h.global_position = o + Vector3(0, 1.05, 0); sp.klang.spiel("iai", o, -4., 1.1)
+	sp.welt.bahn(o, o + d * weit, .5, 2)
 	for g in sp.platz.nahe(o, weit + .4):
 		var r := g.global_position - o; r.y = 0.; var u := r.dot(d); if u > 0. and (r - d * u).length() < .95 and r.length() > float(n.schlag.get("radius", 2.3)) * sp.reichweite() + .35: h.blutig(); sp.trifft(g, s / 1.6, d, 1.2)
 # Was jeder einzelne Treffer noch ausmacht
@@ -92,4 +93,5 @@ func _fliege(dt: float) -> void:
 		o += z.normalized() * minf(z.length(), 20. * dt)
 	x["o"] = o; var m: MeshInstance3D = x["m"]; m.global_transform = Transform3D(Basis(Vector3.UP, float(x["t"]) * -26.) * Basis(Vector3.RIGHT, PI * .5).scaled_local(Vector3.ONE * 1.35), o + Vector3(0, 1., 0))
 	if float(x["k"]) <= 0.: x["k"] = .07; var h := Hieb.neu(sp, n, Basis(Vector3.UP, randf() * TAU), 1., -150, 150, 1.5, .5, .2); h.wer = null; h.global_position = o + Vector3(0, 1, 0)
+	sp.welt.bahn(vor, o, .9)
 	for g: Samurai in sp.gegner.duplicate(): if is_instance_valid(g) and g.lebt() and not g in (x["g"] as Array) and Spiel.streift(vor, o, g.global_position, 1.25): (x["g"] as Array).append(g); sp.trifft(g, float(x["s"]) / 1.6, o - vor, 1.)

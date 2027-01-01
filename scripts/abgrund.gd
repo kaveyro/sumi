@@ -22,7 +22,7 @@ func _wand(eltern: Node3D) -> MeshInstance3D:
 	for x: Array in [[a, 0., 0.], [b, L, 0.], [b, L, 5.], [a, 0., 0.], [b, L, 5.], [a, 0., 5.]]: st.set_uv(Vector2(x[1], x[2])); st.set_normal(Vector3(N.x, 0, N.y)); st.add_vertex((x[0] as Vector3) - Vector3(0, float(x[2]) + .02, 0))
 	var m := MeshInstance3D.new(); m.mesh = st.commit(); m.material_override = wand; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; eltern.add_child(m); return m
 func falle() -> void:
-	t = 0.; offen = true; grenze = D; sp.kreise = sp.kreise.filter(func(k: Array) -> bool: return N.x * float(k[0]) + N.y * float(k[1]) < D + float(k[2])); sp._hindernisse()
+	t = 0.; offen = true; grenze = D; sp.kreise = sp.kreise.filter(func(k: Array) -> bool: return N.x * float(k[0]) + N.y * float(k[1]) < D + float(k[2])); sp._hindernisse(); sp.welt.jenseits(func(o: Vector3) -> bool: return N.x * o.x + N.y * o.z > D - .1)
 	for b in sp.schnitt.stuecke: if N.x * b.position.x + N.y * b.position.z > D - .1: b.set_meta("t", 0.); b.freeze = false; b.sleeping = false; b.linear_velocity = Vector3(1.5, .5, 0)
 	# Talismane auf der Seite fallen mit
 	var mm := sp.zettel.multimesh; var L: Array[Transform3D] = []

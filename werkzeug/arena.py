@@ -8,11 +8,50 @@ KREIS = []; frei = lambda p, r: all(math.hypot(p[0] - k[0], p[1] - k[1]) > r + k
 RM = np.stack([EU, EV, UP], 1)
 LICHT = []      # Orte der Lampen und Feuer: x, y, Hoehe, Staerke
 def licht(p, z, st=1.): LICHT.append([float(p[0]), float(p[1]), float(z), float(st)])
+HAUFEN = []
+def haufen(p, r): HAUFEN.append([float(p[0]), -float(p[1]), float(r)]); zyl(p, r)      # gemeinsames Hindernis mehrerer Dinge, faellt mit dem letzten
 def zyl(p, r): KREIS.append([float(p[0]), float(p[1]), float(r)])
+
+# ---- Zerstoerbare Gegenstaende. Jedes Ding merkt sich, welche Punkte und Dreiecke der Raumnetze ihm gehoeren; scripts/welt.gd blendet sie aus und laesst Stuecke fallen.
+# art: bambus, stab, kiefer (ein Stumpf bleibt), holz, ton, papier, stein, schnur (faellt nur mit ihren Pfaehlen), schilf.  mit: was mitfaellt
+import functools; from contextlib import contextmanager
+DINGE = []; BAUE = []; ROHE = []; _IN = [0]
+class Bau(Bau):
+    def __init__(s, *a): super().__init__(*a); BAUE.append(s)
+def _stand():
+    b, r, l = BAUE[0], ROHE[0], ROHE[1] if len(ROHE) > 1 else ROHE[0]; return [b.n, 3 * sum(len(i) for i in b.idx), r.k, 3 * len(r.i), l.k, 3 * len(l.i)]
+@contextmanager
+def ding(art, p, r, h, achse=None, **x):
+    """p Fuss, r Radius, h Hoehe, achse [Hoehe, Versatz x, y, Hochzahl] der Mittellinie fuer alles, was einen Stumpf behaelt"""
+    if _IN[0]: yield None; return
+    a, k, l = _stand(), len(KREIS), len(LICHT); d = {"art": art, "p": [float(p[0]), float(p[2]), -float(p[1])], "r": float(r), "h": float(h), "mit": [], **x}; _IN[0] = 1
+    try: yield d
+    finally: _IN[0] = 0
+    e = _stand(); d["b"], d["f"], d["l"] = [[a[i], e[i], a[i + 1], e[i + 1]] for i in (0, 2, 4)]; d["k"] = [[c[0], -c[1], c[2]] for c in KREIS[k:]]; d["licht"] = list(range(l, len(LICHT)))
+    if achse: d["achse"] = [float(achse[0]), float(achse[1]), -float(achse[2]), float(achse[3])]
+    DINGE.append(d)
+def als(art, wo, r, h):
+    """Macht aus einer Baufunktion ein Ding. wo = Stelle des Ortes in den Angaben, r und h Zahl oder Funktion der Angaben"""
+    def w(f):
+        @functools.wraps(f)
+        def g(*a, **k):
+            z = lambda q: q(*a, **k) if callable(q) else q
+            with ding(art, a[wo], z(r), z(h)): return f(*a, **k)
+        return g
+    return w
+def dinge_kopf(B):
+    """Nach R.in_bau: die Bereiche der flachen Stuecke liegen hinter allem anderen"""
+    v, i = ROHE[0].k, 3 * len(ROHE[0].i); gi = 3 * sum(len(x) for x in B.idx) - i
+    for n, d in enumerate(DINGE):
+        f = d["f"]; d["f"] = [f[0] + B.n - v, f[1] + B.n - v, f[2] + gi, f[3] + gi]
+        if d["p"][1] > .5 and d["art"] != "schnur":      # was oben auf liegt, faellt mit
+            for e in DINGE:
+                if e is not d and e["p"][1] < d["p"][1] and math.hypot(e["p"][0] - d["p"][0], e["p"][2] - d["p"][2]) < .8: e["mit"].append(n)
+    return [{k: ([round(x, 3) if isinstance(x, float) else x for x in y] if isinstance(y, list) and y and not isinstance(y[0], list) else y) for k, y in d.items()} for d in DINGE]
 
 class Roh:
     """viele kleine flache Stuecke ohne den Umweg ueber Blender-Netze"""
-    def __init__(s): s.p, s.n, s.c, s.i, s.k = [], [], [], [], 0
+    def __init__(s): s.p, s.n, s.c, s.i, s.k = [], [], [], [], 0; ROHE.append(s)
     def viel(s, pts, ton, art=0., kante=None, wind=None, n=None):
         pts = np.array(pts, float); m = np.cross(pts[1] - pts[0], pts[2] - pts[0]) if n is None else np.array(n, float); m = m / (np.linalg.norm(m) + 1e-9); N = len(pts); kante = Z.random() if kante is None else kante
         for j, q in enumerate(pts): s.p.append(q); s.n.append(m); s.c.append((ton, art, kante, 0. if wind is None else wind[j]))
@@ -58,6 +97,7 @@ def fels(B, p, r, ton=.62, hoch=.8, kappe=9):
         s = n @ v; q = np.min(np.where(s > .05, d / np.maximum(s, .05), kappe)); w = sin(v[0] * 7 + r * 9) * sin(v[1] * 6) * sin(v[2] * 8 + r); return v * (q + .05 * w)
     a, c = Z.uniform(.8, 1.25, 2); B.teil(kugel(p + UP * r * hoch * .35, (r * a, r * c, r * hoch), 34, 22, form), ton, .2, winkel=17)
 
+@als("stein", 1, .32, lambda B, p, s=1., *_: 1.95 * s)
 def laterne(B, p, s=1., schief=0.):
     R = rot((cos(1), sin(1), 0), schief) @ rot(UP, W0 + .2); T = lambda q: ((q[0] * s) @ R.T + p, q[1]); n = 6; r = lambda zz, rr, m=6, e=1.: T(rohr([(0, 0, z) for z in zz], rr, m, eck=e)); t = .7
     B.teil(r([0, .1, .16], [.34, .34, .27]), t, .2, winkel=20); B.teil(r([.16, .2, .55, .62, .66, .96, 1.0], [.15, .125, .11, .125, .11, .125, .15], 14), t, .2); B.teil(r([1.0, 1.1, 1.17], [.17, .29, .29]), t, .2, winkel=20)
@@ -98,33 +138,35 @@ def mauer(B, R, a, b):
     for t in np.arange(.3, L, .7): zyl(a + d * t, .45)
 
 def kiefer(B, R, p, kahl=False):
-    ax = [p + V(*k) for k in ((0, 0, -.2), (.05, .05, .5), (.35, .1, 1.2), (.3, .2, 1.9), (-.15, .25, 2.5), (-.5, .15, 3.1), (-.35, 0, 3.8), (.1, .05, 4.3))]; t = np.linspace(0, 7, 30); A = np.stack([np.interp(t, range(8), np.array(ax)[:, i]) for i in range(3)], 1)
-    for _ in range(3): A[1:-1] = (A[:-2] + 2 * A[1:-1] + A[2:]) / 4
-    rinde = lambda w, v: 1 + .13 * abs(sin(4 * w + 9 * v)) + .09 * sin(23 * v + 3 * w) + .05 * sin(60 * v - 5 * w); B.teil(rohr(A, np.interp(t, [0, .7, 3, 7], [.52, .33, .25, .1]), 26, mod=rinde), .3, .35, winkel=24)
-    for i in range(6): w = TAU * i / 6 + .3; d = V(cos(w), sin(w), 0); B.teil(rohr([p + d * .15 + UP * .35, p + d * .5 + UP * .12, p + d * .95 + V(.05, .05, .02), p + d * 1.3 - UP * .08], [.16, .13, .08, .03], 10, mod=rinde), .3, .35, winkel=26)
-    KR = []
-    for t0, w, l, dz in ((9, 3.4, 2.4, .25), (12, -.2, 2.5, .3), (15, 2.6, 1.9, .5), (18, 4.6, 2.2, .35), (20, .6, 2.0, .4), (23, 3.5, 1.9, .4), (25, 5.4, 1.5, .5), (28, 1.8, 1.0, .5), (13, 4.4, 1.7, .1)):
-        o = A[t0]; d = V(cos(w), sin(w), 0); s = np.cross(d, UP); Q = [o, o + d * l * .3 + UP * dz * .7 + s * .15, o + d * l * .6 + UP * dz * .55 - s * .12, o + d * l * .85 + UP * dz + s * .08, o + d * l + UP * dz * 1.15]; B.teil(rohr(Q, [.12, .1, .075, .05, .02], 10, mod=rinde), .28, .35, winkel=26)
-        KR += [(Q[4], .8), (Q[3] + s * .4, .65), (Q[2] - s * .45 + UP * .1, .6), (Q[3] - s * .5 + UP * .05, .6)]
-    if kahl: zyl(p, .75); return
-    KR += [(A[-1] + UP * .15, .9), (A[-3] + V(.4, .3, .2), .7)]
-    for m, r in KR:
-        for _ in range(int(34 * r)):
-            a, q = Z.uniform(0, TAU), math.sqrt(Z.random()) * r; o = m + V(cos(a) * q, sin(a) * q * .9, .2 * r * (1 - (q / r) ** 2) + Z.normal(0, .03)); g = Z.uniform(.05, .2)
-            for _ in range(17):
-                w = Z.uniform(0, TAU); el = Z.uniform(-.1, 1.3); d = V(cos(w) * cos(el), sin(w) * cos(el), sin(el)); s = np.cross(d, UP); s /= np.linalg.norm(s) + 1e-6; l = Z.uniform(.13, .25); R.viel([o - s * .0085, o + s * .0085, o + d * l], g, 0, .5, [.3, .3, .5], d * .3 + UP)
-    zyl(p, .75)
+    with ding("kiefer", p, .55, 4.3, (4.3, .86, .37, 1), dick=.31):
+        ax = [p + V(*k) for k in ((0, 0, -.2), (.05, .05, .5), (.35, .1, 1.2), (.3, .2, 1.9), (-.15, .25, 2.5), (-.5, .15, 3.1), (-.35, 0, 3.8), (.1, .05, 4.3))]; t = np.linspace(0, 7, 30); A = np.stack([np.interp(t, range(8), np.array(ax)[:, i]) for i in range(3)], 1)
+        for _ in range(3): A[1:-1] = (A[:-2] + 2 * A[1:-1] + A[2:]) / 4
+        rinde = lambda w, v: 1 + .13 * abs(sin(4 * w + 9 * v)) + .09 * sin(23 * v + 3 * w) + .05 * sin(60 * v - 5 * w); B.teil(rohr(A, np.interp(t, [0, .7, 3, 7], [.52, .33, .25, .1]), 26, mod=rinde), .3, .35, winkel=24)
+        for i in range(6): w = TAU * i / 6 + .3; d = V(cos(w), sin(w), 0); B.teil(rohr([p + d * .15 + UP * .35, p + d * .5 + UP * .12, p + d * .95 + V(.05, .05, .02), p + d * 1.3 - UP * .08], [.16, .13, .08, .03], 10, mod=rinde), .3, .35, winkel=26)
+        KR = []
+        for t0, w, l, dz in ((9, 3.4, 2.4, .25), (12, -.2, 2.5, .3), (15, 2.6, 1.9, .5), (18, 4.6, 2.2, .35), (20, .6, 2.0, .4), (23, 3.5, 1.9, .4), (25, 5.4, 1.5, .5), (28, 1.8, 1.0, .5), (13, 4.4, 1.7, .1)):
+            o = A[t0]; d = V(cos(w), sin(w), 0); s = np.cross(d, UP); Q = [o, o + d * l * .3 + UP * dz * .7 + s * .15, o + d * l * .6 + UP * dz * .55 - s * .12, o + d * l * .85 + UP * dz + s * .08, o + d * l + UP * dz * 1.15]; B.teil(rohr(Q, [.12, .1, .075, .05, .02], 10, mod=rinde), .28, .35, winkel=26)
+            KR += [(Q[4], .8), (Q[3] + s * .4, .65), (Q[2] - s * .45 + UP * .1, .6), (Q[3] - s * .5 + UP * .05, .6)]
+        if kahl: zyl(p, .75); return
+        KR += [(A[-1] + UP * .15, .9), (A[-3] + V(.4, .3, .2), .7)]
+        for m, r in KR:
+            for _ in range(int(34 * r)):
+                a, q = Z.uniform(0, TAU), math.sqrt(Z.random()) * r; o = m + V(cos(a) * q, sin(a) * q * .9, .2 * r * (1 - (q / r) ** 2) + Z.normal(0, .03)); g = Z.uniform(.05, .2)
+                for _ in range(17):
+                    w = Z.uniform(0, TAU); el = Z.uniform(-.1, 1.3); d = V(cos(w) * cos(el), sin(w) * cos(el), sin(el)); s = np.cross(d, UP); s /= np.linalg.norm(s) + 1e-6; l = Z.uniform(.13, .25); R.viel([o - s * .0085, o + s * .0085, o + d * l], g, 0, .5, [.3, .3, .5], d * .3 + UP)
+        zyl(p, .75)
 
 def bambus(B, R, p, h, neig, w):
-    d = V(cos(w), sin(w), 0) * neig; N = int(h / .42); P, r = [], []; r0 = Z.uniform(.045, .07); q = lambda t: p + UP * h * t + d * h * t ** 2.2
-    for i in range(N):
-        for a, m in ((.02, 1.), (.93, .97), (.96, 1.22), (.995, 1.22)): P.append(q((i + a) / N)); r.append(r0 * m * (1 - .55 * i / N))
-    B.teil(rohr(P, r, 10), Z.uniform(.62, .8), .3, winkel=25)
-    for i in range(int(N * .35), N):
-        for _ in range(3):
-            o = q((i + .96) / N); a = Z.uniform(0, TAU); z = V(cos(a), sin(a), .55); e = o + z * Z.uniform(.25, .6); s = np.cross(z, UP); s /= np.linalg.norm(s); R.viel([o - s * .007, o + s * .007, e], .2, 0, .5, [.4, .4, .6], UP)
-            for _ in range(6): blatt(R, e + Z.normal(0, .06, 3), a + Z.normal(0, .9), Z.uniform(.18, .34), Z.choice([.08, .15, .35]))
-    zyl(p, .12)
+    with ding("bambus", p, .1, h, (h, cos(w) * neig * h, sin(w) * neig * h, 2.2), dick=.08):
+        d = V(cos(w), sin(w), 0) * neig; N = int(h / .42); P, r = [], []; r0 = Z.uniform(.045, .07); q = lambda t: p + UP * h * t + d * h * t ** 2.2
+        for i in range(N):
+            for a, m in ((.02, 1.), (.93, .97), (.96, 1.22), (.995, 1.22)): P.append(q((i + a) / N)); r.append(r0 * m * (1 - .55 * i / N))
+        B.teil(rohr(P, r, 10), Z.uniform(.62, .8), .3, winkel=25)
+        for i in range(int(N * .35), N):
+            for _ in range(3):
+                o = q((i + .96) / N); a = Z.uniform(0, TAU); z = V(cos(a), sin(a), .55); e = o + z * Z.uniform(.25, .6); s = np.cross(z, UP); s /= np.linalg.norm(s); R.viel([o - s * .007, o + s * .007, e], .2, 0, .5, [.4, .4, .6], UP)
+                for _ in range(6): blatt(R, e + Z.normal(0, .06, 3), a + Z.normal(0, .9), Z.uniform(.18, .34), Z.choice([.08, .15, .35]))
+        zyl(p, .12)
 def blatt(R, o, w, l, ton, fall=.55, wind=1.):
     d = V(cos(w), sin(w), -fall + Z.normal(0, .25)); s = np.cross(d, UP); s = s / np.linalg.norm(s) * l * .1; R.viel([o, o + d * l * .35 + s, o + d * l, o + d * l * .35 - s], ton, 0, .5, [.5 * wind, .8 * wind, wind, .8 * wind], np.cross(s, d) * -1 + UP * .3)
 def liegend(B, a, b, r):
@@ -143,8 +185,8 @@ def boden(B, pfad=True):
     k = lambda j, i: 1 + (j - 1) * nu + i % nu; fs = [(0, k(1, i), k(1, i + 1)) for i in range(nu)] + [(k(j, i), k(j + 1, i), k(j + 1, i + 1), k(j, i + 1)) for j in range(1, nr) for i in range(nu)]
     B.teil((np.array(vs), fs), .97, .05, kante=.02, winkel=80, wieder=False); return H
 
-def anfang(saat): global Z; Z = np.random.default_rng(saat); KREIS.clear(); LICHT.clear()
-def fertig(B, R, L, name, laub): R.in_bau(B); B.schreib(name, {"kreise": [[x, -y, r] for x, y, r in KREIS], "lichter": [[x, z, -y, s] for x, y, z, s in LICHT]}); B2 = Bau(); L.in_bau(B2); B2.schreib(laub)
+def anfang(saat): global Z; Z = np.random.default_rng(saat); [x.clear() for x in (KREIS, LICHT, DINGE, BAUE, ROHE, HAUFEN)]
+def fertig(B, R, L, name, laub): R.in_bau(B); B.schreib(name, {"dinge": dinge_kopf(B), "haufen": HAUFEN, "kreise": [[x, -y, r] for x, y, r in KREIS], "lichter": [[x, z, -y, s] for x, y, z, s in LICHT]}); B2 = Bau(); L.in_bau(B2); B2.schreib(laub)
 
 def schrein():
     anfang(7)
@@ -185,9 +227,14 @@ def lampion(B, p, s=1.):
     for z in (-.29, .29): B.teil(rohr([p + UP * (z - .025) * s, p + UP * (z + .025) * s], [.1 * s, .1 * s], 14), .08, .2)
     B.teil(rohr([p - UP * .3 * s, p - UP * .52 * s], [.012, .022], 6), .2, 0); licht(p, p[2] - .3, .75)
 def schnur(B, a, b, n, haengt=.45, pfahl=True):
-    f = lambda t: a + (b - a) * t - UP * haengt * 4 * t * (1 - t); B.teil(rohr([f(t) for t in np.linspace(0, 1, 17)], [.013] * 17, 6), .1, 0)
-    for i in range(n): t = (i + .5) / n; lampion(B, f(t) - UP * .36, .9 + .16 * (i % 2))
-    for q in (a, b) if pfahl else (): g = V(q[0], q[1], 0); B.teil(rohr([g - UP * .3, g + UP * (q[2] + .15)], [.06, .05], 10), .22, .35); zyl(g, .14)
+    f = lambda t: a + (b - a) * t - UP * haengt * 4 * t * (1 - t); nr = len(DINGE); ort = lambda q: [float(q[0]), float(q[2]), -float(q[1])]
+    with ding("schnur", (a + b) / 2, 0, 0, kerne=[ort(f((i + .5) / n) - UP * .36) for i in range(n)]):
+        B.teil(rohr([f(t) for t in np.linspace(0, 1, 17)], [.013] * 17, 6), .1, 0)
+        for i in range(n): t = (i + .5) / n; lampion(B, f(t) - UP * .36, .9 + .16 * (i % 2))
+    for q in (a, b) if pfahl else ():
+        g = V(q[0], q[1], 0)
+        with ding("stab", g, .1, q[2] + .15, (q[2] + .15, 0, 0, 1), dick=.062) as d: B.teil(rohr([g - UP * .3, g + UP * (q[2] + .15)], [.06, .05], 10), .22, .35); zyl(g, .14)
+        if d: d["mit"].append(nr)
 
 # ---- Weitere Raeume. Oben links und rechts (TORE) sowie unten in der Mitte bleibt frei: dort stehen die Ausgaenge und der Eingang.
 TORE = [V(-5.4, 6.7), V(5.4, 6.7), V(0, -6.5)]
@@ -214,14 +261,15 @@ def pfeile(B, R, auf, n):
         d = V(Z.normal(0, .35), Z.normal(0, .35), 1); d /= np.linalg.norm(d); B.teil(rohr([o - d * .05, o + d * .78], [.009, .009], 6), .15, 0)
         for k in range(3): a = TAU * k / 3; s = np.cross(d, V(cos(a), sin(a), .1)); s /= np.linalg.norm(s); R.viel([o + d * .56, o + d * .6 + s * .045, o + d * .74 + s * .045, o + d * .78], .85 if k else .3, 0)
 def banner(B, L, o, w=0., ton=.93, h=3.3):
-    s = V(cos(w) * .05, 0, 1); B.teil(rohr([o, o + s * h], [.03, .022], 8), .25, .3); B.teil(rohr([o + s * (h - .1) - V(.04, 0, 0), o + s * (h - .1) + V(.75, 0, .03)], [.016, .012], 8), .25, .3); tuch(L, o + s * (h - .12) + V(.36, 0, 0), .68, h * .72, ton, .22, V(1, 0, 0), .6); zyl(o, .12)
+    with ding("stab", o, .1, h, (h, cos(w) * .05 * h, 0, 1), dick=.032):
+        s = V(cos(w) * .05, 0, 1); B.teil(rohr([o, o + s * h], [.03, .022], 8), .25, .3); B.teil(rohr([o + s * (h - .1) - V(.04, 0, 0), o + s * (h - .1) + V(.75, 0, .03)], [.016, .012], 8), .25, .3); tuch(L, o + s * (h - .12) + V(.36, 0, 0), .68, h * .72, ton, .22, V(1, 0, 0), .6); zyl(o, .12)
 
 def hain():
     """Bambushain: dichter Ring, drei Staemmegruppen im Feld, Trittsteine"""
     anfang(21); B, R, L = Bau(), Roh(), Roh(); H = boden(B, False); auf = lambda x, y: V(x, y, H(x, y)); pfade(R)
     for x, y in ((-4.6, .9), (4.3, -1.9), (.9, 4.6), (-2.6, -4.7)):
         for _ in range(6): bambus(B, L, auf(x + Z.normal(0, .27), y + Z.normal(0, .27)), Z.uniform(3., 4.8), Z.uniform(.02, .14), Z.uniform(0, TAU))
-        zyl((x, y), .62)
+        haufen((x, y), .62)
         for _ in range(3): fels(B, auf(x + Z.normal(0, .5), y + Z.normal(0, .5)), Z.uniform(.16, .3), Z.uniform(.55, .7))
     n = 0
     while n < 150:
@@ -233,6 +281,7 @@ def hain():
     for x, y, r in ((-9.4, .2, .9), (9.6, -.6, 1.1), (0, 9.6, 1.2), (1.6, 10.2, .8), (-9.8, -6.2, .7)): fels(B, auf(x, y), r, Z.uniform(.55, .7)); zyl((x, y), r * .92)
     streu(R, L, auf, 380, 900, 150); pfeile(B, R, auf, 14); schnur(B, V(-9.6, 6.4, 3.), V(-7.2, 9.6, 3.), 3); schnur(B, V(7.4, 9.6, 3.), V(9.9, 6.2, 3.), 3); schnur(B, V(-1.9, 10.3, 3.1), V(2.3, 10.3, 3.1), 3); fertig(B, R, L, "hain", "hain_laub")
 
+@als("stein", 1, .42, lambda B, p, s=1., *_: 1.35 * s)
 def grabstein(B, p, s=1., art=0):
     M = rot((cos(Z.uniform(0, TAU)), sin(Z.uniform(0, TAU)), 0), Z.uniform(0, .11)) @ rot(UP, Z.normal(0, .12)); q = lambda z, m, t, f=.03: B.teil(quader(p + M @ V(0, 0, z * s), V(*m) * s, M), t, .2, fase=f, winkel=50); t = Z.uniform(.58, .8)
     q(.08, (.92, .74, .24), t * .9); q(.29, (.66, .52, .2), t)
@@ -241,6 +290,7 @@ def grabstein(B, p, s=1., art=0):
         for z, r in ((.52, .22), (.86, .12), (1.06, .17)): B.teil(kugel(p + M @ V(0, 0, z * s), (r * s, r * s, r * .85 * s), 18, 12), t, .2)
         q(.76, (.5, .5, .1), t); zyl(p, .5 * s)
     else: B.teil(rohr([p + M @ V(0, 0, z * s) for z in (.38, .5, .9, 1.25, 1.36)], [(.2 * s, .11 * s), (.27 * s, .13 * s), (.28 * s, .13 * s), (.2 * s, .11 * s), (.07 * s, .05 * s)], 20, eck=.8), t, .2, winkel=30); zyl(p, .48 * s)
+@als("holz", 1, .3, 1.5)
 def sotoba(B, p):
     for i in range(Z.integers(2, 5)): M = rot((1, 0, 0), Z.normal(0, .09)) @ rot((0, 1, 0), Z.normal(0, .1)); h = Z.uniform(1.3, 1.9); o = p + V(i * .15 - .2, 0, 0); B.teil(quader(o + M @ V(0, 0, h / 2), (.1, .02, h), M), Z.uniform(.5, .8), .35); B.teil(quader(o + M @ V(0, -.012, h * .62), (.035, .01, h * .5), M), .15, 0)
 def graeber():
@@ -291,6 +341,7 @@ def dach(B, a, b, z, br, h):
         f = lambda x, t: a + d * x + q * s * br * t + UP * (z + h * (1 - t ** .72) + .22 * (abs(x / Lg - .5) * 2) ** 4 * t); B.teil(platte([[f(x, t) for x in np.linspace(-.5, Lg + .5, 15)] for t in np.linspace(.02, 1, 7)], .07), .26, 0)
         for x in np.arange(-.45, Lg + .46, .26): B.teil(rohr([f(x, t) + UP * .06 for t in np.linspace(.03, 1.02, 11)], [.06 + .014 * (i % 3 == 0) for i in range(11)], 8), .32, .2, winkel=25)
     B.teil(rohr([a - d * .6 + UP * (z + h + .08), b + d * .6 + UP * (z + h + .08)], [.16, .16], 14), .22, .2); B.teil(rohr([a - d * .55 + UP * (z + h + .26), b + d * .55 + UP * (z + h + .26)], [.09, .09], 12), .3, .2)
+@als("holz", 2, .42, 1.3)
 def feuerkorb(B, L, p):
     for i in range(3): w = TAU * i / 3; d = V(cos(w), sin(w), 0); B.teil(rohr([p + d * .42, p + d * .1 + UP * .8, p - d * .2 + UP * 1.12], [.028, .028, .024], 8), .15, 0)
     B.teil(rohr([p + UP * z for z in (.78, .82, 1.08, 1.12)], [.2, .27, .36, .37], 16), .16, .2, winkel=25); zyl(p, .42); licht(p, 1.15, 1.25)
@@ -310,9 +361,12 @@ def burg():
     for x in (-9.6, -8., -3.6, 3.6, 8., 9.6): banner(B, L, V(x, 9.9, 0), 0., .3 if abs(x) > 9 else .93, 3.7)
     for y in (-3.4, .4, 4.2): banner(B, L, V(-11.2, y, 0), .1, .93, 3.5); banner(B, L, V(10.3, y, 0), -.1, .93, 3.5)
     for x, y in ((-4.7, .6), (4.7, .6), (-7.4, -4.6), (7.4, -4.6), (-1.9, 8.9), (1.9, 8.9)): feuerkorb(B, L, V(x, y, 0))
-    p = V(8.9, 6.3, 0); B.teil(rohr([p + V(0, y, 1.05) for y in (-.42, -.4, 0, .4, .42)], [.5, .56, .66, .56, .5], 28, seite=(1, 0, 0)), .22, .35, winkel=40)      # grosse Trommel
-    for s in (1, -1): B.teil(rohr([p + V(0, s * .425, 1.05), p + V(0, s * .44, 1.05)], [.5, .49], 28), .95, 0); B.teil(quader(p + V(0, s * .3, .3), (1.1, .1, .6)), .3, .35)
-    zyl(p, .75); streu(R, L, auf, 160, 150, 60, lambda x, y: math.hypot(x, y) > 11); pfeile(B, R, auf, 26); schnur(B, V(-2.7, 9.9, 3.25), V(2.7, 9.9, 3.25), 4, .3, False); fertig(B, R, L, "burg", "burg_laub")
+    p = V(8.9, 6.3, 0)
+    with ding("holz", p, .7, 1.6):
+        B.teil(rohr([p + V(0, y, 1.05) for y in (-.42, -.4, 0, .4, .42)], [.5, .56, .66, .56, .5], 28, seite=(1, 0, 0)), .22, .35, winkel=40)      # grosse Trommel
+        for s in (1, -1): B.teil(rohr([p + V(0, s * .425, 1.05), p + V(0, s * .44, 1.05)], [.5, .49], 28), .95, 0); B.teil(quader(p + V(0, s * .3, .3), (1.1, .1, .6)), .3, .35)
+        zyl(p, .75)
+    streu(R, L, auf, 160, 150, 60, lambda x, y: math.hypot(x, y) > 11); pfeile(B, R, auf, 26); schnur(B, V(-2.7, 9.9, 3.25), V(2.7, 9.9, 3.25), 4, .3, False); fertig(B, R, L, "burg", "burg_laub")
 
 def tor():
     """Ausgang: kleines Torii mit Seil, Blick nach vorn (+y in Blender)"""
@@ -411,10 +465,15 @@ Lage.laub_ = lambda s: LaubL(s)
 
 def zaun(B, R, a, b, h=1., fehlt=.12):
     a, b = V(*a), V(*b); d = b - a; l = np.linalg.norm(d); d /= l; n = int(l / .17); q = np.cross(UP, d)
-    for i in range(n + 1):
-        if Z.random() < fehlt: continue
-        o = a + d * i * l / n; k = V(Z.normal(0, .03), Z.normal(0, .03), 1); hh = h * Z.uniform(.72, 1.08); B.teil(rohr([o - UP * .3, o + k * hh], [.034, .03], 7), Z.uniform(.5, .72), .3)
-    for z in (.3, .72): B.teil(rohr([a + UP * z * h + q * .05, (a + b) / 2 + UP * (z * h - .03) + q * .05, b + UP * z * h + q * .05], [.03] * 3, 7), .36, .35)
+    m = max(1, round(l)); quer = lambda t, z: a + (b - a) * t + UP * (z * h - .03 * (1 - abs(t * 2 - 1))) + q * .05
+    for j in range(m):
+        with ding("holz", a + d * l * (j + .5) / m, .5 * l / m, h):
+            for i in range(n + 1):
+                if min(m - 1, int(i * m / n)) != j: continue
+                if Z.random() < fehlt: continue
+                o = a + d * i * l / n; k = V(Z.normal(0, .03), Z.normal(0, .03), 1); hh = h * Z.uniform(.72, 1.08); B.teil(rohr([o - UP * .3, o + k * hh], [.034, .03], 7), Z.uniform(.5, .72), .3)
+            for z in (.3, .72): B.teil(rohr([quer(t / m, z) for t in (j, j + .5, j + 1)], [.03] * 3, 7), .36, .35)
+@als("holz", 2, lambda B, R, p, r=.45, *_, **k: r, lambda B, R, p, r=.45, h=.4, *_, **k: h)
 def zuber(B, R, p, r=.45, h=.4, wasser_=True, tuch_=None, L=None, kreis=True):
     n = 18; G = Lage(B, R, L, p, kippen(Z.uniform(0, 6), Z.normal(0, .03))); G.teil(dreher([(r * .88, 0), (r, h), (r * .92, h), (r * .82, .06), (.01, .06), (.01, 0)], n * 2, lambda w, z: 1 - .025 * (int(w / TAU * n * 2 + .5) % 2)), .58, .35, winkel=25)
     for z in (.18, .78): e = r * (.88 + .12 * z) + .012; G.teil(rohr([V(cos(w) * e, sin(w) * e, z * h) for w in np.linspace(0, TAU, 25)], [(.03, .012)] * 25, 6, seite=(0, 0, 1)), .2, .2)
@@ -422,10 +481,12 @@ def zuber(B, R, p, r=.45, h=.4, wasser_=True, tuch_=None, L=None, kreis=True):
     if tuch_ is not None:
         for i in range(5): w = tuch_ + i * .16; P = [V(cos(w) * r * a, sin(w) * r * a, z) for a, z in ((.55, h * .8), (.9, h + .03), (1.05, h + .01), (1.1, h * .5), (1.13, h * .12))]; w2 = w + .17; Q = [V(cos(w2) * r * a, sin(w2) * r * a, z) for a, z in ((.55, h * .8), (.9, h + .05), (1.05, h + .02), (1.1, h * .5), (1.13, h * .1 + .06 * (i % 2)))]; [G.viel([P[j], P[j + 1], Q[j + 1], Q[j]], .93, .3, .4 + .03 * i) for j in range(4)]
     if kreis: zyl(p, r + .06)
+@als("holz", 1, lambda B, p, r=.34, h=.85, liegt=None, *_: r if liegt is None else h * .5, lambda B, p, r=.34, h=.85, liegt=None, *_: h if liegt is None else r)
 def fass(B, p, r=.34, h=.85, liegt=None, ton=.5):
     G = Lage(B, None, None, p, kippen(Z.uniform(0, 6)) if liegt is None else rot(UP, liegt) @ rot((0, 1, 0), pi / 2)); z = np.linspace(0, 1, 9); G.teil(rohr([V(0, 0, h * q) for q in z], [r * (.84 + .16 * sin(pi * q)) for q in z], 24, mod=lambda w, v: 1 - .02 * (int(w / TAU * 24 + .5) % 2)), ton, .35, winkel=25)
     for q in (.12, .3, .7, .88): e = r * (.84 + .16 * sin(pi * q)) + .008; G.teil(rohr([V(0, 0, h * q - .025), V(0, 0, h * q + .025)], [e, e], 24), .18, .2)
     G.teil(rohr([V(0, 0, h), V(0, 0, h + .02)], [r * .76] * 2, 20), ton * 1.25, .35); zyl(G(V(0, 0, h / 2 if liegt is not None else 0)), r + .05 if liegt is None else h * .5)
+@als("holz", 2, lambda B, R, p, m=.62, *_, **k: m * .6, lambda B, R, p, m=.62, *_, **k: m)
 def kiste(B, R, p, m=.62, dreh=0., ton=.55, kreis=True):
     G = Lage(B, R, R, p, kippen(dreh)); G.teil(quader(V(0, 0, m / 2), (m * .96, m * .96, m * .96)), ton * .5, .35)
     for s in (0, 1, 2, 3):
@@ -462,6 +523,7 @@ def netz(G, a, b, h, masche=.17, zipfel=0.):
             for c, d in zip(P[:-1], P[1:]): t = np.cross(d - c, q); t = t / (np.linalg.norm(t) + 1e-9) * .0065; G.viel([c - t, c + t, d + t, d - t], .22, 0, .5, None, q)
     for v, r in ((0, .02), (1, .014)): G.teil(rohr([f(u, v) for u in np.linspace(0, 1, 25)], [r] * 25, 6), .75 if v == 0 else .3, 0)
     for u in np.linspace(.04, .96, max(3, int(l / .38))): G.teil(kugel(f(u, 1), (.05, .05, .065), 10, 7), .72, .2)
+@als("schilf", 1, lambda L, p, n, h=1.5, st=.5, *_: st * 1.5, lambda L, p, n, h=1.5, *_: h)
 def schilf(L, p, n, h=1.5, st=.5, kolben=.25):
     for _ in range(n):
         o = p + V(Z.normal(0, st), Z.normal(0, st), 0); w = Z.uniform(0, TAU); d = V(cos(w), sin(w), 0); q = np.cross(d, UP) * Z.uniform(.012, .022); l = h * Z.uniform(.55, 1.15); a, b, c = o + UP * l * .5 + d * l * .04, o + UP * l * .85 + d * l * .16, o + UP * l * .92 + d * l * .4; n0 = d * .4 + UP * .5; t = Z.uniform(.35, .95)
@@ -486,12 +548,18 @@ def wasserpflanzen(L, z, n, ab, bis, wo=lambda x, y: True, bl=.12):
             if frei((a, b), .1): seerose(L, a, b, z, Z.uniform(.13, .32), Z.random() < bl)
         i += 1
 def waesche(B, L, a, b, n, h=1.):
-    a, b = V(*a), V(*b); f = lambda t: a + (b - a) * t - UP * .18 * 4 * t * (1 - t); B.teil(rohr([f(t) for t in np.linspace(0, 1, 13)], [.012] * 13, 6), .1, 0); d = (b - a) / np.linalg.norm(b - a); l = np.linalg.norm(b - a)
-    for i in range(n): t = (i + .5) / n; w = l / n * Z.uniform(.6, .85); tuch(L, f(t), w, h * Z.uniform(.7, 1.1), Z.choice([.93, .85, .3, .6]), .3, d, .1)
-    for q in (a, b): B.teil(rohr([V(q[0], q[1], -.4), q + UP * .12], [.05, .04], 8), .3, .35); zyl(q, .14)
+    a, b = V(*a), V(*b); f = lambda t: a + (b - a) * t - UP * .18 * 4 * t * (1 - t); d = (b - a) / np.linalg.norm(b - a); l = np.linalg.norm(b - a); nr = len(DINGE); ort = lambda q: [float(q[0]), float(q[2]), -float(q[1])]
+    with ding("schnur", (a + b) / 2, 0, 0, kerne=[ort(f((i + .5) / n) - UP * .5) for i in range(n)]):
+        B.teil(rohr([f(t) for t in np.linspace(0, 1, 13)], [.012] * 13, 6), .1, 0)
+        for i in range(n): t = (i + .5) / n; w = l / n * Z.uniform(.6, .85); tuch(L, f(t), w, h * Z.uniform(.7, 1.1), Z.choice([.93, .85, .3, .6]), .3, d, .1)
+    for q in (a, b):
+        with ding("stab", V(q[0], q[1], 0), .1, q[2], (q[2], 0, 0, 1), dick=.052) as e: B.teil(rohr([V(q[0], q[1], -.4), q + UP * .12], [.05, .04], 8), .3, .35); zyl(q, .14)
+        if e: e["mit"].append(nr)
 def laternenpfahl(B, p, h=2.2, dreh=0.):
-    d = V(cos(dreh), sin(dreh), 0); B.teil(rohr([p - UP * .5, p + UP * h], [.065, .05], 8), .24, .35); B.teil(rohr([p + UP * (h - .08) - d * .16, p + UP * (h - .02) + d * .5], [.03, .025], 7), .24, .35); lampion(B, p + UP * (h - .46) + d * .42, .95); zyl(p, .14)
+    with ding("stab", p, .14, h, (h, 0, 0, 1), dick=.068):
+        d = V(cos(dreh), sin(dreh), 0); B.teil(rohr([p - UP * .5, p + UP * h], [.065, .05], 8), .24, .35); B.teil(rohr([p + UP * (h - .08) - d * .16, p + UP * (h - .02) + d * .5], [.03, .025], 7), .24, .35); lampion(B, p + UP * (h - .46) + d * .42, .95); zyl(p, .14)
 
+@als("holz", 3, .8, 2.4)
 def brunnen(B, R, L, p):
     G = Lage(B, R, L, p, kippen(.25)); 
     for s in range(4):
@@ -502,6 +570,7 @@ def brunnen(B, R, L, p):
     for s in (1, -1): G.teil(rohr([V(s * .72, 0, -.3), V(s * .7, 0, 2.05)], [.07, .06], 9), .26, .35)
     G.teil(rohr([V(-.85, 0, 1.62), V(.85, 0, 1.62)], [.06, .06], 10), .32, .35); G.teil(rohr([V(-.2, 0, 1.62), V(.2, 0, 1.62)], [.1, .1], 10), .8, .6); seil_(G, [(.1, -.1, 1.6), (.1, -.12, 1.), (.1, -.14, .82)], .018)
     zuber(B, R, G(V(.1, -.14, .62)), .17, .22, True, kreis=False); schindeln(G, 1.9, .72, 2., .42, 3, .4, False); zyl(p, .82)
+@als("holz", 3, 1., 1.1)
 def karren(B, R, L, p, dreh):
     G = Lage(B, R, L, p, kippen(dreh, .1, .13)); 
     for i in range(6): brett(G, V(0, -.5 + i * .2, .62), (2., .185, .05), Z.uniform(.4, .66), None, .1, .012)
@@ -511,6 +580,7 @@ def karren(B, R, L, p, dreh):
         for i in range(8): w = TAU * i / 8 + .2; G.teil(rohr([q, q + V(cos(w) * .48, 0, sin(w) * .48)], [.026, .022], 6), .4, .35)
     for x, y, r in ((-.5, .1, .26), (.15, -.16, .24), (.25, .3, .2)): G.teil(kugel(V(x, y, .62 + r * .7), (r * 1.15, r, r * .8), 16, 10, lambda v: v * (1 + .05 * sin(v[0] * 6) * sin(v[1] * 5))), .78, .3); G.teil(rohr([V(x, y, .62 + r * 1.45), V(x, y, .62 + r * 1.75)], [.05, .08], 8), .7, .3)      # Saecke
     zyl(p, .95)
+@als("stein", 1, lambda B, p, s=1.: .28 * s, lambda B, p, s=1.: 1.1 * s)
 def jizo(B, p, s=1.):
     t = Z.uniform(.6, .78); G = Lage(B, None, None, p, kippen(Z.normal(0, .3), Z.normal(0, .08), Z.normal(0, .06)) * s); G.teil(rohr([(0, 0, z) for z in (-.3, .05, .12)], [.3, .3, .24], 14), t * .8, .2); G.teil(rohr([(0, 0, z) for z in (.1, .3, .55, .72, .78)], [(.19, .16), (.2, .17), (.19, .15), (.13, .11), (.07, .07)], 16), t, .2); G.teil(kugel((0, -.01, .93), (.15, .15, .175), 18, 12), t * 1.05, .2)
     G.teil(rohr([V(cos(w) * .16, -.02 + sin(w) * .14, .76) for w in np.linspace(0, TAU, 15)], [(.05, .02)] * 15, 6, seite=(0, 0, 1)), .3, .3); G.teil(platte([[V(x * (1 + .4 * u), -.155 - .02 * u, .76 - .24 * u) for x in (-.11, 0, .11)] for u in (0, .5, 1)], .02), .3, .3); zyl(p, .32 * s)
@@ -536,7 +606,7 @@ def gasse():
         v += hv
     haus(B, R, L, V(-9.3, 12., -.12), 6.3, 3.3, .1, .02, -.045, "ltg"); haus(B, R, L, V(.3, 12.95, -.05), 6.8, 3.4, -.03, -.015, .03, "pltl"); haus(B, R, L, V(9.7, 11.8, -.3), 6.2, 3.3, -.13, .03, .06, "gtlp")
     haus(B, R, L, V(-13.5, 2.6, -.1), 6.2, 3.3, pi / 2 + .05, .03, .03, "plt"); haus(B, R, L, V(13.6, 1.4, -.38), 6.6, 3.3, -pi / 2 - .06, .05, -.05, "tlg")
-    brunnen(B, R, L, V(-4.5, 1.1, 0)); karren(B, R, L, V(4.7, -1., -.02), .5); zyl((5.3, -.7), .7)
+    brunnen(B, R, L, V(-4.5, 1.1, 0)); karren(B, R, L, V(4.7, -1., -.02), .5); haufen((5.3, -.7), .7)
     zuber(B, R, V(-3.1, -5., 0), .5, .42, True, .4); zuber(B, R, V(-4.15, -5.5, 0), .36, .34, True); zuber(B, R, V(-3.7, -4.3, -.02), .24, .26, True)
     fass(B, V(3.2, -6.1, -.06)); fass(B, V(3.95, -6.3, -.1), .3, .7); kiste(B, R, V(-8.9, 1., -.06), .66, .2); kiste(B, R, V(-9.2, .1, -.1), .56, -.3); kiste(B, R, V(-9., .7, .58), .46, .6, .5, False); fass(B, V(8.9, 4.1, -.1), .36, .9); fass(B, V(8.6, 3.2, .26), .3, .8, .7)
     for x, y, n in ((-2.9, 9.2, 1), (3., 9.3, 1)):
@@ -626,6 +696,7 @@ def steg():
     for _ in range(90): x, y = ring(1.5, 10); blatt(R, V(x, y, .02), Z.uniform(0, TAU), Z.uniform(.09, .18), Z.choice([.2, .35, .5]), 0, 0)
     fertig(B, R, L, "steg", "steg_laub")
 
+@als("stein", 1, .5, 1.5)
 def fuchs(B, p, s=1., dreh=0., kipp=0.):
     """Sitzender Steinfuchs auf einem Sockel, Blick nach -y"""
     G = Lage(B, None, None, p, kippen(dreh, kipp, kipp * .6) * s); t = .74; G.teil(quader((0, 0, .12), (.86, 1.02, .5)), t * .8, .2, fase=.04); G.teil(quader((0, 0, .42), (.7, .86, .14)), t * .92, .2, fase=.03)
@@ -737,8 +808,10 @@ def rolle(B, a, b, r=.07, ton=.93, band=True):
     if band: m = (a + b) / 2; B.teil(rohr([m - d * .02, m + d * .02], [r * 1.05] * 2, 12), .25, .3)
 def pinsel_(G, p, l, r, ton=.6, M=None):
     M = np.eye(3) if M is None else M; q = lambda z: V(*p) + M @ V(0, 0, z); G.teil(rohr([q(0), q(l * .7)], [r, r], 10), ton, .3); G.teil(rohr([q(-.02), q(.06)], [r * 1.35] * 2, 10), .2, .2); G.teil(rohr([q(-l * z) for z in (0, .06, .14, .22, .3)], [r * 1.2, r * 1.75, r * 1.7, r * 1.0, .003], 12), .93, .7, winkel=60); G.teil(rohr([q(-l * z) for z in (.15, .2, .25, .301)], [r * 1.72, r * 1.3, r * .7, .004], 12), .06, .7, winkel=60); G.teil(rohr([q(l * .7), q(l * .7 + .05)], [r * .5, r * .3], 6), .2, 0)
+@als("ton", 1, lambda B, p, r=.2, *_: r, lambda B, p, r=.2, *_: r * 1.7)
 def topf(B, p, r=.2, ton=.4, offen_=True):
     B.teil(rohr([p + UP * r * z for z in (0, .1, .7, 1.3, 1.6, 1.72)], [r * .6, r * .7, r, r * .82, r * .5, r * .58], 18), ton, .2, winkel=30); B.teil(rohr([p + UP * r * 1.70, p + UP * r * 1.735], [r * .45] * 2, 14), .05, 0) if offen_ else B.teil(rohr([p + UP * r * 1.7, p + UP * r * 1.9], [r * .62, r * .3], 14), .85, .3); zyl(p, r)
+@als("holz", 3, lambda B, R, L, p, w, *_: w * .42, lambda B, R, L, p, w, h, *_: h)
 def regal(B, R, L, p, w, h, dreh, faecher=4):
     G = Lage(B, R, L, p, kippen(dreh))
     for x in np.linspace(-w / 2, w / 2, max(2, int(w / 1.3) + 1)): G.teil(quader(V(x, 0, h / 2), (.07, .5, h)), .24, .35)
@@ -753,6 +826,7 @@ def regal(B, R, L, p, w, h, dreh, faecher=4):
             elif k < .93: b = Z.uniform(.24, .34); [G.teil(quader(V(x + b / 2, -.03, z + .05 + .045 * j), (b, .34, .04), rot(UP, Z.normal(0, .05))), Z.choice([.9, .3, .55]), .3) for j in range(Z.integers(2, 5))]; x += b + .05
             else: x += .25
     d = G(V(1, 0, 0)) - G(V(0, 0, 0)); [zyl(G.p + d * t, .35) for t in np.arange(-w / 2 + .2, w / 2, .5)]
+@als("papier", 1, .24, lambda B, p, h=1.05: h)
 def andon(B, p, h=1.05):
     """Stehlaterne aus Papier"""
     B.teil(quader(p + UP * .05, (.46, .46, .1)), .2, .35, fase=.012); B.teil(quader(p + UP * (.12 + (h - .2) / 2), (.33, .33, h - .24)), .84, .95); licht(p, h * .75, .95)
@@ -760,6 +834,7 @@ def andon(B, p, h=1.05):
         for y in (-1, 1): B.teil(quader(p + V(x * .18, y * .18, h / 2), (.035, .035, h)), .16, .35)
     for z in (.14, h * .5, h - .02): [B.teil(quader(p + V(x * .18, y * .18, z), (.03 if x else .38, .03 if y else .38, .03)), .16, .35) for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1))]
     zyl(p, .3)
+@als("papier", 2, lambda B, R, p, d, n=4, b=.95, *_: n * b * .42, lambda B, R, p, d, n=4, b=.95, h=1.75, *_: h)
 def stellwand(B, R, p, dreh, n=4, b=.95, h=1.75):
     G = Lage(B, R, R, p, kippen(dreh))
     for i in range(n):

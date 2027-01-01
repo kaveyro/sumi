@@ -76,6 +76,8 @@ Raum leeren, eine von drei Gaben wählen (Klick, 1 bis 3 oder Stick und Schlag),
 
 **Umbauten (2.2):** Nach The Heron und The Shade gilt die letzte Wahl der Waffe, höchstens zwei je Lauf, fünf Möglichkeiten je Waffe. Wirkungen in `scripts/umbau.gd`, Vergleich: `WAFFE=nodachi bash tests/mess.sh "1 2 3" - u_wurf:1`, Prüfung: `bash tests/teil.sh umbau`.
 
+**Zerstörbare Welt (nach 2.2):** Bambus, Kiefern, Kisten, Fässer, Zäune, Grabsteine, Laternen, Töpfe, Regale und mehr (rund 600 Dinge in elf Räumen) gehen durch Hiebe, Siegel, Sicheln und Gegnerangriffe kaputt. Stein hält zwei, eine Kiefer vier Hiebe aus. In `werkzeug/arena.py` meldet jede Baufunktion über `ding` oder `@als`, welche Punkte des Raumnetzes ihr gehören (`dinge` im Kopf der .bin); `scripts/welt.gd` verschiebt genau diese Punkte und lässt Stücke fallen. Beim nächsten Betreten ist alles wieder ganz. Mauern, Häuser, Torii und Felsen bleiben fest. Prüfung: `bash tests/teil.sh welt`, Bild: `bash tests/ort.sh <<< "name=x szene=platz was=welt:hain:bambus bilder=72,110"`. Klänge dazu: `klang.py -- welt`.
+
 **Übersicht und Übung (2.1):** `scripts/rolle.gd` zeigt auf Tab Weg und Gaben, `scripts/schule.gd` ist die Übung in acht Schritten.
 
 **Werkstatt und Prüfungen:** `scripts/werk.gd` enthält Freischaltungen (`WERKE`, bezahlt mit Pigment), Schwüre, Schals und Taten. `modus` in `lauf.gd` schaltet um: `tag` (Daily Scroll, täglich gleich für alle), `bosse` (Trial of Masters), `rolle` (The Long Scroll, ohne Ende), `werk` (The Studio).

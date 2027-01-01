@@ -70,7 +70,7 @@ func _schlag_eigen(dt: float, ab: float, r: Vector3) -> Vector3:
 			for i in 3: if t >= .12 + .34 * i and t - dt < .12 + .34 * i: falle(n.global_position + n.v * (.25 + .1 * i), .95, 1.35, "pfeil"); getan = true
 			if t > 1.3: _los()
 		"tritt":
-			if t > float(art["treffer"]) and not getan: getan = true; if ab < float(art["radius"]) + .25 and absf(angle_difference(Ninja.winkel(r), yaw)) < 1.: _trifft(n)
+			if t > float(art["treffer"]) and not getan: getan = true; sp.welt.faecher(global_position, yaw, -50., 50., float(art["radius"]) * .85); if ab < float(art["radius"]) + .25 and absf(angle_difference(Ninja.winkel(r), yaw)) < 1.: _trifft(n)
 			if zustand != SCHLAG: return Vector3.ZERO
 			if abgelenkt_ and t > .1: zustand = PRALL; t = 0.; start = p.duplicate(); mische = 0.; luft = 0.; direkt = false; return Vector3.ZERO
 			if t > .24 and t < .66: direkt = true; var u := (t - .24) / .42; luft = 3.4 * u * (1. - u); return -Ninja.richt(yaw) * 10.5      # Satz nach hinten, zurueck auf Schussweite

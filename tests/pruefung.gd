@@ -199,6 +199,7 @@ func _figuren() -> void:
 	sp.kam.fov = 20.; sp.kam.global_position = o + w.normalized() * ((2.4 if kopf else 6.) if nur >= 0 else 9.); sp.kam.look_at(o)
 
 var gut := 0; var soll := 0
+var _ziel := 0
 func _ok(was: String, b: bool) -> void: soll += 1; gut += 1 if b else 0; print(("  ok     " if b else "  FEHLT  ") + was)
 func _druck(e: InputEvent) -> void: Input.parse_input_event(e); await get_tree().process_frame; await get_tree().process_frame
 func _maus(b: int) -> InputEvent: var e := InputEventMouseButton.new(); e.button_index = b as MouseButton; e.pressed = true; return e
@@ -208,7 +209,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -219,6 +220,7 @@ func _eingabe() -> void:
 			"stimmen": await _stimmen_pruefen()
 			"platz": await _platz_pruefen()
 			"umbau": await _umbau_pruefen()
+			"welt": await _welt_pruefen()
 		print("ERGEBNIS Eingabe %d/%d" % [gut, soll]); get_tree().quit(); return
 	sp.frei_wellen = false; var N_ := sp.ninja
 	for x: Array in [["Maus links: Hieb", _maus(1), Ninja.HIEB], ["Leertaste: Sprung", _taste(KEY_SPACE), Ninja.SPRUNG], ["Maus rechts: Wache", _maus(2), Ninja.WACHE], ["E: Siegel", _taste(KEY_E), Ninja.IAI], ["Maus Mitte: Siegel", _maus(3), Ninja.IAI], ["Controller X: Hieb", _pad(JOY_BUTTON_X), Ninja.HIEB], ["Controller A: Sprung", _pad(JOY_BUTTON_A), Ninja.SPRUNG], ["Controller Y: Siegel", _pad(JOY_BUTTON_Y), Ninja.IAI], ["Controller LB: Wache", _pad(JOY_BUTTON_LEFT_SHOULDER), Ninja.WACHE]]:
@@ -481,7 +483,40 @@ func N_frei() -> bool: return sp.ninja.zustand != Ninja.HIEB
 var _gefragt := {}
 
 # Alle Zustaende und Plaetze auf einem Bild; was=rolle die Uebersicht, was=karten:a,b,c die Karten dazu
+# Alles, was im Raum steht: laesst sich zerschlagen, gibt den Weg frei und ist beim naechsten Betreten wieder ganz
+func _welt_bei(art: String, weit := 9.) -> int:
+	var W := sp.welt; var best := -1; var l := weit; for i in W.dinge.size(): var o: Vector3 = W.zustand[i]["o"]; if W.dinge[i]["art"] == art and not W.zustand[i]["weg"] and o.length() < l and not (W.dinge[i]["k"] as Array).is_empty(): l = o.length(); best = i
+	return best
+func _welt_hin(i: int) -> void:
+	N_leer(); var o: Vector3 = sp.welt.zustand[i]["o"]; var r := (-o).normalized(); r.y = 0.; var N_ := sp.ninja; N_.neu_anfang(); N_.ruestung("katana"); N_.tinte = 3.; N_.position = o + r * (1.35 + float(sp.welt.dinge[i]["r"])); N_.position.y = 0.; N_.yaw = Ninja.winkel(-r); N_.unverwundbar = 99.
+func _welt_pruefen() -> void:
+	sp.neu(); sp.frei_wellen = false; await _warte(70); var W := sp.welt; var N_ := sp.ninja; var hieb := func(k: int) -> void: for j in k: N_.druecke("hieb"); await _warte(24)
+	sp.raum("hain"); await _warte(5); var i := _welt_bei("bambus"); var kz := sp.kreise.size(); _welt_hin(i); await hieb.call(1); _ok("Hieb schneidet Bambus", W.zustand[i]["weg"] and W.stuecke.size() > 0); await _warte(10); _ok("  Hindernis kleiner geworden", sp.kreise.size() < kz)
+	var h0 := W.haufen.size(); var nah: Array = W.haufen[0] if h0 > 0 else [0, 0, 0]
+	for j in W.dinge.size(): if W.dinge[j]["art"] == "bambus" and Vector2(W.zustand[j]["o"].x - float(nah[0]), W.zustand[j]["o"].z - float(nah[1])).length() < 1.: W.brich(j, Vector3.RIGHT)
+	await _warte(20); _ok("  letzte Stange weg: Gruppe ist frei", W.haufen.size() < h0 and not nah in sp.kreise)
+	sp.raum("hain"); _ok("neu betreten: alles wieder ganz", sp.kreise.size() == kz and W.stuecke.is_empty() and W.zustand.all(func(z: Dictionary) -> bool: return not z["weg"]))
+	sp.raum("graeber"); i = _welt_bei("stein"); _welt_hin(i); await hieb.call(1); _ok("Grabstein haelt einen Hieb", not W.zustand[i]["weg"]); _welt_hin(i); await hieb.call(1); _ok("  und bricht beim zweiten", W.zustand[i]["weg"]); await _warte(8); _ok("  in Stuecke", W.stuecke.size() >= 3)
+	var o: Vector3 = W.zustand[i]["o"]; _ok("  Platz ist frei", sp.halte(o, .4).distance_to(o) < .05)
+	sp.raum("burg"); i = _welt_bei("holz"); var l: int = int(W.dinge[i]["licht"][0]); _ok("Feuerkorb brennt", sp.lichtP[l].w > 0.); _welt_hin(i); await hieb.call(2); _ok("  zerschlagen: Licht aus", W.zustand[i]["weg"] and sp.lichtP[l].w == 0.)
+	i = _welt_bei("holz"); o = W.zustand[i]["o"]; var g := _stelle([o * .7])[0]; W.faecher(g.global_position, Ninja.winkel(o), -70., 70., 2.4); _ok("Gegnerhieb zerschlaegt", W.zustand[i]["weg"])
+	sp.raum("gasse"); i = _welt_bei("bambus", 20.); W.bahn(W.zustand[i]["o"] - Vector3(2, 0, 0), W.zustand[i]["o"] + Vector3(2, 0, 0), .9); _ok("Schnitt im Flug", W.zustand[i]["weg"])
+	sp.raum("steg"); var oben := 0; for x: Dictionary in W.dinge: oben += (x["mit"] as Array).size()
+	for j in W.dinge.size(): if not (W.dinge[j]["mit"] as Array).is_empty() and not W.zustand[j]["weg"]: W.brich(j, Vector3.RIGHT); oben -= 0 if (W.dinge[j]["mit"] as Array).all(func(m: float) -> bool: return W.zustand[int(m)]["weg"]) else 1
+	_ok("Was oben steht oder haengt, faellt mit", oben > 0)
+	for r: String in Lauf.RAEUME:
+		sp.raum(r); await _warte(2); for j in W.dinge.size(): W.brich(j, Vector3(randf_range(-1, 1), 0, 1).normalized())
+		var t := 0; while W.arbeitet and t < 900: t += 1; await _warte(1)
+		await _warte(30); _ok("%s: %d Dinge zerschlagen (%d Bilder, %d Stuecke, tiefstes %.1f)" % [r, W.dinge.size(), t, W.stuecke.size(), W.stuecke.reduce(func(a: float, b: RigidBody3D) -> float: return minf(a, b.position.y), 9.)], not W.arbeitet and W.stuecke.size() <= W.maxst + 8 and W.stuecke.all(func(b: RigidBody3D) -> bool: return b.position.is_finite() and b.position.y > -1.))
+	sp.raum("hain"); _ok("zuletzt alles heil", W.spuren.is_empty())
+# was=welt:raum:art[:weg]  ein Hieb auf das naechste Ding dieser Art
 func _platz_zeigen() -> void:
+	if str(sp.argumente.get("was", "")).begins_with("welt"):
+		var w := str(sp.argumente["was"]).split(":"); if n == 2: sp.frei_wellen = false; sp.unsterblich = true; sp.raum(w[1]); sp.anzeige.visible = false
+		if n == 4: var i := _welt_bei(w[2], 12.); _welt_hin(i); sp.kamZiel = sp.ninja.position; _ziel = i
+		if n == 60 and w.size() < 4: sp.ninja.druecke("hieb"); if sp.welt.HALT[w[2]] > 1: sp.welt.zustand[_ziel]["leben"] = 1
+		if n == 60 and w.size() > 3: for j in sp.welt.dinge.size(): sp.welt.brich(j, Vector3(1, 0, -.3).normalized())
+		return
 	var was := str(sp.argumente.get("was", "leid")).split(":"); var L := sp.lauf
 	if n == 2: sp.frei_wellen = false; sp.anzeige.hinweis = 0.; sp.anzeige.bT = 9.; sp.unsterblich = true; L.stufe = 9; L.route.assign([0, 16, 17, 20, 30, 37, 22, 23, 36]); L.gaben = {"bersten": 2, "wucht": 2, "geduld": 1, "l_dash": 3, "b_nadel": 1, "schaerfe": 2, "donner": 1, "p_keil": 1}
 	if n == 20 and was[0] == "leid": var g := _stelle([Vector3(-3, 0, -1), Vector3(0, 0, -2.4), Vector3(3, 0, -1)]); g[0].riss = 9.; g[0].wund = 3; g[0].wundT = 9.; g[1].tusch = 2; g[1].tuschT = 9.; g[1].wisch = 9.; g[1].falt = 9.; sp.ninja.wachs = true; L.gaben["n_dash"] = 2; L.gaben.erase("l_dash"); sp.ninja.yaw = 0.; g[2].banne(5.); sp.platz._kralle(Vector3(1.4, 0, 1)); sp.platz._kralle(Vector3(-1.2, 0, .8)); sp.platz._kralle(Vector3(.3, 0, 1.6))

@@ -101,7 +101,7 @@ func _schlaegt(ab: float) -> void:
 			var za := 5 + 2 * abschnitt; for i in za: schiesse(o + Vector3(0, 1.25, 0) + d * .6, d.rotated(Vector3.UP, deg_to_rad((i - (za - 1) * .5) * 13.)), 11.5 if flug == "feder" else 15., flug)
 			getan = true; sp.klang.spiel("wirbel", o, -2., 1.3)
 		"sturz":
-			sp.klang.spiel("wumm", o, 1., .8); sp.klang.spiel("stich", o, 0., .8); sp.druckwelle(o, 2.8, Spiel.GOLD, .5, true); sp.ruettel = .8; _stiebe(o + Vector3(0, .3, 0), 14, 1.2); if ab < float(art["radius"]) + .2: _trifft(sp.ninja)
+			sp.klang.spiel("wumm", o, 1., .8); sp.klang.spiel("stich", o, 0., .8); sp.druckwelle(o, 2.8, Spiel.GOLD, .5, true); sp.welt.rund(o, 2.2, 2); sp.ruettel = .8; _stiebe(o + Vector3(0, .3, 0), 14, 1.2); if ab < float(art["radius"]) + .2: _trifft(sp.ninja)
 			getan = true
 func _schlag_eigen(dt: float, ab: float, r: Vector3) -> Vector3:
 	var o := global_position; o.y = 0.; var n := sp.ninja; dreh_ = 0.; var soll := Vector3.ZERO; var ende: float = art["ende"]; var weiter_ := .3
@@ -115,7 +115,7 @@ func _schlag_eigen(dt: float, ab: float, r: Vector3) -> Vector3:
 		"tanz":
 			var T: Array = art["mehr"]; if t < .9: soll = r * (float(art["zieht"]) if ab > 1.5 else .5); dreh_ = 5.
 			if treff < T.size() and t > float(T[treff]) - .08 and altT <= float(T[treff]) - .08: _hieb(.9); sp.klang.spiel("wirbel", o, -5., 1.05)
-			if treff < T.size() and t > float(T[treff]): treff += 1; angriffe += 1; if ab < float(art["radius"]) + .25: _trifft(n)
+			if treff < T.size() and t > float(T[treff]): treff += 1; angriffe += 1; sp.welt.faecher(o, yaw, -90., 90., float(art["radius"]) * .9, 2); if ab < float(art["radius"]) + .25: _trifft(n)
 			getan = treff >= T.size(); weiter_ = 1.02
 		"sturm":
 			direkt = true; luft = .9 + .1 * sin(t * 5.) if t < 2.6 else maxf(0., .9 - (t - 2.6) * 9.); dreh_ = 3.; if _bei(2.72): sp.klang.spiel("wumm", o, -3.); sp.druckwelle(o, 1.8, TON, .4, true)

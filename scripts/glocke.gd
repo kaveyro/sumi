@@ -59,7 +59,7 @@ func _aus_eigen(dt: float, ab: float, r: Vector3) -> Vector3:
 	return soll
 func _schlaegt(ab: float) -> void:
 	zustand = SCHLAG; t = 0.; altT = -1.; start = p.duplicate(); start[Posen.DR] = 0.; getan = false; abgelenkt_ = false; treff = 0; direkt = false; fort_ = false; ausfall = 0.; var o := global_position; o.y = 0.
-	if schlagart == "tauch": sp.fontaene(o, 1.9); sp.klang.spiel("wumm", o, 2., .7); sp.ruettel = .8; if ab < 2.75: _trifft(sp.ninja)
+	if schlagart == "tauch": sp.welt.rund(o, 2.6, 3); sp.fontaene(o, 1.9); sp.klang.spiel("wumm", o, 2., .7); sp.ruettel = .8; if ab < 2.75: _trifft(sp.ninja)
 func _schlag_eigen(dt: float, ab: float, r: Vector3) -> Vector3:
 	var o := global_position; o.y = 0.; var n := sp.ninja; dreh_ = 0.; var soll := Vector3.ZERO; var ende: float = art["ende"]; var weiter_ := .4
 	match schlagart:
@@ -78,7 +78,7 @@ func _schlag_eigen(dt: float, ab: float, r: Vector3) -> Vector3:
 		"kreisel":
 			var T: Array = art["mehr"]; if t < .95: soll = r * (float(art["zieht"]) if ab > 1.8 else .5); dreh_ = 5.
 			if treff < T.size() and t > float(T[treff]) - .08 and altT <= float(T[treff]) - .08: _hieb(.9); sp.klang.spiel("wirbel", o, -3., .8)
-			if treff < T.size() and t > float(T[treff]): treff += 1; angriffe += 1; if ab < float(art["radius"]) + .25: _trifft(n)
+			if treff < T.size() and t > float(T[treff]): treff += 1; angriffe += 1; sp.welt.faecher(o, yaw, -90., 90., float(art["radius"]) * .9, 3); if ab < float(art["radius"]) + .25: _trifft(n)
 			getan = treff >= T.size(); weiter_ = 1.2
 	altT = t; if zustand != SCHLAG: return Vector3.ZERO
 	if getan and kettenI + 1 < kette.size() and t > weiter_: kettenI += 1; direkt = false; luft = 0.; _hole_aus()

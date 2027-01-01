@@ -2,10 +2,10 @@
 import numpy as np, wave, os
 O = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "klang"); SR = 44100; Z = np.random.default_rng(3); T = lambda d: np.arange(int(d * SR)) / SR; R = lambda n: Z.standard_normal(n)
 def schreib(n, x, spitze=.85):
-    if NUR and not n.startswith("laut_"): return
+    if NUR and not (n.startswith("laut_") and "laute" in __import__("sys").argv): return
     x = np.atleast_2d(x); x = np.vstack([x, x]) if len(x) == 1 else x; x = np.tanh(x / np.abs(x).max() * 1.3) / np.tanh(1.3) * spitze
     with wave.open(os.path.join(O, n + ".wav"), "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x.T * 32767).astype("<i2").tobytes())
-NUR = "laute" in __import__("sys").argv      # dann nur die Laute am Ende schreiben
+NUR = bool({"laute", "welt"} & set(__import__("sys").argv))      # dann nur die Laute oder die Bruchklaenge am Ende schreiben
 def filt(x, lo=0, hi=SR / 2, k=4):
     f = np.fft.rfftfreq(x.shape[-1], 1 / SR) + 1e-6; g = (1 / (1 + (lo / f) ** k) if lo else 1) / (1 + (f / hi) ** k); return np.fft.irfft(np.fft.rfft(x) * g, x.shape[-1])
 def hall(x, s=1.6, m=.25, hell=5000, rund=False):
@@ -86,3 +86,12 @@ schreib("laut_atem", hall(misch(.2, (filt(R(int(.16 * SR)), 500, 2400) * np.sin(
 schreib("laut_tropf", hall(misch(.24, (np.sin(TAU * (420 * T(.16) + 1500 * T(.16) ** 2)) * np.exp(-T(.16) * 24), 0, 1), (np.sin(TAU * 210 * T(.1)) * np.exp(-T(.1) * 40), 0, .6)), .6, .22), .38)
 t = T(2.2); schreib("laut_schnurr", hall(filt(R(len(t)), 60, 520) * (.25 + np.maximum(0, np.sin(TAU * 25 * t)) ** 2) * (np.sin(np.pi * t / 2.2) ** .5) * (.7 + .3 * np.sin(TAU * .9 * t)), .5, .1, 1500), .5)
 print("Laute fertig")
+
+# Was in der Welt kaputtgeht (eigener Zufall).  Nur diese:  ... -P werkzeug/klang.py -- welt
+Z = np.random.default_rng(53); NUR = "laute" in __import__("sys").argv
+knirsch = lambda d, dicht, lo, hi, k: filt(R(int(d * SR)) * (Z.random(int(d * SR)) > dicht), lo, hi) * np.exp(-T(d) * k)
+schreib("knack", hall(misch(.5, (filt(R(int(.02 * SR)), 900, 9000) * np.exp(-T(.02) * 190), 0, 2.), (schlagk(420, .12, 34, .9, .3), 0, 1.2), (schlagk(690, .08, 48, .6, .2), .012, .6), (knirsch(.2, .985, 1200, 6000, 16), .01, 2.)), .5, .14, 8000), .6)
+schreib("splitter", hall(misch(.8, (schlagk(120, .3, 15, 1.2, .5), 0, 1.5), (filt(R(int(.05 * SR)), 500, 7000) * np.exp(-T(.05) * 75), 0, 2.), (schlagk(340, .1, 36), .03, .7), (schlagk(260, .12, 30), .09, .6), (knirsch(.5, .99, 700, 5200, 8), .01, 3.)), .6, .14, 7000), .75)
+schreib("brocken", hall(misch(1., (schlagk(62, .5, 10, 1.6, .5), 0, 1.9), (filt(R(int(.09 * SR)), 250, 3800) * np.exp(-T(.09) * 42), 0, 2.), (knirsch(.75, .992, 300, 2600, 5.5), .03, 4.), (schlagk(190, .1, 30), .16, .6), (schlagk(150, .1, 30), .29, .45)), .8, .16, 5000), .85)
+schreib("scherbe", hall(misch(.8, (filt(R(int(.03 * SR)), 1800, 12000) * np.exp(-T(.03) * 110), 0, 2.), *[(metall(f, .18, 24), t, g) for f, t, g in ((1510, 0, .8), (2240, .02, .6), (3170, .06, .45), (1930, .13, .4), (2750, .21, .3))], (schlagk(170, .16, 24), 0, .9)), .6, .16, 9000), .65)
+print("Welt fertig")
