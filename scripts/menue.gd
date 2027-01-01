@@ -48,7 +48,7 @@ func _tinte() -> void:
 		if an[i] <= 0.: continue
 		var o := Vector2(_x(i) + 6., ob + (i + .5) * ZEILE); tinte.draw_texture_rect_region(Bilder.hol("spritzer"), Rect2(o - Vector2(110, 90), Vector2(220, 180)), Rect2(512, 0, 512, 512), Color(.8, .02, .04, an[i]))
 	if seite_ != "pause": return
-	var k := 0
+	var k := 0; if not sp.lauf.gaben.is_empty(): Bilder.kasten(tinte, Rect2(694. + 1300. * _ein(.14), 906, size.x - 728., 162), HELL, 3., SCHWARZ, .16)
 	for id: String in sp.lauf.gaben: _glyph(Lauf.bild(id), _gaben_ort(k) + Vector2(18, 0), 42. if sp.lauf.gaben.size() < 10 else 30., SCHWARZ); k += 1
 func _kasten_text(o: Vector2, s: String, g: int, f: Font, grund: Color, farbe: Color) -> float: var b := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; Bilder.kasten(text, Rect2(o + Vector2(-16, -g * 1.08), Vector2(b + 32, g * 1.45)), grund, 4., HELL if grund == SCHWARZ else SCHWARZ); text.draw_string(f, o, s, HORIZONTAL_ALIGNMENT_LEFT, -1, g, farbe); return b + 32.
 func _male() -> void:
@@ -64,14 +64,18 @@ func _male() -> void:
 			if a > .1: for k in 4: var y := o.y + 14. + k * 11.; text.draw_colored_polygon(PackedVector2Array([Vector2(o.x + 742. * a - k * 4., y), Vector2(o.x + (800. + 46. * [1., 2.2, .6, 1.5][k]) * a, y + 2.), Vector2(o.x + 741. * a - k * 4., y + 5.)]), Color(SCHWARZ, a))
 		text.draw_string(laut, o + Vector2(34. + 14. * a, mi), s, HORIZONTAL_ALIGNMENT_LEFT, -1, g, HELL if a > .5 else SCHWARZ)
 		if eintraege[i].size() > 2 and (eintraege[i][2] as Callable).is_valid():
-			var w: Variant = (eintraege[i][2] as Callable).call(); var f := HELL if a > .5 else Color(.2, .2, .2)
+			var w: Variant = (eintraege[i][2] as Callable).call(); var f := HELL if a > .5 else SCHWARZ
 			if w is int:
 				for k in 10: var hk := 10. + k * 2.; var q := o + Vector2(470. + k * 21., ZEILE * .5 + 14.); Bilder.kasten(text, Rect2(q - Vector2(0, hk), Vector2(13, hk)), f if k < int(w) else Color(f, .22))
 			else: text.draw_string(wort, o + Vector2(330, mi - 2.), str(w), HORIZONTAL_ALIGNMENT_RIGHT, 350, 28, f)
 	var tief := 400. * _ein(.14)
 	if seite_ != "pause":
-		for i in knopf.size(): if knopf[i].has_focus() and seite_ != "taten": text.draw_string(wort, Vector2(752, 926 + tief), eintraege[i][4], HORIZONTAL_ALIGNMENT_LEFT, -1, 28, SCHWARZ)
-		text.draw_string(wort, Vector2(744, 978 + tief), ("Left / right  change          " if seite_ in ["einst", "schwuere"] else "") + "Enter  choose          Esc  back" if not sp.stick else ("D-pad  change          " if seite_ in ["einst", "schwuere"] else "") + "%s  choose          %s  back" % [sp.anzeige.pad("A"), sp.anzeige.pad("B")], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(.35, .35, .35)); return
+		var hilfe := ("Left / right  change          " if seite_ in ["einst", "schwuere"] else "") + "Enter  choose          Esc  back" if not sp.stick else ("{D-pad side}  change          " if seite_ in ["einst", "schwuere"] else "") + "{%s}  choose          {%s}  back" % [sp.anzeige.pad("A"), sp.anzeige.pad("B")]
+		# Erklaerung und Tasten auf hellem Grund, auf dem Punktraster waeren sie kaum zu lesen
+		var was := ""; for i in knopf.size(): if knopf[i].has_focus() and seite_ != "taten": was = eintraege[i][4]
+		var gr := 34; while gr > 24 and wort.get_string_size(was, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > size.x - 830.: gr -= 1
+		if was != "": Bilder.kasten(text, Rect2(Vector2(746, 894 + tief), Vector2(wort.get_string_size(was, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x + 52., 60)), HELL, 4., SCHWARZ); text.draw_string(wort, Vector2(772, 936 + tief), was, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, SCHWARZ)
+		Bilder.kasten(text, Rect2(Vector2(736, 976 + tief), Vector2(Knopf.satzbreite(wort, hilfe, 27) + 48., 52)), HELL, 3., SCHWARZ); Knopf.satz(text, wort, Vector2(760, 1012 + tief), hilfe, 27, SCHWARZ); return
 	_kasten_text(Vector2(776, 896 + tief), "GIFTS", 25, laut, SCHWARZ, HELL)
 	if L.gaben.is_empty(): text.draw_string(wort, Vector2(752, 962 + tief), "None yet. Clear the room to earn one.", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(.2, .2, .2))
 	var k := 0
@@ -84,4 +88,4 @@ func _male() -> void:
 func _taten(hoch: float) -> void:
 	_kasten_text(Vector2(784, 314 + hoch), "%d of %d done     eight pigment each" % [Werk.taten.size(), Werk.TATEN.size()], 21, wort, HELL, SCHWARZ); var i := 0; text.draw_colored_polygon(PackedVector2Array([Vector2(760. + 900. * _ein(.1), OBEN - 8.), Vector2(size.x, OBEN - 8.), Vector2(size.x, OBEN + 476.), Vector2(690. + 900. * _ein(.1), OBEN + 476.)]), HELL)
 	for x: String in Werk.TATEN:
-		var z := i % 10; var y := OBEN + 14. + z * 46.; var o := Vector2(782. - .16 * (y - 540.) + (i / 10) * 560. + 900. * _ein(.1 + z * .015), y); var da := Werk.taten.has(x); Bilder.raute(text, o, 11., da, SCHWARZ, HELL); text.draw_string(laut, o + Vector2(24, 4), (Werk.TATEN[x][0] as String).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, SCHWARZ if da else Color(.3, .3, .3)); text.draw_string(wort, o + Vector2(24, 24), Werk.TATEN[x][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(.2, .2, .2) if da else Color(.35, .35, .35)); i += 1
+		var z := i % 10; var y := OBEN + 14. + z * 46.; var o := Vector2(782. - .16 * (y - 540.) + (i / 10) * 560. + 900. * _ein(.1 + z * .015), y); var da := Werk.taten.has(x); Bilder.raute(text, o, 11., da, SCHWARZ, HELL); text.draw_string(laut, o + Vector2(24, 4), (Werk.TATEN[x][0] as String).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, SCHWARZ if da else Color(.2, .2, .2)); text.draw_string(wort, o + Vector2(24, 26), Werk.TATEN[x][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 21, SCHWARZ if da else Color(.2, .2, .2)); i += 1

@@ -66,7 +66,7 @@ func _draw() -> void:
 	# Gaben
 	var ids := _ids(); var oy := 492.; var ab := (1. - a) * 500.
 	var s := "YOUR GIFTS"; var sb := laut.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x; Bilder.kasten(self, Rect2(92., oy - 36. + ab, sb + 60., 54.), HELL, 0.); draw_string(laut, Vector2(122., oy + 6. + ab), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, SCHWARZ)
-	var W_: Dictionary = Werk.WAFFEN[sp.ninja.waffe]; draw_string(wort, Vector2(sb + 190., oy + 4. + ab), "%s     %d of %d lives     %d mon%s" % [W_["name"], sp.ninja.leben, sp.ninja.maxLeben, L.mon, "     page %d of %d" % [seite + 1, _seiten()] if _seiten() > 1 else ""], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, HELL)
+	var W_: Dictionary = Werk.WAFFEN[sp.ninja.waffe]; draw_string(wort, Vector2(sb + 190., oy + 4. + ab), "%s     health %d of %d     %d mon%s" % [W_["name"], sp.ninja.leben, sp.ninja.maxLeben, L.mon, "     page %d of %d" % [seite + 1, _seiten()] if _seiten() > 1 else ""], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, HELL)
 	if ids.is_empty(): draw_string(wort, Vector2(122., oy + 78. + ab), "None yet. Clear the room to earn one.", HORIZONTAL_ALIGNMENT_LEFT, -1, 27, HELL)
 	var br := (W - 200.) / SPALTEN; ids = ids.slice(seite * SPALTEN * REIHEN, (seite + 1) * SPALTEN * REIHEN); var re := maxi(ceili(float(ids.size()) / SPALTEN), 1)
 	for i in ids.size():

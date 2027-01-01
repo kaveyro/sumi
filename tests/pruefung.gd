@@ -13,6 +13,7 @@ func _ready() -> void:
 func _process(_d: float) -> void:
 	n += 1; var t := Time.get_ticks_usec(); if alt > 0 and n > 30: var ms := (t - alt) / 1000.; sumZ += ms; lang.append(ms); if ms > 25. and not (n - 1 in bilder or n - 2 in bilder): print("langsam: Bild %d  %.0f ms" % [n, ms])
 	alt = t
+	if sp.argumente.has("pad"): sp.stick = true; sp.ps = sp.argumente["pad"] == "ps"
 	match szene:
 		"kampf": _kampf(false)
 		"durchlauf":      # ab=8 beginnt in Raum 8, dem General, mit ein paar Gaben
@@ -314,8 +315,10 @@ func _menue_pruefen() -> void:
 	sp.neu(); await _warte(30); var A := sp.anzeige; var M := A.m; var tipp := func(k: Key) -> void: await _druck(_taste(k)); await _los(_taste(k)); await _warte(4)
 	await tipp.call(KEY_ESCAPE); _ok("Escape oeffnet das Menue, Anzeige ist weg", M.visible and get_tree().paused and not A.visible and M.knopf[0].has_focus()); await _warte(30)
 	for i in 3: await tipp.call(KEY_DOWN)
-	_ok("Pfeil runter waehlt den vierten Eintrag", M.knopf[3].has_focus()); await tipp.call(KEY_ENTER); _ok("Enter oeffnet die Einstellungen", M.seite_ == "einst" and M.knopf.size() == 8 and M.knopf[0].has_focus()); var mu: int = Einst.w["musik"]
-	await tipp.call(KEY_LEFT); await tipp.call(KEY_LEFT); _ok("Pfeil links macht die Musik leiser", int(Einst.w["musik"]) == mu - 2); await tipp.call(KEY_RIGHT); await tipp.call(KEY_RIGHT); _ok("Pfeil rechts macht sie wieder lauter", int(Einst.w["musik"]) == mu); await tipp.call(KEY_UP); _ok("Pfeil hoch springt ans Ende", M.knopf[7].has_focus()); await tipp.call(KEY_UP); await tipp.call(KEY_UP); await tipp.call(KEY_ENTER); _ok("Enter schaltet das Papier um", Einst.w["pergament"]); await tipp.call(KEY_ENTER); await tipp.call(KEY_ESCAPE); _ok("Escape fuehrt zurueck zur Pause", M.visible and M.seite_ == "pause" and M.knopf[3].has_focus())
+	_ok("Pfeil runter waehlt den vierten Eintrag", M.knopf[3].has_focus()); await tipp.call(KEY_ENTER); _ok("Enter oeffnet die Einstellungen", M.seite_ == "einst" and M.knopf.size() == 9 and M.knopf[0].has_focus()); var mu: int = Einst.w["musik"]
+	await tipp.call(KEY_LEFT); await tipp.call(KEY_LEFT); _ok("Pfeil links macht die Musik leiser", int(Einst.w["musik"]) == mu - 2); await tipp.call(KEY_RIGHT); await tipp.call(KEY_RIGHT); _ok("Pfeil rechts macht sie wieder lauter", int(Einst.w["musik"]) == mu); await tipp.call(KEY_UP); _ok("Pfeil hoch springt ans Ende", M.knopf[8].has_focus()); await tipp.call(KEY_UP); var kw: int = Einst.w["knoepfe"]; await tipp.call(KEY_ENTER); _ok("Knopfsymbole von Hand gewaehlt", int(Einst.w["knoepfe"]) == 1 and A.pad("A") == "Cross"); Einst.w["knoepfe"] = kw; await tipp.call(KEY_UP); await tipp.call(KEY_UP); await tipp.call(KEY_ENTER); _ok("Enter schaltet das Papier um", Einst.w["pergament"]); await tipp.call(KEY_ENTER); await tipp.call(KEY_ESCAPE); _ok("Escape fuehrt zurueck zur Pause", M.visible and M.seite_ == "pause" and M.knopf[3].has_focus())
+	var fehlt := []; for ps_: bool in [false, true]: sp.ps = ps_; for x: String in A.ART: if not Knopf.kennt(A.pad(A.ART[x][1])): fehlt.append(x)
+	sp.ps = false; _ok("Jede Controllertaste hat ein Symbol %s" % [fehlt], fehlt.is_empty() and Knopf.satzbreite(Bilder.schrift("wort"), "{Cross}  take", 24) > 60.)
 	var alle := true; for i in range(3, 5): await tipp.call(KEY_DOWN); alle = alle and M.knopf[i + 1].has_focus()
 	_ok("Alle Eintraege der Reihe nach erreichbar", alle); await tipp.call(KEY_ESCAPE); _ok("Escape schliesst das Menue", not M.visible and not get_tree().paused and A.visible); await tipp.call(KEY_ESCAPE); await _warte(20)
 	var L := sp.lauf; L.gaben["laenge"] = 1; var mk := _maus(1) as InputEventMouseButton; mk.position = M.knopf[1].get_global_rect().get_center(); mk.global_position = mk.position; var mm := InputEventMouseMotion.new(); mm.position = mk.position; mm.global_position = mk.position; Input.parse_input_event(mm); await _warte(3); _ok("Maus darueber waehlt den Eintrag", M.knopf[1].has_focus())
@@ -487,9 +490,11 @@ func _platz_zeigen() -> void:
 	if was[0] == "umbau" and n == 20: L.gaben = {"bersten": 1, was[1]: 1}; _stelle([Vector3(0, 0, -2.2), Vector3(2.2, 0, -1), Vector3(-1, 0, -4.6)]); for g in sp.gegner: g.riss = 9.
 	if was[0] == "umbau" and n == 21: var N_ := sp.ninja; N_.ruestung(was[2]); N_.yaw = 0.; N_.kombo = (N_.W["folge"] as Array).size() - 1; N_.sperre = 9.; N_.druecke("hieb")
 	if was[0] == "uebersicht" and n == 20: L.gaben = {"bersten": 1, "u_wurf": 1, "u_beben": 1, "wucht": 2, "w_dash": 0, "l_nadel": 1, "schaerfe": 1}; L.gaben.erase("w_dash"); L.phase = Lauf.TORE; sp.anzeige.rolle.auf()
+	if n == 20 and was[0] == "hilfe": L.gaben = {"bersten": 1}; L.phase = Lauf.KAMPF; sp.anzeige.hinweis = 99.; L.gib("wucht")
 	if n == 20 and was[0] == "kreuz": L.gaben = {"bersten": 1, "k_siegel": 2, "n_siegel": 2, "n_dash": 1}; _stelle([Vector3(0, 0, -1.6), Vector3(3, 0, -2), Vector3(-2.6, 0, -3)]); sp.ninja.yaw = 0.; sp.ninja.druecke("iai")
 # Jede Platzgabe und jede Paar-Gabe einzeln: wirkt sie, und wirkt sie nur, wenn man sie hat?
 func _stelle(orte: Array, leben := 60.) -> Array[Samurai]:
+	if sp.vorbei: print("ERGEBNIS  Ninja war in der vorigen Pruefung gefallen"); sp.vorbei = false      # sonst wirken die Gaben danach nicht mehr
 	for g in sp.gegner: g.queue_free()
 	sp.gegner.clear(); sp._wuerfe_weg(); sp.platz.neu(); sp.spaeter.clear(); sp.blut.leere(); sp.stopp = 0.; sp.lahm = 0.; sp.umkehr = 0.; var r: Array[Samurai] = []
 	for o: Vector3 in orte: sp._spawne(); var g: Samurai = sp.gegner.back(); g.global_position = o; g.zustand = Samurai.NAH; g.t = 0.; g.warte = 99.; g.helm = false; g.lebenMax = leben; g.leben = leben; g.innen = 0.; g.haltung = 50.; g.siegel = 0; g.marke = false; g.kette = []; g.blockMax = 99; g.yaw = Ninja.winkel(-o); g.setze("da", 1.); r.append(g)
@@ -505,8 +510,8 @@ func _platz_pruefen() -> void:
 		gib.call("wucht"); var g := _stelle([v]); await hieb.call(3); ja.call("Heavy Close: Torn", g[0].riss > 0.)
 		gib.call("w_hieb", 2); g = _stelle([Vector3(0, 0, -4.4)]); g[0].riss = 9.; N_.yaw = 0.; await hieb.call(3); ja.call("Long Stroke: weiter vor, Smudged", g[0].wisch > 0.)
 		gib.call("l_hieb"); g = _stelle([v]); g[0].riss = 9.; await hieb.call(4); ja.call("Initials: Marked", g[0].tusch > 0)
-		gib.call("opfer"); g = _stelle([v]); g[0].riss = 9.; N_.leben = 1; await hieb.call(1); ja.call("Open Vein: staerker und Bleeding", g[0].wund > 0 and sp.macht() > 1.3)
-		gib.call("h_hieb", 3); g = _stelle([v]); g[0].riss = 60.; for i in 34: N_.position = Vector3.ZERO; g[0].global_position = v; N_.druecke("hieb"); await _warte(22)
+		gib.call("opfer"); g = _stelle([v]); g[0].riss = 9.; N_.leben = 1; N_.unverwundbar = 9.; await hieb.call(1); ja.call("Open Vein: staerker und Bleeding", g[0].wund > 0 and sp.macht() > 1.3)
+		gib.call("h_hieb", 3); g = _stelle([v]); g[0].riss = 60.; for i in 34: N_.position = Vector3.ZERO; if is_instance_valid(g[0]): g[0].global_position = v; N_.druecke("hieb"); await _warte(22)
 		ja.call("Layer by Layer: Schild", P.fadenN < P.hiebN and P.fadenN + P.hiebN > 12 and (N_.wachs or P.fadenN > 0))
 		gib.call("n_hieb", 3); g = _stelle([v]); g[0].riss = 30.; N_.nadeln = 0; await hieb.call(5); ja.call("Loose Threads: Nadel zurueck", N_.nadeln > 0)
 		# Parade
@@ -529,11 +534,11 @@ func _platz_pruefen() -> void:
 		gib.call("n_dash"); g = _stelle([Vector3(0, 0, 7.)]); await dash.call(Vector3.FORWARD); var kr := P.krallen.size(); if an: g[0].global_position = P.krallen[0]["o"]
 		await _warte(4); ja.call("Dropped Pins: Pinned", kr == 3 and g[0].bann > 0.)
 		# Siegel
-		var siegel := func() -> void: N_.yaw = 0.; N_.tinte = 1.; N_.druecke("iai"); await _warte(80)
+		var siegel := func() -> void: N_.yaw = 0.; N_.tinte = 1.; N_.druecke("iai"); await _warte(30); N_.unverwundbar = 9.; await _warte(50)      # der Gegner wird wieder frei und darf die Messung nicht stoeren
 		gib.call("k_siegel"); g = _stelle([v]); await siegel.call(); ja.call("Crossed Out: Torn", g[0].riss > 0.)
 		gib.call("w_siegel"); g = _stelle([v]); N_.druecke("iai"); await _warte(40); ja.call("Loose Wrist: Rueckenwind", P.wind > 0.); await _warte(40); ja.call("Loose Wrist: Smudged", g[0].wisch > 0.)
 		gib.call("l_siegel"); g = _stelle([v, Vector3(7, 0, 4)]); g[1].tusch = 1; g[1].tuschT = 9.; await siegel.call(); ja.call("Carbon Copy: springt zum Markierten", g[1].leben < 60.)
-		gib.call("b_siegel", 3); g = _stelle([v]); N_.leben = 2; await siegel.call(); g[0].global_position = N_.global_position + v; await siegel.call(); ja.call("Paid in Red: zweites Siegel heilt", N_.leben == 3)
+		gib.call("b_siegel", 3); g = _stelle([v]); N_.leben = 2; await siegel.call(); g[0].global_position = N_.global_position + v; g[0].warte = 99.; g[0].marke = false; N_.leben = 2; N_.unverwundbar = 9.; await siegel.call(); ja.call("Paid in Red: zweites Siegel heilt", N_.leben == 3)
 		gib.call("h_siegel"); g = _stelle([v, v + Vector3(2., 0, 0)]); await siegel.call(); ja.call("Pressed Flat: Folded", g[1].falt > 0.)
 		gib.call("n_siegel", 2); g = _stelle([v, v + Vector3(4., 0, 0)]); await siegel.call(); ja.call("Gathered Hem: herangezogen", g[1].global_position.distance_to(g[0].global_position) < 2.6 and g[1].festT > 0.)
 		# Nadel

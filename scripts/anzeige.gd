@@ -28,22 +28,22 @@ var post: Array[Dictionary] = []
 func meldung(titel: String, text: String, tat := false) -> void: if post.size() < 6 and not post.any(func(x: Dictionary) -> bool: return x["titel"] == titel): post.append({"titel": titel.to_upper(), "text": text, "tat": tat, "t": 0.})
 func _post(gr: Vector2) -> void:
 	if post.is_empty(): return
-	var x := post[0]; var t: float = x["t"]; var u := (1. - pow(1. - clampf(t / .25, 0., 1.), 3.)) * (1. - smoothstep(3.1, 3.4, t)); var f := Bilder.schrift("laut"); var g := Bilder.schrift("wort"); var b := maxf(f.get_string_size(x["titel"], HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x, g.get_string_size(x["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x) + (96. if x["tat"] else 44.)
+	var x := post[0]; var t: float = x["t"]; var u := (1. - pow(1. - clampf(t / .25, 0., 1.), 3.)) * (1. - smoothstep(3.1, 3.4, t)); var f := Bilder.schrift("laut"); var g := Bilder.schrift("wort"); var b := maxf(f.get_string_size(x["titel"], HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x, Knopf.satzbreite(g, x["text"], 23)) + (96. if x["tat"] else 44.)
 	var o := Vector2(gr.x - 40. - b + (1. - u) * (b + 80.), 128.); var schwarz := Color(.03, .03, .03); var hell := Color(.96, .955, .945); Bilder.kasten(schilder, Rect2(o, Vector2(b, 84.)), schwarz, 5., hell, .2); var tx := o.x + 22.
 	if x["tat"]: Bilder.raute(schilder, o + Vector2(42, 42), 25., true, Color(1., .68, .16), hell); schilder.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(o + Vector2(24, 24), Vector2(36, 36)), Rect2(0, 6 * 256, 256, 256), schwarz); tx += 54.
-	schilder.draw_string(f, Vector2(tx, o.y + 38.), x["titel"], HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1., .72, .25) if x["tat"] else hell); schilder.draw_string(g, Vector2(tx, o.y + 67.), x["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 23, hell)
+	schilder.draw_string(f, Vector2(tx, o.y + 38.), x["titel"], HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1., .72, .25) if x["tat"] else hell); Knopf.satz(schilder, g, Vector2(tx, o.y + 67.), x["text"], 23, hell)
 # Reihe aus Tastenkappen mit Erklaerung auf dunklem Grund, mittig um o
 func tasten(c: Control, L: Array, o: Vector2, a := 1.) -> void:
 	if a <= .01 or L.is_empty(): return
 	var f := Bilder.schrift("wort"); var g := 25; var br := 0.; var W: Array[float] = []; var V: Array[float] = []; var schwarz := Color(.03, .03, .03, a); var hell := Color(.96, .955, .945, a)
-	for x: Array in L: var w := maxf(38., f.get_string_size(x[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x + 24.); var v := f.get_string_size(x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; W.append(w); V.append(v); br += w + v + 50.
+	for x: Array in L: var w := Knopf.breite(x[0], 21.) if Knopf.kennt(x[0]) and sp.stick else maxf(38., f.get_string_size(x[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x + 24.); var v := f.get_string_size(x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; W.append(w); V.append(v); br += w + v + 50.
 	br -= 38.; var x0 := o.x - br * .5; Bilder.kasten(c, Rect2(x0 - 30., o.y - 31., br + 60., 62.), Color(schwarz, .9 * a), 3., hell, .3)
 	for i in L.size():
-		var s: String = L[i][0]; var r_ := Rect2(x0, o.y - 19., W[i], 38.); var ton: Color = PAD.get(s, hell) if sp.stick else hell; ton.a = a
+		var s: String = L[i][0]; var r_ := Rect2(x0, o.y - 19., W[i], 38.); var ton := hell
+		if sp.stick and Knopf.kennt(s): Knopf.male(c, s, Vector2(x0 + W[i] * .5, o.y), 21., a); c.draw_string(f, Vector2(x0 + W[i] + 12., o.y + 9.), L[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, g, hell); x0 += W[i] + V[i] + 50.; continue
 		Bilder.kasten(c, r_, ton, 0., ton, .12); Bilder.kasten(c, Rect2(r_.position + Vector2(0, 33), Vector2(W[i], 5)), Color(ton.darkened(.35), a), 0., ton, .12); c.draw_string(f, Vector2(x0, o.y + 8.), s, HORIZONTAL_ALIGNMENT_CENTER, W[i], g, schwarz); c.draw_string(f, Vector2(x0 + W[i] + 12., o.y + 9.), L[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, g, hell); x0 += W[i] + V[i] + 50.
-const PAD := {"A": Color(.45, .8, .35), "B": Color(.92, .35, .3), "X": Color(.4, .65, .95), "Y": Color(.98, .8, .25), "Cross": Color(.5, .68, .98), "Circle": Color(.95, .42, .4), "Square": Color(.95, .6, .82), "Triangle": Color(.4, .85, .68)}
 const PSN := {"A": "Cross", "B": "Circle", "X": "Square", "Y": "Triangle", "LB": "L1", "RT": "R2", "Start": "Options", "View": "Create"}
-func pad(s: String) -> String: return PSN.get(s, s) if sp.ps else s
+func pad(s: String) -> String: return PSN.get(s, s) if (sp.ps if int(Einst.w["knoepfe"]) == 0 else int(Einst.w["knoepfe"]) == 1) else s
 # Tusche laeuft uebers Blatt, dahinter wechselt der Raum
 func wische(f: Callable) -> void:
 	wisch.visible = true; var w := func(x: float) -> void: (wisch.material as ShaderMaterial).set_shader_parameter("t", x)
@@ -53,7 +53,7 @@ func _schilder() -> void:
 	_leiden(); _plaetze()
 	if sp.kamF * 1.6 < .6 or sp.kamSoll < .5: _flaschen(Color(.03, .03, .03), Color(.96, .955, .945)); _gross(schilder.size)
 	if bT < 2.8: _banner(schilder.size)
-	tasten(schilder, zeilen, Vector2(schilder.size.x * .5, schilder.size.y - 62.), zeilA); _post(schilder.size)
+	tasten(schilder, zeilen, Vector2(schilder.size.x * .5, schilder.size.y - (62. if zeilen.size() < 5 else 160.)), zeilA)      # die lange Hilfszeile steht ueber den Gabenplaetzen; _post(schilder.size)
 	if sp.lauf.phase not in [Lauf.TORE, Lauf.ORT]: _rede(); return
 	for t in sp.lauf.tore:
 		var p := sp.kam.unproject_position((t["o"] as Vector3) + Vector3(0, -.05, .55)); var S: Array = Lauf.SCHILD.get(t["art"], ["", ""]); var f := Bilder.schrift("laut"); var u := clampf(float(t["t"]) * 2.5 - .8, 0., 1.); if u <= 0.: continue
@@ -248,6 +248,8 @@ func _menue_bau() -> void:
 		["Trial of Masters", los.call(false, 3, "bosse"), func() -> String: return Endseite.uhr(Werk.beste["bosse"]) if float(Werk.beste["bosse"]) > 0. else "-", Callable(), "The Heron, the Gatekeeper and the Bell, one after the other."],
 		["The Long Scroll", _rolle, func() -> String: return "best room %d" % Werk.beste["rolle"] if Werk.hat.has("rolle") else "locked", Callable(), "Rooms without end, a master every sixth. Unlock it at the Grinding Stone."],
 		["Practice the Heron", los.call(true, Lauf.MITTE, ""), Callable(), Callable(), "Straight to the duel in the moonlit garden."], ["Practice the Gatekeeper", los.call(true, Lauf.TOR1, ""), Callable(), Callable(), "Straight to the duel in the Keep, with six gifts."], ["Practice the Bell", los.call(true, Lauf.LAENGE, ""), Callable(), Callable(), "Straight to the last duel, under water."], ["Learn the Blade", los.call(true, 1, "lehre"), Callable(), Callable(), "The first lesson again: strike, dash, deflect, seal, finish."], zu]
+	var art := func(d := 1) -> void: Einst.setze(sp, "knoepfe", posmod(int(Einst.w["knoepfe"]) + d, 3))
+	(m.seiten["einst"] as Array).insert(7, ["Button symbols", art, func() -> String: return ["automatic", "PlayStation", "Xbox"][int(Einst.w["knoepfe"])], art, "Steam can pass a PS5 controller off as an Xbox one. Pick yours here."])
 	if OS.has_feature("web"):      # Quit gibt es im Browser nicht, dafuer die Freigabe fuer PS5-Controller, siehe web/quelle/ps5.js
 		(m.seiten["pause"] as Array).pop_back(); (m.seiten["einst"] as Array).insert(7, ["PS5 controller", func() -> void: JavaScriptBridge.eval("window.PS5()"), func() -> String: return "connect", Callable(), "If yours does not respond over Bluetooth. Chrome and Edge only."])
 	var c := CanvasLayer.new(); c.layer = 5; add_child(c); c.add_child(m)

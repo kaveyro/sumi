@@ -44,7 +44,7 @@ const GABEN := {
 	"l_dash": [LICHT, "Wet Signature", 3, "Everyone you dash past is Marked."],
 	"l_siegel": [LICHT, "Carbon Copy", 3, "Your seal leaps to every Marked foe. Its burst marks those beside it."],
 	"l_nadel": [LICHT, "Postage", 3, "Every needle plants a small seal."],
-	"opfer": [BLUT, "Open Vein", 3, "Each missing life makes you hit harder. With two or fewer, strikes cause Bleeding."],
+	"opfer": [BLUT, "Open Vein", 3, "Each open wound makes you hit harder. Two hits from death, strikes cause Bleeding."],
 	"b_parade": [BLUT, "Clotting", 3, "Deflecting heals internal damage and leaves the foe Bleeding."],
 	"b_dash": [BLUT, "Undercurrent", 3, "Foes you dash through are Bleeding. Over blood you dash further."],
 	"b_siegel": [BLUT, "Paid in Red", 3, "Every 4th seal that bursts closes a wound. Each rank needs one less."],
@@ -75,7 +75,7 @@ const GABEN := {
 	"schal": [BLUT, "Soaked Scarf", 2, "With a chain of 6 or more, you deal 40% more damage."],
 	"henker": [BLUT, "Executioner", 2, "Every fourth finisher closes a wound. At rank II, every third."],
 	"glatt": [BLUT, "Slick Ground", 1, "Foes wading through blood move a third slower."],
-	"herz": [HERZ, "Iron Heart", 3, "One more life, and one wound closes."],
+	"herz": [HERZ, "Iron Heart", 3, "You can take one more hit before you fall, and one wound closes."],
 	"atem": [HERZ, "Last Breath", 1, "Once per run, a killing blow leaves you standing."],
 	"kuerbis": [HERZ, "Deep Gourd", 2, "Carry one more drink."],
 	"fels": [HERZ, "Stone Stance", 2, "Blocking causes a third less internal damage."],
@@ -132,13 +132,13 @@ const GABEN := {
 	"m_wind": [MEISTER, "Nowhere", 1, "One more dash, and every dash leaves a cutting shadow.", 17],
 	"m_siegel": [MEISTER, "The Last Character", 1, "Your seals burst half again as hard and leave one stroke in the brush.", 18],
 	"m_blut": [MEISTER, "Red Sea", 1, "Everyone you slay bursts, and every fourth closes a wound.", 19],
-	"f_glas": [FLUCH, "Edge of Glass", 1, "You deal 60% more damage. You lose two lives."],
+	"f_glas": [FLUCH, "Edge of Glass", 1, "You deal 60% more damage. You fall two hits sooner."],
 	"f_duerre": [FLUCH, "Dry Season", 1, "Every second finisher closes a wound. You can no longer drink."],
 	"f_gier": [FLUCH, "Greedy Ink", 1, "Foes drop three times the mon. They also draw faster."],
 	"f_blind": [FLUCH, "Narrow Eye", 1, "Deflections do double internal damage. Your window is a third shorter."],
 	"f_schwur": [FLUCH, "Borrowed Brush", 1, "Two gifts at once. Every wound costs one more."],
 	"schliff": [HAENDLER, "Fresh Edge", 4, "Your strikes deal 12% more damage.", 16],
-	"leben": [HAENDLER, "Paper Charm", 2, "One more life.", 20]}
+	"leben": [HAENDLER, "Paper Charm", 2, "You can take one more hit before you fall, for the whole run.", 20]}
 const FLUECHE := ["f_glas", "f_duerre", "f_gier", "f_blind", "f_schwur"]
 var sp: Spiel; var phase := KAMPF; var stufe := 0; var art := 0; var gaben := {}; var route: Array[int] = []; var folge := ""; var wellen: Array[int] = []; var beutel: Array = []; var raum := "arena"; var warteT := 0.; var noch := 0; var tore: Array[Dictionary] = []; var sieg := false; var atemWeg := false; var neu_rekord := false; var zeit := 0.
 var rekord := {"laeufe": 0, "siege": 0, "raum": 0, "tote": 0}; const DATEI := Werk.DATEI
@@ -285,7 +285,7 @@ func gib(id: String) -> void:
 	sp.druckwelle(n.global_position, 1.8, Vector3(.9, .02, .05) if GABEN[id][0] == FLUCH else Spiel.JADE, .6, true)
 func nimm(id: String) -> void:
 	gib(id); if doppelt and _nochmal(id): gib(id)
-	sp.anzeige.meldung(str(GABEN[id][1]) + ("" if int(GABEN[id][2]) < 2 else " " + roem(hat(id))), "%s  shows your gifts and the road" % sp.anzeige._t("rolle", "")[0])
+	sp.anzeige.meldung(str(GABEN[id][1]) + ("" if int(GABEN[id][2]) < 2 else " " + roem(hat(id))), ("{%s}  shows your gifts and the road" if sp.stick else "%s  shows your gifts and the road") % sp.anzeige._t("rolle", "")[0])
 	if vorab: vorab = false; phase = KAMPF; sp.pause = 1.; return
 	if id == "f_schwur": noch = 3; doppelt = false; art = 0
 	noch -= 1; if noch > 0: _wahl()

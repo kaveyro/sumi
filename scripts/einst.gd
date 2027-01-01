@@ -1,6 +1,6 @@
 class_name Einst
 # Einstellungen des Spielers, bleiben ueber Neustarts erhalten. In Testlaeufen wird nichts gelesen oder geschrieben.
-const DATEI := "user://einstellungen.cfg"; const VOR := {"musik": 8, "effekte": 8, "wackeln": 10, "blitze": true, "voll": true, "pergament": false, "bewegung": true}
+const DATEI := "user://einstellungen.cfg"; const VOR := {"musik": 8, "effekte": 8, "wackeln": 10, "blitze": true, "voll": true, "pergament": false, "bewegung": true, "knoepfe": 0}
 static var w := VOR.duplicate(); static var fest := false
 static func lade(sp: Spiel) -> void:
 	fest = sp.pruefung; var c := ConfigFile.new()
