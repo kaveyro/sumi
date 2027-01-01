@@ -64,7 +64,7 @@ func takt(dt: float) -> void:
 		"moench": _moench()
 		"kind": _kind(dt)
 		"schirm": _schirm(dt)
-func _gibt(x: Samurai) -> bool: return is_instance_valid(x) and x.lebt() and x.zustand != Samurai.KOMMT
+func _gibt(x: Variant) -> bool: return is_instance_valid(x) and (x as Samurai).lebt() and (x as Samurai).zustand != Samurai.KOMMT      # Variant: der Gegner kann schon freigegeben sein
 # Sprung auf Sprung, immer auf den Staerksten
 func _wolf() -> void:
 	const T := .62; var P := Posen.wolf; var i := int(t / T); var u := fposmod(t, T) / T

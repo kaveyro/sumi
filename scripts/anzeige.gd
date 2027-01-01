@@ -15,6 +15,8 @@ func redet() -> bool: return rede.offen or gesicht.offen or ausklang.offen or ch
 
 # Banner quer ueber die Seite: Boss (gross, gold) und Raumname (kleiner, Farbe des Schauplatzes)
 var bT := 99.; var bName := ""; var bZeile := ""; var bTon := Color.WHITE; var bG := 118; var bVor := ""
+# Der Lebensbalken waechst mit dem Leben, aber nie bis an den Namen des Meisters in der Mitte
+func balkenbreite() -> float: return minf(94. * sp.ninja.maxLeben, maxf(schilder.size.x * .5 - 330. - 142., 200.))
 func boss(name: String, zeile: String) -> void: bT = 0.; bName = name if sp.fassung == "" else str(Fassung.WER[sp.fassung]["titel"]); bZeile = zeile if sp.fassung == "" else str(Fassung.WER[sp.fassung]["zeile"]); bTon = Color(1., .68, .16); bG = 118; bVor = ""
 func _banner(gr: Vector2) -> void:
 	var dauer := 2.1 if bG > 100 else 2.4; var ein := 1. - (1. - clampf((bT - .12) / .16, 0., 1.)) ** 3; var aus := smoothstep(dauer, dauer + .25, bT); var f := Bilder.schrift("laut"); var b := f.get_string_size(bName, HORIZONTAL_ALIGNMENT_LEFT, -1, bG).x; var x := lerpf(-b - 300., 150., ein) + bT * 26. - aus * (b + 700.); var m := bG / 118.; var y := gr.y * (.7 if bG > 100 else .73); var schwarz := Color(.03, .03, .03); var hell := Color(.96, .955, .945)
@@ -192,6 +194,8 @@ var blink := 0.
 func ladung() -> void: blink = 1.
 # Kuerbisflaschen unter dem Tuschebalken, leere sind hohl
 func _flaschen(schwarz: Color, hell: Color) -> void:
+	if 94. * sp.ninja.maxLeben > bl.size.x + 1.:      # der Balken ist am Anschlag, dann steht die Zahl dabei
+		var ls := "%d/%d" % [sp.ninja.leben, sp.ninja.maxLeben]; var lf := Bilder.schrift("laut"); var lb := lf.get_string_size(ls, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x; var lo := Vector2(74. + bl.size.x - lb - 24., 22.); Bilder.kasten(schilder, Rect2(lo, Vector2(lb + 24., 31.)), hell, 3., schwarz, .2); schilder.draw_string(lf, lo + Vector2(12., 24.), ls, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, schwarz)
 	for i in sp.ninja.maxFlaschen:
 		var o := Vector2(82 + i * 40, 168); var voll := i < sp.ninja.flaschen
 		for x: Array in [[4., hell], [0., schwarz], [-3.5, hell]]:
@@ -241,7 +245,7 @@ func _process(dt: float) -> void:
 	if wahl.offen: kWeg = maxf(0., kWeg - e * 6.)      # die Karten haben Vorrang
 	elif sp.kombo > 0: kZahl = sp.kombo; kWeg = 1.
 	else: kWeg = maxf(0., kWeg - e * 1.8)
-	var N_ := sp.ninja; var mb := N_.maxLeben / 5.; bl.size.x = 470. * mb; rahmen[0].size.x = 470. * mb + 60.; rahmen[1].size.x = 38. + 104. * N_.maxTinte; schilder.queue_redraw(); var w := float(N_.leben) / N_.maxLeben; nach = move_toward(nach, w, e * .35) if nach > w else w; var bm := bl.material as ShaderMaterial; bm.set_shader_parameter("wert", w); bm.set_shader_parameter("nach", nach); bm.set_shader_parameter("innen", N_.innen / N_.maxLeben)
+	var N_ := sp.ninja; bl.size.x = balkenbreite(); rahmen[0].size.x = bl.size.x + 60.; rahmen[1].size.x = 38. + 104. * N_.maxTinte; schilder.queue_redraw(); var w := float(N_.leben) / N_.maxLeben; nach = move_toward(nach, w, e * .35) if nach > w else w; var bm := bl.material as ShaderMaterial; bm.set_shader_parameter("wert", w); bm.set_shader_parameter("nach", nach); bm.set_shader_parameter("innen", N_.innen / N_.maxLeben)
 	for i in 5: tropfen_[i].visible = i < int(N_.maxTinte + .1); var v := clampf(sp.ninja.tinte - i, 0, 1); var t := tropfen_[i].material as ShaderMaterial; t.set_shader_parameter("wert", v); t.set_shader_parameter("nach", v); t.set_shader_parameter("farbton", Vector3(.0, .62, .42) if v >= 1. else Vector3.ONE * .3); tropfen_[i].scale = Vector2.ONE * (1. + .5 * blink * (1. if v >= 1. else 0.)); blink = maxf(0., blink - e * .7)
 	if sp.getoetet_n > 3 or sp.lauf.zeit > 25.: hinweis = maxf(0, hinweis - e * .5)
 	var neu_: Array = []; var za := 1.
@@ -278,7 +282,7 @@ func _menue_bau() -> void:
 	var zahl_ := func(k: String) -> Callable: return func() -> int: return int(Einst.w[k])
 	var stufe := func(k: String, n: int) -> Callable: return func(d := 1) -> void: Einst.setze(sp, k, posmod(int(Einst.w[k]) + d, n))
 	var wort := func(k: String, ja: String, nein: String) -> Callable: return func() -> String: return ja if Einst.w[k] else nein
-	m.sp = sp; m.seiten = {"pause": [["Resume", func() -> void: menue(false)], ["New run", func() -> void: menue(false); sp.neu()], ["The Studio", func() -> void: menue(false); sp.ins_atelier()], ["Settings", func() -> void: m.zeige("einst")], ["Title screen", func() -> void: menue(false); wische(sp.zum_titel)], ["Photo mode", func() -> void: menue(false); foto.auf()], ["Last finisher", func() -> void: if sp.film.da(): menue(false); foto.auf(true), func() -> String: return "again, slowly" if sp.film.da() else "none in this room"], ["Quit", func() -> void: get_tree().quit()]],
+	m.sp = sp; m.seiten = {"pause": [["Resume", func() -> void: menue(false)], ["New run", func() -> void: menue(false); sp.neu()], ["The Studio", func() -> void: menue(false); sp.ins_atelier(), func() -> String: return "this run waits for you" if sp.lauf.gehalten else ""], ["Settings", func() -> void: m.zeige("einst")], ["Title screen", func() -> void: menue(false); wische(sp.zum_titel), func() -> String: return "this run waits for you" if sp.lauf.gehalten else ""], ["Photo mode", func() -> void: menue(false); foto.auf()], ["Last finisher", func() -> void: if sp.film.da(): menue(false); foto.auf(true), func() -> String: return "again, slowly" if sp.film.da() else "none in this room"], ["Quit", func() -> void: get_tree().quit(), func() -> String: return "this run waits for you" if sp.lauf.gehalten else ""]],
 		"einst": [["Music", rund.call("musik"), zahl_.call("musik"), regler.call("musik"), "Drums, flute and strings."], ["Effects", rund.call("effekte"), zahl_.call("effekte"), regler.call("effekte"), "Steel, steps and everything wet."], ["Screen shake", rund.call("wackeln"), zahl_.call("wackeln"), regler.call("wackeln"), "How hard the page shakes when a blow lands."],
 			["Flashes", schalter.call("blitze"), wort.call("blitze", "on", "off"), schalter.call("blitze"), "Inverted frames on heavy blows. Turn off if flicker bothers you."], ["Controls", func() -> void: m.zeige("tasten"), func() -> String: return "%s, %s ..." % [Tasten.name("hieb", 0), Tasten.name("wache", 0)], Callable(), "Every key and button, yours to change."], ["Assists", func() -> void: m.zeige("hilfen"), func() -> String: return "on" if Einst.w["hilf_haut"] or Einst.w["halten"] or int(Einst.w["hilf_tempo"]) + int(Einst.w["hilf_fenster"]) > 0 else "off", Callable(), "More time, a wider guard, a softer road. Nothing is taken away for it."],
 			["Profile", func() -> void: sicher = ""; profilWort = ""; _profil_bau(); m.zeige("profil"), func() -> String: return "copies, updates", Callable(), "Automatic copies of your progress, a file to take along, and new versions."],

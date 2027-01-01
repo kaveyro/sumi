@@ -92,6 +92,8 @@ Begegnungen mit Entscheidung (`ereignis.gd`), Raumziele (`auftrag.gd`), der Dieb
 
 **Profil:** `sicherung.gd` legt Kopien an, sichert in eine Datei und stellt wieder her. **Selbsterneuerung (nur Windows):** `auffrischung.gd` fragt die GitHub-Veröffentlichungen ab, prüft Größe und SHA-256 und tauscht `Sumi.exe` aus. Das Paket muss `Sumi-windows.zip` heißen. Proben am fertigen Bau gehen mit `-- quelle=http://127.0.0.1:PORT/… hole=1`.
 
+**Lauf fortsetzen (nach 3.1.0):** `scripts/fortgang.gd` hält den Stand beim Betreten jedes Raums und beim Öffnen der Tore in `Werk.angefangen` fest, je Art des Laufs (Weg, Tagesrolle, endlose Rolle, Meister) einen. Raum, Zufall, Waffe, Schwüre und Begleiter sind dabei, ein unfertiger Kampf beginnt von vorn. Gelöscht wird beim Tod und beim Sieg. Was aus der Datei kommt, prüft `stimmt()`, Unpassendes wird verworfen. Weiter geht es über „Continue“ im Titel oder über „Where You Left Off“ im Studio (nur der normale Weg). Testteil `fort`, schreibt in `web/zwischen/leer_fort`.
+
 ## Farbe
 Jade = du (Schal, Parade, Siegel), Blau = Angriff, den man pariert, Gold = Angriff, dem man ausweicht, Rot = nur Blut. Jeder Schauplatz hat einen eigenen Klang aus Licht, Schatten, Laub und Leuchtlinien (`FARBEN` in `spiel.gd`). Die Linien im Boden rechnet `tusche.gdshader`, die Talismane `talisman.gdshader`, die Sprengung `siegel.gdshader`. Farbwerte im Skript sind linear.
 

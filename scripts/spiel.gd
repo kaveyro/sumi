@@ -111,6 +111,10 @@ var uebungWeg := 0; var taeter := ""
 func beginne(ueb: bool, wo := Lauf.LAENGE, modus := "", weg := 0) -> void:
 	uebungRaum = wo; uebungWeg = weg; lauf.modus = modus
 	anzeige.wische(func() -> void: titelbild = false; uebung = ueb; anzeige.titelseite.zu(); anzeige.visible = true; blatt.set_shader_parameter("sonne", Vector3.ZERO); neu())
+# Ein angefangener Lauf geht weiter, mit allem, was er trug
+func setze_fort(m: String) -> void:
+	if not Werk.angefangen.has(m): return
+	anzeige.wische(func() -> void: titelbild = false; uebung = false; anzeige.titelseite.zu(); anzeige.visible = true; blatt.set_shader_parameter("sonne", Vector3.ZERO); lauf.modus = m; lauf.wieder = Werk.angefangen[m]; Fortgang.kleide(m); neu())
 func neu() -> void:
 	for g in gegner: if is_instance_valid(g): g.queue_free()
 	gegner.clear(); schnitt.leere(); blut.leere(); spaeter.clear(); iai_opfer.clear(); _wuerfe_weg(); kombo = 0; besteKombo = 0; getoetet_n = 0; taeter = ""; vorbei = false; gefahr = 0; stopp = 0; lahm = 0; platz.neu(); umbau.neu(); begleiter.neu(); raetsel.neu(); film.leere(); ninja.neu_anfang(); anzeige.neu(); klang.ziel = 0.; lauf.neu()

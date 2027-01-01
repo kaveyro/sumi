@@ -171,6 +171,7 @@ var sp: Spiel; var phase := KAMPF; var stufe := 0; var art := 0; var gaben := {}
 var rekord := {"laeufe": 0, "siege": 0, "raum": 0, "tote": 0}; const DATEI := Werk.DATEI
 var modus := ""; var mon := 0; var monGesamt := 0; var lohn := 0; var orte: Array[Dictionary] = []; var wurf := RandomNumberGenerator.new(); var blicke := 0; var vorab := false; var doppelt := false; var bossOhne := true; var getrunken := false; var nah: Dictionary = {}; var extra: Array[Node3D] = []; var tagName := ""
 
+var gehalten := false; var wieder := {}      # gehalten: dieser Lauf liegt auf der Platte, wieder: dieser wird gleich fortgesetzt
 var gerettet := false; var erlittenVor := 0      # wer einen Raum ohne Treffer raeumt, heilt eine Wunde
 func _ready() -> void:
 	if not sp.pruefung: gerettet = Sicherung.start()
@@ -178,7 +179,11 @@ func _ready() -> void:
 func lies_ein() -> void:
 	var c := ConfigFile.new(); for k: String in rekord: rekord[k] = 0
 	if not sp.pruefung and c.load(DATEI) == OK: for k: String in rekord: rekord[k] = int(c.get_value("rekord", k, 0))
-	Werk.lade(sp.pruefung); Stimmen.lade(sp.pruefung); if sp.argumente.has("stimmen"): Stimmen.stumm = false
+	Werk.lade(sp.pruefung); _lies_angefangen(); Stimmen.lade(sp.pruefung); if sp.argumente.has("stimmen"): Stimmen.stumm = false
+func _lies_angefangen() -> void:
+	gehalten = false; if Werk.fest: return
+	var c := ConfigFile.new(); if c.load(DATEI) != OK: return
+	var A: Variant = c.get_value("werk", "angefangen", {}); if A is Dictionary: for k: Variant in A: if Fortgang.stimmt(k, A[k], sp): Werk.angefangen[k] = A[k]
 # Eigene Wuerfel fuer Tore und Gaben, damit die Tagesrolle fuer alle gleich faellt
 func mische(a: Array) -> void: for i in range(a.size() - 1, 0, -1): var j := wurf.randi_range(0, i); var x: Variant = a[i]; a[i] = a[j]; a[j] = x
 func ziel() -> int: return {"bosse": 3, "rolle": 999, "werk": 0, "ring": 999}.get(modus, TIEF if tief else LAENGE)
@@ -196,11 +201,14 @@ func st() -> float:
 var auftrag: Auftrag; var geloest := 0; var begegnet: Array[String] = []; var folgen := {}; var eigenEnde := Callable(); var erschuettert := false; var ereignis: Ereignis; var geheim := -1; var geheimT := 0.; var geheimweg := Vector3.INF; var hinten := false
 var lehre: Schule; var ring: Uebung; var ausgang := ""
 func neu() -> void:
-	stufe = 0; weg = 0; tief = false; gaben = {}; sp.ninja.ruestung(sp.ninja.waffe); route.clear(); sieg = false; atemWeg = false; zeit = 0.; mon = 0; monGesamt = 0; lohn = 0; blicke = 0; vorab = false; doppelt = false; getrunken = false; redeStufe = -9; traf = 0; begegnet = []; folgen = {}; geloest = 0; eigenEnde = Callable(); _auftrag_weg(); _orte_weg()
+	gehalten = false; stufe = 0; weg = 0; tief = false; gaben = {}; sp.ninja.ruestung(sp.ninja.waffe); route.clear(); sieg = false; atemWeg = false; zeit = 0.; mon = 0; monGesamt = 0; lohn = 0; blicke = 0; vorab = false; doppelt = false; getrunken = false; redeStufe = -9; traf = 0; begegnet = []; folgen = {}; geloest = 0; eigenEnde = Callable(); _auftrag_weg(); _orte_weg()
 	if modus == "tag": var d := Time.get_date_dict_from_system(); tagName = "%04d-%02d-%02d" % [d["year"], d["month"], d["day"]]; wurf.seed = hash("sumi" + tagName)
 	elif sp.pruefung and sp.argumente.has("saat"): wurf.seed = int(sp.argumente["saat"])
 	else: wurf.randomize()
 	beutel = ["hain", "graeber", "garten"]; mische(beutel); var n := sp.ninja; Netsuke.neu(self); ring = null; ausgang = ""
+	if not wieder.is_empty():
+		var w := wieder; wieder = {}; if lehre != null: lehre.queue_free(); lehre = null
+		Fortgang.hole(self, w); return
 	if modus == "ring": ring = Uebung.new(sp); ring.bereite(self); return
 	if lehre != null: lehre.queue_free(); lehre = null
 	if modus == "lehre": raum = "arena"; stufe = 1; art = 0; route.append(0); wellen.clear(); folge = ""; sp.raum(raum); phase = KAMPF; sp.anzeige.hinweis = 0.; lehre = Schule.new(); lehre.sp = sp; add_child(lehre); sp.nach(.9, lehre.los, lehre); return
@@ -224,6 +232,7 @@ func betrete(a: int, name := "") -> void:
 	if a in WEGE: weg = WEGE.find(a)
 	if a in [UNGEMALT, SHOGUN, MALER] and not tief:      # der Lauf ist hier schon gewonnen, was jetzt kommt, steht nirgends
 		tief = true; beutel = (GEBIETE[4][3] as Array).duplicate(); if a == UNGEMALT and zaehlt(): Stimmen.kam_an(stufe)
+	if name == "": Fortgang.halte(self, a)
 	erlittenVor = sp.ninja.erlitten; hinten = a == RUECKSEITE; if not hinten: stufe += 1; route.append(a)
 	art = a; _tore_weg(); _orte_weg(); _auftrag_weg(); eigenEnde = Callable(); ereignis = null; geheim = -1; geheimweg = Vector3.INF; erschuettert = false; noch = 2 if a in [ONI, KRANICH] or _schatten(a) else 1; doppelt = a == DUELL and stufe != MITTE2; bossOhne = true
 	if name == "":
@@ -296,8 +305,10 @@ func gefunden(o: Vector3) -> void:
 		geheimweg = o; sp.anzeige.meldung("A Tear in the Paper", "Something lies behind it. Finish this first."); if phase == TORE: _hintertor()
 	else:
 		var i: int = F[wurf.randi_range(0, F.size() - 1)]; Werk.bilder[Bildrolle.ALLE[i][0]] = true; Werk.sichere(); mon += 15; monGesamt += 15; sp.anzeige.bildfund(i); if Werk.bilder.size() >= 8: sp.tat("rollen")
-func geheimtor() -> void: _tor(RUECKSEITE, 158.)
-func _hintertor() -> void: _tor(RUECKSEITE, rad_to_deg(atan2(geheimweg.x, -geheimweg.z))); geheimweg = Vector3.INF
+func geheimtor() -> void: _tor(RUECKSEITE, 158.); _halte_tore()
+func _hintertor() -> void: _tor(RUECKSEITE, rad_to_deg(atan2(geheimweg.x, -geheimweg.z))); geheimweg = Vector3.INF; _halte_tore()
+# In Laeden, Schreinen und bei Begegnungen zaehlt der Stand vom Eingang, sonst fehlte beim Fortsetzen, wer dort steht
+func _halte_tore() -> void: if art not in [HAENDLER, FLUCH, FREMDER, RUECKSEITE] and not hinten: Fortgang.halte(self, -1)
 func _fremder() -> void: ereignis = Ereignis.new(self); ereignis.beginne(sp.argumente.get("wer", Ereignis.waehle(self)))
 # Bei Begegnungen haengt das Schild unter dem Ninja, damit man sieht, wer oben spricht
 func unten() -> bool: return art in [FREMDER, RUECKSEITE] and not orte.is_empty()
@@ -493,7 +504,7 @@ func _tore_auf() -> void:
 	if Werk.schwur.has("enge") and modus in ["", "tag", "rolle"] and a.size() > 1 and n not in [TOR1 + 1, LAENGE + 1]: a.remove_at(wurf.randi_range(0, a.size() - 1))
 	for i in a.size(): _tor(a[i], [[0.], [-38.9, 38.9], [-38.9, 0., 38.9]][a.size() - 1][i])
 	if geheimweg != Vector3.INF: _hintertor()
-	sp.klang.spiel("gong", Vector3.ZERO, -9., 1.3); if not hinten and art != FREMDER: _begegnung()
+	sp.klang.spiel("gong", Vector3.ZERO, -9., 1.3); _halte_tore(); if not hinten and art != FREMDER: _begegnung()
 func _ort(w0: float) -> Vector3:
 	for i in 120:
 		var w := deg_to_rad(w0 + (i / 2) * 3. * (1. if i % 2 == 0 else -1.)); var o := Vector3(sin(w), 0, -cos(w)) * 8.5; if frei(o, 1.25) and not tore.any(func(t: Dictionary) -> bool: return (t["o"] as Vector3).distance_to(o) < 4.): return o
@@ -632,7 +643,7 @@ func neue_orte() -> void: if modus == "werk": _werkorte.call_deferred()
 var gast: Statist; var gastWer := ""
 func _gast(k: String) -> void:
 	gastWer = k; gast = atelier.bewohner.get(k) if is_instance_valid(atelier) else null
-const TUER := Vector3(-16.2, 0, 17.4); const KORDEL := Vector3(2.1, 0, -6.6); const KATZE := Vector3(4.6, 0, 9.3)
+const ZURUECK := Vector3(-5.2, 0, -6.6); const TUER := Vector3(-16.2, 0, 17.4); const KORDEL := Vector3(2.1, 0, -6.6); const KATZE := Vector3(4.6, 0, 9.3)
 func _streichle() -> bool: sp.klang.spiel("laut_schnurr", KATZE, 2.); sp.zeichen(KATZE + Vector3(0, 1.1, 0), 20); Stimmen.treffen["katze"] = int(Stimmen.treffen.get("katze", 0)) + 1; Stimmen.sichere(); return false
 func _nimm_waffe(w: String, o: Vector3) -> bool:
 	if not Werk.darf(w) and not Werk.kaufe(w): sp.klang.spiel("leer", o, -4.); sp.anzeige.meldung("Locked", "Unlock the %s first." % Werk.braucht(w) if Werk.WERKE.has(Werk.WERKE[w][3]) else "The Painter still holds it. Bring him to his knees."); return false
@@ -661,6 +672,7 @@ func _werkorte() -> void:
 	for wer: String in leute:      # wer Neues zu sagen hat, leuchtet
 		var neu_ := not Stimmen.gespraech(wer, "studio", f).is_empty(); var p: Vector3 = WOHNT[wer]; ort(p - p.normalized() * 1.25, Stimmen.LEUTE[wer][5], Stimmen.LEUTE[wer][0], "has something to say" if neu_ else "listening", "talk", _sprich.bind(wer), 0, {"still": true, "ton": Spiel.GOLD * 1.1 if neu_ else Vector3.ONE * .6})
 	var bg := Werk.begleiter if Werk.begleiter != "" and Begleiter.stufe(Werk.begleiter) > 0 else ""; ort(TUER, 19, "The Low Door", "nobody walks with you" if bg == "" else "%s walks with you" % Begleiter.WER[bg][0], "open", _oeffne.bind("freunde", TUER), 0, {"still": true, "ton": Spiel.JADE * 1.1 if bg != "" else Vector3.ONE * .95}); _gast(bg)
+	if Werk.angefangen.has(""): ort(ZURUECK, 46, "Where You Left Off", Fortgang.zeile(""), "continue", func() -> bool: sp.setze_fort(""); return false, 0, {"still": true, "ton": Spiel.GOLD * 1.1})
 	var nh := Netsuke.haengt; ort(KORDEL, 51, "The Cord Box", "nothing hangs from your belt" if nh == "" else "%s %s hangs from your belt" % [Netsuke.WERT[nh][0], roem(Netsuke.stufe(nh))], "open", _oeffne.bind("netsuke", KORDEL), 0, {"still": true, "ton": Spiel.JADE * 1.1 if nh != "" else Vector3.ONE * .95})
 	ort(Vector3(3.6, 0, 5.4), 26, "The Mirror", "look under the mask", "look", func() -> bool: sp.anzeige.gesicht.auf(Callable(), true); return false, 0, {"still": true})
 	if is_instance_valid(atelier): atelier.orte(self)
@@ -699,7 +711,7 @@ func _lohn() -> int:
 	return maxi(1, roundi(x * Werk.faktor()))
 func _merke() -> void:
 	neu_rekord = false; lohn = _lohn(); if sp.uebung: return
-	if zaehlt(): Werk.erinnere(gaben)
+	Fortgang.ende(self); if zaehlt(): Werk.erinnere(gaben)
 	Chronik.merke(self)
 	Werk.pigment += lohn; Werk.summe["tote"] += sp.getoetet_n; Werk.summe["paraden"] += sp.ninja.paraden; Werk.summe["finisher"] += sp.ninja.finisher
 	if Einst.w["hilf_haut"] and not sieg: Einst.setze(sp, "hilf_tode", int(Einst.w["hilf_tode"]) + 1)

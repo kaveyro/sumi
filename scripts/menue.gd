@@ -58,6 +58,10 @@ func _tinte() -> void:
 	var k := 0; if not sp.lauf.gaben.is_empty(): Bilder.kasten(tinte, Rect2(694. + 1300. * _ein(.14), 906, size.x - 728., 162), HELL, 3., SCHWARZ, .16)
 	for id: String in sp.lauf.gaben: _glyph(Lauf.bild(id), _gaben_ort(k) + Vector2(18, 0), 42. if sp.lauf.gaben.size() < 10 else 30., SCHWARZ); k += 1
 func _kasten_text(o: Vector2, s: String, g: int, f: Font, grund: Color, farbe: Color) -> float: var b := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; Bilder.kasten(text, Rect2(o + Vector2(-16, -g * 1.08), Vector2(b + 32, g * 1.45)), grund, 4., HELL if grund == SCHWARZ else SCHWARZ); text.draw_string(f, o, s, HORIZONTAL_ALIGNMENT_LEFT, -1, g, farbe); return b + 32.
+# Wo der Wert hinter dem Namen beginnt und wie gross er ist
+func wertplatz(name_: String, g: int, w: String) -> Vector2:
+	var ab := 48. + laut.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x + 26.; var vg := 28 if ZEILE > 40. else 25; while vg > 17 and ab + Knopf.satzbreite(wort, w, vg) > 708.: vg -= 1
+	return Vector2(maxf(ab, 680. - Knopf.satzbreite(wort, w, vg)), vg)
 func _male() -> void:
 	var L := sp.lauf; var hoch := -500. * _ein(.05); var kopf: String = KOPF[seite_] if seite_ != "pause" else ("PRACTICE  -  " + str({Lauf.MITTE: "THE HERON", Lauf.TOR1: "THE GATEKEEPER"}.get(sp.uebungRaum, ["THE DROWNED BELL", "THE PALE TWIN", "THE PUPPETEER"][sp.uebungWeg])) if sp.uebung and L.modus != "ring" else "THE EMPTY COURT" if L.modus == "ring" else ("ROOM %d" % maxi(L.stufe, 1) if L.modus != "werk" else "BETWEEN RUNS") + "  -  " + (Lauf.RAEUME[L.raum][1] as String).to_upper()); _kasten_text(Vector2(790, 268 + hoch), kopf, 27, laut, SCHWARZ, HELL)
 	if seite_ == "werke": _kasten_text(Vector2(784, 314 + hoch), "%d pigment. Every run brings some, every deed eight." % Werk.pigment, 21, wort, HELL, SCHWARZ)
@@ -77,7 +81,8 @@ func _male() -> void:
 			if w is int:
 				for k in 10: var hk := 10. + k * 2.; var q := o + Vector2(470. + k * 21., ZEILE * .5 + 14.); Bilder.kasten(text, Rect2(q - Vector2(0, hk), Vector2(13, hk)), f if k < int(w) else Color(f, .22))
 			elif str(w).contains("\t"): var T := str(w).split("\t"); var vg := 25; Knopf.satz(text, wort, o + Vector2(590. - Knopf.satzbreite(wort, T[0], vg), mi - 1.), T[0], vg, f); Knopf.satz(text, wort, o + Vector2(650. - Knopf.satzbreite(wort, T[1], vg) * .5, mi - 1.), T[1], vg, f)
-			else: var vg := 28 if ZEILE > 40. else 25; Knopf.satz(text, wort, o + Vector2(680. - Knopf.satzbreite(wort, str(w), vg), mi - 2.), str(w), vg, f)
+			else:      # der Wert steht rechts, rueckt aber nie in den Namen: erst weicht er aus, dann wird er kleiner
+				var R := wertplatz(s, g, str(w)); Knopf.satz(text, wort, o + Vector2(R.x, mi - 2.), str(w), int(R.y), f)
 	var tief := 400. * _ein(.14)
 	if seite_ != "pause":
 		var hilfe := ("Left / right  change          " if seite_ in ["einst", "schwuere", "hilfen", "ring"] else "") + "Enter  choose          Esc  back" if not sp.stick else ("{D-pad side}  change          " if seite_ in ["einst", "schwuere", "hilfen", "ring"] else "") + "{%s}  choose          {%s}  back" % [sp.anzeige.pad("A"), sp.anzeige.pad("B")]

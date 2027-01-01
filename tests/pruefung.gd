@@ -14,6 +14,10 @@ func _process(_d: float) -> void:
 	n += 1; var t := Time.get_ticks_usec(); if alt > 0 and n > 30: var ms := (t - alt) / 1000.; sumZ += ms; lang.append(ms); if ms > 25. and not (n - 1 in bilder or n - 2 in bilder): print("langsam: Bild %d  %.0f ms" % [n, ms])
 	alt = t
 	if sp.argumente.has("pad"): sp.stick = true; sp.ps = sp.argumente["pad"] == "ps"
+	# fort=1: ein angefangener Lauf liegt bereit;  herzen=11: so viel Leben;  kopien=1: Profilseite mit langen Werten
+	if sp.argumente.has("fort") and n == 2: _fort_legen()
+	if sp.argumente.has("herzen") and n > 5: sp.ninja.maxLeben = int(sp.argumente["herzen"]); sp.ninja.leben = sp.ninja.maxLeben - 2
+	if sp.argumente.has("kopien") and n == 20: var M := sp.anzeige.m.seiten["profil"] as Array; for w: String in ["17 runs, 17 deeds, 39 pigment", "press again to return to it", "1288 runs, 47 deeds, 12888 pigment"]: M.insert(2, ["2027-01-01, 23:10", func() -> void: pass, func() -> String: return w, Callable(), "An automatic copy."])
 	match szene:
 		"kampf": _kampf(false)
 		"durchlauf":      # ab=8 beginnt in Raum 8, dem General, mit ein paar Gaben
@@ -240,7 +244,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -265,6 +269,7 @@ func _eingabe() -> void:
 			"profil": await _profil_pruefen()
 			"phasen": await _phasen_pruefen()
 			"studio": await _studio_pruefen()
+			"fort": await _fort_pruefen()
 		print("ERGEBNIS Eingabe %d/%d" % [gut, soll]); get_tree().quit(); return
 	sp.frei_wellen = false; var N_ := sp.ninja
 	for x: Array in [["Maus links: Hieb", _maus(1), Ninja.HIEB], ["Leertaste: Sprung", _taste(KEY_SPACE), Ninja.SPRUNG], ["Maus rechts: Wache", _maus(2), Ninja.WACHE], ["E: Siegel", _taste(KEY_E), Ninja.IAI], ["Maus Mitte: Siegel", _maus(3), Ninja.IAI], ["Controller X: Hieb", _pad(JOY_BUTTON_X), Ninja.HIEB], ["Controller A: Sprung", _pad(JOY_BUTTON_A), Ninja.SPRUNG], ["Controller Y: Siegel", _pad(JOY_BUTTON_Y), Ninja.IAI], ["Controller LB: Wache", _pad(JOY_BUTTON_LEFT_SHOULDER), Ninja.WACHE]]:
@@ -614,6 +619,37 @@ func _form() -> void:
 	if sp.argumente.has("ruf") and n == 160: sp.begleiter.bereit = true; sp.begleiter.ruf()
 	if n > 160 and not sp.argumente.has("ruf") and (n - 160) % int(sp.argumente.get("alle", "18")) == 0: sp.ninja.druecke("hieb")
 # Kopien des Profils und der Austausch der Windows-Fassung, alles in einem eigenen Ordner
+func _fort_legen() -> void:
+	var L := sp.lauf; var tb := sp.titelbild; sp.titelbild = false; var m := L.modus; var st := L.stufe; L.modus = ""; L.stufe = 7; L.gaben = {"bersten": 1, "schaerfe": 2, "herz": 1}; Fortgang.halte(L, Lauf.KLINGE); L.modus = m; L.stufe = st; L.gaben = {}; L.gehalten = false; sp.titelbild = tb
+	if tb: sp.anzeige.titelseite.auf()
+# Ein Lauf wird unterbrochen und geht weiter: im Raum, an den Toren, nach echtem Speichern und Lesen. Dazu Balken und Menuewerte, die sich nicht ueberlappen
+func _fort_pruefen() -> void:
+	var L := sp.lauf; var N_ := sp.ninja; var A := sp.anzeige; var T := A.titelseite; var echt := "zwischen" in OS.get_environment("APPDATA"); _ok("Probe schreibt in einen eigenen Ordner", echt); if not echt: return
+	Werk.angefangen = {}; Werk.fest = false; Werk.hat = {"nodachi": true}; Werk.waffe = "nodachi"; Werk.schwur = {"helme": true}; Werk.begleiter = ""; Netsuke.haengt = "katze"; Werk.taten = {}; sp.beginne(false); await _warte(90)
+	_ok("Erster Raum: nichts zu halten", not L.gehalten and Werk.angefangen.is_empty()); _leeren(); L.wellen.clear(); L.stufe = 3; L.route.assign([0, 16, 17]); L.gaben = {"bersten": 1, "schaerfe": 2, "herz": 1}; N_.ruestung("nodachi"); N_.maxLeben = 6; N_.leben = 4; N_.flaschen = 1; L.mon = 77; L.folgen = {"wolf": true}; L.begegnet.assign([Ereignis.ALLE.keys()[0]]); sp.getoetet_n = 12; N_.paraden = 9
+	L.betrete(Lauf.KLINGE); await _warte(20); var raum_ := L.raum; var D: Dictionary = Werk.angefangen.get("", {}); _ok("Beim Betreten gehalten", L.gehalten and not D.is_empty() and Fortgang.raum("") == 4); if D.is_empty(): return
+	_ok("Was gehalten ist, stimmt", Fortgang.stimmt("", D, sp)); N_.leben = 1; L.mon = 5; sp.getoetet_n = 15; Werk.waffe = "katana"; Werk.schwur = {}; Netsuke.haengt = ""
+	# Von der Platte, wie nach einem Neustart
+	sp.zum_titel(); await _warte(40); Werk.sichere(); DirAccess.copy_absolute(Werk.DATEI, "user://fort_probe.sumi"); Werk.lade(false); L._lies_angefangen(); Werk.fest = true; _ok("Auf der Platte: Zeile fuer Zeile dasselbe", Werk.angefangen.has("") and Werk.angefangen[""] == str_to_var(var_to_str(D))); T.auf(); _ok("Titel: Continue ganz oben  " + str(T.eintraege[0][1]), T.eintraege[0][0] == "Continue" and "room 4" in T.eintraege[0][1] and T.eintraege[1][0] == "Begin")
+	Werk.hat = {"nodachi": true}; await _warte(50); T.nimm(0); await _warte(110); _ok("Selber Raum, selbes Gepaeck", L.stufe == 4 and L.art == Lauf.KLINGE and L.raum == raum_ and L.gaben == {"bersten": 1, "schaerfe": 2, "herz": 1} and L.route.size() == 4 and L.folgen.has("wolf") and L.begegnet.size() == 1)
+	_ok("Leben, Mon und Zaehler vom Eingang", N_.leben == 4 and N_.maxLeben == 6 and N_.flaschen == 1 and L.mon == 77 and sp.getoetet_n == 12 and N_.paraden == 9 and not sp.titelbild and A.visible); _ok("Waffe, Schwur und Anhaenger auch", N_.waffe == "nodachi" and Werk.schwur.has("helme") and Netsuke.haengt == "katze"); sp.frei_wellen = true; await _warte(150); _ok("Der Kampf beginnt", sp.gegner.size() > 0 or sp.zuSpawnen > 0); sp.frei_wellen = false
+	# Tore: der geschaffte Kampf bleibt geschafft
+	_leeren(); L.wellen.clear(); sp.zuSpawnen = 0; N_.leben = 3; L._tore_auf(); await _warte(5); var tore := L.tore.map(func(t: Dictionary) -> int: return t["art"]); var wo := L.tore.map(func(t: Dictionary) -> Vector3: return t["o"]); D = Werk.angefangen[""]; _ok("Tore gehalten", D["hin"] == -1 and (D["tore"] as Array).size() == tore.size() and Fortgang.stimmt("", D, sp))
+	Werk.waffe = "katana"; sp.ins_atelier(); await _warte(130); _ok("Ins Studio: der Lauf wartet", Werk.angefangen.has("") and L.modus == "werk"); _hin("Where You Left Off"); _ok("Stelle neben dem Tor", L.nah.get("titel", "") == "Where You Left Off"); _ok("Kein anderer Ort zu nah", L.orte.all(func(x: Dictionary) -> bool: return x["titel"] == "Where You Left Off" or (x["o"] as Vector3).distance_to(Lauf.ZURUECK) > 1.7)); L.benutze(); await _warte(120)
+	_ok("Wieder an denselben Toren", L.phase == Lauf.TORE and L.modus == "" and L.raum == raum_ and L.stufe == 4 and L.tore.map(func(t: Dictionary) -> int: return t["art"]) == tore and range(wo.size()).all(func(i: int) -> bool: return (L.tore[i]["o"] as Vector3).distance_to(wo[i]) < .6)); _ok("Keine Gegner, Stand von dort", sp.gegner.is_empty() and N_.leben == 3 and N_.waffe == "nodachi")
+	N_.global_position = L.tore[0]["o"]; await _warte(120); _ok("Durch das Tor geht es weiter", L.stufe == 5 and Werk.angefangen[""]["hin"] == tore[0])
+	# Andere Arten haben ihren eigenen Platz, Uebungen keinen
+	L.modus = "rolle"; L.stufe = 7; L.betrete(Lauf.WIND); await _warte(5); _ok("Zwei Plaetze, die Rolle ist juenger", Werk.angefangen.size() == 2 and Fortgang.juengster() == "rolle"); N_.leben = 0; L.tot(); _ok("Tod: dieser Platz ist leer, der Weg wartet noch", Werk.angefangen.keys() == [""] and not L.gehalten)
+	sp.beginne(true, Lauf.MITTE); await _warte(100); _ok("Uebung ruehrt nichts an", Werk.angefangen.keys() == [""] and not L.gehalten); sp.beginne(false); await _warte(100); _ok("Ein neuer Lauf loescht erst ab Raum zwei", Werk.angefangen[""]["lauf"]["stufe"] == 4); _leeren(); L.wellen.clear(); L.betrete(Lauf.WIND); _ok("jetzt ist es der neue", Werk.angefangen[""]["lauf"]["stufe"] == 1); L._siegen(); _ok("Sieg: nichts mehr zu halten", Werk.angefangen.is_empty())
+	# Kaputte oder fremde Dateien
+	var k := 0; for f: Callable in [func(d: Dictionary) -> void: d.erase("ninja"), func(d: Dictionary) -> void: d["lauf"]["gaben"]["gibtsnicht"] = 1, func(d: Dictionary) -> void: d["lauf"]["raum"] = "x", func(d: Dictionary) -> void: d["ninja"]["leben"] = 0, func(d: Dictionary) -> void: d["ninja"]["waffe"] = "pistole", func(d: Dictionary) -> void: d["tore"] = [[1]], func(d: Dictionary) -> void: d["lauf"]["mon"] = "viel", func(d: Dictionary) -> void: d["werk"][2] = ["x"], func(d: Dictionary) -> void: d["raetsel"] = 3]:
+		var d := D.duplicate(true); f.call(d); k += int(not Fortgang.stimmt("", d, sp))
+	_ok("Kaputtes wird verworfen: %d von 9" % k, k == 9 and Fortgang.stimmt("", D, sp) and not Fortgang.stimmt("x", D, sp))
+	var alt := D.duplicate(true); alt["lauf"]["tagName"] = "2020-01-01"; _ok("Die Tagesrolle von gestern ist vorbei", not Fortgang.stimmt("tag", alt, sp)); alt["lauf"]["tagName"] = Time.get_date_string_from_system(); _ok("die von heute gilt", Fortgang.stimmt("tag", alt, sp))
+	# Lebensbalken und Menuewerte
+	for n: int in [3, 5, 6, 9, 14]: N_.maxLeben = n; N_.leben = n; await _warte(2); _ok("%d Leben: Balken endet vor dem Meisternamen" % n, A.rahmen[0].position.x + A.rahmen[0].size.x < A.schilder.size.x * .5 - 345.)
+	var M := A.m; A.menue(true, "einst"); M.ZEILE = 62.; for x: Array in [["2027-01-01, 23:10", "17 runs, 17 deeds, 39 pigment"], ["2027-12-28, 20:48", "1288 runs, 47 deeds, 12888 pigment"], ["2027-12-28, 20:48", "press again to return to it"]]: var R := M.wertplatz(x[0], 40, x[1]); var e := 48. + M.laut.get_string_size(x[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x; _ok("Profil: %s frei" % x[1], R.x > e + 15. and R.x + Knopf.satzbreite(M.wort, x[1], int(R.y)) < 725.)
+	A.menue(false); Werk.fest = true; Werk.angefangen = {}; Werk.schwur = {}; Netsuke.haengt = ""; Werk.hat = {}; Werk.waffe = "katana"
 # Stellt den Ninja an den Ort mit diesem Namen
 func _hin(name_: String) -> void:
 	for x in sp.lauf.orte:
