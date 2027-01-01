@@ -3,14 +3,15 @@ class_name Shogun extends Reiherin
 const TON_S := Vector3(1., .62, .14)
 const ABLAUF_S := [
 	[[["quer", .6], ["hoch", .6]], [["halt", 1.25]], [["zug", .92]], [["feger", 1.05], ["quer", .5]], [["salve", 1.05]], [["sturz", 1.3]], [["halt", 1.15], ["hoch", .62]]],
-	[[["halt", 1.], ["zug", .6]], [["quer", .48], ["quer", .34], ["hoch", .52], ["feger", .95]], [["salve", .85], ["halt", .95]], [["zug", .74], ["zug", .46]], [["sturz", 1.1], ["quer", .46]], [["halt", 1.], ["halt", .8]], [["tanz", .7], ["stich", .9]]]]
+	[[["halt", 1.], ["zug", .6]], [["quer", .48], ["quer", .34], ["hoch", .52], ["feger", .95]], [["salve", .85], ["halt", .95]], [["zug", .74], ["zug", .46]], [["sturz", 1.1], ["quer", .46]], [["halt", 1.], ["halt", .8]], [["tanz", .7], ["stich", .9]]],
+	[[["halt", .9], ["zug", .5], ["halt", .8]], [["quer", .42], ["quer", .3], ["quer", .3], ["feger", .85]], [["salve", .75], ["sturz", 1.]], [["zug", .6], ["zug", .38], ["zug", .38]], [["halt", .85], ["halt", .7], ["halt", .7]]]]
 var halts := 0; var steif := 0.; static var erklaert := false
 func _ketten() -> Array: return ABLAUF_S[abschnitt]
 var gegen := 0
 func _gegenschlag() -> void: kettenI = 0; gegen += 1; kette = ([[["quer", .5], ["hoch", .5]], [["halt", .95]], [["feger", .95]], [["quer", .48], ["zug", .7]]][gegen % 4] as Array).duplicate()
 func _weit(k: String) -> float: return 12. if k in ["halt", "salve"] else super(k)
 func _gestalt() -> void:
-	super(); rang = 10; wer = 24; titel = "THE SHOGUN"; leben_ = [112., 126.]; musik_ = "shogun"; ton_ = TON_S; fest = FEST + ["halt", "salve"]; satz["halt"] = Posen.reiher["sturm"]; satz["salve"] = Posen.reiher["federn"]
+	super(); rang = 10; wer = 24; titel = "THE SHOGUN"; leben_ = [96., 106., 78.]; punkte = 3; punkteMax = 3; musik_ = "shogun"; ton_ = TON_S; fest = FEST + ["halt", "salve"]; satz["halt"] = Posen.reiher["sturm"]; satz["salve"] = Posen.reiher["federn"]
 	lebenMax = _kraft(0); leben = lebenMax; tausche("samurai_shogun", "kopf_shogun", "nodachi"); setze("akzent", Vector3(1., .62, .12)); setze("glut", Vector3(1., .7, .2)); setze("da", 0.); scale = Vector3.ONE * 1.3; blockMax = 3; fern = 3.8; tempo_ = 4.7
 	Modell.netz("samurai_shogun+kopf_shogun2", Modell.misch("samurai_shogun", "kopf_shogun2"), true)
 func _stiebe(o: Vector3, zahl: int, kraft := 1.) -> void: for i in clampi(zahl / 8, 1, 4): sp.blut.stoss(o + Blut.zufall() * .3 * kraft, Vector3.UP, 1.6 * kraft, false, .45)

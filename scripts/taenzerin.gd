@@ -2,10 +2,11 @@ class_name Taenzerin extends Krieger
 # Faechertaenzerin: schnelle Hiebe, geworfene Faecher (parierbar, kommen zurueck) und ein Tanz aus drei Drehungen. Als meister steht sie im Duell: The Understudy
 const KETTEN_T := [[["quer", .52], ["quer", .36]], [["wurf", .8]], [["tanz", .85]], [["quer", .5], ["wurf", .56]]]
 const KETTEN_M := [[["quer", .46], ["quer", .32], ["tanz", .6]], [["wurf", .7], ["wurf", .44]], [["tanz", .74], ["wurf", .5]], [["zug", .78], ["quer", .42]], [["feger", .95]], [["wurf", .66], ["zug", .6]]]
+const KETTEN_W := [[["wurf", .58], ["wurf", .36], ["wurf", .36]], [["tanz", .6], ["tanz", .46]], [["zug", .64], ["zug", .4], ["quer", .36]], [["quer", .4], ["quer", .28], ["feger", .8]], [["wurf", .56], ["zug", .44], ["tanz", .5]]]
 var meister := false; var wirft := "faecher"; var altT := -1.; var treff := 0; var von := Vector3.ZERO; var ziel := Vector3.ZERO; var L := 4.
 func _gestalt() -> void:
-	S_ = Posen.sam; satz = {"wurf": Posen.reiher["federn"], "tanz": (Posen.reiher["tanz"] as Dictionary).merged({"radius": 2.1}, true), "zug": Posen.reiher["zug"]}; typ = SPEER; wer = 21; helm = meister; auf = true; rang = 1 if meister else 0; spitze = .5; griffweite = -.1; tempo_ = 5.6; fern = randf_range(3.6, 4.8); sicht = 10.; blockMax = 2; ruhe = "ruhe2"; titel = "THE UNDERSTUDY"; punkte = 1
-	lebenMax = (48. if meister else 7.5 + sp.lauf.st() * .75) * zf(); leben = lebenMax; bau("samurai_taenzerin", "kopf_taenzerin", "faecher"); scale = Vector3.ONE * (1.14 if meister else .99); setze("saat", saat); setze("da", 0.); setze("akzent", Vector3(.95, .24, .2)); setze("glut", Vector3(1., .4, .3))
+	S_ = Posen.sam; satz = {"wurf": Posen.reiher["federn"], "tanz": (Posen.reiher["tanz"] as Dictionary).merged({"radius": 2.1}, true), "zug": Posen.reiher["zug"]}; typ = SPEER; wer = 21; helm = meister; auf = true; rang = 1 if meister else 0; spitze = .5; griffweite = -.1; tempo_ = 5.6; fern = randf_range(3.6, 4.8); sicht = 10.; blockMax = 2; ruhe = "ruhe2"; titel = "THE UNDERSTUDY"; punkte = 2 if meister else 1; punkteMax = punkte
+	lebenMax = (42. if meister else 7.5 + sp.lauf.st() * .95) * zf(); leben = lebenMax; bau("samurai_taenzerin", "kopf_taenzerin", "faecher"); scale = Vector3.ONE * (1.14 if meister else .99); setze("saat", saat); setze("da", 0.); setze("akzent", Vector3(.95, .24, .2)); setze("glut", Vector3(1., .4, .3))
 func gerade() -> bool: return schlagart in ["wurf", "zug"]
 func gefaehrlich() -> bool: return schlagart == "feger"
 func naehe() -> float: return {"wurf": 8., "tanz": 4.2, "zug": 7.}.get(kette[0][0], 2.9)
@@ -13,7 +14,7 @@ func _klinge_von() -> Vector3: return griff + klinge * .1
 func _klinge_bis() -> Vector3: return griff + klinge * .7
 func _waehle_kette() -> void:
 	kettenI = 0; if probe != "": kette = [[probe, .85]]; return
-	kette = ((KETTEN_M if meister else KETTEN_T).pick_random() as Array).duplicate()
+	kette = (((KETTEN_W if wut else KETTEN_M) if meister else KETTEN_T).pick_random() as Array).duplicate()
 func _gegenschlag() -> void: kettenI = 0; kette = [["tanz", .5]]
 func _hole_aus(schnell := 1.) -> void:
 	if kette.is_empty(): _waehle_kette()

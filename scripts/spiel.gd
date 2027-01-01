@@ -595,8 +595,8 @@ func ninja_tot(_r: Vector3) -> void: vorbei = true; vorbeiT = 0; lahm = 2.2; lah
 func will_angreifen(g: Samurai) -> bool:
 	if angriffT > 0 or vorbei or ninja.zustand == Ninja.FINAL: return false
 	var n := 0; for x in gegner: if is_instance_valid(x) and x != g and x.marke: n += 1
-	if n >= (1 if haerte() < 4.5 else 2) + int(Werk.schwur.has("meute")): return false
-	angriffT = maxf(.35, .8 - haerte() * .06) * (.7 if Werk.schwur.has("meute") else 1.); return true
+	if n >= (1 if haerte() < 3.4 else 2) + int(Werk.schwur.has("meute")): return false
+	angriffT = maxf(.26, .74 - haerte() * .055) * (.7 if Werk.schwur.has("meute") else 1.); return true
 func warnung(g: Samurai, d: float) -> void:
 	if g.gefaehrlich(): klang.spiel("bruch", g.global_position, -8., 1.5); klang.spiel("ting", g.global_position, -3., .6); var w := zeichen(g.global_position, 27, d + .1, 1.05 if g.boss else .9, false); w.set_meta("an", g); w.set_meta("y", 4.1 if g is Waechter else (3.3 if g.boss else 2.75)); w.set_instance_shader_parameter("innen", GOLD * 1.25); return      # 危: nicht blocken
 	if g.kettenI > 0: return

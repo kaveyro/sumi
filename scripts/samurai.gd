@@ -16,7 +16,7 @@ const KETTEN := [
 	[[["quer", .58], ["hoch", .42]], [["quer", .54], ["quer", .36], ["hoch", .52]], [["hoch", .66]], [["stich", 1.05]]],
 	[[["quer", .5], ["quer", .3], ["quer", .3], ["hoch", .56]], [["hoch", .78], ["quer", .34]], [["quer", .48], ["quer", .32]], [["stich", 1.]], [["quer", .5], ["stich", 1.]]]]
 var rang := 0      # 0 Samurai, 1 Hauptmann, 2 General
-var kette: Array = []; var kettenI := 0; var lebenMax := 5.; var punkte := 1; var serie := 0; var serieT := 0.; var blockN := 0; var blockMax := 3; var abgelenkt_ := false; var amEnde := false; var wild := 1.;
+var kette: Array = []; var kettenI := 0; var lebenMax := 5.; var punkte := 1; var serie := 0; var serieT := 0.; var blockN := 0; var blockMax := 3; var abgelenkt_ := false; var amEnde := false; var wut := false; var wild := 1.;
 # Haken fuer Bosse und Krieger mit eigenen Angriffen, siehe waechter.gd, krieger.gd und reiher.gd
 var satz := {}; var halt := 1.1; var wende := 1.; var sicht := 6.; var zaeh := .55; var boss := false; var bann := 0.; var hetze := 0.; var geerbt := false; var riss := 0.; var wisch := 0.; var falt := 0.; var tusch := 0; var tuschT := 0.; var wund := 0; var wundT := 0.; var festT := 0.; var nagelT := 0.; var zaehl := 0; var holte := false; var siegelF := 1.; var brand := 0.; var brandT := 0.; var wuchtT := 0.
 func gerade() -> bool: return schlagart in ["stich", "stoss"]
@@ -39,8 +39,8 @@ func _ready() -> void:
 	Posen.bereite(); if S_.is_empty(): S_ = Posen.sam
 	_gestalt(); stelle(S_[ruhe]); _licht_bau(); weg.connect(func() -> void: queue_free())
 func _gestalt() -> void:
-	helm = rang > 0 or randf() < clampf(.02 + sp.haerte() * .05, 0., .35); wer = 0 if helm else randi_range(1, 2); var st := sp.lauf.st(); lebenMax = [13., 9.5, 8.][wer] + st * .9 + [0., 9., 34.][rang]; if rang == 1 and sp.lauf.art == Lauf.DUELL: lebenMax += 12.
-	lebenMax *= zf(); leben = lebenMax; innen = 0.; punkte = 2 if rang == 2 else 1; punkteMax = punkte; blockMax = randi_range(1, 3); fern = randf_range(2.7, 3.5); bau(LEIBER[wer], KOEPFE[wer]); setze("saat", saat); setze("da", 0.); setze("akzent", AKZENT[wer]); setze("glut", GLUT[wer] if rang == 0 else Vector3(1., .5, .06)); ruhe = ["ruhe", "ruhe", "ruhe1", "ruhe2"].pick_random(); scale = Vector3.ONE * (randf_range(.98, 1.05) + [0., .1, .2][rang]);
+	helm = rang > 0 or randf() < clampf(.02 + sp.haerte() * .05, 0., .35); wer = 0 if helm else randi_range(1, 2); var st := sp.lauf.st(); lebenMax = [13., 9.5, 8.][wer] + st * 1.2 + [0., 6., 34.][rang]; if rang == 1 and sp.lauf.art == Lauf.DUELL: lebenMax += 12.
+	lebenMax *= zf(); leben = lebenMax; innen = 0.; punkte = 2 if rang > 0 else 1; punkteMax = punkte; blockMax = randi_range(1, 3); fern = randf_range(2.7, 3.5); bau(LEIBER[wer], KOEPFE[wer]); setze("saat", saat); setze("da", 0.); setze("akzent", AKZENT[wer]); setze("glut", GLUT[wer] if rang == 0 else Vector3(1., .5, .06)); ruhe = ["ruhe", "ruhe", "ruhe1", "ruhe2"].pick_random(); scale = Vector3.ONE * (randf_range(.98, 1.05) + [0., .1, .2][rang]);
 # Schwur "Thick Ink" und die Tiefe der endlosen Rolle machen alle zaeher
 func zf() -> float: return (1.33 if Werk.schwur.has("zaeh") else 1.) * (1. + maxf(0., sp.lauf.stufe - 6.) * .03 if sp.lauf.modus == "rolle" else 1.)
 # Schwur "Named Men": goldene Glut, und nur ein Finisher beendet ihn
@@ -74,7 +74,7 @@ func _process(dt: float) -> void:
 				if g != self and is_instance_valid(g): var d := global_position - g.global_position; d.y = 0; var l := d.length(); if l < 1.5 and l > .001: soll += d / l * (1.5 - l) * 3.2
 			soll = soll.limit_length(tempo_); if sp.hat("glatt") > 0 and sp.blut.nass(global_position): soll *= .65
 			if wisch > 0.: soll *= .6
-		EIGEN: dreh = 0.; soll = _szene(dt)
+		EIGEN: dreh = 0.; soll = _zorn(dt) if zornig else _szene(dt)
 		AUS when eigen: soll = fass.aus(dt, ab, r) if fass != null and fass.macht(schlagart) else _aus_eigen(dt, ab, r); dreh = dreh_
 		SCHLAG when eigen: soll = fass.schlag(dt, ab, r) if fass != null and fass.macht(schlagart) else _schlag_eigen(dt, ab, r); dreh = dreh_
 		AUS:
@@ -147,7 +147,7 @@ func _hole_aus(schnell := 1.) -> void:
 	if kette.is_empty(): _waehle_kette()
 	zustand = AUS; t = 0; geblinkt = false; getan = false; angriffe += 1; start = p.duplicate(); mische = 0; schlagart = kette[kettenI][0]
 	art = satz[schlagart] if satz.has(schlagart) else (Posen.wae if eigen else Posen.sam)[schlagart]; if Bewegung.an and not satz.has(schlagart) and schlagart in ["hoch", "quer"]: art = art.merged(Bewegung.BOGEN["s_" + schlagart], true)
-	ausT = float(kette[kettenI][1]) * randf_range(.95, 1.08) * maxf(.8, 1.06 - sp.haerte() * .028) * (.86 if Werk.schwur.has("schnell") else 1.) * (.9 if sp.hat("f_gier") > 0 else 1.) * (.88 if hetze > 0. else 1.) * schnell * (.92 if wild < 1. else 1.) * (1.15 if wisch > 0. else 1.); sp.warnung(self, ausT); stern.set_instance_shader_parameter("ton", Spiel.GOLD if gefaehrlich() else BLAU)
+	ausT = float(kette[kettenI][1]) * randf_range(.95, 1.08) * maxf(.76, 1.05 - sp.haerte() * .032) * (.86 if Werk.schwur.has("schnell") else 1.) * (.9 if sp.hat("f_gier") > 0 else 1.) * (.88 if hetze > 0. else 1.) * schnell * (.92 if wild < 1. else 1.) * (1.15 if wisch > 0. else 1.); sp.warnung(self, ausT); stern.set_instance_shader_parameter("ton", Spiel.GOLD if gefaehrlich() else BLAU)
 # Mein Schlag kommt an: pariert, geblockt oder getroffen
 func _trifft(n: Ninja) -> void:
 	match n.wehrt(self):
@@ -174,7 +174,7 @@ func treffer(schaden: float, richtung: Vector3, hiebdir: Vector3, ebene: Basis, 
 	leben -= schaden; haltung -= .35 * schaden; haltungT = 2.2; if hetze > 0.: schaden *= .75
 	serie += 1; serieT = 1.2; var o := global_position + Vector3(0, hoehe, 0); var d := (hiebdir * .8 + richtung * .5).normalized()
 	if leben <= .01:
-		if not helm: stirb(ebene, hoehe, d, wucht, 0.); return
+		if not helm and not boss: stirb(ebene, hoehe, d, wucht, 0.); return      # kein Hieb ueberspringt die Abschnitte eines Meisters
 		leben = .02; amEnde = true; innen = leben      # Helmtraeger fallen nur durch einen Finisher
 	sp.blut.spritz(o, d, .75); bl = minf(bl + (.16 if rang == 0 else .035), .5 if rang == 0 else .3); zitter = .16; setze("blut", bl); sp.klang.spiel("schnitt%d" % (randi() % 3), o, -3.)
 	if zustand == OFFEN: ruckeln(d, .5); return
@@ -197,9 +197,19 @@ func umgeworfen(d: Vector3, kraft: float, last: float, schwer: bool) -> void:
 	if haltung <= 0.: v = d * kraft; brich(); return
 	if boss or luft > 0. or (rang > 0 and not schwer) or eigen: return
 	marke = false; kette = []; kettenI = 0; start = p.duplicate(); zustand = PRALL; t = 0; mische = 0; v = d * kraft
+# Der letzte Abschnitt eines Meisters: kein neues Gesicht, nur noch Wut. Ein Atemzug auf den Knien, dann bricht es aus ihm heraus
+var zornig := false; var zornT := -1.
+func _zorn(_dt: float) -> Vector3:
+	var n := sp.ninja; var o := global_position; o.y = 0.; n.unverwundbar = maxf(n.unverwundbar, .3); yaw = lerp_angle(yaw, Ninja.winkel(n.global_position - o), 1. - exp(-_dt * 6.)); var ab := func(x: float) -> bool: return t >= x and zornT < x
+	if ab.call(.1): sp.blicke(Vector3(o.x, 0, o.z + .3), 1.6, -26., 10.)
+	if ab.call(.95):
+		var k := global_position + Vector3(0, 1.5, 0); sp.stopp = .1; sp.umkehr = .08; sp.umkehrTon = Vector3(1., .5, .4); sp.ruettel = .95; sp.klang.spiel("bruch", k, 2., .7); sp.klang.spiel("einzug", k, 2., .6); sp.klang.spiel("gong", k, 0., .6); sp.druckwelle(o, 5.5, Vector3(1., .12, .08), .8, true); sp.funke(k, 3.4, Vector3(1., .2, .1)); sp.blut.spritz(k, Vector3.UP, .8); bl = .5; setze("blut", bl)
+		sp.ring(o, 7., 8.); sp.anzeige.meldung("Last Stroke", "%s has nothing left to lose." % titel.capitalize())
+	zornT = t; if t > 1.6: zornig = false; zornT = -1.; _los(); warte = .3
+	return finD * 2. * exp(-t * 4.)
 # Die erste Vollstreckung uebersteht der General: er kommt wilder zurueck
 func steht_auf(d: Vector3) -> void:
-	luft = 0.; punkte -= 1; zustand = WEH; t = -1.1; weh = 2; start = p.duplicate(); mische = 0; v = d * 9.; leben = lebenMax * .75; innen = 0.; amEnde = false; wild = .6; serie = 0; blockN = 0; marke = false; kette = []; bl = .3; setze("blut", bl)
+	luft = 0.; punkte -= 1; zustand = WEH; t = -1.1; weh = 2; start = p.duplicate(); mische = 0; v = d * 9.; leben = lebenMax * .8; innen = 0.; amEnde = false; wild = .6; wut = true; setze("glut", Vector3(1., .14, .06)); sp.druckwelle(global_position * Vector3(1, 0, 1), 3.4, Vector3(1., .2, .1), .6, true); sp.klang.spiel("einzug", global_position, 0., .8); serie = 0; blockN = 0; marke = false; kette = []; bl = .3; setze("blut", bl)
 func brich() -> void: innen = leben; marke = false; kette = []; start = p.duplicate(); zustand = PRALL; t = 0; mische = 0; sp.gebrochen(self)
 func stell_dich(d: Vector3, hinten: bool, f: Dictionary) -> void: zustand = FINAL; t = 0; start = p.duplicate(); Bewegung.nahe(start, f["S"][0][1]); fin = f; finD = d; finH = hinten; finO = global_position; marke = false; v = Vector3.ZERO
 # Ebenen haengen am Koerper, nicht am Boden: er kann knien oder gebeugt stehen

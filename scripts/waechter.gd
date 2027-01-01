@@ -64,7 +64,7 @@ func _szene(dt: float) -> Vector3:
 	if szene == "auftritt" or (szene == "torschnitt" and t > 1.2): var fr := n.global_position - (TOR if szene == "torschnitt" else o) + Vector3(-.02, 0, .05); fr.y = 0.; var fl := fr.length(); if fl < 4.: n.global_position = sp.halte(n.global_position + (Vector3(fr.x, 0, maxf(fr.z, fl * .6))).normalized() * minf(4. - fl, dt * 9.), .4)      # der Ninja weicht zurueck
 	altT = t; return (hin - o) / maxf(dt, .001)
 func _los() -> void:
-	super(); eigen = false; direkt = false; luft = 0.; start[Posen.DR] = 0.; if abschnitt < 2: warte = randf_range(.55, 1.15) - .15 * abschnitt
+	super(); eigen = false; direkt = false; luft = 0.; start[Posen.DR] = 0.; if abschnitt < 2: warte = maxf(.15, randf_range(.44, .95) - .14 * abschnitt)
 	else: warte = randf_range(.4, .8)
 func _stampf(gr: float) -> void: var o := global_position; sp.welt.rund(o, gr * .8, 3); sp.druckwelle(o, gr, Spiel.GOLD, .6, true); sp.klang.spiel("wumm", o, 2., .6); sp.ruettel = .9; sp.blut.stoss(o + Vector3(0, .3, 0), Vector3.ZERO, 3.2, false, .6); sp.blut.fleck(o, Vector2(3., 2.8), randi() % 4, randf() * TAU, .45, 0., false)
 # Der Schaft ist durch: die untere Haelfte fliegt davon, die Klinge bleibt ihm in der Hand

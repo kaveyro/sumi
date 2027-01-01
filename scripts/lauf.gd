@@ -171,7 +171,7 @@ var sp: Spiel; var phase := KAMPF; var stufe := 0; var art := 0; var gaben := {}
 var rekord := {"laeufe": 0, "siege": 0, "raum": 0, "tote": 0}; const DATEI := Werk.DATEI
 var modus := ""; var mon := 0; var monGesamt := 0; var lohn := 0; var orte: Array[Dictionary] = []; var wurf := RandomNumberGenerator.new(); var blicke := 0; var vorab := false; var doppelt := false; var bossOhne := true; var getrunken := false; var nah: Dictionary = {}; var extra: Array[Node3D] = []; var tagName := ""
 
-var gerettet := false
+var gerettet := false; var erlittenVor := 0      # wer einen Raum ohne Treffer raeumt, heilt eine Wunde
 func _ready() -> void:
 	if not sp.pruefung: gerettet = Sicherung.start()
 	lies_ein()
@@ -217,13 +217,14 @@ func neu() -> void:
 static func bild(id: String) -> int: return GABEN[id][4] if GABEN[id][0] in [UMBAU, FUND] else GABEN[id][0]
 func hat(id: String) -> int: return gaben.get(id, 0)
 func verflucht() -> bool: return FLUECHE.any(func(k: String) -> bool: return hat(k) > 0)
-func haerte() -> float: return st() * .95 + sp.welle * .5 + (1.2 if art in [ONI, DUELL] else 0.)
+# Die ersten zwei Raeume sind zum Ankommen, danach zieht es an
+func haerte() -> float: return st() * 1.15 + sp.welle * .6 + clampf((stufe - 1) * .6, 0., 1.8) + (1.4 if art in [ONI, DUELL] else 0.)
 
 func betrete(a: int, name := "") -> void:
 	if a in WEGE: weg = WEGE.find(a)
 	if a in [UNGEMALT, SHOGUN, MALER] and not tief:      # der Lauf ist hier schon gewonnen, was jetzt kommt, steht nirgends
 		tief = true; beutel = (GEBIETE[4][3] as Array).duplicate(); if a == UNGEMALT and zaehlt(): Stimmen.kam_an(stufe)
-	hinten = a == RUECKSEITE; if not hinten: stufe += 1; route.append(a)
+	erlittenVor = sp.ninja.erlitten; hinten = a == RUECKSEITE; if not hinten: stufe += 1; route.append(a)
 	art = a; _tore_weg(); _orte_weg(); _auftrag_weg(); eigenEnde = Callable(); ereignis = null; geheim = -1; geheimweg = Vector3.INF; erschuettert = false; noch = 2 if a in [ONI, KRANICH] or _schatten(a) else 1; doppelt = a == DUELL and stufe != MITTE2; bossOhne = true
 	if name == "":
 		match a:
@@ -337,7 +338,7 @@ func raum_fertig() -> void:
 	if zaehlt(): Stimmen.schlug(nachher)
 	if art in MEISTERARTEN + [SHOGUN]: _meister_besiegt()
 	if modus == "rolle" and stufe >= 20: sp.tat("weit")
-	if stufe < ziel() or geht_tiefer(): var n := sp.ninja; n.leben = mini(n.leben + (0 if Werk.schwur.has("rastlos") else 3 if art == KOENIG else 1), n.maxLeben); if hat("f_duerre") == 0: n.flaschen = n.maxFlaschen if art == KOENIG else mini(n.flaschen + 1, n.maxFlaschen)
+	if stufe < ziel() or geht_tiefer(): var n := sp.ninja; n.leben = mini(n.leben + (0 if Werk.schwur.has("rastlos") else 3 if art == KOENIG else int(n.erlitten == erlittenVor or n.leben == 1)), n.maxLeben); if hat("f_duerre") == 0: n.flaschen = n.maxFlaschen if art == KOENIG else mini(n.flaschen + (1 if stufe % 2 == 0 or art in MEISTERARTEN + [ONI, DUELL] else 0), n.maxFlaschen)
 func _meister_besiegt() -> void:
 	sp.tat({KRANICH: "reiher", KOENIG: "tor", GLOCKE: "glocke", WEISS: "weiss", SPIELER: "spieler", SHOGUN: "shogun", MALER: "maler"}[art]); if Werk.taten.has("glocke") and Werk.taten.has("weiss"): sp.tat("beide")
 	if Werk.taten.has("beide") and Werk.taten.has("spieler"): sp.tat("dreiwege")

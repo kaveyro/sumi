@@ -2,7 +2,8 @@ class_name Zwilling extends Schatten
 # The Pale Twin, der Meister des White Pass: die andere Haelfte von The Shade, nie mit Tusche gefuellt. Sie steht auf leerem Papier, und sie traegt die Gaben deines letzten Laufs
 const ABLAUF_Z := [
 	[[["quer", .5], ["quer", .36], ["hoch", .5]], [["zug", .84], ["quer", .44]], [["federn", .74]], [["sturz", 1.2]], [["quer", .46], ["zug", .6]], [["tanz", .8]], [["stich", .98]]],
-	[[["zug", .7], ["zug", .44], ["zug", .44]], [["federn", .6], ["federn", .44], ["zug", .56]], [["quer", .42], ["quer", .3], ["quer", .3], ["stich", .9]], [["sturz", 1.05], ["tanz", .6]], [["sturm", .85]], [["tanz", .66], ["zug", .6]]]]
+	[[["zug", .7], ["zug", .44], ["zug", .44]], [["federn", .6], ["federn", .44], ["zug", .56]], [["quer", .42], ["quer", .3], ["quer", .3], ["stich", .9]], [["sturz", 1.05], ["tanz", .6]], [["sturm", .85]], [["tanz", .66], ["zug", .6]]],
+	[[["zug", .6], ["zug", .38], ["zug", .38], ["stich", .8]], [["sturm", .75], ["sturz", .95]], [["quer", .38], ["quer", .27], ["quer", .27], ["quer", .27], ["hoch", .46]], [["federn", .5], ["zug", .44], ["federn", .44]], [["tanz", .58], ["sturz", .9]]]]
 const KURZ := {Lauf.KLINGE: "Blade", Lauf.WIND: "Wind", Lauf.LICHT: "Seal", Lauf.BLUT: "Blood", Lauf.HERZ: "Heart", Lauf.NADEL: "Needle"}
 var schulen: Array[int] = []; var tarn := 0.; var papier := 0; var traegt := ""
 # Die zwei staerksten Schulen des letzten Laufs. Ohne letzten Lauf: Klinge und Nadel
@@ -13,7 +14,7 @@ static func erbe() -> Array[int]:
 	return S
 func _ketten() -> Array: return ABLAUF_Z[abschnitt]
 func _gestalt() -> void:
-	super(); rang = 6; wer = 19; titel = "THE PALE TWIN"; leben_ = [104., 120.]; musik_ = "zwilling"; ton_ = Vector3(1., .12, .1); schulen = erbe(); papier = 4 if Lauf.HERZ in schulen else 0
+	super(); rang = 6; wer = 19; titel = "THE PALE TWIN"; leben_ = [90., 102., 74.]; punkte = 3; punkteMax = 3; musik_ = "zwilling"; ton_ = Vector3(1., .12, .1); schulen = erbe(); papier = 4 if Lauf.HERZ in schulen else 0
 	lebenMax = _kraft(0); leben = lebenMax; tausche("samurai_zwilling", "kopf_zwilling", "kodachi"); setze("akzent", Vector3(.8, .03, .05)); setze("glut", Vector3(1., .16, .12)); setze("da", 0.); scale = Vector3.ONE * 1.1; traegt = "%s and %s" % [KURZ[schulen[0]], KURZ[schulen[1]]]
 func auftritt() -> void: super(); sp.blicke(Vector3(0, 0, -3.), 3., -24., 10.); sp.ninja.unverwundbar = 3.2
 func _szene(dt: float) -> Vector3:
@@ -43,7 +44,7 @@ func treffer(schaden: float, richtung: Vector3, hiebdir: Vector3, ebene: Basis, 
 var hiebI := -1
 func _process(dt: float) -> void:
 	super(dt); if zustand == EIGEN or zustand == TOT: return
-	var heimlich := abschnitt == 1 and zustand in [NAH, KREIS] and not marke and bann <= 0. and siegel == 0; tarn = move_toward(tarn, .9 if heimlich else 0., dt * (1.6 if heimlich else 8.)); setze("tarn", tarn)
+	var heimlich := abschnitt >= 1 and zustand in [NAH, KREIS] and not marke and bann <= 0. and siegel == 0; tarn = move_toward(tarn, .9 if heimlich else 0., dt * (1.6 if heimlich else 8.)); setze("tarn", tarn)
 	if zustand == SCHLAG and getan and hiebI != angriffe and schlagart in ["quer", "hoch"] and kettenI + 1 >= kette.size():
 		hiebI = angriffe; if Lauf.KLINGE in schulen: _schneide()
 		if Lauf.LICHT in schulen: for i in 2 + abschnitt: falle(sp.ninja.global_position + Vector3(randf_range(-1.6, 1.6), 0, randf_range(-1.6, 1.6)) * minf(i, 1), .95 + .22 * i, 1.5, "")

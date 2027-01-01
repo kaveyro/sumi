@@ -236,7 +236,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -259,6 +259,7 @@ func _eingabe() -> void:
 			"raetsel": await _raetsel_pruefen()
 			"foto": await _foto_pruefen()
 			"profil": await _profil_pruefen()
+			"phasen": await _phasen_pruefen()
 		print("ERGEBNIS Eingabe %d/%d" % [gut, soll]); get_tree().quit(); return
 	sp.frei_wellen = false; var N_ := sp.ninja
 	for x: Array in [["Maus links: Hieb", _maus(1), Ninja.HIEB], ["Leertaste: Sprung", _taste(KEY_SPACE), Ninja.SPRUNG], ["Maus rechts: Wache", _maus(2), Ninja.WACHE], ["E: Siegel", _taste(KEY_E), Ninja.IAI], ["Maus Mitte: Siegel", _maus(3), Ninja.IAI], ["Controller X: Hieb", _pad(JOY_BUTTON_X), Ninja.HIEB], ["Controller A: Sprung", _pad(JOY_BUTTON_A), Ninja.SPRUNG], ["Controller Y: Siegel", _pad(JOY_BUTTON_Y), Ninja.IAI], ["Controller LB: Wache", _pad(JOY_BUTTON_LEFT_SHOULDER), Ninja.WACHE]]:
@@ -608,6 +609,39 @@ func _form() -> void:
 	if sp.argumente.has("ruf") and n == 160: sp.begleiter.bereit = true; sp.begleiter.ruf()
 	if n > 160 and not sp.argumente.has("ruf") and (n - 160) % int(sp.argumente.get("alle", "18")) == 0: sp.ninja.druecke("hieb")
 # Kopien des Profils und der Austausch der Windows-Fassung, alles in einem eigenen Ordner
+# Jeder Meister hat mindestens zwei Abschnitte, kein Hieb ueberspringt einen, und erst der letzte Finisher beendet ihn
+func _phasen_pruefen() -> void:
+	var N_ := sp.ninja; sp.neu(); await _warte(5)
+	for x: Array in [["The Heron", 3, "mond", 2], ["The Gatekeeper", 2, "burg", 3], ["The Shade", 4, "steg", 2], ["The Drowned Bell", 5, "glocke", 3], ["The Pale Twin", 6, "gipfel", 3], ["The Puppeteer", 9, "buehne", 3], ["The Shogun", 10, "zelt", 3], ["The Painter", 11, "pult", 3], ["Oni Captain", 1, "arena", 2], ["The Landslide", -1, "gipfel", 2], ["The Understudy", -2, "buehne", 2]]:
+		_leeren(); sp.frei_wellen = false; sp.raum(x[2]); await _warte(3); var g: Samurai
+		if int(x[1]) > 0: sp.naechsterRang = x[1]; sp._spawne(); g = sp.gegner[0]
+		else:
+			if int(x[1]) == -1: var tr := Traeger.new(); tr.meister = true; g = tr
+			else: var ta := Taenzerin.new(); ta.meister = true; g = ta
+			g.sp = sp; sp.add_child(g); sp.gegner.append(g)
+		await _warte(20); g._los(); sp.blickT = 0.; sp.vorbei = false; _ok("%s: %d Abschnitte" % [x[0], x[3]], g.punkteMax == x[3] and g.punkte == x[3] and g.punkteMax >= 2)
+		for ph in int(x[3]):
+			N_.position = Vector3(0, 0, 1.3); N_.zustand = Ninja.FREI; N_.unverwundbar = 999.; g.global_position = Vector3.ZERO; g.zustand = Samurai.NAH; g.warte = 99.; g.marke = false; g.luft = 0.; g.set("papier", 0)
+			for i in 3: g.treffer(9999., Vector3.FORWARD, Vector3.RIGHT, Basis(), 1., 1.)
+			if not (g.lebt() and g.punkte == int(x[3]) - ph): _ok("%s: ein Hieb ueberspringt Abschnitt %d" % [x[0], ph + 1], false); break
+			if g.zustand not in [Samurai.PRALL, Samurai.OFFEN]: g.brich()
+			for i in 90: if g.zustand != Samurai.OFFEN: await _warte(1)
+			N_.position = g.global_position * Vector3(1, 0, 1) + Vector3(0, 0, 1.3); N_.zustand = Ninja.FREI; N_.v = Vector3.ZERO; N_.druecke("hieb"); var vorher := g.punkte; var letzter := vorher == 1
+			for i in 240:
+				if not is_instance_valid(g) or g.zustand == Samurai.TOT or g.punkte < vorher: break
+				await _warte(1)
+			if letzter: _ok("%s: der letzte Finisher beendet ihn" % x[0], not is_instance_valid(g) or g.zustand == Samurai.TOT); break
+			if int(x[1]) == 11 and ph == 1: _ok("The Painter: er kniet, der Rest ist eine Wahl", is_instance_valid(g) and g.punkte == 1); break
+			_ok("%s: Abschnitt %d beginnt" % [x[0], ph + 2], g.punkte == vorher - 1 and g.leben > g.lebenMax * .5)
+			for i in 420: if g.zustand == Samurai.EIGEN: await _warte(1)
+			_ok("%s: und er kaempft weiter" % x[0], g.zustand != Samurai.EIGEN and g.lebt())
+			# jede seiner Folgen in diesem Abschnitt laeuft einmal durch
+			if g is Reiherin:
+				var da := {}; for k: Array in (g as Reiherin)._ketten(): for y: Array in k: da[y[0]] = true
+				var fest_ := 0; for a: String in da:
+					N_.position = Vector3(0, 0, 3.); N_.zustand = Ninja.FREI; N_.unverwundbar = 999.; g.global_position = Vector3(0, 0, -1); g.zustand = Samurai.NAH; g.warte = 99.; _schlag(g, [[a, .5]]); var fertig := false; for i in 420: if not fertig: await _warte(1); fertig = g.zustand == Samurai.NAH
+					if not fertig: fest_ += 1; print("haengt: ", x[0], " ", a)
+				_ok("%s: alle %d Angriffe laufen durch" % [x[0], da.size()], fest_ == 0)
 func _profil_pruefen() -> void:
 	sp.neu(); await _warte(40); var D := "user://pruef"; var S := D + "/sumi.cfg"; DirAccess.make_dir_recursive_absolute(D + "/k"); for o: String in [D, D + "/k", D + "/aus"]: if DirAccess.dir_exists_absolute(o): for f in DirAccess.get_files_at(o): DirAccess.remove_absolute(o + "/" + f)
 	Sicherung.stand = S; Sicherung.einst = D + "/e.cfg"; Sicherung.ordner = D + "/k"; _ok("Ohne Stand keine Kopie", Sicherung.merke() == "" and not Sicherung.start() and Sicherung.liste().is_empty())

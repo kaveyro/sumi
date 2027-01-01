@@ -3,13 +3,14 @@ class_name Puppenspieler extends Reiherin
 # Phase 2: der Schleier faellt, und er holt die Huellen von The Heron und The Shade nach
 const ABLAUF_P := [
 	[[["quer", .58], ["hoch", .52]], [["zug", .88]], [["federn", .74]], [["feger", 1.05]], [["faeden", 1.]], [["tanz", .84]]],
-	[[["zug", .74], ["zug", .46]], [["federn", .6], ["federn", .44]], [["faeden", .84], ["zug", .6]], [["quer", .48], ["quer", .34], ["feger", .95]], [["sturz", 1.15]], [["tanz", .7], ["federn", .5]]]]
+	[[["zug", .74], ["zug", .46]], [["federn", .6], ["federn", .44]], [["faeden", .84], ["zug", .6]], [["quer", .48], ["quer", .34], ["feger", .95]], [["sturz", 1.15]], [["tanz", .7], ["federn", .5]]],
+	[[["zug", .64], ["zug", .4], ["feger", .85]], [["faeden", .74], ["federn", .5]], [["quer", .42], ["quer", .3], ["quer", .3], ["sturz", 1.]], [["tanz", .6], ["zug", .5], ["faeden", .74]]]]
 const FERN_P := [[["federn", .9]], [["faeden", 1.1]], [["faeden", 1.]]]
 var truppe: Array[Puppe] = []; var schnuere: Array[MeshInstance3D] = []; var linien_: Array[Dictionary] = []; var allein := 0.; var rufe := 0; static var _lq: PlaneMesh
 func _ketten() -> Array: return (FERN_P if fass == null else [[["hand", 1.]], [["faeden", 1.]], [["hand", .9]]]) if steht() and probe == "" else ABLAUF_P[abschnitt]
 func _weit(k: String) -> float: return 12. if k in ["faeden", "ruf"] else super(k)
 func _gestalt() -> void:
-	super(); rang = 9; wer = 22; titel = "THE PUPPETEER"; leben_ = [92., 104.]; musik_ = "spieler"; ton_ = Vector3(1., .8, .4); flug = "kunai"; fest = FEST + ["faeden", "ruf"]; satz["faeden"] = Posen.reiher["federn"]; satz["ruf"] = Posen.reiher["sturm"]
+	super(); rang = 9; wer = 22; titel = "THE PUPPETEER"; leben_ = [80., 88., 66.]; punkte = 3; punkteMax = 3; musik_ = "spieler"; ton_ = Vector3(1., .8, .4); flug = "kunai"; fest = FEST + ["faeden", "ruf"]; satz["faeden"] = Posen.reiher["federn"]; satz["ruf"] = Posen.reiher["sturm"]
 	lebenMax = _kraft(0); leben = lebenMax; tausche("samurai_spieler", "kopf_spieler", "kreuz"); setze("akzent", Vector3(.92, .66, .26)); setze("glut", Vector3(1., .8, .36)); setze("da", 0.); scale = Vector3.ONE * 1.24; griffweite = .1; fern = 4.4
 	Modell.netz("samurai_spieler+kopf_spieler2", Modell.misch("samurai_spieler", "kopf_spieler2"), true); Puppe.faedeln(self, schnuere, 2)
 # Steht noch eine Puppe, die nicht in den Faeden haengt?

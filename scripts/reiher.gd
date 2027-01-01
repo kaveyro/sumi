@@ -9,7 +9,7 @@ const NAH__ := {"quer": 3.3, "hoch": 3.2, "zug": 7.4, "federn": 9., "sturz": 10.
 var leben_ := [70., 80.]; var fest := FEST; var ton_ := TON; var flug := "feder"; var musik_ := "reiher"
 func _ketten() -> Array: return ABLAUF[abschnitt]
 func _weit(k: String) -> float: return NAH__.get(k, 3.3)
-func _kraft(i: int) -> float: return leben_[i] * zf()
+func _kraft(i: int) -> float: return leben_[i] * 1.08 * zf()
 var abschnitt := 0; var letzte := -1; var szene := ""; var von := Vector3.ZERO; var ziel := Vector3.ZERO; var altT := -1.; var L := 5.; var fort_ := false; var treff := 0; var flaum: Array[Dictionary] = []
 
 func _gestalt() -> void:
@@ -39,7 +39,7 @@ func _bei(x: float) -> bool: return t >= x and altT < x
 func _beginne(n: String) -> void: szene = n; zustand = EIGEN; t = 0.; altT = -1.; marke = false; kette = []; start = p.duplicate(); start[Posen.DR] = 0.; von = global_position; von.y = 0.; siegel = 0; innen = 0.; direkt = false; luft = 0.; fort_ = false; eigen = false; bann = 0.; _raeume()
 func auftritt() -> void: global_position = Vector3(0, 0, -4.6); yaw = PI; stelle(S_["taucht"]); fx = PackedFloat32Array(); _beginne("auftritt"); von = Vector3(0, 0, -4.6); sp.blicke(Vector3(0, 0, -4.1), 2.9, -22., 11.); sp.ninja.unverwundbar = 3.
 func steht_auf(d: Vector3) -> void:
-	punkte -= 1; abschnitt += 1; lebenMax = _kraft(abschnitt); leben = lebenMax; amEnde = false; serie = 0; blockN = 0; letzte = -1; bl = .2; setze("blut", bl); schlagart = "hoch"; _beginne("maske"); ziel = d
+	punkte -= 1; abschnitt += 1; lebenMax = _kraft(abschnitt); leben = lebenMax; amEnde = false; serie = 0; blockN = 0; letzte = -1; bl = .2; setze("blut", bl); schlagart = "hoch"; _beginne("maske"); ziel = d; zornig = abschnitt > 1 and rang != 11
 func _szene(dt: float) -> Vector3:
 	var n := sp.ninja; var o := global_position; o.y = 0.; var hin := o; n.unverwundbar = maxf(n.unverwundbar, .3)
 	match szene:
@@ -60,7 +60,7 @@ func _szene(dt: float) -> Vector3:
 			if t > 2.7: _los(); warte = .4
 	if szene == "auftritt": var fr := n.global_position - von + Vector3(-.02, 0, .05); fr.y = 0.; var fl := fr.length(); if fl < 4.: n.global_position = sp.halte(n.global_position + Vector3(fr.x, 0, maxf(fr.z, fl * .6)).normalized() * minf(4. - fl, dt * 9.), .4)
 	altT = t; return (hin - o) / maxf(dt, .001)
-func _los() -> void: super(); fort_ = false; setze("da", 1.); warte = randf_range(.5, 1.05) - .15 * abschnitt; altT = -1.
+func _los() -> void: super(); fort_ = false; setze("da", 1.); warte = maxf(.15, randf_range(.42, .9) - .14 * abschnitt); altT = -1.
 
 # ---- Angriffe
 func _waehle_kette() -> void:

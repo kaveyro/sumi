@@ -2,10 +2,11 @@ class_name Traeger extends Krieger
 # Lawinentraeger: langsam und schwer. Sein Schlegel schickt eine Lawine durch den Hof, der man nur ausweichen kann. Steht auch fuer das Duell auf halbem Weg (meister)
 const KETTEN_T := [[["spalt", .98]], [["weit", .82], ["rueck", .6]], [["lawine", 1.25]], [["stampf", 1.1]], [["weit", .8], ["spalt", .78]]]
 const KETTEN_M := [[["lawine", 1.1], ["spalt", .8]], [["weit", .74], ["rueck", .5], ["weit", .5]], [["stampf", .95], ["lawine", .9]], [["spalt", .86], ["stampf", .8]], [["kreisel", .95]]]
+const KETTEN_W := [[["lawine", .95], ["lawine", .7]], [["stampf", .8], ["stampf", .6], ["spalt", .62]], [["weit", .62], ["rueck", .42], ["weit", .42], ["lawine", .8]], [["kreisel", .8], ["stampf", .74]]]
 var meister := false; var altT := -1.; var bahnD := Vector3.FORWARD; var treff := 0
 func _gestalt() -> void:
-	S_ = Posen.glocke; satz = Posen.glocke.merged({"lawine": Posen.glocke["spalt"], "stampf": Posen.glocke["flut"]}, true); typ = SPEER; wer = 18; punkte = 1; helm = meister; auf = false; griffweite = .42; spitze = 1.4; dick = .6; tempo_ = 3.5; fern = 3.6; blockMax = 3; zaeh = .25; wende = .6; halt = 2.1; sicht = 10.; ruhe = "ruhe"; titel = "THE LANDSLIDE"
-	rang = 1 if meister else 0; lebenMax = (52. if meister else 13. + sp.lauf.st() * 1.) * zf(); leben = lebenMax
+	S_ = Posen.glocke; satz = Posen.glocke.merged({"lawine": Posen.glocke["spalt"], "stampf": Posen.glocke["flut"]}, true); typ = SPEER; wer = 18; punkte = 2 if meister else 1; punkteMax = punkte; helm = meister; auf = false; griffweite = .42; spitze = 1.4; dick = .6; tempo_ = 3.5; fern = 3.6; blockMax = 3; zaeh = .25; wende = .6; halt = 2.1; sicht = 10.; ruhe = "ruhe"; titel = "THE LANDSLIDE"
+	rang = 1 if meister else 0; lebenMax = (46. if meister else 13. + sp.lauf.st() * 1.3) * zf(); leben = lebenMax
 	bau("samurai_traeger", "kopf_traeger", "hammer"); scale = Vector3.ONE * (1.36 if meister else 1.18); setze("saat", saat); setze("da", 0.); setze("akzent", Vector3(.4, .62, .78)); setze("glut", Vector3(.45, .85, 1.))
 func gerade() -> bool: return schlagart == "lawine"
 func gefaehrlich() -> bool: return schlagart in ["lawine", "stampf"]
@@ -14,7 +15,7 @@ func _klinge_von() -> Vector3: return griff + klinge * .5
 func _klinge_bis() -> Vector3: return griff + klinge * 1.6
 func _waehle_kette() -> void:
 	kettenI = 0; if probe != "": kette = [[probe, 1.]]; return
-	var K: Array = KETTEN_M if meister else KETTEN_T; kette = ([["lawine", 1.15]] if global_position.distance_to(sp.ninja.global_position) > 5. else K.pick_random() as Array).duplicate()
+	var K: Array = (KETTEN_W if wut else KETTEN_M) if meister else KETTEN_T; kette = ([["lawine", 1.15]] if global_position.distance_to(sp.ninja.global_position) > 5. else K.pick_random() as Array).duplicate()
 func _gegenschlag() -> void: kettenI = 0; kette = [["stiel", .55]]
 func _hole_aus(schnell := 1.) -> void: super(schnell); eigen = schlagart in ["lawine", "stampf", "kreisel"]; altT = -1.; treff = 0
 func _bei(x: float) -> bool: return t >= x and altT < x

@@ -3,13 +3,14 @@ class_name Glocke extends Reiherin
 # Phase 1: Schwinger und einzelne Ringe. Phase 2, die Glocke ist gesprungen: drei Ringe hintereinander, Untertauchen, Haende aus dem Wasser
 const ABLAUF_G := [
 	[[["weit", .82], ["rueck", .6]], [["spalt", 1.]], [["laeuten", 1.05]], [["weit", .8], ["spalt", .8]], [["tauch", 1.6]], [["feger", 1.15]], [["flut", 1.]]],
-	[[["weit", .7], ["rueck", .5], ["spalt", .72]], [["laeuten", .85]], [["tauch", 1.35], ["weit", .6]], [["flut", .8], ["spalt", .8]], [["kreisel", .9]], [["spalt", .82], ["spalt", .6], ["feger", .95]], [["tauch", 1.3], ["tauch", 1.1]]]]
+	[[["weit", .7], ["rueck", .5], ["spalt", .72]], [["laeuten", .85]], [["tauch", 1.35], ["weit", .6]], [["flut", .8], ["spalt", .8]], [["kreisel", .9]], [["spalt", .82], ["spalt", .6], ["feger", .95]], [["tauch", 1.3], ["tauch", 1.1]]],
+	[[["spalt", .7], ["spalt", .5], ["spalt", .5]], [["laeuten", .75], ["weit", .5], ["rueck", .42]], [["tauch", 1.1], ["spalt", .6]], [["kreisel", .75], ["feger", .8]], [["flut", .7], ["tauch", 1.]]]]
 const WEIT_G := {"weit": 4., "rueck": 4., "spalt": 4.4, "laeuten": 9., "tauch": 12., "feger": 3.9, "flut": 12., "kreisel": 5.}
 const NASS := Vector3(.1, .75, 1.); const RISS_ := 1.45
 func _ketten() -> Array: return ABLAUF_G[abschnitt]
 func _weit(k: String) -> float: return WEIT_G.get(k, 4.)
 func _gestalt() -> void:
-	S_ = Posen.glocke; satz = Posen.glocke; rang = 5; boss = true; helm = false; wer = 13; punkte = 2; punkteMax = 2; titel = "THE DROWNED BELL"; griffweite = .42; dick = .75; spitze = 1.5; tempo_ = 3.9; fern = 4.2; blockMax = 3; sicht = 13.; typ = SPEER; ruhe = "ruhe"; auf = false; halt = 2.2; wende = .7; leben_ = [112., 128.]; ton_ = NASS; musik_ = "glocke"; fest = ["laeuten", "tauch", "flut", "kreisel"]
+	S_ = Posen.glocke; satz = Posen.glocke; rang = 5; boss = true; helm = false; wer = 13; punkte = 3; punkteMax = 3; titel = "THE DROWNED BELL"; griffweite = .42; dick = .75; spitze = 1.5; tempo_ = 3.9; fern = 4.2; blockMax = 3; sicht = 13.; typ = SPEER; ruhe = "ruhe"; auf = false; halt = 2.2; wende = .7; leben_ = [98., 110., 78.]; ton_ = NASS; musik_ = "glocke"; fest = ["laeuten", "tauch", "flut", "kreisel"]
 	lebenMax = _kraft(0); leben = lebenMax
 	bau("samurai_glocke", "kopf_glocke", "glockenhammer"); Modell.netz("samurai_glocke+kopf_glocke2", Modell.misch("samurai_glocke", "kopf_glocke2"), true)
 	setze("saat", saat); setze("da", 1.); setze("akzent", Vector3(.34, .66, .7)); setze("glut", Vector3(.55, .88, 1.)); scale = Vector3.ONE * 1.45
@@ -64,7 +65,7 @@ func _schlag_eigen(dt: float, ab: float, r: Vector3) -> Vector3:
 	var o := global_position; o.y = 0.; var n := sp.ninja; dreh_ = 0.; var soll := Vector3.ZERO; var ende: float = art["ende"]; var weiter_ := .4
 	match schlagart:
 		"laeuten":
-			var za := 1 + 2 * abschnitt if abschnitt > 0 else 2
+			var za := 2 + abschnitt
 			for i in za: if _bei(.07 + .62 * i): var h := o + Ninja.richt(yaw) * 1.7; _toent(h); sp.ring(h, 6.6 + .8 * abschnitt, 13.); if n.global_position.distance_to(h) < 1.3: _trifft(n)
 			dreh_ = 3. if fmod(t, .62) > .2 and t < 1.2 else 0.; getan = t > .07 + .62 * (za - 1); if getan and t < 1.9 and za < 3 and t > .69 + .4: t = maxf(t, 1.9)
 			weiter_ = 9.
