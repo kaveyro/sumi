@@ -2,7 +2,7 @@ class_name Taenzerin extends Krieger
 # Faechertaenzerin: schnelle Hiebe, geworfene Faecher (parierbar, kommen zurueck) und ein Tanz aus drei Drehungen. Als meister steht sie im Duell: The Understudy
 const KETTEN_T := [[["quer", .52], ["quer", .36]], [["wurf", .8]], [["tanz", .85]], [["quer", .5], ["wurf", .56]]]
 const KETTEN_M := [[["quer", .46], ["quer", .32], ["tanz", .6]], [["wurf", .7], ["wurf", .44]], [["tanz", .74], ["wurf", .5]], [["zug", .78], ["quer", .42]], [["feger", .95]], [["wurf", .66], ["zug", .6]]]
-var meister := false; var altT := -1.; var treff := 0; var von := Vector3.ZERO; var ziel := Vector3.ZERO; var L := 4.
+var meister := false; var wirft := "faecher"; var altT := -1.; var treff := 0; var von := Vector3.ZERO; var ziel := Vector3.ZERO; var L := 4.
 func _gestalt() -> void:
 	S_ = Posen.sam; satz = {"wurf": Posen.reiher["federn"], "tanz": (Posen.reiher["tanz"] as Dictionary).merged({"radius": 2.1}, true), "zug": Posen.reiher["zug"]}; typ = SPEER; wer = 21; helm = meister; auf = true; rang = 1 if meister else 0; spitze = .5; griffweite = -.1; tempo_ = 5.6; fern = randf_range(3.6, 4.8); sicht = 10.; blockMax = 2; ruhe = "ruhe2"; titel = "THE UNDERSTUDY"; punkte = 1
 	lebenMax = (48. if meister else 7.5 + sp.lauf.st() * .75) * zf(); leben = lebenMax; bau("samurai_taenzerin", "kopf_taenzerin", "faecher"); scale = Vector3.ONE * (1.14 if meister else .99); setze("saat", saat); setze("da", 0.); setze("akzent", Vector3(.95, .24, .2)); setze("glut", Vector3(1., .4, .3))
@@ -24,7 +24,7 @@ func _aus_eigen(_dt: float, ab: float, r: Vector3) -> Vector3:
 	if t > ausT:
 		zustand = SCHLAG; t = 0.; altT = -1.; start = p.duplicate(); getan = false; abgelenkt_ = false; treff = 0; var o := global_position; o.y = 0.; var d := Ninja.richt(yaw)
 		if schlagart == "wurf":
-			var za := 5 if meister else 3; for i in za: schiesse(o + Vector3(0, 1.15, 0) + d * .6, d.rotated(Vector3.UP, deg_to_rad((i - (za - 1) * .5) * 17.)), 10.5, "faecher")
+			var za := 5 if meister else 3; for i in za: schiesse(o + Vector3(0, 1.15, 0) + d * .6, d.rotated(Vector3.UP, deg_to_rad((i - (za - 1) * .5) * 17.)), 10.5, wirft)
 			getan = true; sp.klang.spiel("wirbel", o, -3., 1.5)
 		elif schlagart == "zug":
 			von = o; L = clampf(ab + 2., 3., 7.); ziel = sp.halte(o + d * L, .5); L = maxf(.5, ziel.distance_to(o)); direkt = true

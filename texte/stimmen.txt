@@ -664,3 +664,134 @@ I sold that man his string. By the metre. He never told me what was on the other
 Puppets never learn. You cut off a hand and they bow. Cut what holds the hand.
 = kni_th1 | knife | gabe | 58 | s_spieler>=1
 String. Finally something that deserves me.
+
+# ================= Die restlichen Striche =================
+= ink_strich3 | inkstone | strich | 90 | striche=2
+A brow. People think it is the eyes that talk. It is what sits above them.
+He always did the brows last, standing up. Let us be rude and do them sitting.
+= ink_strich4 | inkstone | strich | 90 | striche=3
+The other brow. Careful. This is where you decide whether you are angry or only tired.
+= ink_strich5 | inkstone | strich | 90 | striche=4
+Now the nose. Nobody has ever been proud of a nose they painted.
+= ink_strich6 | inkstone | strich | 90 | striche=5
+The mouth.
+I have drawn you a hundred times and never once given you one. I told myself it was because I did not know the shape.
+= ink_strich7 | inkstone | strich | 90 | striche=6
+One more. It is not on any face I know. But it is on his list. Seven, underlined.
+And it says: red.
+= ink_gemalt3 | inkstone | gemalt | 90 | striche=3
+There. Now you look as though you had been about to ask something.
+Ask the Shogun, if you find him. He was the first of us to work it out.
+= ink_gemalt4 | inkstone | gemalt | 90 | striche=4
+You want to know who sends all those men after you. It was never a secret. It was only sad.
+The Shogun does. He read the picture to the end. When your face is done, the scroll is done. And when a scroll is done, nothing in it moves again.
+He is not cruel. He has a garden. He would like it to have a next spring.
+= ink_gemalt5 | inkstone | gemalt | 90 | striche=5
+Breathe in. Ink, pine, a little blood. That is what he smelled of, too.
+He died in that chair, you know. In the cold. The brush went on for a bit without him.
+= ink_gemalt6 | inkstone | gemalt | 90 | striche=6
+Say something.
+...
+Never mind. I would not know what to say either. It will come.
+= ink_gemalt7 | inkstone | gemalt | 90 | striche=7
+There you are. Hello.
+It was never ink, that colour. You have known for a while.
+The white past the last room will carry you now. Paper can tell when somebody is standing on it.
+I do not know what is out there. I only know that the lamp on his desk has never gone out.
+= ink_tief1 | inkstone | ankunft | 92 | striche>=7,raum>=15,s_maler=0
+You came back with pencil on your feet. Real pencil. Nobody has used pencil in here since the first winter.
+So it is all still there. Everything he ever crossed out.
+= ink_tief2 | inkstone | ankunft | 88 | t_shogun>=1
+The Shogun told you to stand still, did he. And did you?
+It is good advice. It is only that he means forever.
+= ink_tief3 | inkstone | ankunft | 89 | t_maler>=1
+You saw him.
+No. Do not tell me how he looked. Tell me what he was painting.
+= ink_voll | inkstone | ankunft | 96 | s_vollendet>=1
+You signed it. I felt it dry. All of it, all at once, like a door.
+And then something warm touched the paper, and here we are, and it is raining again in the village.
+I do not think it is ever finished. I think it only holds its breath.
+= ink_offen | inkstone | ankunft | 96 | s_offen>=1
+You left it. You stood there with the brush in your hand and you left it.
+Forty years I have been waiting for somebody to put that thing down.
+= ink_weiter | inkstone | ankunft | 96 | s_weiter>=1
+You have paint under your nails. Not ours. New.
+What are you working on? No, no. Do not tell me. Only promise me it gets a face.
+= kni_ende | knife | gabe | 64 | s_maler>=1
+He sharpened me on the edge of that desk. There is still a notch. Did you see the notch?
+= bru_ende | brush | gabe | 64 | s_maler>=1
+He let go of me first. I want that understood. I did not fall. He let go.
+= cin_ende | cinnabar | gabe | 64 | s_maler>=1
+You saw his hands, then. I told you I was expensive.
+= hro_ende | heron | studio | 80 | s_offen>=1
+I put my foot down this morning. The water was cold. It was wonderful.
+= gat_ende | gate | studio | 80 | s_shogun>=1
+I hear you walked through the Shogun's tent. He used to write to me. Every letter said the same thing. Hold.
+= sha_ende | shade | studio | 80 | s_maler>=1
+Did he say anything about me?
+No. Do not lie. You have a face now, I can see it.
+= sel_ende | seller | studio | 80 | s_vollendet>=1
+For a moment I thought I would be standing there with that coin for good. Terrible. It was not even a big coin.
+
+# ================= THE SHOGUN: hat das Bild zu Ende gelesen =================
+= sho_v1 | shogun | vor | 80 | t_shogun=0,s_shogun=0
+Seven strokes. I count them on you and I hear a door closing.
+Do you know what happens to a picture when it is finished? Nothing. Nothing happens to it ever again.
+I have sent everyone I had. I am sorry about some of them. Draw.
+= sho_v2 | shogun | vor | 70 | t_shogun>=1,s_shogun=0
+You could have stayed down. There were courtyards enough. There was rain. What was wrong with the rain?
+= sho_v3 | shogun | vor | 72 | t_shogun>=2,s_shogun=0
+You stand still better than you used to. You see? It is not so terrible. Now imagine it for everyone.
+= sho_v4 | shogun | vor | 74 | s_shogun>=1
+Back again. So it did not end. Then one of us was wrong, and I would like very much for it to be me.
+= sho_v5 | shogun | vor | 76 | s_vollendet>=1
+It did end. I was in it. I had one hand on my sword and a fly on my sleeve, for what I believe was a hundred years.
+= sho_v6 | shogun | vor | 76 | s_offen>=1
+You left it open. My plum tree has buds. I have to fight you anyway, it is that sort of tent. But thank you.
+= sho_v7 | shogun | vor | 60 | schwur>=3
+You swore oaths to make it harder. In another picture I would have made you a general.
+= sho_n1 | shogun | nach | 80 | s_shogun=1
+Good. Then I do not have to decide it.
+He is at the desk. He does not look up. When he does, be kind. He thinks it was his fault.
+= sho_n2 | shogun | nach | 70 | s_shogun>=2
+At ease. That was never an order. I only liked how it sounded.
++ shogun | vor
+Halt.
+I know your whole face. That is the trouble with it.
+Nobody moves in here until I have thought about it.
+[leben<=2] You are running out. So is everything. Stand still and it will not.
++ shogun | nach
+At ease.
+The garden, if you pass it. It wants water.
+
+# ================= THE PAINTER =================
+= mal_v1 | painter | vor | 80 | t_maler=0,s_maler=0
+Oh. You are taller than I drew you.
+I am nearly done. I only need to see your face. Come closer. No, stand there. No. Closer.
+I cannot stop my hand, you understand. It is the only part of me that did not die.
+= mal_v2 | painter | vor | 70 | t_maler>=1,s_maler=0
+I made a mistake with your shoulder. I will fix it. Hold still, I will fix it.
+= mal_v3 | painter | vor | 72 | t_maler>=2,s_maler=0
+You keep coming back. They all used to leave. Even the cat left, and I had only done half of it.
+= mal_v4 | painter | vor | 74 | s_maler>=1
+Is it winter again? I thought we had been here. I thought somebody had taken this out of my hand.
+= mal_v5 | painter | vor | 76 | s_weiter>=1
+That is my brush. You hold it better. Show me.
+= mal_n1 | painter | nach | 90 | s_maler=1
+There. It stopped. Listen how quiet that is.
+Forty years. I kept your face for last because I was afraid of it. Then I was cold, and then I was nobody, and you were lying there looking at me with nothing.
+I am sorry. I used what I had. It was the wrong colour.
+It is your picture now. Finish it, or leave it. Or sit down here. The chair is bad, but the light is good.
+= mal_n2 | painter | nach | 80 | s_maler>=2
+Thank you. It is the hand, you know. It wakes up before I do.
+Well. What shall it be this time?
+= mal_n3 | painter | nach | 82 | s_maler>=3
+I have been thinking about the fox. I should have begun with the fox.
++ painter | vor
+Hold still. Just once, hold still.
+This corner is wrong. All of this is wrong. Again.
+I used to know what this line was for.
+[leben<=2] You are running. The ink, I mean. You are running.
++ painter | nach
+It is yours. It was always going to be somebody's.
+Mind the edge. It is still wet.

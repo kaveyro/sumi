@@ -6,8 +6,27 @@ const STILL := [[[Vector2(-.17, -.01), Vector2(-.08, -.045), Vector2(.05, -.05),
 const SCHARF := [[[Vector2(-.19, .065), Vector2(-.06, .0), Vector2(.08, -.06), Vector2(.25, -.135)], .042], [[Vector2(-.1, .07), Vector2(.03, .055), Vector2(.14, -.01)], .014], [[Vector2(.02, -.01), Vector2(.03, .035)], .05]]
 const WEIT := [[[Vector2(-.15, .04), Vector2(-.09, -.07), Vector2(.03, -.115), Vector2(.14, -.07), Vector2(.18, .03)], .03], [[Vector2(-.11, .09), Vector2(.01, .125), Vector2(.13, .085)], .013], [[Vector2(.015, -.045), Vector2(.02, .05)], .1]]
 const LACHT := [[[Vector2(-.17, .05), Vector2(-.08, -.035), Vector2(.02, -.06), Vector2(.12, -.03), Vector2(.2, .055)], .038], [[Vector2(.2, .05), Vector2(.25, .01)], .014]]
-const ZUEGE := [[["Calm", "It has seen this before.", STILL], ["Sharp", "It looks for the opening.", SCHARF], ["Wide", "It does not want to miss anything.", WEIT]], [["Calm", "It can wait.", STILL], ["Sharp", "It is already moving.", SCHARF], ["Smiling", "It knows something the other one does not.", LACHT]]]
-const ORT := [Vector2(-.33, -.02), Vector2(.33, -.02)]; const FEHLT := ["The First Eye", "The Second Eye"]
+# Brauen, Nase, Mund und das rote Zeichen auf der Wange
+const B_RUHIG := [[[Vector2(-.17, .02), Vector2(-.03, -.03), Vector2(.19, .0)], .05]]
+const B_HART := [[[Vector2(-.17, .07), Vector2(.0, -.01), Vector2(.2, -.08)], .066], [[Vector2(-.13, .09), Vector2(.02, .03)], .016]]
+const B_HOCH := [[[Vector2(-.16, .05), Vector2(-.05, -.06), Vector2(.07, -.07), Vector2(.2, .03)], .04]]
+const B_KURZ := [[[Vector2(-.08, .0), Vector2(.02, -.025), Vector2(.1, .005)], .085]]
+const B_NARBE := [[[Vector2(-.17, .03), Vector2(-.08, -.01), Vector2(.02, -.03)], .056], [[Vector2(.09, -.03), Vector2(.21, .02)], .05], [[Vector2(.03, -.1), Vector2(.08, .09)], .012]]
+const N_STRICH := [[[Vector2(.02, -.13), Vector2(-.02, .02), Vector2(-.05, .09), Vector2(.03, .1)], .022]]
+const N_PUNKTE := [[[Vector2(-.05, .07), Vector2(-.035, .095)], .03], [[Vector2(.05, .07), Vector2(.035, .095)], .03]]
+const N_KRUMM := [[[Vector2(.0, -.16), Vector2(.05, -.04), Vector2(-.02, .02), Vector2(.07, .1), Vector2(-.03, .12)], .026]]
+const M_STILL := [[[Vector2(-.14, .005), Vector2(.0, -.012), Vector2(.14, .005)], .03], [[Vector2(-.04, .065), Vector2(.05, .065)], .013]]
+const M_LACHT := [[[Vector2(-.17, -.03), Vector2(-.06, .035), Vector2(.07, .04), Vector2(.2, -.05)], .034], [[Vector2(.19, -.07), Vector2(.22, -.02)], .016]]
+const M_OFFEN := [[[Vector2(-.1, -.01), Vector2(.0, -.04), Vector2(.1, -.01), Vector2(.06, .07), Vector2(-.05, .075), Vector2(-.1, .0)], .026], [[Vector2(-.05, .02), Vector2(.05, .02)], .03]]
+const Z_TROPFEN := [[[Vector2(.0, -.12), Vector2(.01, .0), Vector2(.0, .1)], .07]]
+const Z_DREI := [[[Vector2(-.09, -.07), Vector2(.07, -.1)], .026], [[Vector2(-.08, .0), Vector2(.09, -.03)], .026], [[Vector2(-.06, .07), Vector2(.09, .045)], .026]]
+const Z_KREIS := [[[Vector2(.07, -.05), Vector2(-.02, -.09), Vector2(-.08, .0), Vector2(-.01, .08), Vector2(.08, .03)], .03]]
+const ZUEGE := [[["Calm", "It has seen this before.", STILL], ["Sharp", "It looks for the opening.", SCHARF], ["Wide", "It does not want to miss anything.", WEIT]], [["Calm", "It can wait.", STILL], ["Sharp", "It is already moving.", SCHARF], ["Smiling", "It knows something the other one does not.", LACHT]],
+	[["Level", "Nothing surprises it for long.", B_RUHIG], ["Drawn", "It has made up its mind.", B_HART], ["Raised", "Really?", B_HOCH]], [["Short", "He would have said: enough.", B_KURZ], ["Split", "From before you can remember.", B_NARBE], ["Drawn", "Twice as sure.", B_HART]],
+	[["One Line", "You can smell the rain now.", N_STRICH], ["Two Dots", "The least a nose can be.", N_PUNKTE], ["Broken", "Somebody won that one.", N_KRUMM]], [["Closed", "It will speak when it has to.", M_STILL], ["Crooked", "It has thought of something.", M_LACHT], ["Open", "It was about to say a name.", M_OFFEN]],
+	[["A Tear", "His, or yours.", Z_TROPFEN], ["Three Marks", "One for each road.", Z_DREI], ["A Circle", "Not quite closed.", Z_KREIS]]]
+const ORT := [Vector2(-.33, -.02), Vector2(.33, -.02), Vector2(-.34, -.2), Vector2(.34, -.2), Vector2(.0, .22), Vector2(.0, .54), Vector2(.43, .24)]; const FEHLT := ["The First Eye", "The Second Eye", "The First Brow", "The Second Brow", "The Nose", "The Mouth", "The Mark"]; const LINKS := [0, 2]      # was links sitzt, wird gespiegelt
+static func farbe(welcher: int) -> Color: return ROT if welcher == 6 else SCHWARZ
 var sp: Spiel; var offen := false; var nr := 0; var wahl := 1; var t := 0.; var maltT := -1.; var danach := Callable(); var nur_sehen := false; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var _halt := false; var maus := Vector2.ZERO
 func _ready() -> void: set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; visible = false; z_index = 4
 func auf(danach_ := Callable(), sehen := false) -> void: nur_sehen = sehen; nr = Stimmen.striche.size(); wahl = 1; t = 0.; maltT = -1.; danach = danach_; offen = true; visible = true; maus = get_local_mouse_position(); sp.klang.spiel("zieh", Vector3.ZERO, -8.)
@@ -58,7 +77,7 @@ static func zug(c: CanvasItem, P: Array, breite: float, o: Vector2, g: float, sp
 		A.append(o + (p + s * b) * Vector2(spiegel, 1.) * g); B.append(o + (p - s * b) * Vector2(spiegel, 1.) * g)
 	for i in n: for d: PackedVector2Array in [PackedVector2Array([A[i], A[i + 1], B[i + 1]]), PackedVector2Array([A[i], B[i + 1], B[i]])]: if absf((d[1] - d[0]).cross(d[2] - d[0])) > .02: c.draw_colored_polygon(d, ton)
 static func strich(c: CanvasItem, welcher: int, entwurf: int, o: Vector2, g: float, u: float, ton: Color) -> void:
-	var Z: Array = ZUEGE[welcher][entwurf][2]; for i in Z.size(): zug(c, Z[i][0], Z[i][1], o + (ORT[welcher] as Vector2) * g, g * 1.4, -1. if welcher == 0 else 1., clampf(u * Z.size() - i, 0., 1.), ton)
+	var Z: Array = ZUEGE[welcher][entwurf][2]; for i in Z.size(): zug(c, Z[i][0], Z[i][1], o + (ORT[welcher] as Vector2) * g, g * 1.4, -1. if welcher in LINKS else 1., clampf(u * Z.size() - i, 0., 1.), ton)
 # Kopf ohne Maske: weisses Papier, Haar, Hut, die Baender der Maske haengen herunter
 static func kopf(c: CanvasItem, o: Vector2, g: float) -> void:
 	var P := PackedVector2Array(); var R := PackedVector2Array(); var H := PackedVector2Array()
@@ -74,14 +93,14 @@ func _draw() -> void:
 	if not offen: return
 	var a := 1. - pow(1. - clampf(t / .25, 0., 1.), 3.); draw_rect(Rect2(Vector2.ZERO, size), Color(SCHWARZ, .86 * a)); var g := size.y * .31; var o := Vector2(size.x * (.3 if not nur_sehen else .5) - (1. - a) * 700., size.y * .56)
 	draw_texture_rect_region(Bilder.hol("spritzer"), Rect2(o - Vector2(g, g) * 1.9, Vector2(g, g) * 3.8), Rect2(512, 0, 512, 512), Color(.5, .01, .03, .0)); kopf(self, o, g)
-	for i in Stimmen.striche.size(): if i < nr: strich(self, i, Stimmen.striche[i], o, g, 1., SCHWARZ)
+	for i in Stimmen.striche.size(): if i < nr: strich(self, i, Stimmen.striche[i], o, g, 1., farbe(i))
 	if nur_sehen:
-		var s := "NOBODY YET" if nr == 0 else ("%d OF 7 STROKES" % nr); Bilder.kasten(self, Rect2(size.x * .5 - 260., 60., 520., 74.), HELL, 0.); draw_string(laut, Vector2(size.x * .5 - 260., 115.), s, HORIZONTAL_ALIGNMENT_CENTER, 520., 46, SCHWARZ); sp.anzeige.tasten(self, [[sp.anzeige.pad("X") if sp.stick else "Left mouse", "put the mask back on"]], Vector2(size.x * .5, size.y - 46.), a); return
-	strich(self, nr, wahl, o, g, clampf(maltT / 1.3, 0., 1.) if maltT >= 0. else 1., SCHWARZ if maltT >= 0. else Color(SCHWARZ, .22 + .08 * sin(t * 4.)))
+		var s := "NOBODY YET" if nr == 0 else ("A FACE. YOURS." if nr >= 7 else "%d OF 7 STROKES" % nr); Bilder.kasten(self, Rect2(size.x * .5 - 260., 60., 520., 74.), HELL, 0.); draw_string(laut, Vector2(size.x * .5 - 260., 115.), s, HORIZONTAL_ALIGNMENT_CENTER, 520., 46, SCHWARZ); sp.anzeige.tasten(self, [[sp.anzeige.pad("X") if sp.stick else "Left mouse", "put the mask back on"]], Vector2(size.x * .5, size.y - 46.), a); return
+	strich(self, nr, wahl, o, g, clampf(maltT / 1.3, 0., 1.) if maltT >= 0. else 1., farbe(nr) if maltT >= 0. else Color(farbe(nr), .22 + .08 * sin(t * 4.)))
 	if maltT > 1.3: var f := clampf((maltT - 1.3) / .5, 0., 1.); draw_arc(o + (ORT[nr] as Vector2) * g, g * (.2 + .5 * f), 0., TAU, 48, Color(ROT, 1. - f), 10. * (1. - f) + 1., true)
 	var x0 := size.x * .56 + (1. - a) * 900.; draw_string(laut, Vector2(x0, size.y * .15), (FEHLT[nr] as String).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 62, HELL); draw_string(wort, Vector2(x0, size.y * .15 + 44.), "One stroke. It stays.", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(HELL, .75))
 	for i in 3:
 		var r := _feld(i); r.position.x += (1. - a) * 900.; var an := i == wahl; if maltT >= 0. and not an: continue
-		Bilder.kasten(self, r, HELL if an else Color(.2, .2, .2), 5. if an else 0., ROT, .2); var ton := SCHWARZ if an else HELL; var E: Array = ZUEGE[nr][i]; for z: Array in E[2]: zug(self, z[0], z[1], r.position + Vector2(128., 86.), 320., -1. if nr == 0 else 1., 1., ton)
+		Bilder.kasten(self, r, HELL if an else Color(.2, .2, .2), 5. if an else 0., ROT, .2); var ton := SCHWARZ if an else HELL; var E: Array = ZUEGE[nr][i]; for z: Array in E[2]: zug(self, z[0], z[1], r.position + Vector2(128., 86.), 320., -1. if nr in LINKS else 1., 1., ton if nr != 6 else ROT)
 		draw_string(laut, r.position + Vector2(250., 74.), (E[0] as String).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 42, ton); draw_multiline_string(wort, r.position + Vector2(246., 110.), E[1], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 290., 26, 2, ton)
 	if maltT < 0.: sp.anzeige.tasten(self, [[("Stick" if sp.stick else "W  S"), "choose"], sp.anzeige._t("hieb", "paint")], Vector2(x0 + size.x * .18, size.y - 46.), a)

@@ -18,6 +18,7 @@ instance uniform vec3 glut = vec3(1.0);      // Farbe der leuchtenden Augen
 uniform vec3 riss = vec3(1.0, 0.0, 99.0); uniform float riss_glut = 0.0; instance uniform float bruch = 0.0;      // Schnittebene durch den Hof: 1 behaelt diese Seite, -1 die andere
 uniform vec4 lichter[16]; uniform int licht_n = 0; uniform vec3 feuer = vec3(1.0, 0.5, 0.14);      // Lampen und Feuerkoerbe
 uniform int ort = 0; uniform float regen = 0.0; uniform sampler2D zeichen : repeat_disable, filter_linear_mipmap;      // 1 Schrein, 5 Burg
+uniform sampler2D gemalt : repeat_disable, filter_linear, hint_default_white; uniform float gemalt_an = 0.0;      // The Unpainted: wo noch niemand war, ist leeres Papier
 uniform vec3 spieler = vec3(0.0, -50.0, 0.0);
 instance uniform float blut = 0.0;
 instance uniform float da = 1.0; instance uniform float tarn = 0.0;      // tarn: Figur verschwindet im Schnee, der Schatten bleibt
@@ -133,6 +134,12 @@ void fragment() {
 				if (ort == 18) s1 *= 1.0 - 0.75 * step(0.82, fract(q.x * 0.24 + q.y * 0.1));
 				float s2 = smoothstep(0.06, -0.06, length(q - vec2(0.3, 0.4)) - (ort == 19 ? 6.0 : 4.4) + fr_); float fuge = mix(0.5, 1.0, smoothstep(0.02, 0.05, t)); v_mal = vec4(vec3(0.2 + 0.17 * s2) * fuge, 0.9 * s1); if (ort == 19) { float ri = smoothstep(0.03, 0.0, abs(rr - 8.1) - 0.06) + smoothstep(0.03, 0.0, abs(rr - 7.75) - 0.02); v_mal = mix(v_mal, vec4(0.85, 0.06, 0.08, 0.9), clamp(ri, 0.0, 1.0) * smoothstep(0.3, 0.36, ab)); }
 			}
+			if (ort > 19) {      // The Unpainted: breite Pinselbahnen statt Erde, im Zelt und auf dem Tisch warm, auf dem Linienblatt blau
+				float bn = texture(rausch, wp.xz * vec2(0.035, 0.16) + 0.3).r, bm = texture(rausch, wp.xz * vec2(0.15, 0.045) + 0.7).g, st = texture(rausch, wp.xz * vec2(0.06, 0.9)).g;
+				vec3 f1 = mix(laub_ton, licht_ton * 0.8, ort == 20 ? 0.45 : 0.72) * 0.84, f2 = mix(schatten_ton, licht_ton, 0.5) * 0.9; v_mal = vec4(mix(f1, f2, smoothstep(0.5, 0.515, bm)), 0.8); v_mal.rgb *= 1.0 - 0.14 * smoothstep(0.52, 0.535, bn); v_mal.a *= 1.0 - 0.5 * smoothstep(0.62, 0.66, st);
+				if (ort == 21) v_mal = mix(v_mal, vec4(0.1, 0.24, 0.6, 0.7), max(linie(wp.x * 0.5, 0.035), linie(wp.z * 0.5, 0.035)) * smoothstep(0.34, 0.4, ab));
+				if (ort == 23) { vec2 g = (wp.xz + vec2(0.0, 1.0)) / 7.6 + 0.5; if (all(greaterThan(g, vec2(0.01))) && all(lessThan(g, vec2(0.99)))) v_mal = mix(v_mal, vec4(0.72, 0.04, 0.05, 0.85), smoothstep(0.4, 0.6, textureLod(zeichen, (vec2(2.0, 14.0) + g) / vec2(4.0, 16.0), 1.0).r) * smoothstep(0.33, 0.39, ab)); }
+			}
 			if (regen > 0.01) {      // Pfuetzen und Ringe der Tropfen
 				float pf = smoothstep(0.7, 0.712, texture(rausch, wp.xz * 0.055 + 0.17).r * 0.94 + n2 * 0.06) * step(wp.y, 0.045); vec2 wq = wp.xz * 1.7; float ringe = 0.0;
 				for (int i = 0; i < 2; i++) { vec2 zq = wq + float(i) * vec2(0.37, 0.71), id = floor(zq); float ph = TIME * 1.5 + zuf(id + float(i) * 9.0) * 7.0, zy = floor(ph); vec2 mt = id + 0.3 + 0.4 * vec2(zuf(id + zy), zuf(id - zy)); float dd = length(zq - mt), u = fract(ph); ringe = max(ringe, smoothstep(0.03, 0.0, abs(dd - u * 0.3)) * (1.0 - u) * step(0.35, zuf(id * 1.3 + zy))); }
@@ -157,6 +164,11 @@ void fragment() {
 		float k = floor(w / 0.7854), wk = (fract(w / 0.7854) - 0.5) * 0.7854 * r; float bit = 0.0; for (int i = 0; i < 3; i++) { float d1 = abs(r - 4.05 - float(i) * 0.3); float luecke = mod(floor((k + 4.0) / exp2(float(i))), 2.0); bit = max(bit, smoothstep(0.055 + f, 0.055, d1) * step(abs(wk), 0.62) * (luecke > 0.5 ? step(0.1, abs(wk)) : 1.0)); } l = max(l, bit);
 		float wz = abs(fract(w / 0.7854) - 0.5) * 0.7854 * r; float eck = 5.5 + 1.1; float bahn = smoothstep(0.02 + f, 0.02, abs(wz - (r < eck ? 0.0 : min((r - eck), 0.8)))) * step(5.5, r) * step(r, 9.4); l = max(l, bahn);
 		float lauf_ = 0.35 + 0.65 * smoothstep(0.55, 1.0, sin(r * 1.6 - TIME * 1.5) * 0.5 + 0.5); ader = l * lauf_ * smoothstep(0.32, 0.5, n2 * 0.5 + n1 * 0.5 + 0.12) * (1.0 - v_blut) * (1.0 - v_tinte * 0.8);
+	}
+	if (gemalt_an > 0.5) {
+		float gm = texture(gemalt, wp.xz / 36.0 + 0.5).r, gk = gm + (texture(rausch, wp.xz * vec2(0.19, 0.34) + wp.y * 0.21).r * 0.8 + n2 * 0.25 - 0.5) * 1.1 * smoothstep(0.0, 0.2, gm) * smoothstep(1.0, 0.75, gm), gu = smoothstep(0.47, 0.5, gk);
+		float blei = (m == 1 || m == 2) && wp.y < 0.3 ? 0.2 * max(linie(wp.x, 0.03), linie(wp.z, 0.03)) + 0.16 * linie(length(wp.xz) * 0.25, 0.014) : 0.15 * linie((rp.x + rp.y * 1.3 + rp.z * 0.7) * 5.0, 0.12) * step(0.55, n1); float saum = smoothstep(0.4, 0.44, gk) * (1.0 - gu);
+		v_ton = mix(0.99 - blei - 0.55 * saum, v_ton, gu); v_mal.a *= gu; v_schraff *= gu; v_laub *= gu; ader *= gu; v_feuer *= gu; v_blut = max(v_blut * mix(0.9, 1.0, gu), 0.0);
 	}
 	ALBEDO = vec3(1.0);
 	ROUGHNESS = kennung;

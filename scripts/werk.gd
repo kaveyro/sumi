@@ -14,7 +14,7 @@ const WAFFEN := {
 # Schal: Farbe (linear) und wie man ihn bekommt. Tat = Kennung in TATEN, leer = von Anfang an
 const SCHALE := {
 	"jade": ["Jade", Vector3(.1, .85, .6), ""], "blut": ["Crimson", Vector3(.85, .03, .05), "hundert"], "gold": ["Gold", Vector3(1., .5, .04), "tor"], "nacht": ["Moonlight", Vector3(.42, .34, 1.), "reiher"],
-	"tief": ["Deep Water", Vector3(.02, .32, .8), "glocke"], "glut": ["Ember", Vector3(1., .2, .02), "schwur"], "schnee": ["First Snow", Vector3(.62, .84, 1.), "weiss"], "buehne": ["Stage Red", Vector3(.62, .01, .1), "spieler"], "papier": ["Unpainted", Vector3(.8, .78, .74), "rein"]}
+	"tief": ["Deep Water", Vector3(.02, .32, .8), "glocke"], "glut": ["Ember", Vector3(1., .2, .02), "schwur"], "schnee": ["First Snow", Vector3(.62, .84, 1.), "weiss"], "buehne": ["Stage Red", Vector3(.62, .01, .1), "spieler"], "papier": ["Unpainted", Vector3(.8, .78, .74), "rein"], "herz": ["His Red", Vector3(.5, .0, .01), "maler"], "sonne": ["Halted Sun", Vector3(1., .62, .1), "shogun"], "tusche": ["Last Ink", Vector3(.02, .02, .025), "drei"]}
 
 # Freischaltungen in der Werkstatt: [Name, Erklaerung, Preis, Voraussetzung]
 const WERKE := {
@@ -37,7 +37,7 @@ const SCHWUERE := {
 
 # Taten: [Name, was zu tun ist]
 const TATEN := {
-	"erste": ["First Stroke", "Clear a room."], "reiher": ["Still Water", "Defeat The Heron."], "tor": ["Gate Crasher", "Defeat the Gatekeeper."], "glocke": ["Silence", "Defeat The Drowned Bell."], "weiss": ["Blank Page", "Defeat The Pale Twin."], "spieler": ["Cut Strings", "Defeat The Puppeteer."],
+	"erste": ["First Stroke", "Clear a room."], "reiher": ["Still Water", "Defeat The Heron."], "tor": ["Gate Crasher", "Defeat the Gatekeeper."], "glocke": ["Silence", "Defeat The Drowned Bell."], "weiss": ["Blank Page", "Defeat The Pale Twin."], "spieler": ["Cut Strings", "Defeat The Puppeteer."], "shogun": ["At Ease", "Defeat The Shogun."], "maler": ["Brush Down", "Bring The Painter to his knees."], "vollendet": ["The Last Stroke", "Finish the scroll."], "offen": ["Left Open", "Leave the scroll unfinished."], "weiter": ["Whose Hand", "Take the brush."], "drei": ["Three Endings", "See what becomes of the scroll, every way it can go."],
 	"parade10": ["Ten Bells", "Deflect ten blows without being hit."], "kette": ["Unbroken Line", "Reach a chain of 30."], "rein": ["Clean Paper", "Clear a region's boss without being hit in the duel."], "hundert": ["Red Brush", "Slay a hundred foes in all."],
 	"tausend": ["A Thousand Strokes", "Slay a thousand foes in all."], "nodachi": ["Heavy Hand", "Win a boss duel with the Nodachi."], "kodachi": ["Two Hands", "Win a boss duel with the Twin Kodachi."], "kusarigama": ["Long Arm", "Win a boss duel with the Kusarigama."], "faecher": ["Fresh Air", "Win a boss duel with the War Fan."], "dreiwege": ["Every Road", "Defeat the masters of all three roads."], "beide": ["Both Roads", "Silence the Bell and the Pale Twin."], "schwur": ["Oathkeeper", "Defeat the Gatekeeper with three vows."],
 	"alle": ["Six Oaths", "Defeat the Gatekeeper with all six vows."], "reich": ["Heavy Purse", "Carry 150 mon at once."], "fluch": ["Black Ink", "Beat a boss while cursed."], "pfeil": ["Return to Sender", "Slay a foe with their own arrow."],

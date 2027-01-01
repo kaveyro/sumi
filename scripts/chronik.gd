@@ -21,6 +21,7 @@ static func nenne(g: Samurai) -> String:
 	if g is Laeufer: return "a Snow Runner"
 	if g is Wolf: return "a Wolf"
 	if g is Traeger: return "an Avalanche Bearer"
+	if g is Entwurf: return "a draft"
 	if g is Puppe: return "a Puppet"
 	if g is Taenzerin: return "a Fan Dancer"
 	if g is Ertrunkener: return "one of the Drowned"
