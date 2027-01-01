@@ -254,12 +254,12 @@ func _menue_bau() -> void:
 	var L: Array = []
 	for w: String in Werk.WERKE: L.append([Werk.WERKE[w][0], _schleife.bind(w), func() -> String: return "yours" if Werk.hat.has(w) else ("needs " + str(Werk.WERKE[Werk.WERKE[w][3]][0]) if Werk.WERKE[w][3] != "" and not Werk.hat.has(Werk.WERKE[w][3]) else "%d pigment" % Werk.WERKE[w][2]), Callable(), Werk.WERKE[w][1]])
 	m.seiten["werke"] = L + [zu]; L = []
-	for w: String in Werk.SCHWUERE: L.append([Werk.SCHWUERE[w][0], _schwoere.bind(0, w), func() -> String: return "sworn" if Werk.schwur.has(w) else "-", _schwoere.bind(w), Werk.SCHWUERE[w][1] + "  Each vow: a fifth more pigment."])
+	for w: String in Werk.SCHWUERE: L.append([Werk.SCHWUERE[w][0], _schwoere.bind(0, w), func() -> String: return "sworn" if Werk.schwur.has(w) else "-" if Werk.schwoerbar(w) else "sealed", _schwoere.bind(w), func() -> String: return Werk.SCHWUERE[w][1] if Werk.schwoerbar(w) else "Win a run to break this seal."])
 	m.seiten["schwuere"] = L + [zu]; L = []
 	for w: String in Werk.SCHALE: L.append([Werk.SCHALE[w][0], _faerbe.bind(w), func() -> String: return "worn" if Werk.schal == w else ("" if Werk.traegt(w) else "locked"), Callable(), "Wear it." if Werk.SCHALE[w][2] == "" else "%s: %s" % [Werk.TATEN[Werk.SCHALE[w][2]][0], Werk.TATEN[Werk.SCHALE[w][2]][1]]])
 	m.seiten["schale"] = L + [zu]; L = []
 	for w: String in Netsuke.WERT: L.append([Netsuke.WERT[w][0], _haenge.bind(w), func() -> String: return ("worn    " if Netsuke.haengt == w else "") + Lauf.roem(Netsuke.stufe(w)) if Netsuke.darf(w) else "locked", Callable(), Netsuke.zeile.bind(w)])
-	m.seiten["netsuke"] = L + [zu]; m.seiten["taten"] = [zu]
+	m.seiten["netsuke"] = L + [zu]; m.seiten["taten"] = [["Turn the page", func() -> void: m.blatt = (m.blatt + 1) % m.blaetter(), func() -> String: return "%d / %d" % [m.blatt + 1, m.blaetter()], func(d: int) -> void: m.blatt = posmod(m.blatt + d, m.blaetter()), ""], zu]
 	var los := func(ueb: bool, wo: int, modus: String) -> Callable: return func() -> void: menue(false); sp.beginne(ueb, wo, modus)
 	m.seiten["proben"] = [["Daily Scroll", los.call(false, Lauf.LAENGE, "tag"), func() -> String: return "best room %d" % Werk.beste["tagRaum"] if Werk.beste["tag"] == Time.get_date_string_from_system() else "not tried today", Callable(), "The same gates, gifts and weapon for everyone, new every day."],
 		["Trial of Masters", los.call(false, 3, "bosse"), func() -> String: return Endseite.uhr(Werk.beste["bosse"]) if float(Werk.beste["bosse"]) > 0. else "-", Callable(), "The Heron, the Gatekeeper and the Bell, one after the other."],
@@ -284,6 +284,7 @@ func _menue_bau() -> void:
 func _schleife(w: String) -> void:
 	sp.klang.spiel("bruch" if Werk.kaufe(w) else "leer", Vector3.ZERO, -5.); if sp.lauf.modus == "werk": sp.ninja.ruestung(Werk.waffe); sp.lauf._werkorte()
 func _schwoere(_d: int, w: String) -> void:
+	if not Werk.schwoerbar(w): sp.klang.spiel("leer", Vector3.ZERO, -5.); return
 	if Werk.schwur.has(w): Werk.schwur.erase(w)
 	else: Werk.schwur[w] = true
 	Werk.sichere()

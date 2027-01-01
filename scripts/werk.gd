@@ -14,7 +14,7 @@ const WAFFEN := {
 # Schal: Farbe (linear) und wie man ihn bekommt. Tat = Kennung in TATEN, leer = von Anfang an
 const SCHALE := {
 	"jade": ["Jade", Vector3(.1, .85, .6), ""], "blut": ["Crimson", Vector3(.85, .03, .05), "hundert"], "gold": ["Gold", Vector3(1., .5, .04), "tor"], "nacht": ["Moonlight", Vector3(.42, .34, 1.), "reiher"],
-	"tief": ["Deep Water", Vector3(.02, .32, .8), "glocke"], "glut": ["Ember", Vector3(1., .2, .02), "schwur"], "schnee": ["First Snow", Vector3(.62, .84, 1.), "weiss"], "buehne": ["Stage Red", Vector3(.62, .01, .1), "spieler"], "papier": ["Unpainted", Vector3(.8, .78, .74), "rein"], "herz": ["His Red", Vector3(.5, .0, .01), "maler"], "sonne": ["Halted Sun", Vector3(1., .62, .1), "shogun"], "tusche": ["Last Ink", Vector3(.02, .02, .025), "drei"]}
+	"tief": ["Deep Water", Vector3(.02, .32, .8), "glocke"], "glut": ["Ember", Vector3(1., .2, .02), "schwur"], "schnee": ["First Snow", Vector3(.62, .84, 1.), "weiss"], "buehne": ["Stage Red", Vector3(.62, .01, .1), "spieler"], "papier": ["Unpainted", Vector3(.8, .78, .74), "rein"], "herz": ["His Red", Vector3(.5, .0, .01), "maler"], "sonne": ["Halted Sun", Vector3(1., .62, .1), "shogun"], "asche": ["Ash", Vector3(.2, .19, .2), "sprosse6"], "gluehend": ["White Heat", Vector3(1., .42, .2), "sprosse10"], "eid": ["Oathblood", Vector3(.3, .0, .09), "sprosse14"], "tusche": ["Last Ink", Vector3(.02, .02, .025), "drei"]}
 
 # Freischaltungen in der Werkstatt: [Name, Erklaerung, Preis, Voraussetzung]
 const WERKE := {
@@ -33,18 +33,24 @@ const WERKE := {
 # Schwuere: machen den Weg haerter, jeder bringt ein Fuenftel mehr Pigment
 const SCHWUERE := {
 	"zaeh": ["Thick Ink", "Foes have a third more life."], "schnell": ["Swift Steel", "Foes draw their blades faster."], "durst": ["Dry Gourd", "You carry a single drink."],
-	"gnadenlos": ["No Mercy", "Every blow costs one more wound."], "menge": ["Crowded Road", "One more foe in every fight."], "blind": ["Blind Choice", "Only two cards to choose from."]}
+	"gnadenlos": ["No Mercy", "Every blow costs one more wound."], "menge": ["Crowded Road", "One more foe in every fight."], "blind": ["Blind Choice", "Only two cards to choose from."],
+	"groll": ["Old Grudges", "Every master you have beaten returns in another guise."], "rastlos": ["No Rest", "Clearing a room heals nothing."], "leer": ["Dry Brush", "You enter every room without ink."], "stumpf": ["Slow Hands", "Your window to deflect is a quarter shorter."],
+	"helme": ["Named Men", "The first foe of every wave only falls to a finisher."], "atem": ["Last Breath", "The fallen send out a golden ring. Dash through it."], "enge": ["Narrow Road", "One gate fewer to choose from."], "meute": ["Bad Manners", "One more foe may strike at the same time."]}
+const SCHWUR_ALT := 6      # die ersten sechs stehen gleich da, der Rest nach dem ersten Sieg ueber einen Endmeister
+static func schwoerbar(w: String) -> bool: return SCHWUERE.keys().find(w) < SCHWUR_ALT or ["glocke", "weiss", "spieler"].any(func(x: String) -> bool: return taten.has(x))
+# Die Leiter: wer einen Lauf mit so vielen Schwueren gewinnt
+const LEITER := {3: "sprosse3", 6: "sprosse6", 10: "sprosse10", 14: "sprosse14"}
 
 # Taten: [Name, was zu tun ist]
 const TATEN := {
 	"erste": ["First Stroke", "Clear a room."], "reiher": ["Still Water", "Defeat The Heron."], "tor": ["Gate Crasher", "Defeat the Gatekeeper."], "glocke": ["Silence", "Defeat The Drowned Bell."], "weiss": ["Blank Page", "Defeat The Pale Twin."], "spieler": ["Cut Strings", "Defeat The Puppeteer."], "shogun": ["At Ease", "Defeat The Shogun."], "maler": ["Brush Down", "Bring The Painter to his knees."], "vollendet": ["The Last Stroke", "Finish the scroll."], "offen": ["Left Open", "Leave the scroll unfinished."], "weiter": ["Whose Hand", "Take the brush."], "drei": ["Three Endings", "See what becomes of the scroll, every way it can go."],
 	"parade10": ["Ten Bells", "Deflect ten blows without being hit."], "kette": ["Unbroken Line", "Reach a chain of 30."], "rein": ["Clean Paper", "Clear a region's boss without being hit in the duel."], "hundert": ["Red Brush", "Slay a hundred foes in all."],
 	"tausend": ["A Thousand Strokes", "Slay a thousand foes in all."], "nodachi": ["Heavy Hand", "Win a boss duel with the Nodachi."], "kodachi": ["Two Hands", "Win a boss duel with the Twin Kodachi."], "kusarigama": ["Long Arm", "Win a boss duel with the Kusarigama."], "faecher": ["Fresh Air", "Win a boss duel with the War Fan."], "dreiwege": ["Every Road", "Defeat the masters of all three roads."], "beide": ["Both Roads", "Silence the Bell and the Pale Twin."], "schwur": ["Oathkeeper", "Defeat the Gatekeeper with three vows."],
-	"alle": ["Six Oaths", "Defeat the Gatekeeper with all six vows."], "reich": ["Heavy Purse", "Carry 150 mon at once."], "fluch": ["Black Ink", "Beat a boss while cursed."], "pfeil": ["Return to Sender", "Slay a foe with their own arrow."],
+	"alle": ["Six Oaths", "Defeat the Gatekeeper with six vows."], "sprosse3": ["A Promise", "Win a run with three vows."], "sprosse6": ["A Burden", "Win a run with six vows."], "sprosse10": ["A Penance", "Win a run with ten vows."], "sprosse14": ["Nothing Left to Swear", "Win a run with all fourteen vows."], "reich": ["Heavy Purse", "Carry 150 mon at once."], "fluch": ["Black Ink", "Beat a boss while cursed."], "pfeil": ["Return to Sender", "Slay a foe with their own arrow."],
 	"bosse": ["Three Doors", "Finish the Trial of Masters."], "tag": ["Today's Page", "Finish a Daily Scroll."], "weit": ["Past the Edge", "Reach room 20 of the Long Scroll."], "auftrag": ["More Than Killing", "Fulfil four room tasks in one run."], "rollen": ["The Collector", "Find eight hidden pictures."], "rueckseite": ["The Other Side", "Find a way behind the paper."],
 	"trocken": ["Dry Lips", "Defeat the Gatekeeper without a drink."]}
 
-static var pigment := 0; static var hat := {}; static var taten := {}; static var schwur := {}; static var waffe := "katana"; static var schal := "jade"; static var summe := {"tote": 0, "paraden": 0, "finisher": 0}; static var beste := {"tag": "", "tagRaum": 0, "rolle": 0, "bosse": 0.}; static var fest := false; static var frisch: Array[String] = []; static var chronik: Array[Dictionary] = []; static var bilder := {}; static var letzte := {}      # Schulen und Raenge des letzten Laufs, damit kommt The Pale Twin zurueck
+static var pigment := 0; static var hat := {}; static var taten := {}; static var schwur := {}; static var waffe := "katana"; static var schal := "jade"; static var summe := {"tote": 0, "paraden": 0, "finisher": 0}; static var beste := {"tag": "", "tagRaum": 0, "rolle": 0, "bosse": 0., "schwur": 0}; static var fest := false; static var frisch: Array[String] = []; static var chronik: Array[Dictionary] = []; static var bilder := {}; static var letzte := {}      # Schulen und Raenge des letzten Laufs, damit kommt The Pale Twin zurueck
 static func erinnere(gaben: Dictionary) -> void:
 	letzte = {}; for k: String in gaben: var s: int = Lauf.GABEN[k][0]; s = Lauf.LICHT if s == Lauf.SIEGELART else s; if s in Lauf.SCHULEN: letzte[s] = int(letzte.get(s, 0)) + int(gaben[k])
 
@@ -54,7 +60,7 @@ static func lade(pruefung: bool) -> void:
 	pigment = int(c.get_value("werk", "pigment", 0)); waffe = str(c.get_value("werk", "waffe", "katana")); schal = str(c.get_value("werk", "schal", "jade"))
 	for x: String in c.get_value("werk", "hat", []): if WERKE.has(x): hat[x] = true
 	for x: String in c.get_value("werk", "taten", []): if TATEN.has(x): taten[x] = true
-	for x: String in c.get_value("werk", "schwur", []): if SCHWUERE.has(x): schwur[x] = true
+	for x: String in c.get_value("werk", "schwur", []): if SCHWUERE.has(x) and schwoerbar(x): schwur[x] = true
 	var nr: Dictionary = c.get_value("netsuke", "raeume", {}); for x: String in nr: if Netsuke.WERT.has(x): Netsuke.raeume[x] = int(nr[x])
 	Netsuke.haengt = str(c.get_value("netsuke", "haengt", "")); if not Netsuke.WERT.has(Netsuke.haengt): Netsuke.haengt = ""
 	var le: Dictionary = c.get_value("werk", "letzte", {}); for s: int in le: if s in Lauf.SCHULEN: letzte[s] = int(le[s])

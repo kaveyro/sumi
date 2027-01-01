@@ -376,6 +376,7 @@ func getoetet(g: Samurai) -> void:
 	getoetet_n += 1; platz.getoetet(g); gegner.erase(g); _praege(g); ninja.nadeln = mini(ninja.nadeln + 1, ninja.maxNadeln)
 	if hat("m_blut") > 0 and getoetet_n % 4 == 0 and ninja.leben > 0: ninja.leben = mini(ninja.leben + 1, ninja.maxLeben)
 	for x in gegner: x.erschrick(g.global_position)
+	if Werk.schwur.has("atem") and not g.boss and not gegner.is_empty(): var oa := g.global_position; nach(.45, func() -> void: ring(oa, 5.2, 7.); klang.spiel("gong", oa, -12., 1.5))
 	klang.spiel("spalt", g.global_position, -1.); zeichen(g.global_position + Vector3(randf_range(-.4, .4), 2.45, 0), [11, 12, 12, 13].pick_random(), .5, .55, false)
 	var o := g.global_position; if hat("durst") > 0 and getoetet_n % (7 - 2 * hat("durst")) == 0 and ninja.leben > 0: ninja.leben = mini(ninja.leben + 1, ninja.maxLeben); klang.spiel("ting", o, -6., .8)
 	if hat("platzen") + hat("m_blut") > 0: nach(.09, func() -> void: _platzen(o))
@@ -579,8 +580,8 @@ func ninja_tot(_r: Vector3) -> void: vorbei = true; vorbeiT = 0; lahm = 2.2; lah
 func will_angreifen(g: Samurai) -> bool:
 	if angriffT > 0 or vorbei or ninja.zustand == Ninja.FINAL: return false
 	var n := 0; for x in gegner: if is_instance_valid(x) and x != g and x.marke: n += 1
-	if n >= (1 if haerte() < 4.5 else 2): return false
-	angriffT = maxf(.35, .8 - haerte() * .06); return true
+	if n >= (1 if haerte() < 4.5 else 2) + int(Werk.schwur.has("meute")): return false
+	angriffT = maxf(.35, .8 - haerte() * .06) * (.7 if Werk.schwur.has("meute") else 1.); return true
 func warnung(g: Samurai, d: float) -> void:
 	if g.gefaehrlich(): klang.spiel("bruch", g.global_position, -8., 1.5); klang.spiel("ting", g.global_position, -3., .6); var w := zeichen(g.global_position, 27, d + .1, 1.05 if g.boss else .9, false); w.set_meta("an", g); w.set_meta("y", 4.1 if g is Waechter else (3.3 if g.boss else 2.75)); w.set_instance_shader_parameter("innen", GOLD * 1.25); return      # 危: nicht blocken
 	if g.kettenI > 0: return
@@ -629,7 +630,8 @@ func _spawne() -> void:
 		var w := randf() * TAU; o = halte(Vector3(cos(w), 0, sin(w)) * randf_range(4.5, 8.6), .8); if o.distance_to(ninja.global_position) > 4.2 and o.distance_to(ninja.global_position) < 9.: break
 	add_child(g); if g is Waechter or g is Reiherin: gegner.append(g); g.call("auftritt"); return
 	if lauf.erschuettert and not g.boss: g.leben *= .62; g.innen = g.leben * .25; g.haltungT = 4.
-	g.global_position = o; g.yaw = Ninja.winkel(ninja.global_position - o); gegner.append(g); blut.fleck(o, Vector2(1.7, 1.5), randi() % 4, randf() * TAU, .45, 0., false); blut.stoss(o + Vector3(0, .9, 0), Vector3.ZERO, 2.2, false, .5)
+	g.global_position = o; g.yaw = Ninja.winkel(ninja.global_position - o); gegner.append(g); if lauf.benannt and g.rang == 0 and not g is Puppe: lauf.benannt = false; g.helm = true; g.benenne()
+	blut.fleck(o, Vector2(1.7, 1.5), randi() % 4, randf() * TAU, .45, 0., false); blut.stoss(o + Vector3(0, .9, 0), Vector3.ZERO, 2.2, false, .5)
 
 func _process(dt: float) -> void:
 	if einfach and not pruefung: _guete_messen()

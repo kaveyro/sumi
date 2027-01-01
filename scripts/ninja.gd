@@ -24,7 +24,7 @@ func druecke(a: String) -> void:
 		"wache":
 			if sp.lauf.ring != null: sp.lauf.ring.gedrueckt()
 			# Volles Fenster nur fuer den, der nicht haemmert. Eine gelungene Parade macht es wieder frei
-			var ab := sp.uhr - letzter; letzter = sp.uhr; fenster = FENSTER * float(W["fenster"]) * (1.3 + .2 * sp.hat("geduld") if sp.hat("geduld") > 0 else 1.) * float([1., 1.5, 2.2][int(Einst.w["hilf_fenster"])]) * (.67 if sp.hat("f_blind") > 0 else 1.) * (1. + .01 * Netsuke.wert(sp.lauf, "heron")) if ab > .28 or gelungen else 0.; gelungen = false; wacheT = 0.
+			var ab := sp.uhr - letzter; letzter = sp.uhr; fenster = FENSTER * float(W["fenster"]) * (1.3 + .2 * sp.hat("geduld") if sp.hat("geduld") > 0 else 1.) * float([1., 1.5, 2.2][int(Einst.w["hilf_fenster"])]) * (.67 if sp.hat("f_blind") > 0 else 1.) * (1. + .01 * Netsuke.wert(sp.lauf, "heron")) * (.75 if Werk.schwur.has("stumpf") else 1.) if ab > .28 or gelungen else 0.; gelungen = false; wacheT = 0.
 			if zustand in [FREI, HIEB, PARADE, WACHE, TRINK] or (zustand == SPRUNG and t > .15): _wache(); return
 	puffer = a; pufferT = .3
 func _wache() -> void:

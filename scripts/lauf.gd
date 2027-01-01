@@ -224,7 +224,7 @@ func betrete(a: int, name := "") -> void:
 				if a in WEGE: beutel = []
 				if beutel.is_empty(): beutel = (GEBIETE[gebiet()][3] as Array).duplicate() if modus != "rolle" else GEBIETE[0][3] + GEBIETE[1][3] + GEBIETE[2][3] + GEBIETE[3][3]; mische(beutel); if beutel[0] == raum: beutel.push_back(beutel.pop_front())
 				name = beutel.pop_front()
-	raum = name; sp.raum(name); wellen.clear(); var n := sp.ninja; n.tinte = n.maxTinte if hat("tau") > 0 else minf(n.tinte + Netsuke.wert(self, "inkstone"), n.maxTinte)
+	raum = name; sp.raum(name); wellen.clear(); var n := sp.ninja; n.tinte = n.maxTinte if hat("tau") > 0 else 0. if Werk.schwur.has("leer") and modus not in ["werk", "ring"] else minf(n.tinte + Netsuke.wert(self, "inkstone"), n.maxTinte)
 	n.nadeln = n.maxNadeln; n.wachs = hat("zaeh") > 0
 	if a == RAST: phase = FERTIG; warteT = 1.3; n.leben = mini(n.leben + 3, n.maxLeben); n.flaschen = n.maxFlaschen; sp.klang.ziel = 0.
 	elif a in [HAENDLER, FLUCH, WERKSTATT, FREMDER, RUECKSEITE]: phase = ORT; sp.klang.ziel = 0.; sp.nach(.2, {HAENDLER: _laden, FLUCH: _schrein, WERKSTATT: _werkstatt, FREMDER: _fremder, RUECKSEITE: _rueckseite}[a])
@@ -254,8 +254,9 @@ func _theater() -> bool: return raum in GEBIETE[3][3]
 # In der endlosen Rolle: ein Kampf, der zur Tiefe passt, nie einer mit Meister
 func _rollenstufe() -> int: var L := [0, 1, 2, 3, 5, 6, 8, 9, 11, 12]; return L[clampi(stufe / 2 + wurf.randi_range(-1, 1), 0, L.size() - 1)]
 
+var benannt := false      # Schwur: der Erste dieser Welle traegt einen Namen
 func naechste_welle() -> void:
-	sp.welle += 1; var w: int = wellen.pop_front(); sp.naechsterRang = maxi(0, -w); sp.zuSpawnen = maxi(1, w); sp.spawnT = .3; sp.klang.spiel("welle"); sp.klang.ziel = clampf(.5 + st() * .07 + sp.welle * .08, 0, 1); if auftrag != null: auftrag.welle()
+	sp.welle += 1; benannt = Werk.schwur.has("helme") and modus not in ["werk", "ring"]; var w: int = wellen.pop_front(); sp.naechsterRang = maxi(0, -w); sp.zuSpawnen = maxi(1, w); sp.spawnT = .3; sp.klang.spiel("welle"); sp.klang.ziel = clampf(.5 + st() * .07 + sp.welle * .08, 0, 1); if auftrag != null: auftrag.welle()
 # Raumziel und Geheimnis: ab dem dritten Raum, nur wo gewoehnlich gekaempft wird
 func _beigaben(a: int) -> void:
 	if sp.argumente.has("auftrag"): Auftrag.zwang = sp.argumente["auftrag"]
@@ -310,7 +311,7 @@ func raum_fertig() -> void:
 	if zaehlt(): Stimmen.schlug(nachher)
 	if art in MEISTERARTEN + [SHOGUN]: _meister_besiegt()
 	if modus == "rolle" and stufe >= 20: sp.tat("weit")
-	if stufe < ziel() or geht_tiefer(): var n := sp.ninja; n.leben = mini(n.leben + (3 if art == KOENIG else 1), n.maxLeben); if hat("f_duerre") == 0: n.flaschen = n.maxFlaschen if art == KOENIG else mini(n.flaschen + 1, n.maxFlaschen)
+	if stufe < ziel() or geht_tiefer(): var n := sp.ninja; n.leben = mini(n.leben + (0 if Werk.schwur.has("rastlos") else 3 if art == KOENIG else 1), n.maxLeben); if hat("f_duerre") == 0: n.flaschen = n.maxFlaschen if art == KOENIG else mini(n.flaschen + 1, n.maxFlaschen)
 func _meister_besiegt() -> void:
 	sp.tat({KRANICH: "reiher", KOENIG: "tor", GLOCKE: "glocke", WEISS: "weiss", SPIELER: "spieler", SHOGUN: "shogun", MALER: "maler"}[art]); if Werk.taten.has("glocke") and Werk.taten.has("weiss"): sp.tat("beide")
 	if Werk.taten.has("beide") and Werk.taten.has("spieler"): sp.tat("dreiwege")
@@ -462,6 +463,7 @@ func _tore_auf() -> void:
 	elif n == MITTE2: a = [DUELL]
 	elif folgen.has("faehre"): folgen.erase("faehre"); a = [HAENDLER, a[0], RAST]
 	elif n >= 3: a.insert(1, _besonders(n))
+	if Werk.schwur.has("enge") and modus in ["", "tag", "rolle"] and a.size() > 1 and n not in [TOR1 + 1, LAENGE + 1]: a.remove_at(wurf.randi_range(0, a.size() - 1))
 	for i in a.size(): _tor(a[i], [[0.], [-38.9, 38.9], [-38.9, 0., 38.9]][a.size() - 1][i])
 	if geheimweg != Vector3.INF: _hintertor()
 	sp.klang.spiel("gong", Vector3.ZERO, -9., 1.3); if not hinten and art != FREMDER: _begegnung()
@@ -666,6 +668,9 @@ func _merke() -> void:
 		"rolle": neu_rekord = stufe > int(Werk.beste["rolle"]) and int(Werk.beste["rolle"]) > 0; Werk.beste["rolle"] = maxi(Werk.beste["rolle"], stufe)
 		"bosse": if sieg: neu_rekord = float(Werk.beste["bosse"]) > zeit; Werk.beste["bosse"] = zeit if float(Werk.beste["bosse"]) <= 0. else minf(Werk.beste["bosse"], zeit)
 	if sieg and modus in ["tag", "bosse"]: sp.tat(modus)
+	if sieg and modus == "":
+		Werk.beste["schwur"] = maxi(int(Werk.beste["schwur"]), Werk.schwur.size())
+		for s: int in Werk.LEITER: if Werk.schwur.size() >= s: sp.tat(Werk.LEITER[s])
 	Werk.sichere(); if modus not in ["", "tag"]: return
 	neu_rekord = neu_rekord or sp.getoetet_n > rekord["tote"] and rekord["laeufe"] > 0
 	rekord["laeufe"] += 1; rekord["siege"] += 1 if sieg else 0; rekord["raum"] = maxi(rekord["raum"], stufe); rekord["tote"] = maxi(rekord["tote"], sp.getoetet_n)

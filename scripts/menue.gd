@@ -10,7 +10,7 @@ func _ready() -> void:
 	tinte.draw.connect(_tinte); text.draw.connect(_male)
 # Seite wechseln: Eintrag = [Name, beim Druecken, Wert als Text oder Zahl 0..10, Schritt links/rechts, Erklaerung]
 func zeige(n: String, fokus := 0) -> void:
-	hoert = ""; seite_ = n; eintraege = seiten[n]; ZEILE = 68. if eintraege.size() < 7 else (58. if eintraege.size() < 9 else (51. if eintraege.size() < 10 else 446. / eintraege.size())); ob = OBEN + (540. if n == "taten" else 0.)
+	hoert = ""; seite_ = n; eintraege = seiten[n]; ZEILE = 68. if eintraege.size() < 7 else (58. if eintraege.size() < 9 else (51. if eintraege.size() < 10 else 446. / eintraege.size())); ob = OBEN + (536. if n == "taten" else 0.); if n == "taten": ZEILE = 36.; blatt = 0
 	for b in knopf: b.queue_free(); remove_child(b)
 	knopf.clear(); an.clear()
 	for i in eintraege.size():
@@ -61,7 +61,7 @@ func _kasten_text(o: Vector2, s: String, g: int, f: Font, grund: Color, farbe: C
 func _male() -> void:
 	var L := sp.lauf; var hoch := -500. * _ein(.05); var kopf: String = KOPF[seite_] if seite_ != "pause" else ("PRACTICE  -  " + str({Lauf.MITTE: "THE HERON", Lauf.TOR1: "THE GATEKEEPER"}.get(sp.uebungRaum, ["THE DROWNED BELL", "THE PALE TWIN", "THE PUPPETEER"][sp.uebungWeg])) if sp.uebung and L.modus != "ring" else "THE EMPTY COURT" if L.modus == "ring" else ("ROOM %d" % maxi(L.stufe, 1) if L.modus != "werk" else "BETWEEN RUNS") + "  -  " + (Lauf.RAEUME[L.raum][1] as String).to_upper()); _kasten_text(Vector2(790, 268 + hoch), kopf, 27, laut, SCHWARZ, HELL)
 	if seite_ == "werke": _kasten_text(Vector2(784, 314 + hoch), "%d pigment. Every run brings some, every deed eight." % Werk.pigment, 21, wort, HELL, SCHWARZ)
-	if seite_ == "schwuere": _kasten_text(Vector2(784, 314 + hoch), "%d sworn     pigment x %.1f" % [Werk.schwur.size(), Werk.faktor()], 21, wort, HELL, SCHWARZ)
+	if seite_ == "schwuere": _kasten_text(Vector2(784, 314 + hoch), "%d sworn     pigment x %.1f%s" % [Werk.schwur.size(), Werk.faktor(), "     most in a victory: %d" % Werk.beste["schwur"] if int(Werk.beste["schwur"]) > 0 else ""], 21, wort, HELL, SCHWARZ)
 	if seite_ == "netsuke": _kasten_text(Vector2(784, 314 + hoch), "One charm per run. It grows while you wear it.", 21, wort, HELL, SCHWARZ)
 	if seite_ == "taten": _taten(hoch)
 	if seite_ == "pause": _kasten_text(Vector2(784, 314 + hoch), "%d slain     best chain %d     runs %d, won %d" % [sp.getoetet_n, sp.besteKombo, L.rekord["laeufe"], L.rekord["siege"]], 21, wort, HELL, SCHWARZ)
@@ -95,7 +95,9 @@ func _male() -> void:
 		for j in int(Lauf.GABEN[id][2]): if int(Lauf.GABEN[id][2]) > 1: Bilder.raute(text, o + Vector2(b + 20. + j * 20., -8), 8., j < L.hat(id))
 		k += 1
 # Alle Taten in zwei Spalten, geschaffte mit gefuellter Raute
+var blatt := 0
+func blaetter() -> int: return ceili(Werk.TATEN.size() / 24.)
 func _taten(hoch: float) -> void:
 	_kasten_text(Vector2(784, 314 + hoch), "%d of %d done     eight pigment each" % [Werk.taten.size(), Werk.TATEN.size()], 21, wort, HELL, SCHWARZ); var i := 0; text.draw_colored_polygon(PackedVector2Array([Vector2(760. + 900. * _ein(.1), OBEN - 8.), Vector2(size.x, OBEN - 8.), Vector2(size.x, OBEN + 536.), Vector2(690. + 900. * _ein(.1), OBEN + 536.)]), HELL)
-	for x: String in Werk.TATEN:
+	for x: String in Werk.TATEN.keys().slice(blatt * 24, blatt * 24 + 24):
 		var z := i % 12; var y := OBEN + 12. + z * 44.5; var o := Vector2(782. - .16 * (y - 540.) + (i / 12) * 560. + 900. * _ein(.1 + z * .015), y); var da := Werk.taten.has(x); Bilder.raute(text, o, 11., da, SCHWARZ, HELL); text.draw_string(laut, o + Vector2(24, 4), (Werk.TATEN[x][0] as String).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, SCHWARZ if da else Color(.2, .2, .2)); text.draw_string(wort, o + Vector2(24, 24), Werk.TATEN[x][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 21, SCHWARZ if da else Color(.2, .2, .2)); i += 1

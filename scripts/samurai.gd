@@ -42,6 +42,8 @@ func _gestalt() -> void:
 	lebenMax *= zf(); leben = lebenMax; innen = 0.; punkte = 2 if rang == 2 else 1; punkteMax = punkte; blockMax = randi_range(1, 3); fern = randf_range(2.7, 3.5); bau(LEIBER[wer], KOEPFE[wer]); setze("saat", saat); setze("da", 0.); setze("akzent", AKZENT[wer]); setze("glut", GLUT[wer] if rang == 0 else Vector3(1., .5, .06)); ruhe = ["ruhe", "ruhe", "ruhe1", "ruhe2"].pick_random(); scale = Vector3.ONE * (randf_range(.98, 1.05) + [0., .1, .2][rang]);
 # Schwur "Thick Ink" und die Tiefe der endlosen Rolle machen alle zaeher
 func zf() -> float: return (1.33 if Werk.schwur.has("zaeh") else 1.) * (1. + maxf(0., sp.lauf.stufe - 6.) * .03 if sp.lauf.modus == "rolle" else 1.)
+# Schwur "Named Men": goldene Glut, und nur ein Finisher beendet ihn
+func benenne() -> void: setze("glut", Vector3(1., .5, .06)); scale *= 1.07
 func lebt() -> bool: return zustand != EIGEN and zustand != TOT and zustand != FINAL and not todgeweiht
 
 func _process(dt: float) -> void:
