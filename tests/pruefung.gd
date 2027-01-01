@@ -57,6 +57,11 @@ func _process(_d: float) -> void:
 		"bossende": _bossende()
 		"laufprobe": _laufprobe()
 		"samprobe": _samprobe()
+		"mess":      # mit=l_nadel:2,p_keil:1  dauernder Kampf zu zweit: wie viele faellt der Testspieler, wie oft wird er getroffen?
+			if n == 3: sp.frei_wellen = false; sp.lauf.stufe = 9; sp.lauf.route.resize(9); sp.lauf.gaben = {"bersten": 1, "schaerfe": 1}; for x: String in str(sp.argumente.get("mit", "")).split(",", false): if x != "-": sp.lauf.gaben[x.split(":")[0]] = int(x.split(":")[1])
+			if n > 3: sp.ninja.leben = maxi(4, 1) if sp.ninja.leben > 0 else 4; _kampf(n % 700 < 350); if sp.gegner.is_empty() and sp.iai_opfer.is_empty(): for i in 2: sp._spawne()
+			if n == int(sp.argumente.get("lang", "5000")): print("MESS %s %d %d" % [sp.argumente.get("mit", "-"), sp.getoetet_n, sp.ninja.erlitten]); get_tree().quit()
+		"platz": _platz_zeigen()
 		"karten":      # karten=windklinge,herz,durst zeigt bestimmte Karten, die erste schon mit Rang
 			if n == 40: var k: Array[String] = []; k.assign(str(sp.argumente.get("karten", "windklinge,herz,durst")).split(",")); sp.frei_wellen = false; sp.lauf.gaben[k[0]] = 1; sp.lauf.phase = Lauf.WAHL; sp.anzeige.wahl.auf(k)
 		"pause":      # fokus=2 waehlt einen Eintrag, voll=1 zeigt viele Gaben
@@ -202,7 +207,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -211,6 +216,7 @@ func _eingabe() -> void:
 			"werk": await _werk_pruefen()
 			"modi": await _modi_pruefen(); await _nah_pruefen()
 			"stimmen": await _stimmen_pruefen()
+			"platz": await _platz_pruefen()
 		print("ERGEBNIS Eingabe %d/%d" % [gut, soll]); get_tree().quit(); return
 	sp.frei_wellen = false; var N_ := sp.ninja
 	for x: Array in [["Maus links: Hieb", _maus(1), Ninja.HIEB], ["Leertaste: Sprung", _taste(KEY_SPACE), Ninja.SPRUNG], ["Maus rechts: Wache", _maus(2), Ninja.WACHE], ["E: Siegel", _taste(KEY_E), Ninja.IAI], ["Maus Mitte: Siegel", _maus(3), Ninja.IAI], ["Controller X: Hieb", _pad(JOY_BUTTON_X), Ninja.HIEB], ["Controller A: Sprung", _pad(JOY_BUTTON_A), Ninja.SPRUNG], ["Controller Y: Siegel", _pad(JOY_BUTTON_Y), Ninja.IAI], ["Controller LB: Wache", _pad(JOY_BUTTON_LEFT_SHOULDER), Ninja.WACHE]]:
@@ -469,6 +475,98 @@ func _modi_pruefen() -> void:
 	for wo: int in [Lauf.MITTE, Lauf.TOR1, Lauf.LAENGE]: sp.beginne(true, wo); await _warte(90); _ok("Uebung Raum %d" % wo, sp.uebung and L.stufe == wo)
 func N_frei() -> bool: return sp.ninja.zustand != Ninja.HIEB
 var _gefragt := {}
+
+# Alle Zustaende und Plaetze auf einem Bild; was=rolle die Uebersicht, was=karten:a,b,c die Karten dazu
+func _platz_zeigen() -> void:
+	var was := str(sp.argumente.get("was", "leid")).split(":"); var L := sp.lauf
+	if n == 2: sp.frei_wellen = false; sp.anzeige.hinweis = 0.; sp.anzeige.bT = 9.; sp.unsterblich = true; L.stufe = 9; L.route.assign([0, 16, 17, 20, 30, 37, 22, 23, 36]); L.gaben = {"bersten": 2, "wucht": 2, "geduld": 1, "l_dash": 3, "b_nadel": 1, "schaerfe": 2, "donner": 1, "p_keil": 1}
+	if n == 20 and was[0] == "leid": var g := _stelle([Vector3(-3, 0, -1), Vector3(0, 0, -2.4), Vector3(3, 0, -1)]); g[0].riss = 9.; g[0].wund = 3; g[0].wundT = 9.; g[1].tusch = 2; g[1].tuschT = 9.; g[1].wisch = 9.; g[1].falt = 9.; sp.ninja.wachs = true; L.gaben["n_dash"] = 2; L.gaben.erase("l_dash"); sp.ninja.yaw = 0.; g[2].banne(5.); sp.platz._kralle(Vector3(1.4, 0, 1)); sp.platz._kralle(Vector3(-1.2, 0, .8)); sp.platz._kralle(Vector3(.3, 0, 1.6))
+	if n == 20 and was[0] == "rolle": L.phase = Lauf.KAMPF; sp.anzeige.rolle.auf()
+	if n == 20 and was[0] == "karten": var k: Array[String] = []; k.assign(was[1].split(",")); L.phase = Lauf.WAHL; sp.anzeige.wahl.auf(k, was[2] if was.size() > 2 else "", "Sign here. And here." if was.size() > 2 else "")
+	if n == 20 and was[0] == "kreuz": L.gaben = {"bersten": 1, "k_siegel": 2, "n_siegel": 2, "n_dash": 1}; _stelle([Vector3(0, 0, -1.6), Vector3(3, 0, -2), Vector3(-2.6, 0, -3)]); sp.ninja.yaw = 0.; sp.ninja.druecke("iai")
+# Jede Platzgabe und jede Paar-Gabe einzeln: wirkt sie, und wirkt sie nur, wenn man sie hat?
+func _stelle(orte: Array, leben := 60.) -> Array[Samurai]:
+	for g in sp.gegner: g.queue_free()
+	sp.gegner.clear(); sp._wuerfe_weg(); sp.platz.neu(); sp.spaeter.clear(); sp.blut.leere(); var r: Array[Samurai] = []
+	for o: Vector3 in orte: sp._spawne(); var g: Samurai = sp.gegner.back(); g.global_position = o; g.zustand = Samurai.NAH; g.t = 0.; g.warte = 99.; g.helm = false; g.lebenMax = leben; g.leben = leben; g.innen = 0.; g.haltung = 50.; g.siegel = 0; g.marke = false; g.kette = []; g.blockMax = 99; g.yaw = Ninja.winkel(-o); g.setze("da", 1.); r.append(g)
+	N_leer(); var N_ := sp.ninja; N_.neu_anfang(); N_.ruestung("katana"); N_.unverwundbar = 0.; N_.tinte = 1.; return r
+func _platz_pruefen() -> void:
+	sp.neu(); sp.frei_wellen = false; await _warte(70); var N_ := sp.ninja; var P := sp.platz; var L := sp.lauf; var v := Vector3(0, 0, -1.6)
+	var hieb := func(k: int) -> void: for i in k: N_.druecke("hieb"); await _warte(22)
+	# Messen: gleiche Tat ohne und mit Gabe
+	for an: bool in [false, true]:
+		var ja := func(t: String, w: bool) -> void: _ok(("" if an else "ohne Gabe nicht: ") + t, w == an)
+		var gib := func(k: String, r := 1) -> void: L.gaben = {"bersten": 1}; if an: L.gaben[k] = r
+		# Schlag
+		gib.call("wucht"); var g := _stelle([v]); await hieb.call(3); ja.call("Heavy Close: Torn", g[0].riss > 0.)
+		gib.call("w_hieb", 2); g = _stelle([Vector3(0, 0, -4.4)]); g[0].riss = 9.; N_.yaw = 0.; await hieb.call(3); ja.call("Long Stroke: weiter vor, Smudged", g[0].wisch > 0.)
+		gib.call("l_hieb"); g = _stelle([v]); g[0].riss = 9.; await hieb.call(4); ja.call("Initials: Marked", g[0].tusch > 0)
+		gib.call("opfer"); g = _stelle([v]); g[0].riss = 9.; N_.leben = 1; await hieb.call(1); ja.call("Open Vein: staerker und Bleeding", g[0].wund > 0 and sp.macht() > 1.3)
+		gib.call("h_hieb", 3); g = _stelle([v]); g[0].riss = 30.; for i in 20: N_.position = Vector3.ZERO; g[0].global_position = v; N_.druecke("hieb"); await _warte(22)
+		ja.call("Layer by Layer: Schild", P.fadenN < P.hiebN and P.fadenN + P.hiebN > 12 and (N_.wachs or P.fadenN > 0))
+		gib.call("n_hieb", 3); g = _stelle([v]); g[0].riss = 30.; N_.nadeln = 0; await hieb.call(5); ja.call("Loose Threads: Nadel zurueck", N_.nadeln > 0)
+		# Parade
+		var par := func(x: Samurai) -> void: _schlag(x, [["quer", .5]]); await _kurz_vor(x, .12); N_.letzter = -9.; N_.druecke("wache"); await _warte(14)
+		gib.call("konter"); g = _stelle([v, Vector3(1.8, 0, .6)]); g[1].riss = 9.; g[1].fern = 1.5; await par.call(g[0]); await _warte(20); ja.call("Answering Steel: Torn, Nachbar getroffen", g[0].riss > 0. and (g[1].leben < 60. or g[1].haltung < 50.)); _ok("  pariert", N_.paraden == 1)
+		gib.call("w_parade"); g = _stelle([v]); await par.call(g[0]); ja.call("Behind You: dahinter", N_.global_position.z < g[0].global_position.z)
+		gib.call("l_parade"); g = _stelle([v, Vector3(3, 0, 0)]); g[1].tusch = 1; g[1].tuschT = 9.; await par.call(g[0]); ja.call("Countersigned: zuendet und setzt", g[1].leben < 60. and g[0].tusch > 0)
+		gib.call("b_parade"); g = _stelle([v]); N_.innen = 2.; N_.innenT = 9.; await par.call(g[0]); ja.call("Clotting: innen heilt, Bleeding", N_.innen < 1.2 and g[0].wund > 0)
+		gib.call("geduld"); g = _stelle([v]); await par.call(g[0]); ja.call("Steady Hand: Folded, Fenster", g[0].falt > 0. and N_.fenster > .29)
+		if an: N_.zustand = Ninja.FREI; N_.unverwundbar = 0.; g[0].falt = 9.; var le := N_.leben; g[0]._trifft(N_); _ok("Folded: Schlag kostet kein Leben", N_.leben == le and N_.innen > 0. and g[0].falt <= 0.); N_.unverwundbar = 0.; N_.zustand = Ninja.FREI; g[0]._trifft(N_); _ok("Der naechste wieder doch", N_.leben < le)
+		gib.call("n_parade", 2); g = _stelle([v]); g[0].riss = 9.; var na := N_.nadeln; await par.call(g[0]); await _warte(25); ja.call("Quick Stitch: Nadel von selbst", g[0].leben < 60. and N_.nadeln == na)
+		# Dash
+		var dash := func(r: Vector3) -> void: N_.yaw = Ninja.winkel(r); N_.druecke("sprung"); await _warte(45)
+		gib.call("k_dash"); g = _stelle([Vector3(0, 0, -3.)]); await dash.call(Vector3.FORWARD); ja.call("Parting Cut", g[0].riss > 0.)
+		gib.call("schatten"); g = _stelle([Vector3(0, 0, 1.2)]); await dash.call(Vector3.FORWARD); ja.call("Left Behind: Smudged", g[0].wisch > 0.)
+		gib.call("l_dash"); g = _stelle([Vector3(1.2, 0, -1.6)]); await dash.call(Vector3.FORWARD); ja.call("Wet Signature: Marked", g[0].tusch > 0)
+		gib.call("b_dash", 2); g = _stelle([Vector3(.6, 0, -1.6)]); await dash.call(Vector3.FORWARD); ja.call("Undercurrent: Bleeding", g[0].wund == 2)
+		if an: var vl := g[0].leben; _schlag(g[0], [["quer", .9]]); await _warte(6); _ok("Bleeding: Ausholen kostet Leben", g[0].leben < vl)
+		gib.call("h_dash"); g = _stelle([Vector3(.6, 0, -1.6)]); N_.druecke("sprung"); await _warte(16); ja.call("Turned Page: laenger sicher, Folded", N_.unverwundbar > .05 and g[0].falt > 0.); await _warte(30)
+		gib.call("n_dash"); g = _stelle([Vector3(0, 0, 3.)]); await dash.call(Vector3.FORWARD); var kr := P.krallen.size(); if an: g[0].global_position = P.krallen[0]["o"]
+		await _warte(4); ja.call("Dropped Pins: Pinned", kr == 3 and g[0].bann > 0.)
+		# Siegel
+		var siegel := func() -> void: N_.yaw = 0.; N_.tinte = 1.; N_.druecke("iai"); await _warte(80)
+		gib.call("k_siegel"); g = _stelle([v]); await siegel.call(); ja.call("Crossed Out: Torn", g[0].riss > 0.)
+		gib.call("w_siegel"); g = _stelle([v]); N_.druecke("iai"); await _warte(40); ja.call("Loose Wrist: Rueckenwind", P.wind > 0.); await _warte(40); ja.call("Loose Wrist: Smudged", g[0].wisch > 0.)
+		gib.call("l_siegel"); g = _stelle([v, Vector3(7, 0, 4)]); g[1].tusch = 1; g[1].tuschT = 9.; await siegel.call(); ja.call("Carbon Copy: springt zum Markierten", g[1].leben < 60.)
+		gib.call("b_siegel", 3); g = _stelle([v]); N_.leben = 2; await siegel.call(); g[0].global_position = N_.global_position + v; await siegel.call(); ja.call("Paid in Red: zweites Siegel heilt", N_.leben == 3)
+		gib.call("h_siegel"); g = _stelle([v, v + Vector3(2., 0, 0)]); await siegel.call(); ja.call("Pressed Flat: Folded", g[1].falt > 0.)
+		gib.call("n_siegel", 2); g = _stelle([v, v + Vector3(4., 0, 0)]); await siegel.call(); ja.call("Gathered Hem: herangezogen", g[1].global_position.distance_to(g[0].global_position) < 2.6 and g[1].festT > 0.)
+		# Nadel
+		var wurf := func() -> void: N_.yaw = 0.; N_.druecke("wurf"); await _warte(50)
+		var w_ := Vector3(0, 0, -4.)
+		gib.call("k_nadel"); g = _stelle([w_, Vector3(3, 0, -5)]); g[0].riss = 9.; g[1].riss = 9.; await wurf.call(); ja.call("Glancing Steel: prallt weiter", g[1].leben < 60.)
+		gib.call("w_nadel"); g = _stelle([w_]); g[0].riss = 9.; var nv := N_.nadeln; await wurf.call(); await _warte(20); ja.call("Return Stroke: kommt zurueck", N_.nadeln == nv)
+		gib.call("l_nadel"); g = _stelle([w_]); g[0].riss = 9.; await wurf.call(); await _warte(30); ja.call("Postage: kleines Siegel", g[0].leben < 58.)
+		gib.call("b_nadel", 2); g = _stelle([w_]); g[0].riss = 9.; await wurf.call(); ja.call("Leech: Bleeding", g[0].wund == 2)
+		gib.call("h_nadel"); g = _stelle([w_]); g[0].riss = 9.; await wurf.call(); ja.call("Paper Screen: Folded", g[0].falt > 0.)
+		gib.call("splitter", 2); g = _stelle([Vector3(0, 0, -7)]); N_.druecke("wurf"); await _warte(8); ja.call("Splitting Steel: vier Nadeln", sp.wuerfe.size() == 4); await _warte(50)
+		# Paare
+		gib.call("p_blatt"); g = _stelle([v]); N_.yaw = 0.; N_.druecke("hieb"); await _warte(20); g[0].riss = 0.; N_.druecke("sprung"); await _warte(12); ja.call("Clean Exit", g[0].riss > 0.); await _warte(40)
+		gib.call("p_keil"); g = _stelle([w_]); g[0].riss = 9.; await wurf.call(); ja.call("Hammer and Nail", P.hiebfaktor(g[0]) > 2.)
+		gib.call("p_falter"); g = _stelle([v]); N_.druecke("sprung"); await _warte(3); sp.lahm = 0.; N_.treffer(v); ja.call("Paper Crane", N_.wachs); await _warte(60)
+		gib.call("p_naht"); g = _stelle([w_]); g[0].riss = 9.; nv = N_.nadeln; await dash.call(Vector3.BACK); await _warte(20); ja.call("Running Stitch", g[0].leben < 60. and N_.nadeln == nv)
+		gib.call("p_lack"); g = _stelle([v, v + Vector3(3.4, 0, 0)]); await siegel.call(); ja.call("Sealing Wax", g[1].wund > 0)
+		gib.call("p_stempel"); g = _stelle([w_]); g[0].riss = 9.; g[0].siegel = 1; g[0].siegelT = 9.; await wurf.call(); ja.call("Pin and Stamp", g[0].siegel == 0)
+		gib.call("p_rache"); g = _stelle([v]); N_.treffer(v); var nl := N_.leben; await _warte(50); g[0].global_position = N_.global_position + v; g[0].haltung = 0.; g[0].brich(); await _warte(20); N_.druecke("hieb"); await _warte(190); ja.call("Scar Tissue", N_.leben == nl + 1)
+		gib.call("p_faden"); g = _stelle([v, v + Vector3(4, 0, 0)]); g[0].wund = 1; g[0].wundT = 9.; g[1].riss = 9.; g[0].leben = .1; P._stoss(g[0], 5., Vector3.FORWARD); await _warte(40); ja.call("Red Thread", g[1].leben < 60.)
+		gib.call("p_buch"); g = _stelle([v]); _schlag(g[0], [["quer", .5]]); await _kurz_vor(g[0], .12); N_.zustand = Ninja.WACHE; N_.yaw = 0.; N_.wacheT = 9.; sp.wacheTest = true; await _warte(12); ja.call("Bookbinding: Pinned", g[0].bann > 0.); sp.wacheTest = false
+	# Plaetze: tauschen behaelt den Rang, nie zwei auf einem
+	L.gaben = {"bersten": 1, "wucht": 2}; L.gib("w_hieb"); _ok("Tausch: Platz wechselt, Rang bleibt", L.hat("wucht") == 0 and L.hat("w_hieb") == 2); L.gib("w_hieb"); _ok("Derselbe steigt", L.hat("w_hieb") == 3)
+	var zu := 0; var leer := 0; var fehlt := 0; var da := {}
+	for i in 400:
+		L.gaben = {"bersten": 1}; for k in 12:
+			var a: int = ([Lauf.ONI] + Lauf.SCHULEN + [Lauf.RAST])[randi() % 8]; var K := L.ziehe(a); if K.size() != 3: leer += 1
+			if a in Lauf.SCHULEN and K.any(func(x: String) -> bool: return Lauf.GABEN[x][0] not in [a, Lauf.PAAR, Lauf.SIEGELART]): fehlt += 1
+			if K.is_empty(): continue
+			for x in K: da[x] = true
+			L.gib(K[randi() % K.size()])
+		for p in 5: if L.gaben.keys().filter(func(x: String) -> bool: return Platz.WO.get(x, -1) == p).size() > 1: zu += 1
+	_ok("400 Laeufe: nie zwei Gaben auf einem Platz", zu == 0); _ok("Immer drei Karten (%d mal nicht)" % leer, leer == 0); _ok("Meister reichen nur Eigenes (%d mal nicht)" % fehlt, fehlt == 0); var nie := Platz.WO.keys().filter(func(x: String) -> bool: return not da.has(x)); _ok("Jede Platzgabe kommt vor %s" % [nie], nie.is_empty())
+	Werk.hat["paare"] = true; da = {}
+	for i in 300: L.gaben = {"bersten": 1, "laenge": 1, "schritt": 1, "durst": 1, "herz": 1, "splitter": 1}; for x in L.ziehe(Lauf.SCHULEN[randi() % 6]): da[x] = true
+	_ok("Alle 15 Paar-Gaben kommen vor", Lauf.GABEN.keys().filter(func(x: String) -> bool: return Lauf.GABEN[x][0] == Lauf.PAAR and da.has(x)).size() == 15)
+	var laut := Bilder.schrift("wort"); var lang := Lauf.GABEN.keys().filter(func(x: String) -> bool: return laut.get_multiline_string_size(Lauf.GABEN[x][3], HORIZONTAL_ALIGNMENT_LEFT, Wahl.B - 56., 24).y > laut.get_height(24) * 4.1); _ok("Jeder Kartentext passt %s" % [lang], lang.is_empty())
 
 # Parade und Finisher mit echten Klicks
 func _feind(o: Vector3, helm: bool) -> Samurai:

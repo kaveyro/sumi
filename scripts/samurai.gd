@@ -18,7 +18,7 @@ const KETTEN := [
 var rang := 0      # 0 Samurai, 1 Hauptmann, 2 General
 var kette: Array = []; var kettenI := 0; var lebenMax := 5.; var punkte := 1; var serie := 0; var serieT := 0.; var blockN := 0; var blockMax := 3; var abgelenkt_ := false; var amEnde := false; var wild := 1.;
 # Haken fuer Bosse und Krieger mit eigenen Angriffen, siehe waechter.gd, krieger.gd und reiher.gd
-var satz := {}; var halt := 1.1; var wende := 1.; var sicht := 6.; var zaeh := .55; var boss := false; var bann := 0.; var hetze := 0.; var geerbt := false
+var satz := {}; var halt := 1.1; var wende := 1.; var sicht := 6.; var zaeh := .55; var boss := false; var bann := 0.; var hetze := 0.; var geerbt := false; var riss := 0.; var wisch := 0.; var falt := 0.; var tusch := 0; var tuschT := 0.; var wund := 0; var wundT := 0.; var festT := 0.; var nagelT := 0.; var zaehl := 0; var holte := false; var siegelF := 1.
 func gerade() -> bool: return schlagart in ["stich", "stoss"]
 func _fein(q: PackedFloat32Array) -> PackedFloat32Array: return q
 var S_ := {}; var eigen := false; var auf := true; var direkt := false; var luft := 0.; var dick := .38; var dreh_ := 0.; var tempo_ := 4.6; var spitze := .72; var titel := "ONI CAPTAIN"; var punkteMax := 1; var zeigt := false
@@ -68,6 +68,7 @@ func _process(dt: float) -> void:
 			for g in sp.gegner:
 				if g != self and is_instance_valid(g): var d := global_position - g.global_position; d.y = 0; var l := d.length(); if l < 1.5 and l > .001: soll += d / l * (1.5 - l) * 3.2
 			soll = soll.limit_length(tempo_); if sp.hat("glatt") > 0 and sp.blut.nass(global_position): soll *= .65
+			if wisch > 0.: soll *= .6
 		EIGEN: dreh = 0.; soll = _szene(dt)
 		AUS when eigen: soll = _aus_eigen(dt, ab, r); dreh = dreh_
 		SCHLAG when eigen: soll = _schlag_eigen(dt, ab, r); dreh = dreh_
@@ -139,12 +140,13 @@ func _hole_aus(schnell := 1.) -> void:
 	if kette.is_empty(): _waehle_kette()
 	zustand = AUS; t = 0; geblinkt = false; getan = false; angriffe += 1; start = p.duplicate(); mische = 0; schlagart = kette[kettenI][0]
 	art = satz[schlagart] if satz.has(schlagart) else (Posen.wae if eigen else Posen.sam)[schlagart]; if Bewegung.an and not satz.has(schlagart) and schlagart in ["hoch", "quer"]: art = art.merged(Bewegung.BOGEN["s_" + schlagart], true)
-	ausT = float(kette[kettenI][1]) * randf_range(.95, 1.08) * maxf(.8, 1.06 - sp.haerte() * .028) * (.86 if Werk.schwur.has("schnell") else 1.) * (.9 if sp.hat("f_gier") > 0 else 1.) * (.88 if hetze > 0. else 1.) * schnell * (.92 if wild < 1. else 1.); sp.warnung(self, ausT); stern.set_instance_shader_parameter("ton", Spiel.GOLD if gefaehrlich() else BLAU)
+	ausT = float(kette[kettenI][1]) * randf_range(.95, 1.08) * maxf(.8, 1.06 - sp.haerte() * .028) * (.86 if Werk.schwur.has("schnell") else 1.) * (.9 if sp.hat("f_gier") > 0 else 1.) * (.88 if hetze > 0. else 1.) * schnell * (.92 if wild < 1. else 1.) * (1.15 if wisch > 0. else 1.); sp.warnung(self, ausT); stern.set_instance_shader_parameter("ton", Spiel.GOLD if gefaehrlich() else BLAU)
 # Mein Schlag kommt an: pariert, geblockt oder getroffen
 func _trifft(n: Ninja) -> void:
 	match n.wehrt(self):
 		1: n.geblockt(self)
 		2: n.pariert(self)
+		_ when falt > 0. and n.unverwundbar <= 0. and n.zustand != Ninja.TOT: falt = 0.; n.geblockt(self); n.unverwundbar = .5      # gefaltet: der Schlag kostet nur inneren Schaden
 		_: n.treffer(global_position, 2 if gefaehrlich() else 1)
 
 # Wer nicht gerade angreift oder taumelt, hebt gegen Schlaege von vorn die Klinge

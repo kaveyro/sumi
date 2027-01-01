@@ -83,9 +83,9 @@ Jeder Meister hat ein eigenes Bild im Manga-Stil, eine Farbe im Rahmen, einen Kl
 Ein Teil davon lässt sich aus vorhandenen Gaben bauen, etwa Left Behind, Cutting Wind, Answering Steel und Linked Seal.
 
 **Zielgröße rund 120:**
-- 30 Platzgaben (6 Meister × 5 Plätze)
+- 30 Platzgaben (6 Meister × 5 Plätze), **steht**
 - 54 begleitende Gaben, aus den heutigen und neuen
-- 15 Paar-Gaben, eine für jedes Meisterpaar. Heute stehen 6
+- 15 Paar-Gaben, eine für jedes Meisterpaar. **steht**
 - 6 Meistergaben, eine je Meister. Heute stehen 4
 - 15 Hämmer: Umbauten der Waffe selbst, zum Beispiel „Die Nodachi lässt sich werfen“
 
@@ -181,7 +181,7 @@ Jede Version ist spielbar und wird veröffentlicht.
 | Version | Inhalt | Fertig, wenn |
 |---|---|---|
 | **2.1 Stimmen im Studio** (**steht**, dazu Karte und Gabenübersicht, Übung, sieben neue Finisher) | Gesprächssystem, sechs Meister mit Bild und Sätzen, The Inkstone, The Ink Seller, The Shade als Rivale, Ankunft im Studio nach jedem Tod, die ersten zwei Striche, etwa 400 Zeilen | du nach einer Niederlage zuerst wissen willst, was sie dazu sagen |
-| **2.2 Fünf Plätze** | Platzgaben, Zustände, 15 Paar-Gaben, Hämmer, Netsuke, Code zerlegt | zwei Läufe mit derselben Waffe sich klar anders spielen |
+| **2.2 Fünf Plätze** (Platzgaben, Zustände und 15 Paar-Gaben **stehen**; Hämmer und Netsuke noch nicht) | Platzgaben, Zustände, 15 Paar-Gaben, Hämmer, Netsuke, Code zerlegt | zwei Läufe mit derselben Waffe sich klar anders spielen |
 | **Halt: Fremde spielen** | 5 bis 10 Leute ohne Hilfe, ich werte aus, wo sie sterben und aufhören | die gröbsten Punkte behoben sind |
 | **2.3 The White Pass** | Gebiet, Wegwahl, The Pale Twin, Kusarigama, Begegnungen und Prüfungen | der Weg durch den Schnee ein echter Grund für einen neuen Lauf ist |
 | **2.4 The Shadow Theatre** | Gebiet, The Puppeteer, War Fan, Zwischenmeister, Bildrätsel | |

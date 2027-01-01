@@ -74,6 +74,7 @@ func _text(i: int) -> void:
 	if i >= karten.size(): return
 	var c := text[i]; var g: Array = Lauf.GABEN[karten[i]]; var r := sp.lauf.hat(karten[i]); var name_ := (g[1] as String).to_upper(); var schule: String = Lauf.SCHILD.get(g[0], ["HEART"])[0]
 	var sb := laut.get_string_size(schule, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 34.; Bilder.kasten(c, Rect2(28, 338, sb, 34), SCHWARZ, 4., HELL); c.draw_string(laut, Vector2(45, 363), schule, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, HELL)
+	if Platz.WO.has(karten[i]): var pn: String = Platz.NAMEN[Platz.WO[karten[i]]]; var px := 28. + sb + 8.; var pb := laut.get_string_size(pn, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 26.; Bilder.kasten(c, Rect2(px, 340, pb, 30), HELL, 3., SCHWARZ); c.draw_string(laut, Vector2(px + 13., 362), pn, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, SCHWARZ)
 	for k in int(g[2]): if int(g[2]) > 1: Bilder.raute(c, Vector2(384 - (int(g[2]) - 1 - k) * 27, 356), 11., k <= r)
 	var s := 36; while s > 22 and laut.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x > B - 56.: s -= 1
 	c.draw_string(laut, Vector2(28, 416), name_, HORIZONTAL_ALIGNMENT_LEFT, -1, s, SCHWARZ); c.draw_multiline_string(wort, Vector2(28, 454), g[3], HORIZONTAL_ALIGNMENT_LEFT, B - 56., 24, 4, SCHWARZ)
@@ -83,5 +84,16 @@ func _kopf() -> void:
 	if meister != "": s = (Stimmen.LEUTE[meister][0] as String).to_upper()
 	var hoch := 52. if spruch != "" else 0.; var b := laut.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 50).x; var o := Vector2(size.x * .5 - b * .5 - 1400. * (1. - a), size.y * .54 - H * .5 - 88. - hoch); Bilder.kasten(kopf, Rect2(o + Vector2(-34, -52), Vector2(b + 68, 68)), SCHWARZ, 6., HELL); kopf.draw_string(laut, o, s, HORIZONTAL_ALIGNMENT_LEFT, -1, 50, HELL if meister == "" else (Stimmen.LEUTE[meister][2] as Color).lightened(.25))
 	if spruch != "": var g := 27; var zb := wort.get_string_size(spruch, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; var q := Vector2(size.x * .5 - zb * .5 + 1400. * (1. - a), o.y + 58.); Bilder.kasten(kopf, Rect2(q + Vector2(-26, -32), Vector2(zb + 52, 46)), HELL, 4., SCHWARZ); kopf.draw_string(wort, q, spruch, HORIZONTAL_ALIGNMENT_LEFT, -1, g, SCHWARZ)
+	# Unter den Karten: was das Wort bedeutet und was dafuer weichen muss
+	if wahl < karten.size():
+		var G: Array = Lauf.GABEN[karten[wahl]]; var w := Platz.wort(G[3]); var alt := sp.lauf.ersetzt(karten[wahl]); var Z: Array = []
+		if alt != "": Z.append(["TAKES THE PLACE OF", "%s, and keeps its rank" % Lauf.GABEN[alt][1]])
+		if w != "": Z.append([{"Mark": "MARKED", "Pin": "PINNED"}.get(w, w.to_upper()), Platz.WORTE[w][1]])
+		if G[0] == Lauf.PAAR: Z.append(["PAIRED ART", "%s and %s together" % [(Lauf.SCHILD[G[5][0]][0] as String).capitalize(), (Lauf.SCHILD[G[5][1]][0] as String).capitalize()]])
+		var ganz := 0.; for z: Array in Z: ganz += laut.get_string_size(z[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + wort.get_string_size(z[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 84.
+		var x := size.x * .5 - ganz * .5; var y := size.y * .54 + H * .5 + 50.
+		for z: Array in Z:
+			var b1 := laut.get_string_size(z[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 26.; var b2 := wort.get_string_size(z[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 30.; Bilder.kasten(kopf, Rect2(x + b1 - 8., y - 26., b2 + 8., 38), HELL, 3., SCHWARZ); Bilder.kasten(kopf, Rect2(x, y - 26., b1, 38), SCHWARZ, 3., HELL)
+			kopf.draw_string(laut, Vector2(x + 13., y + 1.), z[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, HELL); kopf.draw_string(wort, Vector2(x + b1 + 14., y + 2.), z[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, SCHWARZ); x += b1 + b2 + 28.
 	var h := "Stick  choose     %s  take" % sp.anzeige.pad("X") if sp.stick else "Click a card, or press 1, 2 or 3"; if sp.lauf.darf_neu(): h += "     %s  second glance" % (sp.anzeige.pad("Y") if sp.stick else "E")
 	var hb := wort.get_string_size(h, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x; var u := Vector2(size.x * .5 - hb * .5, size.y - 40.); Bilder.kasten(kopf, Rect2(u + Vector2(-22, -28), Vector2(hb + 44, 40)), HELL, 3., SCHWARZ); kopf.draw_string(wort, u, h, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, SCHWARZ)

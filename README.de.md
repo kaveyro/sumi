@@ -72,6 +72,8 @@ Raum leeren, eine von drei Gaben wählen (Klick, 1 bis 3 oder Stick und Schlag),
 
 **Gespräche (2.1):** Alle Zeilen stehen in `texte/stimmen.txt`, der Aufbau ist oben in der Datei erklärt. `scripts/stimmen.gd` liest sie und merkt sich, was war (Abschnitt „stimmen“ im Spielstand), `gespraech.gd` zeigt sie, `gesicht.gd` malt die Striche. `tests/… teil=stimmen` spielt 40 Spielerleben im Zeitraffer und meldet jede Zeile, die niemand zu hören bekäme.
 
+**Fünf Plätze (2.2):** Schlag, Parade, Dash, Siegel und Nadel fassen je eine Gabe. Jeder der sechs Meister hat für jeden Platz eine (`Platz.WO`), eine neue tauscht die alte aus und behält deren Rang. Jeder Meister hinterlässt einen Zustand: Torn, Smudged, Marked, Bleeding, Folded, Pinned. Dazu 15 Paar-Gaben, eine je Meisterpaar. Wirkungen in `scripts/platz.gd`, Vergleich im Dauerkampf: `bash tests/mess.sh "1 2 3" - wucht:2 l_nadel:2`, einzelne Prüfung: `bash tests/teil.sh platz`.
+
 **Übersicht und Übung (2.1):** `scripts/rolle.gd` zeigt auf Tab Weg und Gaben, `scripts/schule.gd` ist die Übung in acht Schritten.
 
 **Werkstatt und Prüfungen:** `scripts/werk.gd` enthält Freischaltungen (`WERKE`, bezahlt mit Pigment), Schwüre, Schals und Taten. `modus` in `lauf.gd` schaltet um: `tag` (Daily Scroll, täglich gleich für alle), `bosse` (Trial of Masters), `rolle` (The Long Scroll, ohne Ende), `werk` (The Studio).

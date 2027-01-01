@@ -50,6 +50,7 @@ func wische(f: Callable) -> void:
 	var t := create_tween().set_ignore_time_scale(); t.tween_method(w, 0., 1., .5); t.tween_callback(f); t.tween_interval(.12); t.tween_method(w, 1., 2., .65); t.tween_callback(func() -> void: wisch.visible = false)
 func _schilder() -> void:
 	if redet() or rolle.offen: return
+	_leiden(); _plaetze()
 	if sp.kamF * 1.6 < .6 or sp.kamSoll < .5: _flaschen(Color(.03, .03, .03), Color(.96, .955, .945)); _gross(schilder.size)
 	if bT < 2.8: _banner(schilder.size)
 	tasten(schilder, zeilen, Vector2(schilder.size.x * .5, schilder.size.y - 62.), zeilA); _post(schilder.size)
@@ -60,6 +61,27 @@ func _schilder() -> void:
 		Bilder.kasten(schilder, Rect2(p.x - (b * .5 + 22.) * u, p.y - 30., (b + 44.) * u, 54.), Color(.8, .02, .04) if heikel else Color(.03, .03, .03), 4., Color(.96, .955, .945)); if u < 1.: continue
 		schilder.draw_string(f, Vector2(p.x - b * .5, p.y + g * .36 - 3.), S[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g, Color(.96, .955, .945)); Bilder.kasten(schilder, Rect2(p.x - b2 * .5 - 16., p.y + 30., b2 + 32., 36.), Color(.96, .955, .945), 3., Color(.03, .03, .03)); schilder.draw_string(schrift, Vector2(p.x - b2 * .5, p.y + 56.), S[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(.05, .05, .05))
 	_orte(); _rede()
+# Kleine Siegel ueber den Gegnern: was haftet an ihnen?
+func _leiden() -> void:
+	if wahl.offen or sp.kamF > .5: return
+	for g in sp.gegner:
+		if not is_instance_valid(g) or not g.lebt(): continue
+		var L := sp.platz.leiden(g); if L.is_empty(): continue
+		var p := sp.kam.unproject_position(g.global_position + Vector3(0, 2.15 * g.scale.y, 0)) + Vector2(-(L.size() - 1) * 17., 0.)
+		for i in L.size():
+			var x: Array = Platz.LEID[L[i]]; var o := p + Vector2(i * 34., 0.); schilder.draw_circle(o, 17., Color(.96, .955, .945)); schilder.draw_circle(o, 14.5, Color(.03, .03, .03)); _schild(int(x[0]), o, 21., (Stimmen.LEUTE[x[1]][2] as Color).lightened(.3))
+			if L[i] == "wund": for k in g.wund: schilder.draw_circle(o + Vector2((k - (g.wund - 1) * .5) * 9., -21.), 3.6, Color(.85, .03, .06))
+func _schild(nr: int, o: Vector2, g: float, f: Color) -> void: schilder.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(o - Vector2(g, g) * .5, Vector2(g, g)), Rect2((nr % 4) * 256, (nr / 4) * 256, 256, 256), f)
+# Die fuenf Plaetze unten links. Davor der Papierschild, wenn einer gefaltet ist
+func _plaetze() -> void:
+	if sp.lauf.modus in ["werk", "lehre"] or sp.titelbild or eT >= 0. or wahl.offen or sp.kamF > .5: return
+	var hell := Color(.96, .955, .945); var schwarz := Color(.03, .03, .03); var y := schilder.size.y - 62.; var f := Bilder.schrift("laut"); var voll := false
+	for i in 5: voll = voll or sp.platz.auf(i) != ""
+	if voll: for i in 5:
+		var id := sp.platz.auf(i); var o := Vector2(66. + i * 74., y); schilder.draw_circle(o, 25., hell); schilder.draw_circle(o, 22., schwarz if id != "" else Color(.8, .79, .77))
+		if id != "": _schild(int(Lauf.GABEN[id][0]), o, 31., Rolle.ton(Lauf.GABEN[id][0]).lightened(.3)); for k in sp.lauf.hat(id): Bilder.raute(schilder, o + Vector2((k - (sp.lauf.hat(id) - 1) * .5) * 13., -27.), 6., true, schwarz, hell)
+		var s: String = Platz.NAMEN[i]; var b := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x; schilder.draw_string_outline(f, o + Vector2(-b * .5, 42.), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 7, hell); schilder.draw_string(f, o + Vector2(-b * .5, 42.), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, schwarz)
+	if sp.ninja.wachs: var p := sp.kam.unproject_position(sp.ninja.global_position + Vector3(0, 2.2, 0)); schilder.draw_circle(p, 20., schwarz); schilder.draw_circle(p, 18., Color(.95, .8, .5)); schilder.draw_circle(p, 14., schwarz); _schild(Lauf.HERZ, p, 21., hell)
 # Sprechblasen
 func _rede() -> void:
 	for x in sp.lauf.extra:

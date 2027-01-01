@@ -4,7 +4,7 @@ const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); con
 # Farbe je Schule, dieselbe wie der Rahmen ihres Meisters
 const REIHE := [Lauf.SIEGELART, Lauf.KLINGE, Lauf.WIND, Lauf.LICHT, Lauf.BLUT, Lauf.HERZ, Lauf.NADEL, Lauf.PAAR, Lauf.MEISTER, Lauf.HAENDLER, Lauf.FLUCH]
 const VON := {Lauf.SIEGELART: "stamp", Lauf.LICHT: "stamp", Lauf.KLINGE: "knife", Lauf.WIND: "brush", Lauf.BLUT: "cinnabar", Lauf.HERZ: "paper", Lauf.NADEL: "needle", Lauf.HAENDLER: "seller"}
-const KURZ := {Lauf.KLINGE: "Blade", Lauf.WIND: "Wind", Lauf.LICHT: "Seal", Lauf.BLUT: "Blood", Lauf.ONI: "Oni", Lauf.RAST: "Rest", Lauf.KOENIG: "The Gate", Lauf.KRANICH: "The Heron", Lauf.HAENDLER: "Ink Seller", Lauf.DUELL: "Duel", Lauf.FLUCH: "Shrine", Lauf.GLOCKE: "The Bell", Lauf.DORF: "Village"}
+const KURZ := {Lauf.KLINGE: "Blade", Lauf.WIND: "Wind", Lauf.LICHT: "Seal", Lauf.BLUT: "Blood", Lauf.HERZ: "Heart", Lauf.NADEL: "Needle", Lauf.ONI: "Oni", Lauf.RAST: "Rest", Lauf.KOENIG: "The Gate", Lauf.KRANICH: "The Heron", Lauf.HAENDLER: "Ink Seller", Lauf.DUELL: "Duel", Lauf.FLUCH: "Shrine", Lauf.GLOCKE: "The Bell", Lauf.DORF: "Village"}
 var sp: Spiel; var offen := false; var t := 0.; var seite := 0; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var _halt := false; var _stand := false
 func _ready() -> void: set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; visible = false; z_index = 6
 func darf() -> bool: return not sp.titelbild and not sp.vorbei and not sp.anzeige.redet() and sp.lauf.modus not in ["werk", "lehre"] and sp.lauf.phase not in [Lauf.WECHSEL, Lauf.ENDE, Lauf.TITEL, Lauf.REDE]
@@ -14,7 +14,12 @@ func ereignis(e: InputEvent) -> void:
 	for a: String in ["rolle", "pause", "hieb", "sprung"]: if e.is_action_pressed(a): zu(); return
 	if e.is_action_pressed("links"): _blaettere(-1)
 	elif e.is_action_pressed("rechts"): _blaettere(1)
-func _seiten() -> int: return maxi(1, ceili(float(sp.lauf.gaben.size()) / (SPALTEN * REIHEN)))
+# Erst die fuenf Plaetze, auch die leeren ("_0" bis "_4"), dann alles andere nach Schule
+func _ids() -> Array:
+	var r := []; if sp.lauf.gaben.is_empty(): return r
+	for i in 5: var k := sp.platz.auf(i); r.append(k if k != "" else "_%d" % i)
+	var R: Array = sp.lauf.gaben.keys().filter(func(k: String) -> bool: return not Platz.WO.has(k)); R.sort_custom(func(x: String, y: String) -> bool: return REIHE.find(Lauf.GABEN[x][0]) < REIHE.find(Lauf.GABEN[y][0])); return r + R
+func _seiten() -> int: return maxi(1, ceili(float(_ids().size()) / (SPALTEN * REIHEN)))
 func _blaettere(d: int) -> void: if _seiten() > 1: seite = posmod(seite + d, _seiten()); sp.klang.spiel("blink", Vector3.ZERO, -12.)
 func _process(dt: float) -> void: if offen: t += minf(dt / maxf(Engine.time_scale, .001), .05); queue_redraw()
 static func ton(schule: int) -> Color: return Stimmen.LEUTE[VON[schule]][2] if VON.has(schule) else (Color(.95, .7, .2) if schule in [Lauf.PAAR, Lauf.MEISTER] else ROT)
@@ -59,15 +64,18 @@ func _draw() -> void:
 			_zeichen(art if art > 0 else 0, p, g * (1.35 if war or jetzt else 1.1), HELL if war or jetzt else Color(.62, .61, .6)); var nam: String = "The Shade" if r == Lauf.MITTE2 and L.modus in ["", "tag"] else ("Start" if r == 1 and art == 0 else str(KURZ.get(art, ""))); _mitte(nam, p + Vector2(0, g + 30. + (0. if i % 2 == 0 or not meister else 0.)), 22, SCHWARZ, wort)
 			if jetzt: Bilder.kasten(self, Rect2(p.x - 74., p.y - g - 56., 148., 34.), ROT, 0.); _mitte("YOU ARE HERE", p + Vector2(0, -g - 31.), 20, HELL, laut)
 	# Gaben
-	var ids: Array = L.gaben.keys(); ids.sort_custom(func(x: String, y: String) -> bool: return REIHE.find(Lauf.GABEN[x][0]) < REIHE.find(Lauf.GABEN[y][0])); var oy := 492.; var ab := (1. - a) * 500.
+	var ids := _ids(); var oy := 492.; var ab := (1. - a) * 500.
 	var s := "YOUR GIFTS"; var sb := laut.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x; Bilder.kasten(self, Rect2(92., oy - 36. + ab, sb + 60., 54.), HELL, 0.); draw_string(laut, Vector2(122., oy + 6. + ab), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, SCHWARZ)
 	var W_: Dictionary = Werk.WAFFEN[sp.ninja.waffe]; draw_string(wort, Vector2(sb + 190., oy + 4. + ab), "%s     %d of %d lives     %d mon%s" % [W_["name"], sp.ninja.leben, sp.ninja.maxLeben, L.mon, "     page %d of %d" % [seite + 1, _seiten()] if _seiten() > 1 else ""], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, HELL)
 	if ids.is_empty(): draw_string(wort, Vector2(122., oy + 78. + ab), "None yet. Clear the room to earn one.", HORIZONTAL_ALIGNMENT_LEFT, -1, 27, HELL)
 	var br := (W - 200.) / SPALTEN; ids = ids.slice(seite * SPALTEN * REIHEN, (seite + 1) * SPALTEN * REIHEN); var re := maxi(ceili(float(ids.size()) / SPALTEN), 1)
 	for i in ids.size():
-		var G: Array = Lauf.GABEN[ids[i]]; var o := Vector2(100. + (i / re) * br, oy + 36. + (i % re) * HOCH + ab); var f := ton(G[0]); draw_rect(Rect2(o, Vector2(br - 18., HOCH - 10.)), Color(.11, .11, .11)); draw_rect(Rect2(o, Vector2(7., HOCH - 10.)), f); _zeichen(int(G[4]) if G.size() > 4 else int(G[0]), o + Vector2(46., 37.), 52., f.lightened(.25))
+		var o := Vector2(100. + (i / re) * br, oy + 36. + (i % re) * HOCH + ab); var id: String = ids[i]
+		if id.begins_with("_"): draw_rect(Rect2(o, Vector2(br - 18., HOCH - 10.)), Color(.24, .24, .24), false, 2.); draw_string(laut, o + Vector2(84., 30.), Platz.NAMEN[int(id.substr(1))], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(.5, .5, .5)); draw_string(wort, o + Vector2(84., 55.), "Empty. Each master has one gift for it.", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(.5, .5, .5)); continue
+		var G: Array = Lauf.GABEN[id]; var f := ton(G[0]); draw_rect(Rect2(o, Vector2(br - 18., HOCH - 10.)), Color(.11, .11, .11)); draw_rect(Rect2(o, Vector2(7., HOCH - 10.)), f); _zeichen(int(G[4]) if G.size() > 4 else int(G[0]), o + Vector2(46., 37.), 52., f.lightened(.25))
 		draw_string(laut, o + Vector2(84., 25.), (G[1] as String).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, HELL); var nb := laut.get_string_size((G[1] as String).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 		if int(G[2]) > 1: for k in int(G[2]): Bilder.raute(self, o + Vector2(104. + nb + k * 21., 17.), 8.5, k < L.hat(ids[i]), f.lightened(.25), Color(.11, .11, .11))
+		if Platz.WO.has(id): var pn: String = Platz.NAMEN[Platz.WO[id]]; var pb := laut.get_string_size(pn, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 18.; draw_rect(Rect2(o + Vector2(br - 26. - pb, 6.), Vector2(pb, 22.)), HELL); draw_string(laut, o + Vector2(br - 17. - pb, 23.), pn, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, SCHWARZ)
 		var gr := 19; var z: String = G[3]; while gr > 15 and wort.get_multiline_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, br - 118., gr).y > 48.: gr -= 1
 		draw_multiline_string(wort, o + Vector2(84., 45.), z, HORIZONTAL_ALIGNMENT_LEFT, br - 118., gr, 2, Color(.8, .79, .77))
 	var T := [[sp.anzeige.pad("B") if sp.stick else "Tab", "close"]]; if _seiten() > 1: T.append(["Stick" if sp.stick else "A  D", "turn the page"])

@@ -18,7 +18,7 @@ const SCHALE := {
 const WERKE := {
 	"nodachi": ["Nodachi", "A second weapon: slow, huge, crushes a raised guard.", 30, ""],
 	"kodachi": ["Twin Kodachi", "A third weapon: five fast cuts from close range.", 60, "nodachi"],
-	"nadeln": ["Folded Steel", "Six gifts for your throwing needles enter the scroll.", 25, ""],
+	"nadeln": ["Folded Steel", "Five more gifts for your throwing needles enter the scroll.", 25, ""],
 	"paare": ["Paired Arts", "Gifts born from two schools at once enter the scroll.", 45, ""],
 	"blick": ["Second Glance", "Once per region, redraw the cards you are offered.", 35, ""],
 	"laden": ["The Long Shelf", "The Ink Seller lays out two more wares.", 30, ""],
