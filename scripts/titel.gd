@@ -1,13 +1,14 @@
 class_name Titel extends Control
 # Titelbild: der Hof lebt weiter, die Kamera steht tief, der Schriftzug malt sich selbst. Maus, Tasten oder Stick waehlen einen Eintrag.
 const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const ROT := Color(.8, .02, .04); const LINKS := 150.; const OBEN := 612.
-var sp: Spiel; var t := 0.; var weg := -1.; var offen := false; var wahl := 0; var an: Array[float] = []; var eintraege: Array = []; var zug := TextureRect.new(); var saum := TextureRect.new(); var tinte := Control.new(); var text := Control.new(); var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var maus := Vector2.ZERO; var danach := Callable(); var stickT := 0.
+var sp: Spiel; var t := 0.; var weg := -1.; var offen := false; var wahl := 0; var an: Array[float] = []; var eintraege: Array = []; var zug := TextureRect.new(); var saum := TextureRect.new(); var tinte := Control.new(); var angebot := Angebot.new(); var text := Control.new(); var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var maus := Vector2.ZERO; var danach := Callable(); var stickT := 0.
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; visible = false; tinte.material = Bilder.stoff("tusche2d", 0, {"rausch": Bilder.hol("rausch")})
 	for z: TextureRect in [saum, zug]: z.texture = Bilder.hol("titel"); z.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; z.material = Bilder.stoff("schriftzug", 0, {"rausch": Bilder.hol("rausch"), "saum": 1. if z == saum else 0., "ton": Vector3(.955, .95, .94) if z == saum else Vector3(.02, .02, .02)}); z.mouse_filter = MOUSE_FILTER_IGNORE
 	for c: Control in [tinte, text]: c.set_anchors_and_offsets_preset(PRESET_FULL_RECT); c.mouse_filter = MOUSE_FILTER_IGNORE
 	for c: Control in [saum, tinte, zug, text]: add_child(c)
+	angebot.sp = sp; add_child(angebot)
 	tinte.draw.connect(_tinte); text.draw.connect(_male); fest_ = [["Begin", "The studio, then the road", func() -> void: sp.anfang()], ["Straight In", "Skip the studio, take the road", func() -> void: sp.beginne(false)], ["Trials", "Daily scroll, masters, practice", Callable()], ["Settings", "Sound, screen and motion", Callable()], ["Quit", "Leave the road", func() -> void: get_tree().quit()]]; if OS.has_feature("web"): fest_.pop_back()
 	if sp.argumente.has("nurtitel"): fest_.clear()      # Titelbild der Webseite und der README
 	_liste()
@@ -18,7 +19,7 @@ func _liste() -> void:
 	an.clear(); for i in eintraege.size(): an.append(0.)
 var regung := 0      # die erste Meldung ist oft nur der ruhende Zeiger, etwa nach der Startseite im Browser
 func auf() -> void: regung = 0; offen = true; visible = true; t = 0.; weg = -1.; wahl = 0; _liste(); maus = get_local_mouse_position()
-func zu() -> void: offen = false; visible = false
+func zu() -> void: offen = false; visible = false; angebot.offen = false; angebot.visible = false
 func nimm(i: int) -> void:
 	if weg >= 0. or t < .5: return
 	wahl = i
@@ -28,7 +29,7 @@ func nimm(i: int) -> void:
 # Liegt eine neue Fassung bereit, steht sie als letzter Eintrag da
 func frische() -> void:
 	var F := sp.frisch; var da := F.zustand in [Auffrischung.NEU, Auffrischung.LAEDT, Auffrischung.BEREIT] or (F.zustand == Auffrischung.FEHLER and F.adresse != ""); var hat: bool = not eintraege.is_empty() and (eintraege[-1] as Array).size() > 3
-	if da and not hat: eintraege.append(["", "", func() -> void: F.druecke(), true]); an.append(0.)
+	if da and not hat: eintraege.append(["", "", func() -> void: angebot.auf(), true]); an.append(0.)
 	elif hat and not da: eintraege.pop_back(); an.pop_back(); wahl = mini(wahl, eintraege.size() - 1)
 	if da: eintraege[-1][0] = "Update to %s" % F.neu if F.zustand == Auffrischung.NEU else ("Update failed: " + F.grund if F.zustand == Auffrischung.FEHLER else F.satz())
 func _rueck(d: int) -> void: wahl = posmod(wahl + d, eintraege.size()); sp.klang.spiel("blink", Vector3.ZERO, -10.)
@@ -37,6 +38,7 @@ func _hoch() -> float: return minf(74., 444. / maxf(eintraege.size(), 1.))      
 func _oben() -> float: return size.y - (1080. - OBEN) 
 func ereignis(e: InputEvent) -> void:
 	if weg >= 0.: return
+	if angebot.offen: angebot.ereignis(e); return
 	if e.is_action_pressed("vor") and stickT <= 0.: _rueck(-1); stickT = .16
 	elif e.is_action_pressed("zurueck") and stickT <= 0.: _rueck(1); stickT = .16
 	elif e is InputEventJoypadButton and e.is_pressed() and (e as InputEventJoypadButton).button_index in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN]: _rueck(-1 if (e as InputEventJoypadButton).button_index == JOY_BUTTON_DPAD_UP else 1)
@@ -46,8 +48,9 @@ func ereignis(e: InputEvent) -> void:
 func _process(dt: float) -> void:
 	if not visible: return
 	var e := minf(dt / maxf(Engine.time_scale, .001), .05); t += e; stickT -= e; if weg >= 0.: weg += e * 2.4; if weg > 1.: zu(); return
-	if offen and weg < 0. and not sp.stick and not get_tree().paused: var p := get_local_mouse_position(); if p.distance_to(maus) > 2.: maus = p; regung += 1; if regung > 1: for i in eintraege.size(): if _feld(i).has_point(p) and wahl != i: wahl = i; sp.klang.spiel("blink", Vector3.ZERO, -12.)
+	if offen and weg < 0. and not angebot.offen and not sp.stick and not get_tree().paused: var p := get_local_mouse_position(); if p.distance_to(maus) > 2.: maus = p; regung += 1; if regung > 1: for i in eintraege.size(): if _feld(i).has_point(p) and wahl != i: wahl = i; sp.klang.spiel("blink", Vector3.ZERO, -12.)
 	if weg < 0.: frische()
+	if offen and weg < 0. and t > 2.3 and not angebot.gefragt and not get_tree().paused and sp.frisch.zustand == Auffrischung.NEU: angebot.auf()      # einmal je Start, sobald der Schriftzug steht
 	for i in an.size(): an[i] = move_toward(an[i], 1. if i == wahl else 0., e * 9.)
 	for z: TextureRect in [saum, zug]: var m := z.material as ShaderMaterial; m.set_shader_parameter("t", clampf((t - .5) / 1.5, 0., 1.)); m.set_shader_parameter("weg", clampf(weg, 0., 1.)); z.position = Vector2(LINKS - 62., size.y * .165); z.size = Vector2(1154, 355)
 	tinte.queue_redraw(); text.queue_redraw()

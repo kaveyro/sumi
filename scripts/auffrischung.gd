@@ -2,7 +2,7 @@ class_name Auffrischung extends Node
 # Neue Fassung fuer Windows: fragt beim Start einmal bei den GitHub-Veroeffentlichungen nach, laedt auf Wunsch das Paket, prueft Groesse und SHA-256, tauscht Sumi.exe aus und startet neu. Gesendet wird nichts ausser der Anfrage selbst.
 const QUELLE := "https://api.github.com/repos/kaveyro/sumi/releases/latest"; const PAKET := "Sumi-windows.zip"; const SEITE := "https://github.com/kaveyro/sumi/releases/latest"; const ALT := ".alt"
 enum {RUHT, FRAGT, AKTUELL, NEU, LAEDT, BEREIT, FEHLER}
-var sp: Spiel; var zustand := RUHT; var neu := ""; var netz := HTTPRequest.new(); var adresse := ""; var summe := ""; var groesse := 0; var grund := ""; var ordner := "user://auffrischung"; var programm := ""; var quelle := QUELLE; var startet := true
+var sp: Spiel; var zustand := RUHT; var neu := ""; var netz := HTTPRequest.new(); var adresse := ""; var summe := ""; var groesse := 0; var grund := ""; var neues: Array[String] = []; var ordner := "user://auffrischung"; var programm := ""; var quelle := QUELLE; var startet := true
 static func version() -> String: return str(ProjectSettings.get_setting("application/config/version", "0"))
 # Nur die fertige Windows-Fassung kann sich selbst austauschen
 static func moeglich() -> bool: return OS.get_name() == "Windows" and OS.has_feature("template") and not OS.has_feature("web")
@@ -35,7 +35,15 @@ func _gelesen(t: String) -> void:
 		if a is Dictionary and a.get("name", "") == PAKET: adresse = str(a.get("browser_download_url", "")); groesse = int(a.get("size", 0)); summe = str(a.get("digest", "")).trim_prefix("sha256:").to_lower()
 	var gut := adresse.begins_with("https://github.com/kaveyro/sumi/") or (quelle != QUELLE and adresse.begins_with("http://127.0.0.1:"))
 	if not gut or summe.length() != 64: _nein("no package to install"); return
-	zustand = NEU; if quelle != QUELLE and sp.argumente.has("hole"): hole()
+	neues = schlagzeilen(str(d.get("body", ""))); zustand = NEU; if quelle != QUELLE and sp.argumente.has("hole"): hole()
+# Die fetten Zeilen der Veroeffentlichung, hoechstens vier
+static func schlagzeilen(t: String) -> Array[String]:
+	var L: Array[String] = []
+	for z in t.split("\n"): var s := z.strip_edges(); if L.size() < 4 and s.length() > 4 and s.length() < 64 and s.begins_with("**") and s.ends_with("**") and s.count("**") == 2 and s != "**Fixed**": L.append(s.substr(2, s.length() - 4))
+	return L
+func brich_ab() -> void:
+	if zustand != LAEDT: return
+	netz.cancel_request(); netz.download_file = ""; DirAccess.remove_absolute(ordner + "/" + PAKET); zustand = NEU
 func hole() -> void:
 	if zustand != NEU: return
 	zustand = LAEDT; Sicherung.merke(); DirAccess.make_dir_recursive_absolute(ordner); netz.download_file = ordner + "/" + PAKET; netz.timeout = 0.; if netz.request(adresse, ["User-Agent: Sumi"]) != OK: _nein("no connection")

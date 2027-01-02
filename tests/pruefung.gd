@@ -16,6 +16,10 @@ func _process(_d: float) -> void:
 	if n == 20 and ["kleid", "hut", "schnitt", "stoff", "farbe"].any(func(x: String) -> bool: return sp.argumente.has(x)):      # kleid=mantel hut=horn schnitt=breit stoff=glut farbe=blut
 		for x: String in Tracht.ALT: Tracht.an[x] = sp.argumente.get(x, Tracht.an[x])
 		Werk.schal = sp.argumente.get("farbe", Werk.schal); sp.ninja.farbe()
+	if n == 3 and sp.argumente.has("angebot"):      # angebot=neu|laedt|fehler: das Blatt auf dem Titelbild
+		var F := sp.frisch; sp.zum_titel(); F.neu = "3.4.0"; F.groesse = 178471558; F.grund = "the download stopped"; F.adresse = "x"; F.neues = Auffrischung.schlagzeilen("**A chest full of clothes**\n**The Studio**\n**Fights**\n**Fixed**"); F.zustand = {"neu": Auffrischung.NEU, "laedt": Auffrischung.LAEDT, "fehler": Auffrischung.NEU}[sp.argumente["angebot"]]
+	if n == 200 and sp.argumente.has("angebot"): if sp.argumente["angebot"] == "fehler": sp.frisch.zustand = Auffrischung.FEHLER
+	if n == 200 and sp.argumente.get("angebot", "") == "laedt": sp.anzeige.titelseite.angebot.auf()
 	if sp.argumente.has("pad"): sp.stick = true; sp.ps = sp.argumente["pad"] == "ps"
 	# fort=1: ein angefangener Lauf liegt bereit;  herzen=11: so viel Leben;  kopien=1: Profilseite mit langen Werten
 	if sp.argumente.has("fort") and n == 2: _fort_legen()
@@ -786,7 +790,11 @@ func _profil_pruefen() -> void:
 	var ort := "https://github.com/kaveyro/sumi/releases/download/v9.9.9/" + X.PAKET
 	F._gelesen(ant.call("v" + X.version(), ort, su)); _ok("Gleiche Fassung: aktuell", F.zustand == X.AKTUELL); F._gelesen(""); _ok("Kein Netz: Meldung", F.zustand == X.FEHLER); F._gelesen(ant.call("v9.9.9", "https://example.com/" + X.PAKET, su)); _ok("Fremde Adresse abgelehnt", F.zustand == X.FEHLER); F._gelesen(ant.call("v9.9.9", ort, "")); _ok("Ohne Pruefsumme abgelehnt", F.zustand == X.FEHLER); F._gelesen(ant.call("v9.9.9", ort, su)); _ok("Neue Fassung: " + F.satz(), F.zustand == X.NEU)
 	F.summe = "0".repeat(64); F._geladen(); _ok("Falsche Summe: nichts getauscht", F.zustand == X.FEHLER and FileAccess.get_file_as_string(F.programm) == "alt" and not FileAccess.file_exists(zp)); packe.call(); F.groesse = FileAccess.get_file_as_bytes(zp).size(); F.summe = FileAccess.get_sha256(zp); F._geladen(); _ok("Richtige Summe: getauscht (%s)" % F.grund, F.zustand == X.BEREIT and FileAccess.get_file_as_bytes(F.programm).size() == exe.size() and FileAccess.get_file_as_string(F.programm + X.ALT) == "alt")
-	F._raeume(); _ok("Altes wird weggeraeumt", not FileAccess.file_exists(F.programm + X.ALT)); sp.zum_titel(); await _warte(60); F.zustand = X.NEU; await _warte(3); var T := A.titelseite; _ok("Titel bietet die neue Fassung an", T.eintraege[-1][0] == "Update to 9.9.9"); F.zustand = X.RUHT; await _warte(3); _ok("  und nimmt sie wieder weg", T.eintraege[-1][0] != "Update to 9.9.9")
+	F._raeume(); _ok("Altes wird weggeraeumt", not FileAccess.file_exists(F.programm + X.ALT)); sp.zum_titel(); await _warte(60); F.zustand = X.NEU; await _warte(3); var T := A.titelseite; _ok("Titel bietet die neue Fassung an", T.eintraege[-1][0] == "Update to 9.9.9"); var G := T.angebot; await _warte(160); _ok("und fragt von selbst", G.offen and G.knoepfe().size() == 2)
+	F.adresse = "http://127.0.0.1:9/x"; await _tipp(_taste(KEY_ENTER)); _ok("Jetzt: er laedt", F.zustand == X.LAEDT); await _tipp(_taste(KEY_ESCAPE)); _ok("Abbrechen: nichts passiert", F.zustand == X.NEU and G.offen)
+	await _tipp(_pad(JOY_BUTTON_DPAD_RIGHT)); _ok("Steuerkreuz: Spaeter", G.wahl == 1); await _tipp(_pad(JOY_BUTTON_A)); _ok("Spaeter schliesst", not G.offen); await _warte(60); _ok("und fragt nicht noch einmal", not G.offen); T.wahl = T.eintraege.size() - 1; await _tipp(_taste(KEY_ENTER)); _ok("Der Eintrag oeffnet das Blatt wieder", G.offen); await _warte(20); await _tipp(_pad(JOY_BUTTON_B)); _ok("B heisst spaeter", not G.offen)
+	_ok("Schlagzeilen aus der Veroeffentlichung", X.schlagzeilen("**Play in the browser:** https://x\n\n**A chest**\n- **Kein** Punkt\r\n**Fights**\r\n") == ["A chest", "Fights"])
+	F.zustand = X.RUHT; await _warte(3); _ok("  und nimmt sie wieder weg", T.eintraege[-1][0] != "Update to 9.9.9")
 # Fotomodus und der letzte Finisher in Zeitlupe
 func _foto_pruefen() -> void:
 	sp.neu(); sp.frei_wellen = false; await _warte(70); var N_ := sp.ninja; var F := sp.film; var A := sp.anzeige; var FO := A.foto; _ok("Ohne Finisher kein Film", not F.da())
