@@ -9,7 +9,7 @@ func hat(k: String) -> bool: return sp.hat(k) > 0
 func anzahl() -> int: return sp.lauf.gaben.keys().filter(func(k: String) -> bool: return Lauf.GABEN[k][0] == Lauf.UMBAU).size()
 func fuer(w: String) -> Array: return Lauf.GABEN.keys().filter(func(k: String) -> bool: return Lauf.GABEN[k][0] == Lauf.UMBAU and Lauf.GABEN[k][5] == w and sp.hat(k) == 0)
 func neu() -> void:
-	sp.linien.neu(); sp.bogen.neu(); ruhe = 0.; bereit = false; zieht = false; spiegel = 0.; mahl = 0.; amboss = 0.; tanz = 0; weg(); for b in blaetter: (b["m"] as Node).queue_free()
+	sp.linien.neu(); sp.zweit.neu(); ruhe = 0.; bereit = false; zieht = false; spiegel = 0.; mahl = 0.; amboss = 0.; tanz = 0; weg(); for b in blaetter: (b["m"] as Node).queue_free()
 	blaetter.clear()
 func weg() -> void:
 	if not klinge.is_empty(): (klinge["m"] as Node).queue_free(); klinge = {}; sp.ninja.schwert.visible = true
@@ -102,7 +102,6 @@ func getroffen(g: Samurai, letzt: bool) -> void:
 # ---- Abwehr
 # In den Schlag hineinschlagen wehrt ihn ab, als haette man die Klinge gehoben
 func begegnet(n: Ninja, g: Samurai) -> bool:
-	if sp.bogen.begegnet(n, g): return true
 	if not hat("u_stahl") or n.zustand != Ninja.HIEB or g.gefaehrlich() or n.t > .13: return false
 	var d := g.global_position - n.global_position; d.y = 0.; return d.length() < .05 or Ninja.richt(n.yaw).dot(d.normalized()) > .2
 # Wer mit der Nodachi ausholt, steht: der Schlag kostet nur inneren Schaden
@@ -110,7 +109,7 @@ func steht(n: Ninja, schaden: int) -> bool:
 	if not hat("u_fels") or n.zustand != Ninja.HIEB or n.innen + 1.6 * schaden >= n.leben: return false
 	n.innen += 1.6 * schaden; n.innenT = 1.8; n.unverwundbar = .35; n.zitter = .12; sp.funke(n.global_position + Vector3(0, 1.2, 0), 1.3); sp.klang.spiel("parade", n.global_position, -7., .6); sp.ruettel = minf(sp.ruettel + .3, .8); return true
 func parade(n: Ninja, g: Samurai) -> void:
-	sp.linien.punkt(); sp.bogen.parade(); if hat("u_tanz"): _tanze(n)
+	sp.linien.punkt(); sp.zweit.parade(g); if hat("u_tanz"): _tanze(n)
 	if hat("u_spiegel"): spiegel = 1.6
 	if hat("u_kreuz"): for i in 2: sp.nach(.07 + .1 * i, func() -> void:
 		if not is_instance_valid(g) or not g.lebt() or sp.vorbei or g.global_position.distance_to(n.global_position) > 4.: return

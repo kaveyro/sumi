@@ -82,6 +82,10 @@ const GABEN := {
 	"t_dorn": [BLUT, "Red Reeds", 2, "Every pool you dash through sprouts thorns."],
 	"t_flut": [BLUT, "High Tide", 2, "Pools grow a third larger and lose less when you dash through them."],
 	"t_trank": [BLUT, "Second Drink", 1, "Every tenth pool your blade drinks closes a wound."],
+	"z_mehr": [WIND, "Deep Sleeves", 2, "One more throw or arrow at your side."],
+	"z_nadel": [KLINGE, "Loose Ends", 1, "Bursting needles also strike everyone close by."],
+	"z_stern": [KLINGE, "Skipping Stone", 1, "Your star leaps three more times before it comes home."],
+	"z_bogen": [KLINGE, "Split Shaft", 1, "A full draw looses three arrows instead of one."],
 	"t_daemon": [BLUT, "Thin Skin", 2, "The ink demon wakes a quarter sooner and stays three seconds longer."],
 	"glatt": [BLUT, "Slick Ground", 1, "Foes wading through blood move a third slower."],
 	"herz": [HERZ, "Iron Heart", 3, "You can take one more hit before you fall, and one wound closes."],
@@ -153,11 +157,6 @@ const GABEN := {
 	"u_spiegelf": [UMBAU, "Paper Mirror", 1, "Whatever you fan back splits in three.", 26, "faecher"],
 	"u_tanz": [UMBAU, "Dancer", 1, "After a deflection or a returned shot, your next three strikes hit twice as hard.", 14, "faecher"],
 	"u_blatt": [UMBAU, "Falling Leaf", 1, "Dashing leaves a fan behind you that spins and cuts.", 30, "faecher"],
-	"u_gabel": [UMBAU, "Split Shaft", 1, "A full draw looses three arrows instead of one.", 3, "bogen"],
-	"u_nagel": [UMBAU, "Nailed Shadow", 1, "A full draw pins foes where they stand, and shakes a master.", 16, "bogen"],
-	"u_pfeif": [UMBAU, "Whistling Arrow", 1, "A full draw screams. Everyone it passes loses part of their stance.", 46, "bogen"],
-	"u_flink": [UMBAU, "Loose String", 1, "You draw a third faster, and walk at full pace while you do.", 30, "bogen"],
-	"u_heim": [UMBAU, "Borrowed Arrows", 1, "Your arrows stay in the ground. A deflection calls them all back to you.", 41, "bogen"],
 	"u_leine": [UMBAU, "The Leash", 1, "Every strike drags foes to you, not only the last.", 49, "kusarigama"],
 	"u_mond": [UMBAU, "The Moon", 1, "While you walk or guard, the weight circles you and strikes whoever comes near.", 14, "kusarigama"],
 	"u_haken": [UMBAU, "Hook and Tear", 1, "Foes you drag in are Torn and cannot raise their guard.", 16, "kusarigama"],
@@ -419,6 +418,7 @@ func _offen(k: String) -> bool:
 		SIEGELART: return hat(k) > 0
 		PAAR: return Werk.hat.has("paare") and (G[5] as Array).all(func(x: int) -> bool: return traegt(x) > 0)
 		MEISTER, FLUCH, HAENDLER, UMBAU, FUND: return false
+	if k in ["z_nadel", "z_stern", "z_bogen"]: return k == "z_" + Werk.zweit
 	return k != "kuerbis" or hat("f_duerre") == 0
 # Liegt auf dem Platz dieser Gabe schon eine andere?  Dann tauscht sie, der Rang bleibt
 func ersetzt(k: String) -> String:

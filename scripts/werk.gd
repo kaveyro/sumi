@@ -10,8 +10,7 @@ const WAFFEN := {
 	"kodachi": {"name": "Twin Kodachi", "zeile": "Five fast cuts, close up. A finisher gives your dash back.", "netz": "kodachi", "folge": ["h1", "h2", "h1", "h2", "h3"], "tempo": 1.36, "weite": .84, "schaden": .64, "wucht": .7, "fenster": .9, "bruch": .8, "mass": 1., "zwei": true, "hand": 0., "zeichen": 47},
 	"kusarigama": {"name": "Kusarigama", "zeile": "Sickle and chain. Strikes from afar, the last blow hooks past a guard and drags foes to you.", "netz": "sichel", "folge": ["h1", "h2", "h3"], "tempo": .9, "weite": 1.72, "schaden": .84, "wucht": .5, "fenster": .85, "bruch": .9, "mass": 1., "zwei": false, "hand": 0., "zeichen": 49},
 	"faecher": {"name": "War Fan", "zeile": "Light and quick. Every stroke fans arrows back, and the last one throws the fan.", "netz": "faecher", "folge": ["h1", "h2", "h3"], "tempo": 1.2, "weite": .9, "schaden": .74, "wucht": .9, "fenster": 1.1, "bruch": .8, "mass": .86, "zwei": false, "hand": 0., "zeichen": 54},
-	"pinsel": {"name": "The Brush", "zeile": "Your strokes stay in the air. They cut whoever walks into them and stop what flies.", "netz": "malpinsel", "folge": ["h1", "h2", "zug"], "tempo": .92, "weite": 1.06, "schaden": .74, "wucht": .8, "fenster": .95, "bruch": .9, "mass": .8, "zwei": false, "hand": 1., "zeichen": 17},
-	"bogen": {"name": "Long Bow", "zeile": "Hold to draw, let go to shoot. A full draw goes through everyone, and a shot into a blow deflects it.", "netz": "yumi", "folge": ["b_schuss", "b_schuss", "b_schuss"], "dash": "b_dash", "tempo": 1., "weite": 1.8, "schaden": .8, "wucht": .9, "fenster": .9, "bruch": .8, "mass": 1., "zwei": false, "hand": 0., "zeichen": 69}}
+	"pinsel": {"name": "The Brush", "zeile": "Your strokes stay in the air. They cut whoever walks into them and stop what flies.", "netz": "malpinsel", "folge": ["h1", "h2", "zug"], "tempo": .92, "weite": 1.06, "schaden": .74, "wucht": .8, "fenster": .95, "bruch": .9, "mass": .8, "zwei": false, "hand": 1., "zeichen": 17}}
 
 # Schal: Farbe (linear) und wie man ihn bekommt. Tat = Kennung in TATEN, leer = von Anfang an
 const SCHALE := {
@@ -25,7 +24,8 @@ const WERKE := {
 	"kusarigama": ["Kusarigama", "A fourth weapon: a sickle on a long chain that drags foes in.", 80, "kodachi"],
 	"faecher": ["War Fan", "A fifth weapon: an iron fan that sends arrows home.", 100, "kusarigama"],
 	"pinsel": ["The Brush", "A sixth weapon: what you paint stays standing in the air.", 120, "maler"],
-	"bogen": ["Long Bow", "A seventh weapon: patience on a string, and one arrow for a whole row.", 110, "faecher"],
+	"stern": ["Throwing Star", "For your sleeve: leaps from foe to foe and comes home.", 35, ""],
+	"bogen": ["Short Bow", "For your back: draw it on the run, and let one arrow take a whole row.", 75, "stern"],
 	"paare": ["Paired Arts", "Gifts born from two schools at once enter the scroll.", 45, ""],
 	"blick": ["Second Glance", "Once per region, redraw the cards you are offered.", 35, ""],
 	"laden": ["The Long Shelf", "The Ink Seller lays out two more wares.", 30, ""],
@@ -48,7 +48,7 @@ const LEITER := {3: "sprosse3", 6: "sprosse6", 10: "sprosse10", 14: "sprosse14"}
 const TATEN := {
 	"erste": ["First Stroke", "Clear a room."], "reiher": ["Still Water", "Defeat The Heron."], "tor": ["Gate Crasher", "Defeat the Gatekeeper."], "glocke": ["Silence", "Defeat The Drowned Bell."], "weiss": ["Blank Page", "Defeat The Pale Twin."], "spieler": ["Cut Strings", "Defeat The Puppeteer."], "archivar": ["Overdue", "Defeat The Archivist."], "vierwege": ["Four Roads", "Reach the end of the village, the pass, the theatre and the library."], "regent": ["Bare Faced", "Defeat The Faceless Regent."], "fuenfwege": ["Every Road", "Reach the end of all five roads."], "shogun": ["At Ease", "Defeat The Shogun."], "maler": ["Brush Down", "Bring The Painter to his knees."], "vollendet": ["The Last Stroke", "Finish the scroll."], "offen": ["Left Open", "Leave the scroll unfinished."], "weiter": ["Whose Hand", "Take the brush."], "drei": ["Three Endings", "See what becomes of the scroll, every way it can go."],
 	"daemon": ["Thin Skin", "Let the ink demon out."], "parade10": ["Ten Bells", "Deflect ten blows without being hit."], "kette": ["Unbroken Line", "Reach a chain of 30."], "rein": ["Clean Paper", "Clear a region's boss without being hit in the duel."], "hundert": ["Red Brush", "Slay a hundred foes in all."],
-	"tausend": ["A Thousand Strokes", "Slay a thousand foes in all."], "katana": ["Plain Steel", "Win a boss duel with the Katana."], "pinsel": ["In Your Own Hand", "Win a boss duel with The Brush."], "bogen": ["From Over There", "Win a boss duel with the Long Bow."], "nodachi": ["Heavy Hand", "Win a boss duel with the Nodachi."], "kodachi": ["Two Hands", "Win a boss duel with the Twin Kodachi."], "kusarigama": ["Long Arm", "Win a boss duel with the Kusarigama."], "faecher": ["Fresh Air", "Win a boss duel with the War Fan."], "dreiwege": ["Every Road", "Defeat the masters of all three roads."], "beide": ["Both Roads", "Silence the Bell and the Pale Twin."], "schwur": ["Oathkeeper", "Defeat the Gatekeeper with three vows."],
+	"tausend": ["A Thousand Strokes", "Slay a thousand foes in all."], "katana": ["Plain Steel", "Win a boss duel with the Katana."], "pinsel": ["In Your Own Hand", "Win a boss duel with The Brush."], "fern": ["From Over There", "Slay 25 foes from afar in one run."], "nodachi": ["Heavy Hand", "Win a boss duel with the Nodachi."], "kodachi": ["Two Hands", "Win a boss duel with the Twin Kodachi."], "kusarigama": ["Long Arm", "Win a boss duel with the Kusarigama."], "faecher": ["Fresh Air", "Win a boss duel with the War Fan."], "dreiwege": ["Every Road", "Defeat the masters of all three roads."], "beide": ["Both Roads", "Silence the Bell and the Pale Twin."], "schwur": ["Oathkeeper", "Defeat the Gatekeeper with three vows."],
 	"alle": ["Six Oaths", "Defeat the Gatekeeper with six vows."], "fassungen": ["Old Faces, New Ink", "Defeat six masters in their second guise."], "sprosse3": ["A Promise", "Win a run with three vows."], "sprosse6": ["A Burden", "Win a run with six vows."], "sprosse10": ["A Penance", "Win a run with ten vows."], "sprosse14": ["Nothing Left to Swear", "Win a run with all fourteen vows."], "reich": ["Heavy Purse", "Carry 150 mon at once."], "fluch": ["Black Ink", "Beat a boss while cursed."], "pfeil": ["Return to Sender", "Slay a foe with their own arrow."],
 	"bosse": ["Three Doors", "Finish the Trial of Masters."], "gejagt": ["The Hunter, Hunted", "Fell the master who follows you."], "umgedreht": ["Turned Around", "Fell the hunter in the first room it finds you."], "misch1": ["Wet Paint", "Clear a room where two roads have run together."], "misch5": ["One Big Puddle", "See every road turn up on another."], "duo1": ["Outnumbered", "Beat a pair of masters in Two at Once."], "duo5": ["A Full Table", "Beat all five pairs in Two at Once."], "tag": ["Today's Page", "Finish a Daily Scroll."], "woche1": ["Seven Days", "Finish a Weekly Scroll."], "woche2": ["A Fortnight", "Finish the Weekly Scroll in two different weeks."], "woche3": ["Three Sundays", "Finish the Weekly Scroll in three different weeks."], "weit": ["Past the Edge", "Reach room 20 of the Long Scroll."], "auftrag": ["More Than Killing", "Fulfil four room tasks in one run."], "rollen": ["The Collector", "Find eight hidden pictures."], "rueckseite": ["The Other Side", "Find a way behind the paper."],
 	"stufe10": ["Ink on Your Sleeves", "Reach level 10 in the Copybook."], "stufe30": ["The Copybook Is Full", "Reach level 30 in the Copybook."],
@@ -71,7 +71,7 @@ static func erinnere(gaben: Dictionary) -> void:
 	letzte = {}; for k: String in gaben: var s: int = Lauf.GABEN[k][0]; s = Lauf.LICHT if s == Lauf.SIEGELART else s; if s in Lauf.SCHULEN: letzte[s] = int(letzte.get(s, 0)) + int(gaben[k])
 
 static func lade(pruefung: bool) -> void:
-	fest = pruefung; pigment = 0; hat = {}; taten = {}; schwur = {}; waffe = "katana"; formen = {}; freunde = {}; begleiter = ""; geloest = {}; schal = "jade"; angefangen = {}; tee = ""; siegel = 29; laune = 0; Aushang.lies(null); Tracht.lies(null); Fund.lies(null); Erinnerung.lies(null); Koennen.lies(null); Waffenprobe.lies(null); Oeffnung.lies(null); frisch = []; letzte = {}; chronik = []; bilder = {}; Netsuke.raeume = {}; Netsuke.haengt = ""; if fest: return
+	fest = pruefung; pigment = 0; hat = {}; taten = {}; schwur = {}; waffe = "katana"; zweit = "nadel"; formen = {}; freunde = {}; begleiter = ""; geloest = {}; schal = "jade"; angefangen = {}; tee = ""; siegel = 29; laune = 0; Aushang.lies(null); Tracht.lies(null); Fund.lies(null); Erinnerung.lies(null); Koennen.lies(null); Waffenprobe.lies(null); Oeffnung.lies(null); frisch = []; letzte = {}; chronik = []; bilder = {}; Netsuke.raeume = {}; Netsuke.haengt = ""; if fest: return
 	var c := ConfigFile.new(); if c.load(DATEI) != OK: return
 	pigment = int(c.get_value("werk", "pigment", 0)); waffe = str(c.get_value("werk", "waffe", "katana")); schal = str(c.get_value("werk", "schal", "jade"))
 	for x: String in c.get_value("werk", "hat", []): if WERKE.has(x): hat[x] = true
@@ -85,7 +85,8 @@ static func lade(pruefung: bool) -> void:
 	for k: String in beste: beste[k] = c.get_value("beste", k, beste[k])
 	for x: Variant in c.get_value("chronik", "laeufe", []): if x is Dictionary and (x as Dictionary).has_all(["tag", "waffe", "gaben", "sieg", "stufe"]) and WAFFEN.has(x["waffe"]): chronik.append(x)
 	for x: String in c.get_value("chronik", "bilder", []): bilder[x] = true
-	if not darf(waffe): waffe = "katana"
+	if not darf(waffe) or not WAFFEN.has(waffe): waffe = "katana"
+	zweit = str(c.get_value("werk", "zweit", "nadel")); if not Zweit.ARTEN.has(zweit) or not darf(zweit): zweit = "nadel"
 	var fr: Dictionary = c.get_value("werk", "freunde", {}); for x: String in fr: if Begleiter.WER.has(x): freunde[x] = int(fr[x])
 	begleiter = str(c.get_value("werk", "begleiter", "")); if not Begleiter.WER.has(begleiter): begleiter = ""
 	for x: int in c.get_value("werk", "geloest", []): geloest[x] = true
@@ -96,14 +97,15 @@ static func lade(pruefung: bool) -> void:
 	Tracht.lies(c); Fund.lies(c); Erinnerung.lies(c); Koennen.lies(c); Waffenprobe.lies(c); Oeffnung.lies(c)
 static func sichere() -> void:
 	if fest: return
-	var c := ConfigFile.new(); c.load(DATEI); c.set_value("werk", "pigment", pigment); c.set_value("werk", "waffe", waffe); c.set_value("werk", "formen", formen.keys()); c.set_value("werk", "freunde", freunde); c.set_value("werk", "studio", studio.keys()); c.set_value("werk", "angefangen", angefangen); c.set_value("werk", "tee", tee); c.set_value("werk", "siegel", siegel); c.set_value("werk", "laune", laune); c.set_value("werk", "aushang", Aushang.haengt); c.set_value("werk", "begleiter", begleiter); c.set_value("werk", "geloest", geloest.keys()); c.set_value("werk", "schal", schal); c.set_value("werk", "hat", hat.keys()); c.set_value("werk", "taten", taten.keys()); c.set_value("werk", "schwur", schwur.keys())
+	var c := ConfigFile.new(); c.load(DATEI); c.set_value("werk", "pigment", pigment); c.set_value("werk", "waffe", waffe); c.set_value("werk", "zweit", zweit); c.set_value("werk", "formen", formen.keys()); c.set_value("werk", "freunde", freunde); c.set_value("werk", "studio", studio.keys()); c.set_value("werk", "angefangen", angefangen); c.set_value("werk", "tee", tee); c.set_value("werk", "siegel", siegel); c.set_value("werk", "laune", laune); c.set_value("werk", "aushang", Aushang.haengt); c.set_value("werk", "begleiter", begleiter); c.set_value("werk", "geloest", geloest.keys()); c.set_value("werk", "schal", schal); c.set_value("werk", "hat", hat.keys()); c.set_value("werk", "taten", taten.keys()); c.set_value("werk", "schwur", schwur.keys())
 	Tracht.schreib(c); c.set_value("werk", "funde", Fund.stand); c.set_value("werk", "erinnerungen", Erinnerung.gespielt.keys()); Koennen.schreib(c); Waffenprobe.schreib(c); Oeffnung.schreib(c); c.set_value("werk", "letzte", letzte); c.set_value("netsuke", "raeume", Netsuke.raeume); c.set_value("netsuke", "haengt", Netsuke.haengt)
 	c.set_value("chronik", "laeufe", chronik); c.set_value("chronik", "bilder", bilder.keys())
 	for k: String in summe: c.set_value("summe", k, summe[k])
 	for k: String in beste: c.set_value("beste", k, beste[k])
 	Sicherung.schreibe(c, DATEI)
 
-static func darf(w: String) -> bool: return w == "katana" or hat.has(w)
+static func darf(w: String) -> bool: return w in ["katana", "nadel"] or hat.has(w)
+static var zweit := "nadel"      # was er im Aermel traegt
 static func traegt(s: String) -> bool: return SCHALE[s][2] == "" or taten.has(SCHALE[s][2])
 static func offen(w: String) -> bool: return WERKE[w][3] == "" or hat.has(WERKE[w][3]) or (not WERKE.has(WERKE[w][3]) and taten.has(WERKE[w][3]))
 static func braucht(w: String) -> String: return str(WERKE[WERKE[w][3]][0]) if WERKE.has(WERKE[w][3]) else "The Painter's blessing"
@@ -114,6 +116,7 @@ static func form(w: String) -> int: return 1 if formen.has(w) and form_frei(w) e
 static func kaufe(w: String) -> bool:
 	if not kaufbar(w): return false
 	pigment -= int(WERKE[w][2]); hat[w] = true; if WAFFEN.has(w): waffe = w
+	elif Zweit.ARTEN.has(w): zweit = w
 	sichere(); return true
 # Eine Tat gilt sofort, das Pigment dafuer gibt es dazu. true = eben erst geschafft
 static func tat(n: String) -> bool:

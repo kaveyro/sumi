@@ -174,7 +174,7 @@ func _gegenschlag() -> void:
 func treffer(schaden: float, richtung: Vector3, hiebdir: Vector3, ebene: Basis, hoehe: float, wucht: float) -> void:
 	if zustand in [FINAL, EIGEN]: return
 	leben -= schaden; haltung -= .35 * schaden; haltungT = 2.2; if hetze > 0.: schaden *= .75
-	if Klang.TREFFER.has(sp.ninja.waffe) and (sp.ninja.zustand == Ninja.HIEB or sp.bogen.trifft_): var kl: Array = Klang.TREFFER[sp.ninja.waffe]; sp.klang.spiel(kl[0], global_position + Vector3(0, hoehe, 0), kl[1], kl[2])
+	var wk := "fern" if sp.zweit.trifft_ else sp.ninja.waffe; if Klang.TREFFER.has(wk) and (sp.ninja.zustand == Ninja.HIEB or sp.zweit.trifft_): var kl: Array = Klang.TREFFER[wk]; sp.klang.spiel(kl[0], global_position + Vector3(0, hoehe, 0), kl[1], kl[2])
 	serie += 1; serieT = 1.2; var o := global_position + Vector3(0, hoehe, 0); var d := (hiebdir * .8 + richtung * .5).normalized()
 	if leben <= .01:
 		if not helm and not boss: stirb(ebene, hoehe, d, wucht, 0.); return      # kein Hieb ueberspringt die Abschnitte eines Meisters

@@ -5,7 +5,7 @@ const ARTEN := {"": "", "tag": "Daily Scroll", "woche": "Weekly Scroll", "rolle"
 const LAUF := ["stufe", "art", "gaben", "route", "beutel", "raum", "weg", "tief", "mon", "monGesamt", "blicke", "getrunken", "redeStufe", "traf", "begegnet", "folgen", "geloest", "zeit", "tagName", "heil", "regeln"]
 const SPAETER := {"regeln": []}      # kam erst mit einer neueren Fassung dazu: aeltere Laeufe bekommen die Vorgabe, statt verloren zu gehen
 # Gaben, die es nicht mehr gibt (Wurfnadeln, bis 4.1): ein alter Lauf geht ohne sie weiter
-const FORT := ["k_nadel", "w_nadel", "l_nadel", "b_nadel", "h_nadel", "splitter", "koecher", "durchstich", "gift", "rueckkehr", "nagel"]
+const FORT := ["k_nadel", "w_nadel", "l_nadel", "b_nadel", "h_nadel", "splitter", "koecher", "durchstich", "gift", "rueckkehr", "nagel", "u_gabel", "u_nagel", "u_pfeif", "u_flink", "u_heim"]
 const NINJA := ["waffe", "leben", "maxLeben", "tinte", "maxTinte", "flaschen", "maxFlaschen", "innen", "paraden", "finisher", "erlitten", "geblockt_n", "hiebe"]
 static func _alle(o: Object, K: Array) -> Dictionary:
 	var d := {}; for k: String in K: var v: Variant = o.get(k); d[k] = Array(v as Array, TYPE_NIL, &"", null) if v is Array else (v as Dictionary).duplicate(true) if v is Dictionary else v
@@ -20,7 +20,7 @@ static func halte(L: Lauf, hin: int) -> void:
 	if not geht(L): return
 	var sp := L.sp; var T := []; if hin < 0: for t in L.tore: var o: Vector3 = t["o"]; T.append([int(t["art"]), rad_to_deg(atan2(o.x, -o.z))])
 	Werk.angefangen[L.modus] = {"wann": Time.get_unix_time_from_system(), "hin": hin, "tore": T, "lauf": _alle(L, LAUF), "ninja": _alle(sp.ninja, NINJA), "wurf": [L.wurf.seed, L.wurf.state], "tote": sp.getoetet_n, "kette": sp.besteKombo, "raetsel": [Array(sp.raetsel.gelaufen, TYPE_NIL, &"", null), sp.raetsel.offen], "netsuke": [Netsuke.haengt, Netsuke.auf_, Netsuke.doppelt, Netsuke.blicke],
-		"werk": [Werk.waffe, Werk.form(Werk.waffe), Werk.schwur.keys(), Werk.begleiter]}
+		"werk": [Werk.waffe, Werk.form(Werk.waffe), Werk.schwur.keys(), Werk.begleiter], "zweit": Werk.zweit}
 	L.gehalten = true; Werk.sichere()
 static func ende(L: Lauf) -> void: if L.gehalten: L.gehalten = false; Werk.angefangen.erase(L.modus)
 # Der juengste angefangene Lauf, "-" = keiner
@@ -33,7 +33,7 @@ static func zeile(m: String) -> String:
 	return "room %d, %s, %d of %d life, %d gift%s" % [raum(m), str(Werk.WAFFEN[d["ninja"]["waffe"]]["name"]), d["ninja"]["leben"], d["ninja"]["maxLeben"], n, "" if n == 1 else "s"]
 # Vor dem Neubeginn: was er trug und schwor
 static func kleide(m: String) -> void:
-	var d: Dictionary = Werk.angefangen[m]; var W: Array = d["werk"]; Werk.waffe = W[0]
+	var d: Dictionary = Werk.angefangen[m]; var W: Array = d["werk"]; Werk.waffe = W[0]; var z := str(d.get("zweit", "")); if Zweit.ARTEN.has(z) and Werk.darf(z): Werk.zweit = z
 	if int(W[1]) == 1: Werk.formen[W[0]] = true
 	else: Werk.formen.erase(W[0])
 	Werk.schwur = {}; for x: String in W[2]: Werk.schwur[x] = true
@@ -62,6 +62,7 @@ static func stimmt(m: Variant, x: Variant, sp: Spiel) -> bool:
 	if m == "woche" and l["tagName"] != Woche.jetzt() or not (l["regeln"] as Array).all(func(r: Variant) -> bool: return Woche.REGELN.has(r)): return false
 	if m == "tag" and l["tagName"] != Time.get_date_string_from_system(): return false      # die Tagesrolle von gestern ist vorbei
 	for t: Variant in d["tore"]: if not t is Array or (t as Array).size() != 2 or not t[0] is int or not t[1] is float or not Lauf.SCHILD.has(t[0]): return false
+	if str(n["waffe"]) == "bogen" and d["werk"] is Array and not (d["werk"] as Array).is_empty(): n["waffe"] = "katana"; d["werk"][0] = "katana"      # bis 4.3 war der Bogen eine ganze Waffe
 	if not Werk.WAFFEN.has(n["waffe"]) or int(n["leben"]) < 1 or int(n["maxLeben"]) < int(n["leben"]) or int(n["flaschen"]) < 0: return false
 	var r: Variant = d["raetsel"]; var e: Variant = d["netsuke"]; var w: Variant = d["werk"]; if not r is Array or (r as Array).size() != 2 or not _zahlen(r[0]) or not r[1] is int or int(r[1]) >= Raetsel.ALLE.size(): return false
 	if not e is Array or (e as Array).size() != 4 or not (e[0] is String and e[1] is bool and e[2] is bool and e[3] is int) or e[0] != "" and not Netsuke.WERT.has(e[0]): return false

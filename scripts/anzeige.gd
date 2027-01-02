@@ -84,7 +84,7 @@ func _schilder() -> void:
 	_leiden(); _plaetze(); _technik()
 	if sp.lauf.gedenken != null and not sp.lauf.gedenken.kampf(): _rede(); _post(schilder.size); _satz(); return
 	if (sp.kamF * 1.6 < .6 or sp.kamSoll < .5) and sp.blutkunst.geht() and (sp.lauf.stufe > 0 or sp.uebung) and sp.ninja.visible: _daemon(Color(.96, .955, .945), Color(.03, .03, .03), Color(.83, .02, .04))
-	if sp.kamF * 1.6 < .6 or sp.kamSoll < .5: _flaschen(Color(.03, .03, .03), Color(.96, .955, .945)); _gross(schilder.size)
+	if sp.kamF * 1.6 < .6 or sp.kamSoll < .5: _flaschen(Color(.03, .03, .03), Color(.96, .955, .945)); _zweit(Color(.03, .03, .03), Color(.96, .955, .945)); _gross(schilder.size)
 	if sp.lauf.modus == "werk": _gegend(); _puppen(); _siegel(); _rede(); _post(schilder.size); _bildfund(schilder.size); return
 	if bT < 2.8: _banner(schilder.size)
 	tasten(schilder, zeilen, Vector2(schilder.size.x * .5, schilder.size.y - (62. if zeilen.size() < 5 else 160.)), zeilA)      # die lange Hilfszeile steht ueber den Gabenplaetzen
@@ -225,6 +225,7 @@ func _t(a: String, s: String) -> Array: return [pad("Stick" if a == "laufen" els
 func _lehre() -> Array:
 	if sp.lauf.modus in ["lehre", "erinnerung"]: return []
 	if sp.begleiter.gilt() and sp.begleiter.bereit and int(kann.get("ruf", 0)) < 2 and sp.gegner.size() > 1 and sp.lauf.zeit > 20.: return [_t("ruf", "call %s, once per room" % str(Begleiter.WER[Werk.begleiter][0]).trim_prefix("The ").trim_prefix("A ").to_lower().insert(0, "the "))]
+	if int(kann.get("zweit", 0)) < 3 and sp.lauf.phase == Lauf.KAMPF and sp.lauf.stufe > 0 and sp.zweit.gilt() and sp.zweit.vorrat >= 1. and not sp.gegner.is_empty() and sp.naechster(sp.ninja, 4.) == null: return [[pad("Right stick"), "aim and throw, whichever way you run" if Zweit.ARTEN[Werk.zweit]["netz"] != "yumi" else "draw and aim, let go to shoot"]] if sp.stick and not Finger.an else [_t("zweit", "throw at the foe by your pointer" if not sp.stick else "throw at the nearest foe")]
 	if sp.blutkunst.bereit() and int(kann.get("daemon", 0)) < 3: return [_t("daemon", "the ink is full: let the demon out")]
 	if sp.blutkunst.form and sp.blutkunst.rest < 5. and sp.blutkunst.gewandelt < 3: return [_t("daemon", "again: burst, and end it on your terms")]
 	if sp.blutkunst.geht() and not sp.blutkunst.form and sp.blutkunst.hiebe == 0 and int(kann.get("traenk", 0)) < 3 and sp.lauf.phase == Lauf.KAMPF and not sp.gegner.is_empty() and not sp.blutkunst.naechste(sp.ninja.global_position, 2.5).is_empty(): return [_t("sprung", "dash through blood: your blade drinks it")]
@@ -304,6 +305,25 @@ func _daemon(hell: Color, schwarz: Color, rot: Color) -> void:
 		schilder.draw_colored_polygon(PackedVector2Array([o + Vector2(-16., -8.) * m, o + Vector2(16., -8.) * m, o + Vector2(14., 6.) * m, o + Vector2(0., 19.) * m, o + Vector2(-14., 6.) * m]), s[1])
 	for x in [-1., 1.]: schilder.draw_colored_polygon(PackedVector2Array([o + Vector2(x * 3., 2.), o + Vector2(x * 12., -4.), o + Vector2(x * 10., 3.)]), hell)
 	if K.bereit(): Knopf.male(schilder, pad(Tasten.name("daemon", 1)), o + Vector2(34. + L + 44., 0), 17.) if sp.stick else _taste(o + Vector2(34. + L + 24., 0), Tasten.name("daemon", 0), hell, schwarz)
+# Was noch im Aermel steckt: ein Zeichen je Wurf, das naechste waechst nach. Ganz links die Taste
+var _zv := 0.; var _zt := 9.
+func _zweit(schwarz: Color, hell: Color) -> void:
+	var Z := sp.zweit; if not Z.gilt() or not sp.ninja.visible: return
+	var y := 264. if sp.blutkunst.geht() and (sp.lauf.stufe > 0 or sp.uebung) else 222.; var n := Z.voll(); var w := Z.art(); if floori(Z.vorrat) > floori(_zv): _zt = sp.uhr
+	_zv = Z.vorrat; var neu := clampf(1. - (sp.uhr - _zt) * 4., 0., 1.)
+	for i in n:
+		var o := Vector2(68. + i * 44., y); var v := clampf(Z.vorrat - i, 0., 1.); var g := 1. + (.35 * neu if i == floori(Z.vorrat) - 1 else 0.); _wurfbild(w, o, 1.62 * g, hell); _wurfbild(w, o, 1.25 * g, schwarz if v >= 1. else Color(.62, .61, .59)); if v > .05 and v < 1.: schilder.draw_rect(Rect2(o + Vector2(-13, 15), Vector2(26. * v, 4)), schwarz)
+	var k := Vector2(68. + n * 44. + 8., y); if sp.stick: Knopf.male(schilder, pad(Tasten.name("zweit", 1)), k, 15.)
+	else: _taste(k + Vector2(-14, 0), Tasten.name("zweit", 0), hell, schwarz)
+func _wurfbild(w: String, o: Vector2, g: float, c: Color) -> void:
+	if w == "stern":
+		var P := PackedVector2Array(); for i in 8: P.append(o + Vector2.from_angle(TAU * i / 8. - PI * .5) * (15. if i % 2 == 0 else 5.) * g)
+		schilder.draw_colored_polygon(P, c); return
+	if w == "nadel":
+		for j in 3: var d := Vector2.UP.rotated((j - 1) * .34); var q := d.orthogonal() * 2.1 * g * (1. if c.r < .5 or c.r < .8 else 1.4); schilder.draw_colored_polygon(PackedVector2Array([o + Vector2(0, 11) - d * (g - 1.) * 8. + q, o + Vector2(0, 11) + d * 25. * (.5 + .5 * g), o + Vector2(0, 11) - d * (g - 1.) * 8. - q]), c)
+		return
+	var d := Vector2(.55, -.83); var q := d.orthogonal(); var b := 1.4 * g * (1. if c.r < .8 else 1.7); schilder.draw_colored_polygon(PackedVector2Array([o - d * 13. * g + q * b, o + d * 7. * g + q * b, o + d * 7. * g - q * b, o - d * 13. * g - q * b]), c)
+	schilder.draw_colored_polygon(PackedVector2Array([o + d * 16. * g, o + d * 5. * g + q * 5. * g, o + d * 5. * g - q * 5. * g]), c); schilder.draw_colored_polygon(PackedVector2Array([o - d * 7. * g, o - d * 15. * g + q * 5. * g, o - d * 15. * g - q * 5. * g]), c)
 func _taste(o: Vector2, s: String, hell: Color, schwarz: Color) -> void:
 	var sf := Bilder.schrift("laut"); var b := sf.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x; schilder.draw_rect(Rect2(o + Vector2(-3, -19), Vector2(b + 26., 38)), schwarz); schilder.draw_rect(Rect2(o + Vector2(0, -16), Vector2(b + 20., 32)), hell); schilder.draw_string(sf, o + Vector2(10, 9), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, schwarz)
 func _male() -> void:

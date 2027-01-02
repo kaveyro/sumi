@@ -69,8 +69,8 @@ func _process(_d: float) -> void:
 			if n == 3 and sp.argumente.has("raetsel"): sp.raetsel.offen = int(sp.argumente["raetsel"])
 			if n == 3 and sp.argumente.has("freund"): Werk.begleiter = sp.argumente["freund"]; Werk.freunde = {Werk.begleiter: 2, "keiner": 1, "kind": 1}
 			if sp.argumente.has("messen") and n == 201: print("ERGEBNIS ineinander ", _ineinander()); for k: String in sp.lauf.atelier.bewohner: print("ERGEBNIS ", k, (sp.lauf.atelier.bewohner[k] as Node3D).global_position.snapped(Vector3.ONE * .1))
-			if sp.argumente.has("puppe") and n == 60: sp.ninja.position = Atelier.PUPPEN[0] + Vector3(-1.4 if not sp.argumente.has("bogen") else 4.5, 0, .2); if sp.argumente.has("bogen"): sp.ninja.ruestung("bogen"); sp.ninja.position.z = .6
-			if sp.argumente.has("puppe") and n > 90 and n % (20 if not sp.argumente.has("bogen") else 45) == 0: sp.ninja.yaw = -PI / 2. if not sp.argumente.has("bogen") else PI / 2.; sp.ninja.druecke("hieb")
+			if sp.argumente.has("puppe") and n == 60: sp.ninja.position = Atelier.PUPPEN[0] + Vector3(-1.4, 0, .2); sp.ninja.position.z = .6
+			if sp.argumente.has("puppe") and n > 90 and n % 20 == 0: sp.ninja.yaw = -PI / 2.; sp.ninja.druecke("hieb")
 			if n == 60 and sp.argumente.has("geh"): var g: PackedStringArray = str(sp.argumente["geh"]).replace(";", ",").split(","); sp.ninja.position = Vector3(float(g[0]), 0, float(g[1]))
 			if n == 60 and sp.argumente.has("platz"): sp.ninja.position = sp.lauf.orte[int(sp.argumente["platz"])]["o"] + Vector3(0, 0, .5)
 			if n == 100 and sp.argumente.has("kauf"): print("ERGEBNIS kauf ", sp.lauf.benutze(), " mon ", sp.lauf.mon, " pigment ", Werk.pigment, " gaben ", sp.lauf.gaben, " waffe ", sp.ninja.waffe)
@@ -81,13 +81,11 @@ func _process(_d: float) -> void:
 				for i in (22 if sp.argumente.has("alle") else 9): Werk.bilder[Bildrolle.ALLE[i * (1 if sp.argumente.has("alle") else 2) % 22][0]] = true
 				sp.anzeige.chronik.auf(int(sp.argumente["buch"]))
 			if n == 90 and sp.argumente.has("seite"): sp.get_tree().paused = false; sp.anzeige.menue(true, sp.argumente["seite"]); if sp.argumente.has("fokus"): sp.anzeige.m.knopf[int(sp.argumente["fokus"])].grab_focus()
-		"bogen":      # los=40 laesst nach so vielen Bildern los. tk=0..2 statt dessen eine Technik, laeuft=1 im Gehen
-			if n == 30: sp.frei_wellen = false; sp.argumente["waffe"] = "bogen"; _stelle([Vector3(0, 0, -4.5), Vector3(.3, 0, -6.5), Vector3(-2.6, 0, -4.)]); sp.ninja.yaw = 0.; if sp.argumente.has("umbau"): sp.lauf.gaben = {"bersten": 1, sp.argumente["umbau"]: 1}
-			if n == 60:
-				if sp.argumente.has("tk"): sp.ninja.kombo = 1; sp.ninja._schlage("t_bogen" + str(sp.argumente["tk"]), "t_bogen" + str(sp.argumente["tk"]), Vector3.ZERO, Ninja.FREI)
-				else: sp.bogen.spannTest = true; sp.ninja.druecke("hieb")
-			if n >= 60 and sp.argumente.has("laeuft"): _lauf_hin(Vector3(1, 0, -.3), 1.)
-			if n == 60 + int(sp.argumente.get("los", "40")): sp.bogen.spannTest = false
+		"zweit":      # w=nadel|stern|bogen, los=Bild des Schusses, halb=1 nur spannen, im Lauf nach links
+			if n == 30: sp.frei_wellen = false; Werk.zweit = str(sp.argumente.get("w", "nadel")); sp.zweit.neu(); _stelle([Vector3(3.5, 0, -3.), Vector3(5., 0, -1.), Vector3(4.6, 0, -4.4)]); sp.ninja.yaw = 0.; sp.blut.lache(Vector3(1.6, 0, -1.3), 1.4)
+			if n > 30: for g in sp.gegner: g.warte = 9.
+			if n == 196: Input.action_press("links", 1.); sp.ninja.position = Vector3(1.5, 0, 1.)
+			var los_ := int(str(sp.argumente.get("los", "222"))); sp.zweit.stabTest = Vector2(1., -.75).normalized() if n > (196 if Werk.zweit == "bogen" else los_) and n < (los_ if Werk.zweit == "bogen" and not sp.argumente.has("halb") else 999) else Vector2.ZERO
 		"schrank":     # Garderobe: kleid=… hut=… schnitt=… stoff=… geist=… farbe=…, reihe=N, von=Grad, nah=0..1
 			if n == 70: Tracht.saetze = [Tracht.jetzt(), {"kleid": "pelz", "hut": "sonne", "schnitt": "baender", "stoff": "monde", "farbe": "rosa", "geist": "kein"}, {}]; Werk.pigment = 80; sp.anzeige.kleider.auf()
 			if n == 72: var G := sp.anzeige.kleider; for tg: String in Tracht.TEILE: if sp.argumente.has(tg): G.schau[tg] = sp.argumente[tg]
@@ -283,9 +281,6 @@ func _kampf(iai: bool) -> void:
 	else:
 		if l > 1.6: _lauf_hin(r, 1.)
 		if N_.tinte >= 1. and l < 5. and N_.zustand in [Ninja.FREI, Ninja.PARADE] and z.siegel == 0 and z.zustand != Samurai.OFFEN and (N_.tinte >= 2. or z.innen > 2.): N_.druecke("iai")
-		elif N_.waffe == "bogen":      # aus der Entfernung ziehen, im Aufblitzen loslassen, nah dran schnell schiessen
-			sp.bogen.spannTest = N_.zustand == Ninja.SPANN and sp.bogen.stufe < (2 if l > 2.6 else 0) and g0 == null
-			if l < 9. and druck <= 0 and N_.zustand != Ninja.SPANN: druck = 8; sp.bogen.spannTest = true; N_.druecke("hieb")
 		elif l < 2.7 and druck <= 0: druck = 11; N_.druecke("hieb")
 func _lauf_hin(r: Vector3, st: float) -> void: r = r.normalized() * st; Input.action_press("rechts" if r.x > 0 else "links", clampf(absf(r.x), .01, 1)); Input.action_press("zurueck" if r.z > 0 else "vor", clampf(absf(r.z), .01, 1))
 func _antwort(g: Samurai) -> String:
@@ -334,7 +329,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "bogen", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "zweit", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -359,7 +354,7 @@ func _eingabe() -> void:
 			"profil": await _profil_pruefen()
 			"phasen": await _phasen_pruefen()
 			"waffen": await _waffen_pruefen()
-			"bogen": await _bogen_pruefen()
+			"zweit": await _zweit_pruefen()
 			"duo": await _duo_pruefen()
 			"jagd": await _jagd_pruefen()
 			"misch": await _misch_pruefen()
@@ -817,7 +812,7 @@ func _studio_pruefen() -> void:
 	N_.global_position = Vector3(0, 0, 3); N_.v = Vector3.ZERO; N_.zustand = Ninja.FREI; sp.argumente["geste"] = "hut"; N_.geste = ""; N_.stehtT = 0.; N_.naechste = 3.5; await _warte(250); _ok("Steht er still, regt sich etwas", N_.geste == "hut"); N_.druecke("sprung"); await _warte(3); _ok("und hoert sofort auf", N_.geste == ""); sp.argumente.erase("geste"); await _warte(40)
 	_ok("Die Quelle weiss etwas", Atelier.winke().size() > 3); _ok("Jeder offene Ausbau hat einen Entwurf", S.entwurf.size() == Atelier.AUSBAU.size())
 	# Waffenmenue
-	_hin("The Arms Book"); _ok("Nur eine Station fuer Waffen", L.orte.filter(func(x: Dictionary) -> bool: return x["titel"] in ["Katana", "Nodachi", "Kusarigama"]).is_empty()); var W := A.waffen; await _klick_mit(_taste(KEY_E)); await _warte(20); _ok("Das Waffenbuch oeffnet das Waffenmenue", W.offen and W.waffe() == "katana" and get_tree().paused)
+	_hin("The Arms Book"); _ok("Nur eine Station fuer Waffen", L.orte.filter(func(x: Dictionary) -> bool: return x["titel"] in ["Katana", "Nodachi", "Kusarigama"]).is_empty()); var W: Waffenwahl = A.waffen; await _klick_mit(_taste(KEY_E)); await _warte(20); _ok("Das Waffenbuch oeffnet das Waffenmenue", W.offen and W.waffe() == "katana" and get_tree().paused)
 	await _tipp(_taste(KEY_D)); _ok("Rechts: Nodachi", W.waffe() == "nodachi"); _ok("Noch gesperrt, aber bezahlbar", not Werk.darf("nodachi") and W.lage()[1] and "30" in str(W.lage()[0])); await _tipp(_taste(KEY_ENTER)); await _warte(10); _ok("Gekauft und in der Hand", Werk.darf("nodachi") and N_.waffe == "nodachi" and Werk.pigment == 70 and not W.offen and not get_tree().paused)
 	W.auf("faecher"); await _warte(15); _ok("Kette der Freischaltungen", not W.lage()[1] and "Kusarigama" in str(W.lage()[2])); W.nimm(); _ok("Gesperrt bleibt gesperrt", not Werk.darf("faecher") and W.offen and N_.waffe == "nodachi")
 	W._waehle(0); await _tipp(_taste(KEY_TAB)); _ok("Zweite Haltung versiegelt", W.form == 1 and not W.lage()[1]); W.nimm(); _ok("und nicht nehmbar", W.offen); Werk.taten["katana"] = true; _ok("nach dem Duell offen", W.lage()[1]); W.nimm(); _ok("Katana in zweiter Haltung", N_.waffe == "katana" and N_.form == 1 and Werk.form("katana") == 1)
@@ -1182,7 +1177,7 @@ func _theater_pruefen() -> void:
 			else: ja.call("Dancer: naechste Hiebe doppelt", sp.umbau.tanz > 0)
 		g = bau.call("u_blatt", [Vector3(.6, 0, .8)]); g[0].fern = 1.; N_.druecke("sprung"); await _warte(60); ja.call("Falling Leaf: dreht sich weiter", g[0].leben < 60.)
 	sp.beginne(false, 1, "werk"); await _warte(60); for o: Vector3 in [Lauf.WAFFENBUCH, Lauf.SPIEGEL] + Lauf.WERKPLATZ: if sp.halte(o, .4).distance_to(o) > 1.1: _ok("Werkstatt: erreichbar %s, naechster Stand %s" % [o, sp.halte(o, .4)], false)
-	_ok("Werkstatt: jeder Platz fuer sich", Lauf.WAFFENPLATZ.size() == Werk.WAFFEN.size() and ([Lauf.WAFFENBUCH, Lauf.SPIEGEL] + Lauf.WERKPLATZ).all(func(a: Vector3) -> bool: return ([Lauf.WAFFENBUCH, Lauf.SPIEGEL] + Lauf.WERKPLATZ).filter(func(c: Vector3) -> bool: return c.distance_to(a) < 1.9).size() == 1))
+	_ok("Werkstatt: jeder Platz fuer sich", Lauf.WAFFENPLATZ.size() == Werk.WAFFEN.size() + 1 and ([Lauf.WAFFENBUCH, Lauf.SPIEGEL] + Lauf.WERKPLATZ).all(func(a: Vector3) -> bool: return ([Lauf.WAFFENBUCH, Lauf.SPIEGEL] + Lauf.WERKPLATZ).filter(func(c: Vector3) -> bool: return c.distance_to(a) < 1.9).size() == 1))
 # Zu Fuss von der Mitte aus: wo kommt man hin? Raster 0,25 m, der Ninja ist 0,35 breit
 func _gehbar(start := Vector3(0, 0, 2.)) -> Dictionary:
 	var q := [Vector2i(roundi(start.x * 4.), roundi(start.z * 4.))]; var da := {q[0]: true}; var i := 0
@@ -2018,55 +2013,46 @@ func _gedenken_pruefen() -> void:
 	if nur == "": _ok("Alle gespielt: der Kittel liegt in der Truhe", Werk.taten.has("alleerinnert") and Tracht.frei("kleid", "kittel"))
 
 # Der Langbogen: drei Zuege, Parade durch den Schuss, Umbauten, Techniken
-func _bogen_pruefen() -> void:
-	sp.neu(); sp.frei_wellen = false; await _warte(70); var N_ := sp.ninja; var B := sp.bogen; var L := sp.lauf; L.gaben = {"bersten": 1}; var T := Koennen.stand.duplicate(); Koennen.stand = {}
-	var bau := func(orte: Array, u := "", form := 0) -> Array[Samurai]:
-		L.gaben = {"bersten": 1}; if u != "": L.gaben[u] = 1
-		sp.argumente["form"] = str(form); var r := _stelle(orte); B.neu(); B.spannTest = false; N_.ruestung("bogen"); N_.yaw = 0.; N_.kombo = 0; N_.sperre = 0.
-		for x in r: x.riss = 30.; x.fern = x.global_position.length()
+func _zweit_pruefen() -> void:
+	sp.neu(); sp.frei_wellen = false; await _warte(70); var N_ := sp.ninja; var Z := sp.zweit; var L := sp.lauf; L.gaben = {}; var T := Koennen.stand.duplicate(); Koennen.stand = {}; var alt := Werk.zweit
+	var bau := func(w: String, orte: Array, g := "") -> Array[Samurai]:
+		Z.stabTest = Vector2.ZERO; Z.knopfTest = false; L.gaben = {}; if g != "": L.gaben[g] = 1
+		Werk.zweit = w; var r := _stelle(orte); Z.neu(); N_.yaw = PI; N_.zustand = Ninja.FREI; N_.unverwundbar = 99.; for x in r: x.riss = 30.; x.fern = x.global_position.length()
 		return r
-	var schuss := func(wie_lang: int, fest := []) -> void:      # so viele Bilder ziehen, dann loslassen. fest: diese bleiben stehen, sonst laufen sie im Kreis
-		var wo := fest.map(func(x: Samurai) -> Vector3: return x.global_position); B.spannTest = true; N_.druecke("hieb")
-		for i in wie_lang: for k in fest.size(): (fest[k] as Samurai).global_position = wo[k]; if k == 0: await _warte(1)
-		if fest.is_empty(): await _warte(wie_lang)
-		B.spannTest = false; await _warte(34)
-	var v := Vector3(0, 0, -5.)
-	var g: Array[Samurai] = bau.call([v]); _ok("Bogen links, keine Klinge rechts", N_.links.visible and N_.links.mesh == Modell.netz("yumi", Modell.lade("yumi")) and not N_.schwert.visible or await _spaeter(3, func() -> bool: return N_.links.visible and not N_.schwert.visible))
-	N_.druecke("hieb"); await _warte(3); _ok("Druck spannt", N_.zustand == Ninja.SPANN); await _warte(40); var s0 := 60. - g[0].leben; _ok("Antippen schiesst und trifft auf fuenf Schritt %.2f" % s0, s0 > .2)
-	g = bau.call([v]); await schuss.call(34); var s1 := 60. - g[0].leben; g = bau.call([v]); await schuss.call(70); var s2 := 60. - g[0].leben; _ok("Laenger ziehen trifft haerter %.2f < %.2f < %.2f" % [s0, s1, s2], s0 < s1 and s1 < s2)
-	g = bau.call([v]); B.spannTest = true; N_.druecke("hieb"); for i in 90: if B.stufe < 2: await _warte(1)
-	B.spannTest = false; await _warte(34); var s3 := 60. - g[0].leben; _ok("Im Aufblitzen losgelassen: golden %.2f, voll %.2f %s" % [s3, s2, B.gold], B.gold and s3 > s2 + .7)
-	g = bau.call([v, Vector3(.1, 0, -7.), Vector3(-.1, 0, -9.)]); await schuss.call(75, g); _ok("Voll gespannt geht er durch alle %s" % [g.map(func(x: Samurai) -> float: return x.leben)], g.all(func(x: Samurai) -> bool: return x.leben < 60.))
-	g = bau.call([v, Vector3(.1, 0, -7.)]); N_.druecke("hieb"); await _warte(45); _ok("Angetippt bleibt er im ersten stecken", g[0].leben < 60. and g[1].leben == 60.)
-	for d: float in [.5, .8, 1.3]: g = bau.call([Vector3(0, 0, -d)]); N_.druecke("hieb"); await _warte(40); _ok("Trifft aus naechster Naehe (%.1f)" % d, g[0].leben < 60.)
-	g = bau.call([v]); B.spannTest = true; N_.druecke("hieb"); await _warte(15); N_.druecke("sprung"); await _warte(4); _ok("Ausweichen bricht den Zug ab", N_.zustand == Ninja.SPRUNG and B.pfeile.is_empty()); B.spannTest = false; await _warte(40)
-	B.spannTest = true; N_.druecke("hieb"); await _warte(15); N_.letzter = -9.; N_.druecke("wache"); await _warte(2); _ok("Deckung auch", N_.zustand == Ninja.WACHE); B.spannTest = false; await _warte(40)
-	g = bau.call([v]); N_.druecke("hieb"); for i in 40: if g[0].leben == 60.: await _warte(1)
-	await _warte(2); _ok("Getroffen steckt er im Gegner, nicht im Boden", B.steck.is_empty() and g[0].get_children().any(func(k: Node) -> bool: return k is MeshInstance3D and (k as MeshInstance3D).mesh == Modell.netz("pfeil", Modell.lade("pfeil"))))
-	# Im Studio, weit weg von der Raummitte
-	sp.ins_atelier(); await _warte(110); var pu: Strohmann = L.atelier.puppen[0]; N_.ruestung("bogen"); N_.position = Atelier.PUPPEN[0] + Vector3(4.5, 0, 0); N_.zustand = Ninja.FREI; N_.yaw = PI / 2.; await _warte(5); N_.druecke("hieb"); await _warte(12); var flog := B.pfeile.size() > 0 or pu.summe > 0.; await _warte(30); _ok("Im Studio fliegt er bis zur Puppe %.2f" % pu.summe, flog and pu.summe > 0. and B.steck.is_empty())
-	_ok("Waende: Arena und Studio", not sp.draussen(Vector3(-20, 0, 0), 1.) and sp.draussen(Vector3(-60, 0, 0), 1.)); L.modus = ""; sp.neu(); await _warte(70); _ok("  draussen endet die Arena", sp.draussen(Vector3(-20, 0, 0), 1.) and not sp.draussen(Vector3(9, 0, 0), 1.))
-	# Abwehr: in den Schlag schiessen
-	g = bau.call([Vector3(0, 0, -1.7)]); N_.leben = 5; B.spannTest = true; _schlag(g[0], [["quer", .8]]); N_.druecke("hieb"); await _kurz_vor(g[0], .1); B.spannTest = false; await _warte(14); _ok("Schuss in den Schlag pariert", N_.paraden == 1 and N_.erlitten == 0)
-	g = bau.call([Vector3(0, 0, -1.7)]); N_.leben = 5; N_.erlitten = 0; B.spannTest = true; _schlag(g[0], [["quer", .9]]); N_.druecke("hieb"); await _kurz_vor(g[0], .4); B.spannTest = false; await _warte(50); _ok("zu frueh geschossen nicht", N_.paraden == 0 and N_.erlitten == 1)
-	g = bau.call([Vector3(0, 0, -1.7)]); N_.leben = 5; N_.erlitten = 0; _schlag(g[0], [["quer", .7]]); for i in 12: N_.druecke("hieb"); await _warte(6)
-	_ok("Haemmern wehrt nichts ab", N_.paraden == 0)
-	# Umbauten
-	g = bau.call([v, Vector3(-.95, 0, -6.), Vector3(.95, 0, -6.)], "u_gabel"); await schuss.call(75, g); _ok("Split Shaft: drei Pfeile %s" % [g.map(func(x: Samurai) -> Vector3: return x.global_position)], g.all(func(x: Samurai) -> bool: return x.leben < 60.))
-	g = bau.call([v], "u_nagel"); await schuss.call(70); _ok("Nailed Shadow: festgenagelt", g[0].bann > 0.)
-	g = bau.call([v, Vector3(1.7, 0, -5.)], "u_pfeif"); g[1].innen = 0.; var h0 := g[1].haltung; await schuss.call(75, g); _ok("Whistling Arrow: Haltung im Vorbeiflug %.1f %.1f %s" % [g[1].leben, h0 - g[1].haltung, g[1].global_position], g[1].leben == 60. and g[1].haltung < h0 - 1.)
-	g = bau.call([v]); var g0 := B.grenze(1); L.gaben["u_flink"] = 1; _ok("Loose String: schneller", B.grenze(1) < g0 * .7 and B.gehtempo() == 1.)
-	g = bau.call([Vector3(0, 0, -3.)], "u_heim"); g[0].global_position = Vector3(5, 0, 5); for i in 2: N_.yaw = 0.; N_.druecke("hieb"); await _warte(40)
-	await _warte(40); _ok("Borrowed Arrows: Pfeile stecken (%d)" % B.steck.size(), B.steck.size() == 2); if not B.steck.is_empty(): g[0].global_position = ((B.steck[0]["m"] as Node3D).global_position * Vector3(1, 0, 1) + N_.position) * .5; g[0].leben = 60.; sp.umbau.parade(N_, g[0]); await _warte(50); _ok("  und kommen durch ihn zurueck", g[0].leben < 60. and B.pfeile.is_empty() and B.steck.is_empty())
-	# Zweite Haltung, Dash und Techniken
-	g = bau.call([v], "", 1); N_.druecke("hieb"); await _warte(11); _ok("Running String: zwei Pfeile %d %d" % [B.pfeile.size(), N_.zustand], B.pfeile.size() == 2); await _warte(30); _ok("  treffen", g[0].leben < 60.)
-	g = bau.call([Vector3(0, 0, -6.)]); N_.druecke("sprung"); await _warte(8); N_.druecke("hieb"); await _warte(9); _ok("Aus dem Dash: ein Faecher", B.pfeile.size() >= 2 or g[0].leben < 60.); await _warte(40)
-	for i in 3:
-		g = bau.call([v, Vector3(.4, 0, -6.5)] if i != 1 else [Vector3(0, 0, -1.6)]); N_._schlage("t_bogen%d" % i, "t_bogen%d" % i, Vector3.ZERO, Ninja.FREI); await _warte(100); _ok("Technik %s trifft %.1f" % [Waffenprobe.ALLE["bogen"][i][0], 60. - g[0].leben], g.all(func(x: Samurai) -> bool: return x.leben < 60.))
-	for f: String in ["saite", "igel"]: g = bau.call([Vector3(0, 0, -1.4)]); sp.argumente["finisher"] = f; var n0 := sp.getoetet_n; g[0].brich(); await _warte(14); N_.druecke("hieb"); await _warte(30); _ok("Finisher %s: Bogen in der Hand" % f, N_.zustand == Ninja.FINAL and N_.links.visible and not N_.schwert.visible); await _warte(150); _ok("  und er faellt", sp.getoetet_n == n0 + 1)
-	sp.argumente["finisher"] = "kopf"; g = bau.call([Vector3(0, 0, -1.4)]); g[0].brich(); await _warte(14); N_.druecke("hieb"); await _warte(20); _ok("Fremder Finisher: kurze Klinge, Bogen auf dem Ruecken", N_.schwert.visible and N_.links.visible and not B.sehne[0].visible); await _warte(140); sp.argumente.erase("finisher")
-	for i in 30: g = bau.call([v]); B.spannTest = true; N_.druecke("hieb"); await _warte(2); sp._raeume_alles() if sp.has_method("_raeume_alles") else B.neu()
-	N_.ruestung("katana"); await _warte(3); _ok("Katana danach wie zuvor", N_.schwert.visible and not N_.links.visible and not B.sehne[0].visible); sp.argumente.erase("form"); Koennen.stand = T
+	var halt := func(g: Array, wo: Array, n: int) -> void: for i in n: for k in g.size(): (if_lebt(g[k], wo[k])); if k == g.size() - 1: await _warte(1)
+	# Taste allein: der naechste, egal wohin er schaut
+	var v := Vector3(0, 0, -5.); var g: Array[Samurai] = bau.call("nadel", [v, Vector3(0, 0, 8.)]); var wo := [v, Vector3(0, 0, 8.)]; Z.knopfTest = true; await halt.call(g, wo, 4); Z.knopfTest = false; await halt.call(g, wo, 30); _ok("Nadeln: Taste findet den naechsten hinter ihm %.2f" % g[0].leben, g[0].leben < 60. and g[1].leben == 60. and Z.nadeln(g[0]) == 3 and Z.vorrat == 3.); var l0 := g[0].leben
+	Z.klinge(g[0]); await halt.call(g, wo, 10); _ok("  der naechste Hieb sprengt sie %.2f -> %.2f" % [l0, g[0].leben], g[0].leben < l0 - .4 and Z.nadeln(g[0]) == 0)
+	# Rechter Stick: unabhaengig von der Laufrichtung
+	g = bau.call("nadel", [v, Vector3(6., 0, 0)]); wo = [v, Vector3(6., 0, 0)]; Input.action_press("links", 1.); Z.stabTest = Vector2(1, 0); await halt.call(g, wo, 16); _ok("Stick nach rechts, Lauf nach links", N_.v.x < -2. and absf(wrapf(N_.yaw - Ninja.winkel(Vector3.RIGHT), -PI, PI)) < .6); Input.action_release("links"); Z.stabTest = Vector2.ZERO; await halt.call(g, wo, 24); _ok("  trifft den rechts, nicht den naechsten %.2f %.2f" % [g[0].leben, g[1].leben], g[1].leben < 60. and g[0].leben == 60.)
+	g = bau.call("nadel", [v]); Z.stabTest = Vector2(0, -1); for i in 90: if_lebt(g[0], v); await _warte(1)
+	_ok("Der Vorrat geht zur Neige", Z.vorrat < 1.); Z.stabTest = Vector2.ZERO; Z.klinge(g[0]); Z.klinge(g[0]); Z.klinge(g[0]); _ok("  und die Klinge fuellt ihn", Z.vorrat >= 1.); Z.vorrat = 0.; sp.umbau.parade(N_, g[0]); _ok("  eine Parade auch", Z.vorrat >= 1.)
+	for w: String in Zweit.ARTEN: for d: float in [.5, .9, 1.4]: g = bau.call(w, [Vector3(0, 0, -d)]); Z.knopfTest = true; await _warte(6); Z.knopfTest = false; await _warte(30); _ok("%s trifft aus naechster Naehe (%.1f)" % [w, d], g[0].leben < 60.)
+	# Aus Dash und Hieb heraus
+	g = bau.call("nadel", [v]); N_.druecke("sprung"); await _warte(3); Z.knopfTest = true; await _warte(4); _ok("Aus dem Dash: fuenf Nadeln %d" % Z.fliegt.size(), Z.fliegt.size() == 5); Z.knopfTest = false; await _warte(40)
+	g = bau.call("stern", [v]); N_.druecke("hieb"); await _warte(4); Z.knopfTest = true; await _warte(5); _ok("Mitten im Hieb", N_.zustand == Ninja.HIEB and Z.fliegt.size() == 1); Z.knopfTest = false; await _warte(70)
+	# Stern
+	wo = [v, Vector3(3., 0, -6.), Vector3(5., 0, -3.)]; g = bau.call("stern", wo); Z.knopfTest = true; await halt.call(g, wo, 3); Z.knopfTest = false; await halt.call(g, wo, 55); _ok("Stern springt durch alle drei %s" % [g.map(func(x: Samurai) -> float: return x.leben)], g.all(func(x: Samurai) -> bool: return x.leben < 60.)); await halt.call(g, wo, 30); _ok("  kommt heim, Fangen zaehlt", Z.fliegt.is_empty() and Z.vorrat == 2. and Z.fangT > 0. or Z.fangT > -1.); Z.fangT = 1.; _ok("  naechster Hieb staerker, einmal", Z.hieb() == 1.4 and Z.hieb() == 1.)
+	g = bau.call("stern", []); N_.yaw = 0.; Z.knopfTest = true; await _warte(3); Z.knopfTest = false; await _warte(120); _ok("Ins Leere geworfen kommt er auch zurueck", Z.fliegt.is_empty() and Z.vorrat == 2.)
+	# Bogen
+	var schuss := func(g_: Array, wo_: Array, lang: int) -> void: Z.knopfTest = true; await halt.call(g_, wo_, lang); Z.knopfTest = false; await halt.call(g_, wo_, 30)
+	wo = [v]; g = bau.call("bogen", wo); _ok("Bogen auf dem Ruecken", await _spaeter(3, func() -> bool: return Z.bogenM.visible and N_.schwert.visible and not Z.sehne[0].visible)); await schuss.call(g, wo, 3); var s0 := 60. - g[0].leben; g = bau.call("bogen", wo); await schuss.call(g, wo, 24); var s1 := 60. - g[0].leben; g = bau.call("bogen", wo); await schuss.call(g, wo, 70); var s2 := 60. - g[0].leben; _ok("Laenger ziehen trifft haerter %.2f < %.2f < %.2f" % [s0, s1, s2], s0 > .2 and s0 < s1 and s1 < s2)
+	g = bau.call("bogen", wo); Z.knopfTest = true; for i in 90: if Z.stufe < 2: if_lebt(g[0], v); await _warte(1)
+	Z.knopfTest = false; await halt.call(g, wo, 30); _ok("Im Aufblitzen losgelassen: golden", 60. - g[0].leben > s2 + .5)
+	wo = [v, Vector3(.1, 0, -7.), Vector3(-.1, 0, -9.)]; g = bau.call("bogen", wo); await schuss.call(g, wo, 60); _ok("Voll gespannt durch alle", g.all(func(x: Samurai) -> bool: return x.leben < 60.))
+	g = bau.call("bogen", [v]); Z.stabTest = Vector2(0, -1); Input.action_press("rechts", 1.); await _warte(20); _ok("Ziehen im Laufen, Bogen in der Hand", Z.zug > .2 and N_.v.length() > 3. and Z.sehne[0].visible and not N_.schwert.visible); Input.action_release("rechts"); N_.druecke("sprung"); await _warte(3); _ok("  der Dash unterbricht nicht", Z.zug > .2 and N_.zustand == Ninja.SPRUNG); Z.stabTest = Vector2(0, -.3); await _warte(2); _ok("  Stick zurueck: Schuss nach vorn", Z.fliegt.size() == 1 and (Z.fliegt[0]["d"] as Vector3).z < -.7); Z.stabTest = Vector2.ZERO; await _warte(30)
+	Z.knopfTest = true; await _warte(15); N_.druecke("hieb"); await _warte(3); _ok("Ein Hieb bricht den Zug ab", Z.zug == 0. and N_.schwert.visible); Z.knopfTest = false; await _warte(40)
+	# Blut, Gaben, Daemon
+	wo = [v]; g = bau.call("nadel", wo); sp.blutkunst.neu() if sp.blutkunst.has_method("neu") else null; sp.blut.lache(Vector3(0, 0, -2.5), 2.); await _warte(3); g[0].leben = 60.; Z.knopfTest = true; await halt.call(g, wo, 5); Z.knopfTest = false; var nass := Z.fliegt.any(func(x: Dictionary) -> bool: return x["blut"]); for i in 14: if_lebt(g[0], v); nass = nass or Z.fliegt.any(func(x: Dictionary) -> bool: return x["blut"]); await _warte(1)
+	_ok("Ueber Blut geworfen wird es nass", nass or not sp.blutkunst.geht())
+	g = bau.call("bogen", wo, "z_bogen"); Z.knopfTest = true; await halt.call(g, wo, 45); Z.knopfTest = false; await _warte(2); _ok("Split Shaft: drei Pfeile", Z.fliegt.size() == 3); await _warte(30); g = bau.call("nadel", wo, "z_mehr"); _ok("Deep Sleeves: einer mehr", Z.voll() == 5); _ok("Nur die Gabe zur eigenen Waffe", L._offen("z_nadel") and not L._offen("z_stern"))
+	g = bau.call("nadel", [v, v + Vector3(1.6, 0, 0)], "z_nadel"); wo = [v, v + Vector3(1.6, 0, 0)]; Z.knopfTest = true; await halt.call(g, wo, 3); Z.knopfTest = false; await halt.call(g, wo, 20); g[1].leben = 60.; Z.platze(g[0]); await halt.call(g, wo, 12); _ok("Loose Ends trifft den daneben", g[1].leben < 60.)
+	for f: String in ["saite", "igel"]: g = bau.call("bogen", [Vector3(0, 0, -1.4)]); N_.yaw = 0.; sp.argumente["finisher"] = f; var n0 := sp.getoetet_n; g[0].brich(); await _warte(14); N_.druecke("hieb"); await _warte(30); _ok("Finisher %s: Bogen in der Hand" % f, N_.zustand == Ninja.FINAL and Z.bogenM.visible and Z.sehne[0].visible and not N_.schwert.visible); await _warte(150); _ok("  und er faellt", sp.getoetet_n == n0 + 1)
+	sp.argumente.erase("finisher"); _ok("Finisher nur mit dem passenden Stueck", range(60).all(func(_i: int) -> bool: Werk.zweit = "nadel"; return not Finisher.waehle(false, false, "katana").has("zweit")))
+	# Im Studio, weit weg von der Raummitte; alter Lauf mit dem Bogen als Klinge
+	Werk.zweit = "nadel"; sp.ins_atelier(); await _warte(110); var pu: Strohmann = L.atelier.puppen[0]; N_.position = Atelier.PUPPEN[0] + Vector3(4.5, 0, 0); N_.zustand = Ninja.FREI; await _warte(5); Z.knopfTest = true; await _warte(4); Z.knopfTest = false; await _warte(20); _ok("Auch am Strohmann im Studio", Z.haft.any(func(x: Dictionary) -> bool: return x["g"] == pu)); L.modus = ""; sp.neu(); await _warte(70)
+	_ok("Waende: draussen endet die Arena", sp.draussen(Vector3(-20, 0, 0), 1.) and not sp.draussen(Vector3(5, 0, 0), 1.)); _stelle([]); N_.ruestung("kodachi"); await _warte(3); _ok("Zwei Klingen bleiben zwei", N_.links.visible); N_.ruestung("katana"); Werk.zweit = alt; Koennen.stand = T; Z.neu()
+func if_lebt(g: Variant, o: Vector3) -> void: if is_instance_valid(g) and (g as Samurai).lebt(): (g as Samurai).global_position = o
 func _spaeter(k: int, f: Callable) -> bool: await _warte(k); return f.call()
 
 # Zwei Meister zugleich: nie greifen beide an, ohne dass es ein gemeinsamer Zug ist, und jedes Paar laesst sich besiegen

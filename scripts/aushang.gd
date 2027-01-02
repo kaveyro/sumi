@@ -5,7 +5,7 @@ const ALLE := {
 	"tote": ["Weed the Garden", "Slay %d foes, over as many runs as it takes.", 60, 14, true], "paraden": ["Answer Them", "Deflect %d blows, over as many runs as it takes.", 45, 14, true], "finisher": ["A Clean End", "End %d fights with a finisher, over as many runs as it takes.", 18, 14, true],
 	"kette": ["Do Not Lift the Brush", "Reach a chain of %d in a single run.", 45, 16, false], "reich": ["Heavy Sleeves", "Earn %d mon in a single run.", 260, 14, false], "weit": ["Further Than Yesterday", "Reach room %d in a single run.", 10, 18, false],
 	"heil": ["Untouched Paper", "Clear %d rooms without a scratch in a single run.", 4, 18, false], "trocken": ["Save Some for Later", "Reach room %d without a single drink.", 7, 16, false], "gaben": ["Full Hands", "Carry %d gifts at once.", 9, 14, false],
-	"nodachi": ["The Long Way Round", "Reach room %d with the Nodachi.", 8, 18, false], "kodachi": ["Two of Everything", "Reach room %d with the Twin Kodachi.", 8, 18, false], "kusarigama": ["On a Chain", "Reach room %d with the Kusarigama.", 8, 18, false], "faecher": ["A Light Breeze", "Reach room %d with the War Fan.", 8, 18, false], "pinsel": ["His Own Tool", "Reach room %d with The Brush.", 8, 20, false], "bogen": ["Arm's Length", "Reach room %d with the Long Bow.", 8, 18, false],
+	"nodachi": ["The Long Way Round", "Reach room %d with the Nodachi.", 8, 18, false], "kodachi": ["Two of Everything", "Reach room %d with the Twin Kodachi.", 8, 18, false], "kusarigama": ["On a Chain", "Reach room %d with the Kusarigama.", 8, 18, false], "faecher": ["A Light Breeze", "Reach room %d with the War Fan.", 8, 18, false], "pinsel": ["His Own Tool", "Reach room %d with The Brush.", 8, 20, false], "fern": ["Arm's Length", "Slay %d foes from afar, over as many runs as it takes.", 30, 16, true],
 	"fluch": ["Bad Company", "Reach room %d under a curse.", 8, 20, false], "schwur": ["Keep Your Word", "Reach room %d with two vows or more.", 9, 22, false]}
 static var haengt: Array = []      # drei mal [Kennung, Stand]
 static func _geht(k: String) -> bool: return Werk.hat.has(k) if Werk.WAFFEN.has(k) else Werk.hat.has("fluch") if k == "fluch" else Werk.taten.has("tor") if k == "schwur" else true
@@ -22,6 +22,7 @@ static func wert(k: String, L: Lauf) -> int:
 		"tote": return sp.getoetet_n
 		"paraden": return sp.ninja.paraden
 		"finisher": return sp.ninja.finisher
+		"fern": return sp.zweit.tote
 		"kette": return sp.besteKombo
 		"reich": return L.monGesamt
 		"weit": return weit

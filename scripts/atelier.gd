@@ -92,6 +92,7 @@ func baue() -> void:
 	schirm = (sp.laubM.material_override as ShaderMaterial).duplicate(); var su := _netz("st_schirm", Vector3(-10.2, -.06, 33.2)); su.rotation.y = .2; su.material_override = schirm; sp.verdeck.append(schirm)
 	stimmung(); schirm.set_shader_parameter("laub_ton", Vector3(1.02, .1, .09)); schirm.set_shader_parameter("wind", .002)      # nur ein Hauch, aber erst Wind faerbt
 	var i := 0; for w: String in Werk.WAFFEN: _waffe(w, Vector3(Lauf.WAFFENPLATZ[i].x, 1.27, WAFFEN_Z)); i += 1
+	_waffe("bogen", Vector3(Lauf.WAFFENPLATZ[i].x, 1.27, WAFFEN_Z))
 	for o: Vector3 in PUPPEN: var p := Strohmann.new(); p.sp = sp; p.ort_ = o; add_child(p); p.global_position = o; p.yaw = PI; p.zustand = Samurai.NAH; puppen.append(p)
 	_netz("st_bilder", Vector3(18.4, 0, -.01)).material_override = sp.arenaM.material_override
 	for M: Array in MEISTER:
@@ -152,7 +153,7 @@ static func winke() -> Array[String]:
 	return H
 func _netz(n: String, o: Vector3) -> MeshInstance3D: var m := MeshInstance3D.new(); m.mesh = Modell.netz(n, Modell.lade(n)); m.material_override = Koerper.material(); add_child(m); m.global_position = o; return m
 func _waffe(w: String, o: Vector3) -> void:
-	var da := Werk.darf(w); var n: String = Werk.WAFFEN[w]["netz"]; var m := _netz(n, o); var a := m.mesh.get_aabb(); var g := clampf(1.9 / maxf(a.size.z, .1), 1., 1.7); m.basis = Basis(Vector3.UP, PI / 2.) * Basis(Vector3.BACK, PI / 2.) * Basis().scaled(Vector3.ONE * g); m.global_position = o - m.basis * (a.position + a.size * .5)
+	var da := Werk.darf(w); var n: String = Waffenwahl._daten(w)["netz"]; var m := _netz(n, o); var a := m.mesh.get_aabb(); var g := clampf(1.9 / maxf(a.size.z, .1), 1., 1.7); m.basis = Basis(Vector3.UP, PI / 2.) * Basis(Vector3.BACK, PI / 2.) * Basis().scaled(Vector3.ONE * g); m.global_position = o - m.basis * (a.position + a.size * .5)
 	m.set_instance_shader_parameter("da", 1.); if not da: m.set_instance_shader_parameter("tot", .8); m.set_instance_shader_parameter("akzent", Vector3.ONE * .3)
 func _statue(M: Array) -> void:
 	var f := Statist.new(); f.sp = sp; add_child(f); f.richte(M[2], M[3], M[4]); var S: Dictionary = {"reiher": Posen.reiher, "wae": Posen.wae, "sam": Posen.sam, "glocke": Posen.glocke}[M[9]]; var q: PackedFloat32Array = S["steht"] if M[9] == "wae" else S["ruhe2"] if M[9] == "sam" else S["ruhe"]

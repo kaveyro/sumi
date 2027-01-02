@@ -3,7 +3,7 @@ class_name Finger extends Control
 # deshalb stimmen alle Hinweise und jede eigene Belegung. In Menues, Gespraechen und Karten tippt man einfach auf die Sache selbst, dazu gibt es einen Knopf zurueck
 const GERAET := 7; const WEIT := 120.
 # Handlung: [Name, Ecke (x<0 = von rechts, y<0 = von unten), Halbmesser]
-const KNOEPFE := {"hieb": ["Strike", Vector2(-215, -215), 104.], "sprung": ["Dash", Vector2(-440, -150), 84.], "wache": ["Guard", Vector2(-405, -350), 84.], "iai": ["Seal", Vector2(-180, -445), 72.], "trank": ["Drink", Vector2(-585, -330), 58.], "ruf": ["Call", Vector2(-360, -525), 54.], "daemon": ["Demon", Vector2(-545, -500), 62.], "pause": ["Pause", Vector2(84, 275), 48.], "rolle": ["Map", Vector2(200, 275), 48.]}
+const KNOEPFE := {"hieb": ["Strike", Vector2(-215, -215), 104.], "sprung": ["Dash", Vector2(-440, -150), 84.], "wache": ["Guard", Vector2(-405, -350), 84.], "iai": ["Seal", Vector2(-180, -445), 72.], "zweit": ["Throw", Vector2(-660, -190), 66.], "trank": ["Drink", Vector2(-600, -350), 54.], "ruf": ["Call", Vector2(-360, -525), 54.], "daemon": ["Demon", Vector2(-545, -500), 62.], "pause": ["Pause", Vector2(84, 275), 48.], "rolle": ["Map", Vector2(200, 275), 48.]}
 static var an := false
 var sp: Spiel; var stick := -1; var mitte := Vector2.ZERO; var wo := Vector2.ZERO; var halt := {}; var unten := {}; var da := 0.; var menue_ := false; var laut := Bilder.schrift("laut")
 func _ready() -> void: set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; process_mode = PROCESS_MODE_ALWAYS; visible = false
@@ -33,6 +33,7 @@ func ereignis(e: InputEvent) -> bool:
 		return true
 	if e is InputEventScreenDrag:
 		var x := e as InputEventScreenDrag; if x.index == stick: wo = x.position; var v := wo - mitte; if v.length() > WEIT: mitte = wo - v.normalized() * WEIT; v = wo - mitte
+		if halt.has(x.index) and halt[x.index][0] == "zweit": var z := x.position - _ort("zweit"); sp.zweit.finger = z / WEIT if z.length() > 46. else Vector2.ZERO
 		if x.index == stick: _achse((wo - mitte) / WEIT)
 		return x.index == stick or im_kampf()
 	if an and e.device != GERAET and e.device != InputEvent.DEVICE_ID_EMULATION and ((e is InputEventKey or e is InputEventMouseButton or e is InputEventJoypadButton) and e.is_pressed()): aus()
@@ -48,6 +49,7 @@ func _achse(v: Vector2) -> void:
 	for i in 2: var m := InputEventJoypadMotion.new(); m.device = GERAET; m.axis = (JOY_AXIS_LEFT_X if i == 0 else JOY_AXIS_LEFT_Y); m.axis_value = v[i]; Input.parse_input_event(m)
 func _los(i: int) -> void:
 	if i == stick: stick = -1; _achse(Vector2.ZERO)
+	if halt.has(i): var c: int = halt[i][1]; if halt[i][0] == "zweit": sp.zweit.finger = Vector2.ZERO
 	if halt.has(i): var c: int = halt[i][1]; halt.erase(i); _knopf(c, false)
 func alles_los() -> void:
 	for i: int in halt.keys(): _los(i)

@@ -1,8 +1,8 @@
 class_name Tasten
 # Tastenbelegung. Codes: Taste = ihr physischer Code, Maus = -Knopf, Controllerknopf = Nummer, Abzug = 100 + Achse. Die erste Belegung ist die, die in den Hinweisen steht
-const NAMEN := {"hieb": "Strike", "wache": "Guard and deflect", "sprung": "Dash", "iai": "Seal", "trank": "Drink", "ruf": "Call companion", "daemon": "Ink demon", "rolle": "Map and gifts", "vor": "Up", "zurueck": "Down", "links": "Left", "rechts": "Right"}
+const NAMEN := {"hieb": "Strike", "wache": "Guard and deflect", "sprung": "Dash", "iai": "Seal", "zweit": "Second weapon", "trank": "Drink", "ruf": "Call companion", "daemon": "Ink demon", "rolle": "Map and gifts", "vor": "Up", "zurueck": "Down", "links": "Left", "rechts": "Right"}
 const VOR := {"hieb": [[-1, KEY_J], [JOY_BUTTON_X, JOY_BUTTON_RIGHT_SHOULDER]], "wache": [[-2, KEY_CTRL, KEY_I], [JOY_BUTTON_LEFT_SHOULDER]], "sprung": [[KEY_SPACE, KEY_SHIFT, KEY_K], [JOY_BUTTON_A, JOY_BUTTON_B]], "iai": [[KEY_E, KEY_L, -3], [JOY_BUTTON_Y]],
-	"trank": [[KEY_R, KEY_Q], [JOY_BUTTON_DPAD_UP]], "ruf": [[KEY_G, KEY_C], [104, JOY_BUTTON_DPAD_LEFT]], "daemon": [[KEY_F, KEY_X], [105]], "rolle": [[KEY_TAB, KEY_M], [JOY_BUTTON_BACK]], "pause": [[KEY_ESCAPE], [JOY_BUTTON_START]],
+	"zweit": [[KEY_Q, -8], [104]], "trank": [[KEY_R], [JOY_BUTTON_DPAD_UP]], "ruf": [[KEY_G, KEY_C], [JOY_BUTTON_DPAD_LEFT]], "daemon": [[KEY_F, KEY_X], [105]], "rolle": [[KEY_TAB, KEY_M], [JOY_BUTTON_BACK]], "pause": [[KEY_ESCAPE], [JOY_BUTTON_START]],
 	"links": [[KEY_A, KEY_LEFT], []], "rechts": [[KEY_D, KEY_RIGHT], []], "vor": [[KEY_W, KEY_UP], []], "zurueck": [[KEY_S, KEY_DOWN], []]}
 const STICK := {"links": [JOY_AXIS_LEFT_X, -1.], "rechts": [JOY_AXIS_LEFT_X, 1.], "vor": [JOY_AXIS_LEFT_Y, -1.], "zurueck": [JOY_AXIS_LEFT_Y, 1.]}
 const KNOPF := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y", JOY_BUTTON_BACK: "View", JOY_BUTTON_START: "Start", JOY_BUTTON_LEFT_STICK: "LS", JOY_BUTTON_RIGHT_STICK: "RS", JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB", JOY_BUTTON_DPAD_UP: "D-pad up", JOY_BUTTON_DPAD_DOWN: "D-pad down", JOY_BUTTON_DPAD_LEFT: "D-pad left", JOY_BUTTON_DPAD_RIGHT: "D-pad right", 104: "LT", 105: "RT"}
@@ -11,6 +11,7 @@ static var jetzt := {}
 static func bau() -> void:
 	jetzt = VOR.duplicate(true); var W: Dictionary = Einst.w["tasten"]
 	for a: String in W: if VOR.has(a) and W[a] is Array and (W[a] as Array).size() == 2: jetzt[a] = (W[a] as Array).duplicate(true)
+	if not W.has("zweit"): for i in 2: for a: String in W: if jetzt.has(a) and a != "zweit": for c: Variant in jetzt[a][i]: (jetzt["zweit"][i] as Array).erase(c)      # wer seine Tasten selbst gelegt hat, behaelt sie
 	for a: String in jetzt:
 		if not InputMap.has_action(a): InputMap.add_action(a, .25 if STICK.has(a) else .5)
 		InputMap.action_erase_events(a); for k: int in jetzt[a][0] + ([] if ohnePad else jetzt[a][1].map(func(c: int) -> int: return c + 100000)): InputMap.action_add_event(a, _ereignis(k))

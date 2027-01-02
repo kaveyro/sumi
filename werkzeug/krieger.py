@@ -111,6 +111,12 @@ def yumi(B):
 def pfeil(B):
     B.teil(rohr([(0, 0, 0), (0, 0, .84)], [.008, .008], 6), .8, 0); B.teil(straehne((0, 0, .8), (0, 0, .88), (0, 0, .98), .03, .012), .97, 1.)
     for w in (0, TAU / 3, 2 * TAU / 3): d = V(cos(w), sin(w), 0); B.teil(platte([[d * .006 + V(0, 0, .02), d * .036 + V(0, 0, .0)], [d * .006 + V(0, 0, .1), d * .04 + V(0, 0, .08)], [d * .006 + V(0, 0, .2), d * .01 + V(0, 0, .19)]], .004), .95, 0)
+def wurfnadel(B):      # entlang +z, Spitze vorn, Oese hinten, rote Schnur
+    B.teil(straehne((0, 0, .04), (0, 0, .2), (0, 0, .5), .02, .02, n=9, voll=.7, spitz=.5), .96, .65, winkel=20)
+    B.teil(rohr([(.016 * cos(w), 0, .016 * sin(w)) for w in np.linspace(0, TAU, 11)], [.006] * 11, 6), .62, GOLD); B.teil(straehne((0, 0, -.01), (.03, .01, -.1), (-.01, 0, -.24), .018, .006), .5, .9)
+def wurfstern(B):      # liegt flach in x/y, vier Zacken, in der Mitte ein Loch mit Goldrand
+    for k in range(4): R = rot(V(0, 0, 1), TAU * k / 4); P = [[R @ V(x * b, r, 0) for x in (-1, -.35, .35, 1)] for r, b in ((.03, .03), (.07, .055), (.12, .034), (.17, .016), (.215, .001))]; B.teil(platte(P, .014), lambda p: .96 if (p[0] ** 2 + p[1] ** 2) > .012 else .2, .65, winkel=24)
+    B.teil(rohr([(.036 * cos(w), .036 * sin(w), 0) for w in np.linspace(0, TAU, 17)], [.011] * 17, 7), .62, GOLD)
 def feder(B):      # Wurffeder der Reiherin, Spitze entlang +z
     P = [[V(x * w, .012 * abs(x) - .03 * (z / .7) ** 2, z) for x in (-1, -.5, 0, .5, 1)] for z, w in zip(np.linspace(0, .72, 11), (.012, .05, .075, .088, .092, .088, .078, .062, .044, .024, .003))]
     B.teil(platte(P, .01), lambda v: .1 if v[2] > .5 else .97, 0, winkel=60); B.teil(rohr([(0, 0, -.16), (0, -.012, .3), (0, -.03, .7)], [.012, .01, .003], 6), .62, GOLD)
@@ -177,7 +183,7 @@ def alte():
     ex = lambda J: {"knochen": KN, "gelenke": {k: [v[0], v[2], -v[1]] for k, v in J.items()}}
     for name, bau_, kopf, sch, hue in (("speer", mantis, mantiskopf, .195, .1), ("bogen", eule, eulenkopf, .2, .1), ("schild", kroete, kroetenkopf, .235, .12), ("reiher", reiher, reiherkopf, .18, .092)): J = gelenke(sch, hue); B = Bau(KN); bau_(B, J); B.schreib("samurai_" + name, ex(J)); B = Bau(KN); kopf(B, J); B.schreib("kopf_" + name, ex(J))
     B = Bau(KN); reiherkopf(B, gelenke(.18, .092), True); B.schreib("kopf_reiher2", ex(gelenke(.18, .092))); nodachi()
-    for name, f in (("yari", yari), ("yumi", yumi), ("pfeil", pfeil), ("feder", feder), ("torschild", torschild)): B = Bau(); f(B); B.schreib(name)
+    for name, f in (("yari", yari), ("yumi", yumi), ("pfeil", pfeil), ("wurfnadel", wurfnadel), ("wurfstern", wurfstern), ("feder", feder), ("torschild", torschild)): B = Bau(); f(B); B.schreib(name)
 
 # ================= Zweites Gebiet: Ertrunkener, Glockenmoench, Schatten, The Drowned Bell, The Ink Seller =================
 _r = np.random.default_rng(5)
@@ -449,7 +455,9 @@ def neue():
         F[name] = f
     F["kodachi"] = lambda: schwert("kodachi", .46, .24); return F
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "wurf" in sys.argv:
+    for name, f in (("wurfnadel", wurfnadel), ("wurfstern", wurfstern)): B = Bau(); f(B); B.schreib(name)
+elif __name__ == "__main__":
     N_ = neue(); WAHL = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if WAHL: [N_[w]() for w in WAHL]
     else: alte(); [f() for f in N_.values()]
