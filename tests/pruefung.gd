@@ -138,6 +138,13 @@ func _process(_d: float) -> void:
 			if was_ == "siegel" and n == 180: sp.ninja.yaw = -PI / 2.; sp.ninja.tinte = 2.; sp.ninja.druecke("iai")
 			if was_ in ["daemon", "flut"] and n == 180: sp.blutkunst.wut = 1.; sp.ninja.zustand = Ninja.FREI; sp.blutkunst.ruf()
 			if was_ == "flut" and n == 330: sp.blutkunst.ruf()
+			if was_ in ["fin", "kette"]:      # Form sofort, dann Finisher (fin=Name) oder die ganze Kette
+				if n == 150: sp.blutkunst.wut = 1.; sp.ninja.zustand = Ninja.FREI; sp.ninja.position = Vector3(0, 0, .6); sp.blutkunst.bricht_aus()
+				if n == 190: for i in sp.gegner.size(): sp.gegner[i].position = [Vector3(1.5, 0, .6), Vector3(4.2, 0, -2.), Vector3(-3.6, 0, -2.2)][i]
+				if n == 190 and was_ == "fin": sp.ninja.yaw = -PI / 2.; sp.argumente["finisher"] = sp.argumente["fin"]; sp.gegner[0].brich()
+				if n == 204 and was_ == "fin": sp.ninja.druecke("hieb")
+				if n >= 200 and was_ == "kette" and n % 4 == 0: sp.ninja.yaw = -PI / 2.; sp.ninja.druecke("hieb")
+				if n == 280 and was_ == "kette": sp.ninja.druecke("sprung")
 		"krieger": _krieger()
 		"angriff": _angriff()
 		"form": _form()
@@ -1915,7 +1922,17 @@ func _tinte_pruefen() -> void:
 	sp.raum("arena"); L.phase = Lauf.KAMPF; L.stufe = 3; N_.position = Vector3(0, 0, 3); N_.unverwundbar = 0.; N_.zustand = Ninja.FREI; var d := _einer("O", Vector3(0, 0, 0)); d.leben = 60.; d.lebenMax = 60.; d.warte = 99.; K.wut = .5; _ok("Halb voll kommt er nicht", not K.ruf() and N_.zustand == Ninja.FREI); K.lade(.2); _ok("Blut fuellt die Leiste", absf(K.wut - .7) < .01); K.lade(1.); _ok("Mehr als voll geht nicht", K.wut == 1. and K.bereit())
 	await _druck(_taste(KEY_F)); await _los(_taste(KEY_F)); _ok("F ruft ihn", N_.zustand == Ninja.WANDEL); await _warte(110); _ok("Er ist da", K.form and Tracht.daemon and N_.scale.x > 1.1 and N_.zustand != Ninja.WANDEL); _ok("Staerker, schneller, weiter", K.macht() > 1.4 and K.eile() > 1.1 and sp.reichweite() > 1.2 and sp.hof.bricht())
 	var r0 := K.rest; var l1 := N_.leben; N_.unverwundbar = 0.; N_.treffer(Vector3(0, 0, 0), 1); _ok("Ein Treffer kostet Zeit, kein Leben", N_.leben == l1 and K.rest < r0 - 1.); N_.leben = 2; for i in 4: K.getoetet(d)
-	_ok("Jeder vierte schliesst eine Wunde", N_.leben == 3); l0 = d.leben; N_.zustand = Ninja.FREI; N_.position = d.global_position + Vector3(0, 0, 2.); K.formT = 2.; _ok("Noch einmal: die Flut", K.ruf() and not K.form and not Tracht.daemon and K.wut == 0.); await _warte(60); _ok("Sie reisst tiefe Wunden, %.1f" % (l0 - d.leben), not is_instance_valid(d) or d.leben < l0 - 3. ); _ok("Wieder der Ninja", absf(N_.scale.x - 1.) < .01 and N_.schal.visible)
+	_ok("In der Form die eigene Kette", N_.folge_() == Formen.DAEMON and Formen.DAEMON.all(func(x: String) -> bool: return Formen.hol(x).has("krallen")))
+	Finisher.bereite(); var df := {}; for i in 60: df[str(Finisher.daemon()["name"])] = 1
+	var mf := {}; for i in 300: mf[str(Finisher.waehle(i % 2 == 0, false, "katana")["name"])] = 1
+	_ok("Fuenf Finisher nur fuer ihn: %s" % str(df.keys()), df.size() == 5 and df.keys().all(func(x: String) -> bool: return not mf.has(x)))
+	_ok("Jeder vierte schliesst eine Wunde", N_.leben == 3); l0 = d.leben; N_.zustand = Ninja.FREI; N_.position = d.global_position + Vector3(0, 0, 2.); K.formT = 2.; _ok("Noch einmal: die Flut", K.ruf() and N_.zustand == Ninja.WANDEL); await _warte(30); _ok("  dann ist er fort", not K.form and not Tracht.daemon and K.wut == 0.); await _warte(60); _ok("Sie reisst tiefe Wunden, %.1f" % (l0 - d.leben), not is_instance_valid(d) or d.leben < l0 - 3. ); _ok("Wieder der Ninja", absf(N_.scale.x - 1.) < .01 and N_.schal.visible and N_.folge_() != Formen.DAEMON)
+	K.wut = 1.; N_.zustand = Ninja.FREI; K.bricht_aus(); K.rest = 60.
+	for x: String in df:
+		N_._frei(); N_.position = Vector3(0, 0, 1.5); N_.yaw = 0.; N_.unverwundbar = 3.; var og := _einer("O", Vector3(0, 0, 0)); og.warte = 99.; await _warte(3); sp.argumente["finisher"] = x; og.brich(); await _warte(8); N_.druecke("hieb"); var hat := false
+		for i in 200: await _warte(1); hat = hat or N_.zustand == Ninja.FINAL; if hat and N_.zustand != Ninja.FINAL: break
+		_ok("Finisher %s laeuft durch" % x, hat and N_.visible and N_.position.y < .05 and N_.zustand != Ninja.FINAL and (not is_instance_valid(og) or not og.lebt()))
+	sp.argumente.erase("finisher"); K.rest = .01; await _warte(20); N_._frei()
 	var z := _einer("O", Vector3(0, 0, -2)); z.leben = 90.; z.warte = 99.; K.wut = 1.; N_.zustand = Ninja.FREI; K.ruf(); await _warte(100); for i in 1300: if K.form: await _warte(1)
 	_ok("Von selbst geht er auch", not K.form); K.wut = 1.; N_.zustand = Ninja.FREI; K.ruf(); await _warte(100); sp.raum("hain"); _ok("Ein neuer Raum beendet es nicht mit einem Fehler", not K.form and not Tracht.daemon); L.modus = "lehre"; _ok("Im Unterricht gibt es ihn nicht", not K.geht()); L.modus = ""
 	# Bilder der Karte im Studio

@@ -35,13 +35,13 @@ static func waehle(n: Ninja, war: int) -> String:
 	var wann := ""
 	if war == Ninja.IAI: wann = "siegel"
 	elif n.sp.uhr - n.paradeU < .5: wann = "antwort"
-	elif war == Ninja.FREI and n.sperre > 0. and n.kombo >= 2 and n.kombo < (n.W["folge"] as Array).size(): wann = "pause"
+	elif war == Ninja.FREI and n.sperre > 0. and n.kombo >= 2 and n.kombo < n.folge_().size(): wann = "pause"
 	if wann == "": return ""
 	var i := bereit(n, wann); if i < 0: return ""
 	_bereit[wann] = n.sp.uhr + float(RUHE[wann]); _nr = ALLE[n.waffe][i][0]; n.paradeU = -9.; return "t_%s%d" % [n.waffe, i]
 # Ein Blinken der Klinge sagt: jetzt
 static func blinke(n: Ninja, wann: String) -> void:
-	if bereit(n, wann) < 0 or (wann == "pause" and (n.kombo < 2 or n.kombo >= (n.W["folge"] as Array).size())): return
+	if bereit(n, wann) < 0 or (wann == "pause" and (n.kombo < 2 or n.kombo >= n.folge_().size())): return
 	n.sp.funke(n.global_transform * (n.griff + n.klinge * .9), .7, Spiel.GOLD); n.sp.klang.spiel("blink", n.global_position, -15., 1.5)
 
 # ---- Was die Schlaege ausser dem Treffer tun

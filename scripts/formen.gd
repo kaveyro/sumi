@@ -8,6 +8,8 @@ const HALTUNG := {
 	"kusarigama": {"haltung": "The Weight", "satz": "You throw the weight straight and very far. It crushes stances, and is weak up close.", "folge": ["wurf_", "wurf_", "h3"], "dash": "wurf_", "schaden": .78, "bruch": 1.8},
 	"faecher": {"haltung": "Storm Fan", "satz": "Every stroke shoves, the last one hurls. The fan never leaves your hand.", "folge": ["h1", "h2", "h1", "h3"], "wucht": 2.6, "schaden": .7, "tempo": 1.12},
 	"pinsel": {"haltung": "Dry Brush", "satz": "Your strokes do not wait for anyone. They fly.", "folge": ["h1", "h2", "h1", "h2", "zug"], "tempo": 1.08, "schaden": .6}}
+# Die Kette des Daemons, mit jeder Waffe dieselbe: linke Klaue, Klinge, beide ueber Kreuz, und von oben in den Boden
+const DAEMON := ["d_klaue", "d_klinge", "d_kreuz", "d_sturz"]
 # Eigene Hiebe: bild = zugrunde liegende Bewegung, hand = von Hand gebaute Haltungen statt Aufnahme, feld = Winkel, in dem getroffen wird, riss = Spalt im Boden, gerade = Stich statt Bogen
 const HIEBE := {
 	# Die Schlaege aus waffenprobe.gd
@@ -34,6 +36,10 @@ const HIEBE := {
 	"spalt": {"bild": "h1", "hand": "spalt", "treffer": .17, "kette": .36, "ende": .66, "von": .08, "bis": .2, "schritt": .9, "radius": 2.4, "breite": 1., "w0": -140., "w1": 30., "kipp": 96., "hoehe": 1.05, "schaden": 1.15, "wucht": 1.3, "feld": [-34., 34.], "riss": 4.4},
 	"spalt3": {"bild": "h3", "hand": "spalt3", "treffer": .3, "kette": .62, "ende": .9, "von": .14, "bis": .34, "schritt": 1.5, "radius": 2.7, "breite": 1.4, "w0": -150., "w1": 34., "kipp": 92., "hoehe": 1.1, "schaden": 2.4, "wucht": 2.2, "feld": [-44., 44.], "riss": 7.2},
 	"rad": {"bild": "h3", "tempo": 1.75, "schritt": 1.5, "radius": 2.5, "breite": .9, "schaden": 1.2, "wucht": .9, "pfeile": true, "kette": .5, "ende": .74},
+	"d_klaue": {"bild": "h2", "hand": "d_klaue", "krallen": 1, "treffer": .12, "kette": .25, "ende": .52, "von": .05, "bis": .17, "schritt": 1.5, "radius": 2.5, "breite": .8, "w0": 110., "w1": -110., "kipp": -14., "hoehe": 1.1, "schaden": 1.1, "wucht": 1.2},
+	"d_klinge": {"bild": "h1", "krallen": 1, "treffer": .13, "kette": .26, "ende": .54, "von": .06, "bis": .18, "schritt": 1.5, "radius": 2.6, "breite": .9, "w0": -110., "w1": 110., "kipp": 20., "hoehe": 1.15, "schaden": 1.15, "wucht": 1.2},
+	"d_kreuz": {"bild": "h2", "hand": "d_kreuz", "krallen": 2, "treffer": .2, "kette": .36, "ende": .66, "von": .12, "bis": .25, "schritt": 1.9, "radius": 2.7, "breite": 1.1, "w0": 105., "w1": -95., "kipp": 38., "hoehe": 1.15, "schaden": 1.5, "wucht": 1.5},
+	"d_sturz": {"bild": "h3", "hand": "d_sturz", "hoch": 1.15, "krallen": 3, "treffer": .36, "kette": .6, "ende": .9, "von": .1, "bis": .34, "schritt": 2.2, "radius": 3., "breite": 1.5, "w0": -130., "w1": 58., "kipp": 90., "hoehe": 1.2, "feld": 100., "schaden": 2.4, "wucht": 2.2},
 	"wurf_": {"bild": "h1", "hand": "stich", "treffer": .15, "kette": .33, "ende": .6, "von": .06, "bis": .16, "schritt": .6, "radius": 3.1, "breite": .7, "w0": -7., "w1": 7., "kipp": 0., "hoehe": 1.05, "schaden": 1.15, "wucht": 1., "gerade": 3.1, "stumpf": true},
 	"zug": {"bild": "h3", "hand": "stich3", "treffer": .22, "kette": .46, "ende": .74, "von": .14, "bis": .26, "schritt": 1.2, "radius": 3.2, "breite": 1.4, "w0": -12., "w1": 12., "kipp": 0., "hoehe": 1.05, "schaden": 1.7, "wucht": 1.5, "gerade": 3.2}}
 static var _hand := {}
@@ -58,6 +64,16 @@ static func _baue() -> void:
 	var o2 := h.call(o1, {"HY": -.44, "HN": 40, "BN": 26, "HW": 8, "GR": .5, "GH": -.36, "KL": 2, "KS": -26, "FRZ": .56, "FLZ": -.42, "FLW": 36, "FLN": 26}) as PackedFloat32Array
 	_hand["spalt"] = [[.1, o0, .6], [.15, o1, 1.6], [.18, o2, 1.2], [.34, h.call(o2, {"KS": -22}), .8], [.6, h.call(o2, {"HY": -.34, "KS": -10}), .6]]
 	var P := Posen.ninja; var i0: PackedFloat32Array = P["iai0"]; var i1: PackedFloat32Array = P["iai1"]
+	# Daemon: tief und breit, die Klauen weit vom Leib
+	var d0 := h.call(g, {"HY": -.3, "HN": 16, "BN": 8, "KN": -12, "HW": 36, "BW": 42, "GW": -50, "GR": .4, "GH": -.2, "KL": -100, "KS": -20, "LX": -.52, "LY": .22, "LZ": -.2, "FLX": -.2, "FLZ": -.3, "FRX": .22, "FRZ": .42}) as PackedFloat32Array
+	var d1 := h.call(d0, {"HY": -.38, "HZ": .2, "HN": 32, "HW": -24, "BW": -34, "GW": -112, "GR": .5, "KL": -160, "LX": .02, "LY": -.02, "LZ": .66, "FLZ": .6, "FLW": 0, "FRZ": -.5, "FRW": -40}) as PackedFloat32Array
+	_hand["d_klaue"] = [[.075, d0, .6], [.125, d1, 1.8], [.19, h.call(d1, {"HW": -44, "BW": -52, "LX": .36, "LY": -.22, "LZ": .42}), 1.1], [.5, h.call(d1, {"HW": -30, "BW": -36, "LX": .1, "LY": -.3, "LZ": .4, "HY": -.3}), .7]]
+	var x0 := h.call(d0, {"HY": -.12, "HW": 0, "BW": 0, "HN": -12, "BN": -26, "KN": -6, "GW": -108, "GR": .58, "GH": .3, "KL": -150, "KS": 40, "LX": -.64, "LY": .3, "LZ": -.16, "FLZ": .36, "FRZ": -.36}) as PackedFloat32Array
+	var x1 := h.call(x0, {"HY": -.42, "HZ": .24, "HN": 38, "BN": 24, "KN": -24, "GW": 34, "GR": .56, "GH": -.16, "KL": 84, "KS": -20, "LX": .26, "LY": -.2, "LZ": .54, "FLZ": -.56, "FLW": 30, "FRZ": .66, "FRW": 0}) as PackedFloat32Array
+	_hand["d_kreuz"] = [[.13, x0, .6], [.205, x1, 1.8], [.32, h.call(x1, {"GW": 62, "KL": 120, "LX": .34, "LZ": .38}), 1.], [.64, h.call(x1, {"GW": -30, "GR": .5, "KL": -60, "LX": -.4, "LZ": .3, "HY": -.3}), .7]]
+	var y0 := h.call(x0, {"HY": .02, "HN": -18, "BN": -22, "GW": -16, "GR": .24, "GH": .6, "KL": -20, "KS": 120, "LX": -.2, "LY": .56, "LZ": .1, "FLX": -.16, "FLY": .4, "FLZ": -.2, "FLN": 50, "FRX": .16, "FRY": .5, "FRZ": .24, "FRW": 0}) as PackedFloat32Array
+	var y1 := h.call(y0, {"HY": -.56, "HN": 44, "BN": 32, "KN": -34, "GW": -22, "GR": .56, "GH": -.46, "KL": -10, "KS": -30, "LX": -.26, "LY": -.3, "LZ": .5, "FLX": -.3, "FLY": 0, "FLZ": -.4, "FLN": 30, "FRX": .3, "FRY": 0, "FRZ": .5}) as PackedFloat32Array
+	_hand["d_sturz"] = [[.12, h.call(d0, {"HY": -.5, "HW": 0, "BW": 0, "HN": 30, "LX": -.3, "LY": -.3, "LZ": -.2}), .6], [.26, y0, .8], [.36, y1, 2.], [.62, h.call(y1, {"HY": -.6}), 1.], [.9, h.call(d0, {"HW": 0, "BW": 0}), .8]]
 	# Ziehen aus der Huefte, lange gehalten
 	_hand["t_zug"] = [[.1, i0, .6], [.255, h.call(i0, {"HY": -.56}), 1.], [.31, i1, 1.8], [.56, h.call(i1, {"HY": -.46}), .8], [.86, P["iai2"], .8]]
 	# Ueber den Gegner hinweg, Kopf nach unten, die Klinge zieht im Scheitel durch

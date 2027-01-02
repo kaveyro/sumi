@@ -41,7 +41,7 @@ func kreist() -> bool: var n := sp.ninja; return hat("u_mond") and n.waffe == "k
 # ---- Beginn und Treffer eines Hiebs
 func vor_hieb(n: Ninja, aus_dash: bool) -> void:
 	zieht = bereit and not aus_dash; bereit = false
-	if spiegel > 0. and not aus_dash: n.kombo = (n.W["folge"] as Array).size() - 1; spiegel = 0.
+	if spiegel > 0. and not aus_dash: n.kombo = n.folge_().size() - 1; spiegel = 0.
 	if not klinge.is_empty(): _fange()
 	nah_ = hat("u_ernte") and not sp.platz.nahe(n.global_position, 2.2).is_empty()
 func staerke(aus_dash: bool) -> float:

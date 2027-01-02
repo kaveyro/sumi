@@ -57,7 +57,29 @@ func dash(n: Ninja) -> void:
 		x["nr"] = _stein; traenke(n, x); if sp.hat("t_dorn") > 0: dornen(x["o"], float(x["g"]) * .9 + .35, 5 + 2 * sp.hat("t_dorn"), .9 * sp.hat("t_dorn"))
 		nimm(x, .4 if sp.hat("t_flut") == 0 else .2)
 	if form: for g: Samurai in sp.gegner.duplicate(): if is_instance_valid(g) and not g in n.dashHit and g.lebt() and g.global_position.distance_to(n.global_position) < 1.35: n.dashHit.append(g); sp.klang.spiel("schnitt1", g.global_position, -3.); sp.trifft(g, 1.1, n.ziel)
-func dash_beginn(_n: Ninja) -> void: _stein += 1
+func dash_beginn(n: Ninja) -> void:
+	_stein += 1; if not form: return
+	# Blutschritt: er zerfliesst, laesst eine Lache da und setzt sich am Ende mit einem Schlag wieder zusammen
+	var o := n.global_position; lache(o, 1.15); sp.blut.lache(o, 1.1); sp.blut.stoss(o + Vector3(0, 1., 0), n.ziel, 2.2, true, .35); sp.klang.spiel("platsch", o, -3., .8)
+	for i in 5: sp.nach(.035 * i, func() -> void: if n.zustand == Ninja.SPRUNG: var p := n.global_position; sp.blut.fleck(p, Vector2(1.7, .8), 4 + randi() % 4, atan2(-n.ziel.z, -n.ziel.x), .5, 1., false); for j in 8: sp.blut.tropfen(p + Vector3(randf_range(-.3, .3), randf_range(.2, 1.5), randf_range(-.3, .3)), -n.ziel * randf_range(0., 4.) + Vector3.UP * randf_range(.5, 2.5), randf_range(.03, .09)))
+	sp.nach(.22, func() -> void:
+		if not form or n.zustand not in [Ninja.SPRUNG, Ninja.FREI, Ninja.HIEB]: return
+		var p := n.global_position; sp.blut.stoss(p + Vector3(0, 1., 0), Vector3.ZERO, 1.8, true, .3); sp.druckwelle(p, 1.7, ROT, .3, true); for g: Samurai in sp.platz.nahe(p, 1.9): var d := g.global_position - p; _trifft(g, .5, d, 1.3))
+# Drei Risse nebeneinander statt eines Hiebs. 2 = ueber Kreuz, 3 = von oben
+func krallen(n: Ninja, s: Dictionary, rw: float) -> void:
+	var art := int(s["krallen"]); if is_instance_valid(sp.strich): sp.strich.faerbe(ROT * 1.3)
+	for k: float in ([-1., 1.] if art != 2 else [-1., 1., 2.]):
+		var kipp := float(s["kipp"]) if k < 2. else 180. - float(s["kipp"]); var b := Basis(Vector3.UP, n.yaw if art != 3 else Ninja.winkel(n.ziel.rotated(Vector3.UP, .2 * k))) * Basis(Vector3.BACK, deg_to_rad(kipp)); var h := Hieb.neu(sp, n, b, float(s["hoehe"]) + (.24 * k if art != 3 and k < 2. else 0.), float(s["w0"]), float(s["w1"]), float(s["radius"]) * rw * (1. - .07 * absf(k)), float(s["breite"]) * .34, .3); h.faerbe(ROT * 1.3)
+# Haltung: geduckt, der Kopf voraus, Klauen gespreizt. Im Lauf haengen die Arme hinterher
+func haltung(n: Ninja, q: PackedFloat32Array) -> void:
+	var P := Posen; var l := n.lauf; var a := sin(sp.uhr * 5.2); q[P.HY] -= .1 + .012 * a; q[P.HN] += lerpf(14., 16., l); q[P.BN] += 12. + a * 2.5; q[P.KN] -= 20.; q[P.KW] += sin(sp.uhr * 1.7) * 9. * (1. - l) + (randf_range(-3., 3.) if fmod(sp.uhr, 1.3) < .12 else 0.)
+	q[P.ZH] = 0.; q[P.LX] = lerpf(-.56, -.4, l); q[P.LY] = lerpf(-.2 + .03 * a, .06, l); q[P.LZ] = lerpf(.16, -.5, l); q[P.GW] = lerpf(-86., -150., l); q[P.GR] = lerpf(.54, .56, l); q[P.GH] = lerpf(-.24 - .03 * a, .04, l); q[P.FLX] -= .07; q[P.FRX] += .07
+# Was er im Finisher in der Klaue haelt
+var herzM := MeshInstance3D.new()
+func halte(n: Ninja) -> void:
+	var da: bool = n.zustand == Ninja.FINAL and n.fin.has("herz") and n.t > float(n.fin["herz"][0]) and n.t < float(n.fin["herz"][1]); herzM.visible = da; if not da: return
+	if herzM.mesh == null: herzM.mesh = Modell.netz("herz", Modell.lade("herz")); herzM.material_override = Koerper.material(); n.add_child(herzM); herzM.set_instance_shader_parameter("akzent", ROT * .8); herzM.set_instance_shader_parameter("blut", .6)
+	var H := n.D[Koerper.HANDL] as Transform3D; var s := 1.9 + .22 * maxf(0., sin(n.t * 17.)); herzM.transform = Transform3D(Basis().scaled(Vector3.ONE * s), H.origin + Vector3(0, .09, -.05)); if randf() < .5: sp.blut.tropfen(herzM.global_position, Vector3(randf_range(-.4, .4), -.4, randf_range(-.4, .4)), randf_range(.02, .05))
 func traenke(n: Ninja, x: Dictionary) -> void:
 	var erst := hiebe == 0; hiebe = 1 + sp.hat("t_tief"); hiebeT = HAELT; getraenkt += 1; lade(.035); faden(x["o"], n.global_position + Vector3(0, 1., 0) + n.ziel * 1.6, 26, .2); sp.blut.stoss((x["o"] as Vector3) + Vector3(0, .35, 0), n.ziel, 1.5, true, .3); sp.klang.spiel("platsch", n.global_position, -4., 1.35)
 	if erst: sp.klang.spiel("zieh", n.global_position, -7., .75); sp.funke(n.global_position + Vector3(0, 1.1, 0), 1.1, ton())
@@ -65,7 +87,8 @@ func traenke(n: Ninja, x: Dictionary) -> void:
 # Vor jedem Hieb: wieviel staerker, und was fliegt mit
 func hieb(n: Ninja, f: float, letzt: bool) -> float:
 	var m := 1.
-	if form and letzt: sp._sichel(n.global_position, n.ziel, 1.1 * f, 1.35, .6); (sp.sicheln[-1]["h"] as Hieb).blutig()
+	if form and letzt and not n.ausDash: var vorn := n.global_position + n.ziel * 1.9; sp.nach(.03, func() -> void: dornen(vorn, 1.9, 12, .8 * f); sp.stopp = maxf(sp.stopp, .07); sp.ruettel = minf(sp.ruettel + .4, 1.); sp.druckwelle(vorn, 2.6, ROT, .4, true))
+	elif form and letzt: sp._sichel(n.global_position, n.ziel, 1.1 * f, 1.35, .6); (sp.sicheln[-1]["h"] as Hieb).blutig()
 	if hiebe <= 0: return m
 	hiebe -= 1; m = 1.45; jetzt = true; sp._sichel(n.global_position, n.ziel, .7 * f, 1.15, .42); sp.sicheln[-1]["blut"] = true; var h: Hieb = sp.sicheln[-1]["h"]; if wegart() == "": h.blutig()
 	else: h.faerbe(ton())
@@ -130,10 +153,10 @@ func lade(w: float) -> void:
 func bereit() -> bool: return wut >= 1. and not form and geht() and not sp.gegner.is_empty() and sp.lauf.phase == Lauf.KAMPF
 func ruf() -> bool:
 	var n := sp.ninja
-	if form: if formT > 1.2 and n.zustand not in [Ninja.FINAL, Ninja.SZENE, Ninja.IAI]: flut(); return true
+	if form: if formT > 1.2 and n.zustand not in [Ninja.FINAL, Ninja.SZENE, Ninja.IAI, Ninja.WANDEL]: flut(); return true
 	if form: return false
 	if not bereit() or n.zustand in [Ninja.TOT, Ninja.FINAL, Ninja.SZENE, Ninja.IAI, Ninja.WANDEL]: sp.klang.spiel("leer", n.global_position, -10.); return false
-	n._merke(); n.zustand = Ninja.WANDEL; n.t = 0.; n.puffer = ""; n.v = Vector3.ZERO; n.kombo = 0; n.unverwundbar = WANDEL + .5; n.innen = 0.; sp.zoom = 1.7; sp.klang.spiel("einzug", n.global_position, 1., .6); sp.anzeige.gelernt("daemon"); sp.lahm = .25; sp.lahmF = .35
+	n._merke(); n.zustand = Ninja.WANDEL; n.wandelArt = ""; n.t = 0.; n.puffer = ""; n.v = Vector3.ZERO; n.kombo = 0; n.unverwundbar = WANDEL + .5; n.innen = 0.; sp.zoom = 1.7; sp.klang.spiel("einzug", n.global_position, 1., .6); sp.anzeige.gelernt("daemon"); sp.lahm = .25; sp.lahmF = .35
 	for g in sp.gegner:
 		if not is_instance_valid(g): continue
 		if g.boss: g.warte = maxf(g.warte, 1.4)
@@ -159,6 +182,10 @@ func getoetet(_g: Samurai) -> void:
 	opfer += 1; rest = minf(rest + .7, dauer()); faden(_g.global_position, sp.ninja.global_position + Vector3(0, 1., 0), 20, .3); if opfer % 4 == 0 and sp.ninja.leben > 0 and sp.ninja.leben < sp.ninja.maxLeben: sp.ninja.leben += 1; sp.klang.spiel("ting", sp.ninja.global_position, -5., .7)
 # Der letzte Ausbruch: alles auf einmal. Je mehr Zeit uebrig war, desto schwerer
 func flut() -> void:
+	var n := sp.ninja; rest = maxf(rest, 1.); n._merke(); n.zustand = Ninja.WANDEL; n.wandelArt = "flut"; n.t = 0.; n.puffer = ""; n.v = Vector3.ZERO; n.kombo = 0; n.unverwundbar = 1.6; sp.zoom = 1.2; sp.klang.spiel("laut_tief", n.global_position, 2., 1.1); sp.klang.spiel("einzug", n.global_position, -1., .7); for i in 3: var w := TAU * i / 3.; faden(n.global_position + Vector3(cos(w), 0, sin(w)) * 3.5, n.global_position + Vector3(0, 1., 0), 10, .3)
+# Er schlaegt auf
+func flute() -> void:
+	if not form: return
 	var n := sp.ninja; var o := n.global_position; o.y = 0.; var s := 2. + .32 * rest; sp.stopp = .12; sp.umkehr = .08; sp.umkehrTon = Vector3(1., .5, .45); sp.zoom = 1.4; sp.klang.spiel("wumm", o, 4., .6); sp.klang.spiel("wirbel", o, 0., .6); n.unverwundbar = 1.1
 	dornen(o, 2.2, 14, s); for i in 2: sp.nach(.12 + .13 * i, func() -> void: _kranz(o, 3.5 + 1.5 * i, 16 + 8 * i, s * (.8 - .2 * i)))
 	_ende(true)

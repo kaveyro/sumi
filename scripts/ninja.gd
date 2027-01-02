@@ -9,6 +9,7 @@ var paradeU := -9.; var luftig := false; var letzter := -9.; var pariertT := -1.
 
 func _ready() -> void: Posen.bereite(); bau("leib_ninja", "hut_kasa"); links.material_override = material(); links.visible = false; add_child(links); add_child(strang); add_child(geist); haar.haar = true; haar.laenge = [.92, .74]; add_child(haar); add_child(schal); stelle(Posen.ninja["ruhe"]); setze("glut", Vector3(.05, 1., .62)); farbe()
 var geist := Gefolge.new()
+var wandelArt := ""
 var kostuem: Array = []      # in den Erinnerungen steckt er in einer fremden Gestalt: [Leib, Kopf, Waffe, Groesse, Akzent, Glut]
 func farbe() -> void:
 	schal.visible = kostuem.is_empty(); haar.visible = schal.visible and not haar.kahl; scale = Vector3.ONE * (1. if schal.visible else float(kostuem[3]))
@@ -22,8 +23,9 @@ func ruestung(w: String) -> void:
 	waffe = w; form = 0 if sp == null else (int(sp.argumente["form"]) if sp.argumente.has("form") else (int(Uebung.w["form"]) if sp.uebung and sp.lauf != null and sp.lauf.ring != null else (0 if sp.lauf != null and sp.lauf.modus in ["tag", "woche"] else Werk.form(w)))); W = sp.umbau.werte(w) if sp != null else Werk.WAFFEN[w]; schwert.mesh = Modell.netz(_netz_n(), Modell.lade(_netz_n())); links.mesh = schwert.mesh if W["zwei"] else null; links.visible = W["zwei"]; if sp != null: sp.zweit.binde(self)
 	farbe(); setze("glut", Vector3(.05, 1., .62) if kostuem.is_empty() else kostuem[5]); kombo = 0
 func _netz_n() -> String: return W["netz"] if Modell.gibt(W["netz"]) else "katana"
-func schluss() -> bool: return kombo == (W["folge"] as Array).size()
-func neu_anfang() -> void: kostuem = []; zustand = FREI; maxLeben = LEBEN; maxTinte = TINTE; leben = LEBEN; tinte = 1.; geladen = false; visible = true; position = Vector3.ZERO; dashs = 0; v = Vector3.ZERO; yaw = 0; kombo = 0; schal.rot = 0; schal.fuss = Vector3.INF; setze("blut", 0.); unverwundbar = 1.; puffer = ""; opfer = null; paraden = 0; finisher = 0; innen = 0.; innenT = 0.; wacheT = 9.; gelungen = false; maxFlaschen = 1 if Woche.schwur(sp.lauf, "durst") else FLASCHEN; flaschen = maxFlaschen; geblockt_n = 0; wachs = false; rauschT = 0.; ausDash = false; ruestung(Werk.waffe if not sp.pruefung else sp.argumente.get("waffe", "katana"))
+func folge_() -> Array: return Formen.DAEMON if sp != null and sp.blutkunst.form else W["folge"]
+func schluss() -> bool: return kombo == folge_().size()
+func neu_anfang() -> void: kostuem = []; wandelArt = ""; zustand = FREI; maxLeben = LEBEN; maxTinte = TINTE; leben = LEBEN; tinte = 1.; geladen = false; visible = true; position = Vector3.ZERO; dashs = 0; v = Vector3.ZERO; yaw = 0; kombo = 0; schal.rot = 0; schal.fuss = Vector3.INF; setze("blut", 0.); unverwundbar = 1.; puffer = ""; opfer = null; paraden = 0; finisher = 0; innen = 0.; innenT = 0.; wacheT = 9.; gelungen = false; maxFlaschen = 1 if Woche.schwur(sp.lauf, "durst") else FLASCHEN; flaschen = maxFlaschen; geblockt_n = 0; wachs = false; rauschT = 0.; ausDash = false; ruestung(Werk.waffe if not sp.pruefung else sp.argumente.get("waffe", "katana"))
 static func richt(w: float) -> Vector3: return Vector3(-sin(w), 0, -cos(w))
 static func winkel(r: Vector3) -> float: return atan2(-r.x, -r.z)
 
@@ -69,6 +71,7 @@ func vollstrecke() -> bool:
 	finI = 0; finVon = global_position; finO = g.global_position; finAb = false; _merke(); zustand = FINAL; t = 0; yaw = winkel(ziel); puffer = ""; kombo = 0; unverwundbar = 9.; finisher += 1; Waffenprobe.zaehl(sp, "finisher"); if g.boss and g.punkte == 1 or g is Maler and g.punkte == 2: Waffenprobe.zaehl(sp, "meister")
 	g.stell_dich(ziel, hinten, fin); finGross = sp.finisher_beginn(self, g); return true
 func _final(dt: float, e: Vector3) -> void:
+	if fin.has("weg"): var da := t < float(fin["weg"][0]) or t > float(fin["weg"][1]); visible = da
 	var W: Array = fin["W"]; var q := Vector3(-ziel.z, 0, ziel.x); var o := finO + ziel * Finisher.spur(W, t, 1) + q * Finisher.spur(W, t, 2); var u := smoothstep(0., .1, t); o = finVon.lerp(o, u); var y := Finisher.spur(W, t, 3); o = sp.halte(o, .3); v = ((o - Vector3(position.x, 0, position.z)) / maxf(dt, .001)).limit_length(16.); position = o + Vector3(0, y, 0); if v.length() > 11.: geistT -= dt; if geistT <= 0.: geistT = .02; _geist()
 	var A: Array = fin["ablauf"]
 	while finI < A.size() and t >= float(A[finI][0]): sp.finisher_schritt(self, A[finI][1], A[finI][2]); finAb = finAb or A[finI][1] == "schnitt"; finI += 1
@@ -142,6 +145,9 @@ func _process(dt: float) -> void:
 			v *= exp(-dt * 9.); yaw = lerp_angle(yaw, winkel(ziel), 1. - exp(-dt * 40.)); pariertT += dt
 			if pariertT > .06: _puffer(e)
 			if zustand == PARADE and t > .3: _merke(); t = 0.; zustand = WACHE if sp.haelt() else FREI; mische = 1.
+		WANDEL when wandelArt == "flut":
+			v *= exp(-dt * 14.); position.y = .9 * sin(PI * clampf((t - .1) / .24, 0., 1.)); if t >= .34 and t - dt < .34: sp.blutkunst.flute()
+			if t > .8: position.y = 0.; wandelArt = ""; _frei()
 		WANDEL:
 			v *= exp(-dt * 14.); if t >= .62 and t - dt < .62: sp.blutkunst.bricht_aus()
 			if t > Blutkunst.WANDEL: _frei()
@@ -161,7 +167,7 @@ func _process(dt: float) -> void:
 	var at := sin(sp.zeit * 2.4); var ruhe := Posen.h(P["ruhe"], {"HY": -.17 + at * .018, "BN": 8. + at * 2.6, "GH": -.32 + at * .02, "HX": sin(sp.zeit * 1.1) * .025, "HR": sin(sp.zeit * 1.1) * 2.2, "KW": sin(sp.zeit * .7) * 7., "KS": -12. + sin(sp.zeit * 1.7) * 3.}); var gang_ := ruhe
 	if lauf > .01 and Bewegung.an: gang_ = Bewegung.misch(ruhe, Bewegung.lauf(phase, P["lauf"]), smoothstep(0., .6, lauf))
 	elif lauf > .01: gang_ = Posen.misch(ruhe, Koerper.gang(P["lauf"], phase, Vector3(0, 0, -1), schr * .62, .3, .42), smoothstep(0., .6, lauf))
-	gang_ = _geste(dt, gang_)
+	gang_ = _geste(dt, gang_); if sp.blutkunst.form: sp.blutkunst.haltung(self, gang_)
 	match zustand:
 		HIEB:
 			q = _spiel(schlag["name"]) if Bewegung.an and not schlag.has("hand") else Posen.ablauf(start, schlag["keys"], t); var ka: float = schlag["kette"]; if t > ka + .1: var qq := q.duplicate(); qq[Posen.DR] = fposmod(qq[Posen.DR] + 90., 360.) - 90.; q = Posen.misch(qq, gang_, smoothstep(ka + .1, float(schlag["ende"]), t)) if not Bewegung.an else Bewegung.misch(qq, gang_, smoothstep(ka + .1, float(schlag["ende"]), t))
@@ -176,6 +182,7 @@ func _process(dt: float) -> void:
 		WANK: q = Posen.misch(start, P["wank"], 1. - (1. - clampf(t / .14, 0, 1)) ** 2); q[Posen.HR] += sin(t * 7.) * 6. * (1. - t); q[Posen.BN] += sin(t * 9.) * 3.
 		TRINK: q = Posen.misch(start, P["trink"], smoothstep(0., .22, t)); q = Posen.misch(q, gang_, smoothstep(.6, .8, t))
 		PARADE: q = Posen.misch(P["par_" + parArt], P["ab_" + parArt], 1. - (1. - clampf(t / .12, 0, 1)) ** 2)
+		WANDEL when wandelArt == "flut": q = Posen.ablauf(start, Formen._keys("d_sturz"), t * 1.06)
 		WANDEL: q = Posen.misch(start, P["wandel0"], 1. - (1. - clampf(t / .3, 0., 1.)) ** 3) if t < .6 else Posen.misch(P["wandel0"], P["wandel1"], 1. - (1. - clampf((t - .6) / .12, 0., 1.)) ** 3); q[Posen.KW] += sin(t * 90.) * (2.5 if t < .6 else 1.2); q[Posen.HR] += sin(t * 77.) * 1.2
 		FINAL: q = Posen.ablauf(start, fin["N"], t)
 		SZENE: q = Szenen.haltung(start, sz["N"], t, gang_)
@@ -184,8 +191,8 @@ func _process(dt: float) -> void:
 	var echt := Bewegung.an and zustand in [HIEB, IAI, WEH, TOT]; kreis = Bewegung.an      # Aufnahmen bringen ihr Nachschwingen mit, die Federn folgen dichter
 	if W["zwei"] and zustand not in [FINAL, TRINK, TOT, SZENE]: _zwei(q)
 	q = sp.zweit.haltung(self, q, ruhe)
-	folge(q, dt, (1. if not Bewegung.an else 1. + 2.2 * lauf) if zustand == FREI and not sp.zweit.zielt() else 4.2 if echt else (2.7 if zustand in [HIEB, IAI, PARADE, FINAL, WACHE, SZENE, WANDEL] or sp.zweit.zielt() else 1.7), v if zustand != FINAL else Vector3.ZERO, (zustand == FREI and lauf > .15 and not sp.zweit.zielt()) or echt); schwert.visible = not (zustand == IAI and t < .16) and (kostuem.is_empty() or kostuem[2] != "") and sp.umbau.klinge.is_empty() and not sp.zweit.spannt() and not (zustand == FINAL and fin.has("bogen")); if W["zwei"]: _links(dt)
-	sp.zweit.halte(self)
+	folge(q, dt, (1. if not Bewegung.an else 1. + 2.2 * lauf) if zustand == FREI and not sp.zweit.zielt() else 4.2 if echt else (2.7 if zustand in [HIEB, IAI, PARADE, FINAL, WACHE, SZENE, WANDEL] or sp.zweit.zielt() else 1.7), v if zustand != FINAL else Vector3.ZERO, (zustand == FREI and lauf > .15 and not sp.zweit.zielt()) or echt); schwert.visible = not (zustand == IAI and t < .16) and (kostuem.is_empty() or kostuem[2] != "") and sp.umbau.klinge.is_empty() and not sp.zweit.spannt() and not (zustand == FINAL and (fin.has("bogen") or fin.has("daemon"))); if W["zwei"]: _links(dt)
+	sp.zweit.halte(self); sp.blutkunst.halte(self)
 	strang.folge(self, dt, sp.umbau.kreist())
 	tuch(dt)
 	setze("blitz", 1. if false else 0.); _schritte(); _geister(dt)
@@ -239,7 +246,7 @@ func _puffer(e: Vector3) -> void:
 		"hieb":
 			if vollstrecke(): return
 			if not (war == HIEB or (war == FREI and sperre > 0.)): kombo = 0
-			var F: Array = W["folge"]; ausDash = war == SPRUNG; var tk := Waffenprobe.waehle(self, war); sp.umbau.vor_hieb(self, ausDash);
+			var F := folge_(); ausDash = war == SPRUNG; var tk := Waffenprobe.waehle(self, war); sp.umbau.vor_hieb(self, ausDash);
 			kombo = kombo % F.size() + 1 if tk == "" else F.size(); var hn: String = tk if tk != "" else F[kombo - 1] if not ausDash else str(W.get("dash", "h2")); if tk != "": sp.anzeige.technik(Waffenprobe._nr)
 			_schlage(hn, tk, e, war)
 		"sprung":
@@ -267,7 +274,9 @@ func _schlage(hn: String, tk: String, e: Vector3, war: int) -> void:
 	schlag["schaden"] = float(schlag["schaden"]) * sp.umbau.staerke(ausDash) * Koennen.schaden(self); schlag["wucht"] = float(schlag["wucht"]) * (1. + .01 * Koennen.w(sp.lauf, "gewicht")); if ausDash and sp.hat("u_stoss") > 0: schlag["schritt"] = 2.9
 	zustand = HIEB; t = 0; getroffen = false; hiebe += 1; ziel = sp.zielrichtung(self, e); sp.raetsel.hieb(ziel)
 	var b := Basis(Vector3.UP, winkel(ziel)) * Basis(Vector3.BACK, deg_to_rad(float(schlag["kipp"])))
-	sp.klang.spiel("wirbel" if schluss() or ausDash else "hieb%d" % (randi() % 3), global_position, -4., {"katana": 1., "nodachi": .76, "kodachi": 1.25, "kusarigama": .9, "faecher": 1.45, "pinsel": .7}[waffe]); var rw := sp.reichweite(); sp.nach((float(schlag["treffer"]) - .035) / tempo, func() -> void: if zustand == HIEB: sp.strich = Hieb.neu(sp, self, b, float(schlag["hoehe"]), float(schlag["w0"]), float(schlag["w1"]), float(schlag["radius"]) * rw, float(schlag["breite"]) * .6, .38 if schluss() else .28, float(schlag.get("gerade", 0.)) * rw); if ausDash: sp.strich.faerbe(Vector3(.75, .9, 1.)))
+	sp.klang.spiel("wirbel" if schluss() or ausDash else "hieb%d" % (randi() % 3), global_position, -4., {"katana": 1., "nodachi": .76, "kodachi": 1.25, "kusarigama": .9, "faecher": 1.45, "pinsel": .7}[waffe]); var rw := sp.reichweite(); sp.nach((float(schlag["treffer"]) - .035) / tempo, func() -> void:
+		if zustand == HIEB: sp.strich = Hieb.neu(sp, self, b, float(schlag["hoehe"]), float(schlag["w0"]), float(schlag["w1"]), float(schlag["radius"]) * rw, float(schlag["breite"]) * .6, .38 if schluss() else .28, float(schlag.get("gerade", 0.)) * rw); if ausDash: sp.strich.faerbe(Vector3(.75, .9, 1.))
+		if zustand == HIEB and schlag.has("krallen"): sp.blutkunst.krallen(self, schlag, rw))
 
 func treffer(von: Vector3, schaden := 1) -> bool:
 	if zustand == TOT or sp.unsterblich: return false

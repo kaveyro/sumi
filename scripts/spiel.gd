@@ -308,7 +308,8 @@ func waehle_finisher(hinten: bool, helm: bool) -> Dictionary:
 	if naechstesOpfer is Maler and naechstesOpfer.punkte == 2: return Finisher.alle["m_maler"]
 	if naechstesOpfer != null and naechstesOpfer.boss and naechstesOpfer.punkte == 1:
 		for k: Array in [[Zwilling, "zwilling"], [Schatten, "schatten"], [Glocke, "glocke"], [Puppenspieler, "puppen"], [Archivar, "archivar"], [Regent, "regent"], [Shogun, "shogun"], [Reiherin, "reiher"]]: if is_instance_of(naechstesOpfer, k[0]): return Finisher.alle["m_" + k[1]]
-	if naechstesOpfer != null and naechstesOpfer.punkte > 1: return Finisher.alle["stich"]      # der General steht danach wieder auf, also nichts, was ihn zerteilt
+	if naechstesOpfer != null and naechstesOpfer.punkte > 1: return Finisher.alle["stich" if not blutkunst.form else "d_biss"]      # der General steht danach wieder auf, also nichts, was ihn zerteilt
+	if blutkunst.form: return Finisher.daemon()
 	return Finisher.waehle(hinten, helm, ninja.waffe)
 # Beim letzten Gegner eines Raums geht die Kamera auf Schulterhoehe
 func finisher_beginn(n: Ninja, g: Samurai) -> bool:
@@ -337,6 +338,9 @@ func finisher_schritt(n: Ninja, was: String, x: Array) -> void:
 		"welle": druckwelle(g.global_position * Vector3(1, 0, 1), float(x[2]), GOLD, .6, true); ruettel = minf(ruettel + .12 * float(x[2]), .95)
 		"halt": stopp = maxf(stopp, float(x[2]))
 		"wolke": blut.stoss(g.teil_ort(x[2]), Vector3.UP, float(x[3]), false, .5)
+		"dorn": blutkunst.dornen(g.global_position * Vector3(1, 0, 1), float(x[2]), int(x[3]), .6)
+		"regen": for i in int(float(x[2]) * 22.): blut.tropfen(g.teil_ort("brust") + Blut.zufall() * .3, Vector3(randf_range(-3.4, 3.4), randf_range(1., 8.), randf_range(-3.4, 3.4)), randf_range(.03, .11), i % 4 != 0)
+		"tropft": for i in 16: nach(.01 * i, func() -> void: if is_instance_valid(g): blut.tropfen(g.global_position + Vector3(randf_range(-.4, .4), 4., randf_range(-.4, .4)), Vector3(0, -9., 0), randf_range(.04, .09)))
 		"pfeil": zweit.finale(n, g, x[1])
 		"klang": klang.spiel(x[1], n.global_position, float(x[2]), float(x[3]))
 		"schnitt" when g.punkte > 1:

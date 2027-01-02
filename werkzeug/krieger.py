@@ -117,6 +117,10 @@ def wurfnadel(B):      # entlang +z, Spitze vorn, Oese hinten, rote Schnur
 def wurfstern(B):      # liegt flach in x/y, vier Zacken, in der Mitte ein Loch mit Goldrand
     for k in range(4): R = rot(V(0, 0, 1), TAU * k / 4); P = [[R @ V(x * b, r, 0) for x in (-1, -.35, .35, 1)] for r, b in ((.03, .03), (.07, .055), (.12, .034), (.17, .016), (.215, .001))]; B.teil(platte(P, .014), lambda p: .96 if (p[0] ** 2 + p[1] ** 2) > .012 else .2, .65, winkel=24)
     B.teil(rohr([(.036 * cos(w), .036 * sin(w), 0) for w in np.linspace(0, TAU, 17)], [.011] * 17, 7), .62, GOLD)
+def herz(B):      # faustgross, mit abgerissenen Gefaessen
+    B.teil(kugel((.014, 0, .01), (.052, .042, .06), 16, 12), .5, .9, winkel=60); B.teil(kugel((-.02, .004, .022), (.042, .038, .046), 14, 10), .46, .9, winkel=60); B.teil(straehne((0, 0, 0), (-.01, 0, -.05), (-.018, .004, -.085), .05, .04), .5, .9)
+    for a, b, r in (((.012, 0, .05), (.03, .004, .11), .013), ((-.02, 0, .05), (-.03, .01, .1), .011), ((.04, 0, .035), (.075, -.006, .07), .009)): B.teil(rohr([a, tuple((np.array(a) + np.array(b)) / 2 + .004), b], [r, r * .9, r], 8), .3, .9)
+    B.teil(straehne((-.03, -.036, .03), (.0, -.05, .0), (.006, -.034, -.05), .007, .005), .97, .65)
 def feder(B):      # Wurffeder der Reiherin, Spitze entlang +z
     P = [[V(x * w, .012 * abs(x) - .03 * (z / .7) ** 2, z) for x in (-1, -.5, 0, .5, 1)] for z, w in zip(np.linspace(0, .72, 11), (.012, .05, .075, .088, .092, .088, .078, .062, .044, .024, .003))]
     B.teil(platte(P, .01), lambda v: .1 if v[2] > .5 else .97, 0, winkel=60); B.teil(rohr([(0, 0, -.16), (0, -.012, .3), (0, -.03, .7)], [.012, .01, .003], 6), .62, GOLD)
@@ -456,7 +460,7 @@ def neue():
     F["kodachi"] = lambda: schwert("kodachi", .46, .24); return F
 
 if __name__ == "__main__" and "wurf" in sys.argv:
-    for name, f in (("wurfnadel", wurfnadel), ("wurfstern", wurfstern)): B = Bau(); f(B); B.schreib(name)
+    for name, f in (("wurfnadel", wurfnadel), ("wurfstern", wurfstern), ("herz", herz)): B = Bau(); f(B); B.schreib(name)
 elif __name__ == "__main__":
     N_ = neue(); WAHL = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if WAHL: [N_[w]() for w in WAHL]
