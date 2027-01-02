@@ -6,7 +6,7 @@
 
 ![Ein Ninja in Tusche und Jade vor roter Sonne](docs/title.jpg)
 
-Roguelite von oben, im Prinzip „Nine Sols top-down“ mit eigenen Figuren und eigener Welt: wenige, gefährliche Gegner, Paraden, Siegel und Finisher. Comic-Konturen und Tusche, dazu gezielte Farbe. Vierzehn Räume je Lauf, mit ganzem Gesicht neunzehn. Nach The Gatekeeper wählt man Dorf, Pass oder Theater, am Ende wartet The Unpainted. Vierzehn Gegnerarten (Schneeläufer, Wolfskrieger, Lawinenträger, Oni im Helm, Ronin, Tengu, Speerträger, Bogenschütze, Torschild, Ertrunkener, Glockenmönch, Puppe, Tänzerin, Entwurf), fünf Waffen, drei Siegelarten, 97 Gaben, 25 Umbauten, sieben Meister und drei Enden. Wie es weitergeht, steht in `PLAN.md`.
+Roguelite von oben, im Prinzip „Nine Sols top-down“ mit eigenen Figuren und eigener Welt: wenige, gefährliche Gegner, Paraden, Siegel und Finisher. Comic-Konturen und Tusche, dazu gezielte Farbe. Vierzehn Räume je Lauf, mit ganzem Gesicht neunzehn. Nach The Gatekeeper wählt man zwischen Dorf, Pass, Theater und Bibliothek (drei davon je Lauf), am Ende wartet The Unpainted. Sechzehn Gegnerarten (Schneeläufer, Wolfskrieger, Lawinenträger, Oni im Helm, Ronin, Tengu, Speerträger, Bogenschütze, Torschild, Ertrunkener, Glockenmönch, Puppe, Tänzerin, Leser, Aschehund, Entwurf), fünf Waffen, drei Siegelarten, 97 Gaben, 25 Umbauten, sieben Meister und drei Enden. Wie es weitergeht, steht in `PLAN.md`.
 
 Start aus dem Quelltext: `Sumi starten.bat` (Godot 4.8 unter C:/Godot), nach dem Klonen vorher einmal `Godot --headless --path . --import`
 

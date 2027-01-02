@@ -10,7 +10,7 @@ walk between the brushes to begin a run	geh zwischen die Pinsel, und der Lauf be
 %.0f total    %.1f a second	%.0f gesamt    %.1f pro Sekunde
 not enough:  %d %s	zu wenig:  %d %s
 call %s, once per room	ruf %s, einmal pro Raum
-finish them	bring es zu Ende
+finish them	vollende sie
 shields only guard the front: seal through	Schilde decken nur vorn: mit dem Siegel hindurch
 a needle breaks their draw	eine Nadel stört den Schuss
 deflect the arrow and it flies back	pariere den Pfeil, und er fliegt zurück
@@ -147,7 +147,7 @@ none yet	noch keine
 One is made at every start and after every run. The last twelve are kept.	Bei jedem Start und nach jedem Lauf entsteht eine. Die letzten zwölf bleiben.
 Look for updates	Nach Updates sehen
 at every start	bei jedem Start
-only when asked	nur auf Wunsch
+only when asked	nur auf Nachfrage
 Asks GitHub once whether there is a newer version. Nothing about you is sent.	Fragt einmal bei GitHub, ob es eine neuere Version gibt. Über dich wird nichts gesendet.
 Press to look, press again to install. The game starts again by itself, your profile stays.	Drücken zum Nachsehen, noch einmal zum Installieren. Das Spiel startet von selbst neu, dein Profil bleibt.
 Profile loaded	Profil geladen
@@ -306,7 +306,7 @@ HEART	HERZ
 patience and paper	Geduld und Papier
 a captain waits, two gifts	ein Hauptmann wartet, zwei Gaben
 REST	RAST
-heal and breathe	heilen und durchatmen
+heal and breathe	heilen und atmen
 THE KEEP	DIE BURG
 the Gatekeeper waits	der Torwächter wartet
 THE HERON	DIE REIHERIN
@@ -327,13 +327,13 @@ the road goes up	der Weg führt hinauf
 THE SUMMIT	DER GIPFEL
 nothing is painted here	hier ist nichts gemalt
 NEEDLE	NADEL
-threads and pins	Fäden und Stifte
+threads and pins	Fäden und Nadeln
 MASTER	MEISTER
 PAIRED ART	DOPPELKUNST
 REFORGED	UMGESCHMIEDET
 BEHIND THE PAPER	HINTER DEM PAPIER
 THE ROAD	DER WEG
-begin a run	einen Lauf beginnen
+begin a run	Lauf beginnen
 SOMEONE	JEMAND
 waits, and not for a fight	wartet, und nicht auf einen Kampf
 THE OTHER SIDE	DIE RÜCKSEITE
@@ -697,7 +697,7 @@ Win a boss duel with it to learn the second.	Gewinne damit ein Meisterduell, um 
 First Stance	Erste Stellung
 The Arms Book	Das Waffenbuch
 %s in your hand, %d of %d weapons free	%s in deiner Hand, %d von %d Waffen frei
-choose a weapon	wähle eine Waffe
+choose a weapon	Waffe wählen
 The Grinding Stone	Der Schleifstein
 turn pigment into new possibilities	mach aus Pigment neue Möglichkeiten
 The Oath Scroll	Die Schwurrolle
@@ -877,13 +877,13 @@ Leave the scroll unfinished.	Lass die Rolle unvollendet.
 Whose Hand	Wessen Hand
 Take the brush.	Nimm den Pinsel.
 Three Endings	Drei Enden
-See what becomes of the scroll, every way it can go.	Sieh, was aus der Rolle wird, auf jede Art, die es gibt.
+See what becomes of the scroll, every way it can go.	Sieh jedes Ende, das die Rolle nehmen kann.
 Ten Bells	Zehn Glocken
 Deflect ten blows without being hit.	Pariere zehn Hiebe, ohne getroffen zu werden.
 Unbroken Line	Ungebrochene Linie
 Reach a chain of 30.	Erreiche eine Kette von 30.
 Clean Paper	Sauberes Papier
-Clear a region's boss without being hit in the duel.	Besiege den Meister eines Gebiets, ohne im Duell getroffen zu werden.
+Clear a region's boss without being hit in the duel.	Besiege einen Meister ohne Treffer im Duell.
 Red Brush	Roter Pinsel
 Slay a hundred foes in all.	Töte insgesamt hundert Gegner.
 A Thousand Strokes	Tausend Striche
@@ -1040,23 +1040,23 @@ three wishes hang here, each pays in pigment	drei Wünsche hängen hier, jeder z
 The Red Umbrella	Der rote Schirm
 tea for the road	Tee für unterwegs
 %s is waiting for your next run	%s wartet auf deinen nächsten Lauf
-sit down	hinsetzen
+sit down	setz dich
 The Seal Cutter	Der Stempelschneider
 your mark under the great circle: %s	dein Zeichen unter dem großen Kreis: %s
-choose a stone	einen Stein wählen
+choose a stone	Stein wählen
 The Painted Sun	Die gemalte Sonne
 it is %s	es ist %s
-turn the day	den Tag drehen
+turn the day	Tageszeit drehen
 beaten %s	%s besiegt
 %d times	%d-mal
 fight again	noch einmal kämpfen
 Empty Plinth	Leerer Sockel
 somebody will stand here once you have beaten them	hier steht jemand, sobald du ihn besiegt hast
-paint it back	wieder hineinmalen
+paint it back	zurückmalen
 the theme of %s	das Lied zu: %s
 they remember faces. You have none.	sie merken sich Gesichter. Du hast keins.
 feed them	füttern
-walks with you	geht mit dir
+walks with you	begleitet dich
 stay here	bleib hier
 come along	komm mit
 The Cat	Die Katze
@@ -1230,7 +1230,7 @@ The White Pass	Der weiße Pass
 The Shadow Theatre	Das Schattentheater
 The Burning Library	Die brennende Bibliothek
 the fire	das Feuer
-something thrown	etwas Geworfenes
+something thrown	ein Wurf
 an 	ein 
 a Snow Runner	ein Schneeläufer
 an Ash Hound	ein Aschehund
@@ -1324,10 +1324,10 @@ YOUR INK RAN DRY	DEINE TUSCHE IST LEER
 Fell in %s, room %d of %d.	Gefallen: %s, Raum %d von %d.
 Time in battle	Zeit im Kampf
 NEW BEST	NEUER REKORD
-the studio	ins Atelier
-try again	neuer Versuch
+the studio	das Atelier
+try again	noch einmal
 once more	noch einmal
-straight back in	gleich wieder rein
+straight back in	gleich wieder hinein
 A DRAFT	EIN ENTWURF
 Hold Still	Halt still
 She had to sit for him. She was not good at it.	Sie musste ihm Modell sitzen. Sie war nicht gut darin.
@@ -1341,7 +1341,7 @@ Stand still. Strike when a fish is close	Steh still. Schlag zu, wenn ein Fisch n
 Nobody Passes	Hier kommt keiner durch
 A doorway, a stick, and one rule.	Eine Tür, ein Stock und eine Regel.
 Nobody passes	Hier kommt keiner durch
-nobody passes	hier kommt keiner durch
+nobody passes	niemand kommt durch
 Somebody Brave	Jemand Mutiges
 He was twenty, and he had never hit anybody.	Er war zwanzig und hatte noch nie jemanden geschlagen.
 Stay standing	Bleib stehen
@@ -1456,8 +1456,8 @@ Drag	Ziehen
 up, down	hoch, runter
 Wheel	Mausrad
 Space	Leertaste
-take picture	Bild machen
-hide this	das hier ausblenden
+take picture	Bild aufnehmen
+hide this	ausblenden
 A Lacquer Comb	Ein Lackkamm
 One tooth is missing. It was thrown at somebody.	Ein Zahn fehlt. Er wurde nach jemandem geworfen.
 She combed her hair by the window, and he drew the line of her neck.	Sie kämmte sich am Fenster das Haar, und er zeichnete die Linie ihres Halses.
@@ -1775,10 +1775,10 @@ Three strikes make a chain. The last one hits hardest.	Drei Hiebe sind eine Kett
 Fast, and nothing can touch you halfway through.	Schnell, und mittendrin kann dich nichts berühren.
 Press as his blade comes down, when the light reaches the tip.	Drück, wenn seine Klinge fällt und das Licht die Spitze erreicht.
 Golden attacks go through any guard. Do not block. Dash.	Goldene Angriffe gehen durch jede Deckung. Nicht blocken. Springen.
-plant a seal	ein Siegel setzen
+plant a seal	Siegel setzen
 You dash through him and leave a seal. It bursts and wounds him from inside.	Du springst durch ihn hindurch und lässt ein Siegel da. Es platzt und verwundet ihn von innen.
 FINISH	BEENDEN
-finish him	bring es zu Ende
+finish him	vollende ihn
 A broken enemy kneels. Step up and end it.	Ein gebrochener Gegner kniet. Geh hin und beende es.
 DRINK	TRINKEN
 The gourd closes two wounds. Find a quiet moment for it.	Die Flasche schließt zwei Wunden. Such dir dafür einen ruhigen Moment.
@@ -1962,7 +1962,7 @@ Whether their blows can bring you down.	Ob ihre Hiebe dich zu Fall bringen könn
 The gift on your %s.	Die Gabe für: %s.
 Nothing here counts. Try everything.	Hier zählt nichts. Probier alles aus.
 no guard	keine Deckung
-just in time	gerade noch
+just in time	gerade rechtzeitig
 too early  by %.2f s	zu früh  um %.2f s
 pressed too often	zu oft gedrückt
 gold: dash, do not guard	Gold: springen, nicht decken
@@ -2025,7 +2025,7 @@ MARKED	MARKIERT
 PINNED	FESTGESTECKT
 %s and %s together	%s und %s zusammen
 {Stick} {D-pad side}  choose     {%s}  take	{Stick} {D-pad side}  wählen     {%s}  nehmen
-Click a card, or press 1, 2 or 3	Klick eine Karte an oder drück 1, 2 oder 3
+Click a card, or press 1, 2 or 3	Karte anklicken oder 1, 2 oder 3 drücken
      %s  second glance	     %s  zweiter Blick
 Glass Week	Glaswoche
 You carry three lives. Your blade cuts twice as deep.	Du trägst drei Leben. Deine Klinge schneidet doppelt so tief.
@@ -2069,3 +2069,123 @@ level %d, %d points to spend	Stufe %d, %d Punkte zu vergeben
 %d points to spend	%d Punkte zu vergeben
 Spend %d more point in %s to open this.	Noch %d Punkt in %s, dann ist das offen.
 Spend %d more points in %s to open this.	Noch %d Punkte in %s, dann ist das offen.
+strike	Hieb
+seal	Siegel
+needle	Nadel
+move	laufen
+guard	Deckung
+drink	trinken
+dash	Sprung
+WIND	WIND
+Pigment	Pigment
+skip	überspringen
+sit	setzen
+next	weiter
+menu	Menü
+help	Hilfe
+fight   30 mon	kämpfen   30 Mon
+normal	normal
+large	groß
+largest	sehr groß
+on	an
+off	aus
+close	schließen
+choose	wählen
+talk	reden
+sealed	versiegelt
+play	spielen
+paint	malen
+look	ansehen
+captured	aufgenommen
+call	rufen
+automatic	automatisch
+yours	deins
+weapon	Waffe
+unlock	freischalten
+unknown	unbekannt
+one	eins
+two	zwei
+once	einmal
+twice	zweimal
+turn	drehen
+throw	werfen
+stance	Haltung
+row	Reihe
+practice	üben
+pet	streicheln
+paw	Pfote
+parchment	Pergament
+white	Weiß
+morning	Morgen
+noon	Mittag
+evening	Abend
+night	Nacht
+locked	verschlossen
+listening	hört zu
+listen	zuhören
+leave	gehen
+learn	lernen
+hold	halten
+freeze	anhalten
+done	fertig
+count	zählen
+continue	weiter
+back	zurück
+anything	beliebig
+zoom	Zoom
+open	öffnen
+change	ändern
+year	Jahr
+month	Monat
+day	Tag
+again	noch einmal
+wide	weit
+silent	stumm
+negative	Negativ
+wait	warten
+thrust	Stich
+sweep	Feger
+overhead	Überkopfhieb
+read	lesen
+pressed	gedrückt
+poured	eingeschenkt
+none	keine
+new	neu
+last	zuletzt
+kneel	knien
+hover	schweben
+good	gut
+perfect	perfekt
+focus	Schärfe
+first	erster
+connect	verbinden
+buy	kaufen
+sworn	geschworen
+window	Fenster
+near	nah
+deflect	parieren
+second	zweiter
+keys	Tasten
+remember	erinnern
+cut	schneiden
+position	Ort
+second glance	zweiter Blick
+the wolf	der Wolf
+page %d of %d	Seite %d von %d
+needs %s	braucht %s
+look: %s	Bild: %s
+PRACTICE  -  %s	ÜBUNG  -  %s
+BETWEEN RUNS  -  %s	ZWISCHEN DEN LÄUFEN  -  %s
+ROOM %d  -  %s	RAUM %d  -  %s
+Rank II in %d rooms.	Rang II in %d Räumen.
+LANGUAGE	SPRACHE
+Language	Sprache
+HALT	HALT
+HAND	HAND
+GOLD	GOLD
+JADE	JADE
+English or German, for everything that is written.	Englisch oder Deutsch, für alles, was geschrieben steht.
+Left / right	Links / rechts
+take	nehmen
+Win a boss duel with it.	Gewinne damit ein Meisterduell.
+The Edge Of The Page	Der Rand der Seite

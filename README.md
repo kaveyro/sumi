@@ -14,6 +14,7 @@ A ninja, a brush of blood, fourteen gates, and a blank page behind the last one.
 | ![Fighting the drowned on the pier](docs/village.jpg) | ![The Drowned Bell tolls](docs/bell.jpg) |
 | ![The Pale Twin on the blank summit](docs/twin.jpg) | ![The Kusarigama on The White Pass](docs/pass.jpg) |
 | ![The Puppeteer in The Shadow Theatre](docs/theatre.jpg) | ![The Shogun on half-painted ground](docs/shogun.jpg) |
+| ![The Archivist waits in The Burning Library](docs/library.jpg) | ![Fighting between the flames](docs/fire.jpg) |
 | ![A seal bursts in the bamboo grove](docs/seal.jpg) | ![The Studio between runs](docs/studio.jpg) |
 
 ![Four outfits from the clothes chest](docs/clothes.jpg)

@@ -9,8 +9,7 @@ for i,e in E.items():
     if t.strip()=='-' or t==e: continue
     if P.findall(e)!=P.findall(t): print('Platzhalter',i,e[:70],'|',t[:70]); continue
     W[e]=t
-try:
-    for l in open(d+'extra.txt',encoding='utf-8').read().split('\n'):
+for n in ['extra.txt','extra2.txt','extra3.txt']:
+    for l in open(d+n,encoding='utf-8').read().split('\n'):
         if '\t' in l: a,b=l.split('\t'); W[a]=b
-except FileNotFoundError: pass
 open('texte/de_worte.txt','w',encoding='utf-8',newline='\n').write(''.join(f'{a}\t{b}\n' for a,b in W.items())); print(len(W),'Zeilen')

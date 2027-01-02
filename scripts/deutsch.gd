@@ -38,19 +38,32 @@ static func t(s: String) -> String:
 	if _schon.size() > 6000: _schon.clear()
 	var r := _suche(s); _schon[s] = r; if r != s: _schon[r] = r      # Uebersetztes bleibt, wie es ist
 	return r
+static func _passt(s: String, tief: int) -> String:
+	for m in _muster:
+		var x := (m[0] as RegEx).search(s); if x == null: continue
+		var T: PackedStringArray = m[1]; var r := T[0]; for j in T.size() - 1: r += _suche(x.get_string(j + 1), tief + 1) + T[j + 1]
+		return r
+	return ""
 static func _suche(s: String, tief := 0) -> String:
 	if _w.has(s): return _w[s]
 	if not _zahl.search(s): return s
 	if _gross.has(s): return _gross[s]
 	var k := s.strip_edges(); if k != s and k != "": var i := s.find(k); var u := _suche(k, tief); return s.substr(0, i) + u + s.substr(i + k.length())
 	if tief < 4:
-		for m in _muster:
-			var x := (m[0] as RegEx).search(s); if x == null: continue
-			var T: PackedStringArray = m[1]; var r := T[0]; for j in T.size() - 1: r += _suche(x.get_string(j + 1), tief + 1) + T[j + 1]
-			return r
+		var e := k.rfind(". ")      # ein bekannter Satz vorn, dahinter noch einer
+		while e > 0:
+			if _w.has(k.left(e + 1)): return str(_w[k.left(e + 1)]) + " " + _suche(k.substr(e + 1).strip_edges(), tief)
+			e = k.rfind(". ", e - 1)
+		var g := _passt(s, tief); if g != "": return g
+	for rang: String in [" I", " II", " III", " IV", " V"]: if k.ends_with(rang): var ohne := k.trim_suffix(rang); var wort := _suche(ohne, tief); if wort != ohne: return wort + rang
 	# Zusammengesetztes: an Luecken, dann an Satzenden trennen
 	if tief < 4:
-		for fuge: String in ["     ", ". ", ", "]:
+		var p := k.rfind(". ")      # mehrere Saetze hintereinander: der laengste bekannte Anfang zuerst
+		while p > 0:
+			var kopf := k.left(p + 1); var d: String = _w.get(kopf, ""); if d == "": d = _passt(kopf, tief)
+			if d != "": return d + " " + _suche(k.substr(p + 1).strip_edges(), tief)
+			p = k.rfind(". ", p - 1)
+		for fuge: String in ["  ", ". ", ": ", ", "]:
 			if not k.contains(fuge): continue
 			var S := k.split(fuge); var da := false; for j in S.size():
 				var n := _suche(S[j], tief + 1); da = da or n != S[j]; S[j] = n
