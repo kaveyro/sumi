@@ -12,10 +12,10 @@ var geist := Gefolge.new()
 func farbe() -> void: Tracht.kleide(self, schal, haar, Tracht.jetzt()); geist.zeige(Tracht.an["geist"], Werk.schal)
 func setze(n: String, w: Variant) -> void: super(n, w); if links.mesh != null: links.set_instance_shader_parameter(n, w)
 # Waffe wechseln: Netz, zweite Klinge und alle Schlagwerte aus Werk.WAFFEN
-func ruestung(w: String) -> void: waffe = w; form = 0 if sp == null else (int(sp.argumente["form"]) if sp.argumente.has("form") else (int(Uebung.w["form"]) if sp.uebung and sp.lauf != null and sp.lauf.ring != null else (0 if sp.lauf != null and sp.lauf.modus == "tag" else Werk.form(w)))); W = sp.umbau.werte(w) if sp != null else Werk.WAFFEN[w]; schwert.mesh = Modell.netz(_netz_n(), Modell.lade(_netz_n())); links.mesh = schwert.mesh if W["zwei"] else null; links.visible = W["zwei"]; farbe(); setze("glut", Vector3(.05, 1., .62)); kombo = 0
+func ruestung(w: String) -> void: waffe = w; form = 0 if sp == null else (int(sp.argumente["form"]) if sp.argumente.has("form") else (int(Uebung.w["form"]) if sp.uebung and sp.lauf != null and sp.lauf.ring != null else (0 if sp.lauf != null and sp.lauf.modus in ["tag", "woche"] else Werk.form(w)))); W = sp.umbau.werte(w) if sp != null else Werk.WAFFEN[w]; schwert.mesh = Modell.netz(_netz_n(), Modell.lade(_netz_n())); links.mesh = schwert.mesh if W["zwei"] else null; links.visible = W["zwei"]; farbe(); setze("glut", Vector3(.05, 1., .62)); kombo = 0
 func _netz_n() -> String: return W["netz"] if Modell.gibt(W["netz"]) else "katana"
 func schluss() -> bool: return kombo == (W["folge"] as Array).size()
-func neu_anfang() -> void: zustand = FREI; maxLeben = LEBEN; maxTinte = TINTE; leben = LEBEN; tinte = 1.; geladen = false; visible = true; position = Vector3.ZERO; dashs = 0; v = Vector3.ZERO; yaw = 0; kombo = 0; schal.rot = 0; schal.fuss = Vector3.INF; setze("blut", 0.); unverwundbar = 1.; puffer = ""; opfer = null; paraden = 0; finisher = 0; innen = 0.; innenT = 0.; wacheT = 9.; gelungen = false; maxFlaschen = 1 if Werk.schwur.has("durst") else FLASCHEN; flaschen = maxFlaschen; geblockt_n = 0; maxNadeln = NADELN; nadeln = NADELN; wachs = false; rauschT = 0.; ausDash = false; ruestung(Werk.waffe if not sp.pruefung else sp.argumente.get("waffe", "katana"))
+func neu_anfang() -> void: zustand = FREI; maxLeben = LEBEN; maxTinte = TINTE; leben = LEBEN; tinte = 1.; geladen = false; visible = true; position = Vector3.ZERO; dashs = 0; v = Vector3.ZERO; yaw = 0; kombo = 0; schal.rot = 0; schal.fuss = Vector3.INF; setze("blut", 0.); unverwundbar = 1.; puffer = ""; opfer = null; paraden = 0; finisher = 0; innen = 0.; innenT = 0.; wacheT = 9.; gelungen = false; maxFlaschen = 1 if Woche.schwur(sp.lauf, "durst") else FLASCHEN; flaschen = maxFlaschen; geblockt_n = 0; maxNadeln = NADELN; nadeln = NADELN; wachs = false; rauschT = 0.; ausDash = false; ruestung(Werk.waffe if not sp.pruefung else sp.argumente.get("waffe", "katana"))
 static func richt(w: float) -> Vector3: return Vector3(-sin(w), 0, -cos(w))
 static func winkel(r: Vector3) -> float: return atan2(-r.x, -r.z)
 
@@ -26,7 +26,7 @@ func druecke(a: String) -> void:
 		"wache":
 			if sp.lauf.ring != null: sp.lauf.ring.gedrueckt()
 			# Volles Fenster nur fuer den, der nicht haemmert. Eine gelungene Parade macht es wieder frei
-			var ab := sp.uhr - letzter; letzter = sp.uhr; fenster = FENSTER * float(W["fenster"]) * (1.3 + .2 * sp.hat("geduld") if sp.hat("geduld") > 0 else 1.) * float([1., 1.5, 2.2][int(Einst.w["hilf_fenster"])]) * (.67 if sp.hat("f_blind") > 0 else 1.) * (1. + .01 * Netsuke.wert(sp.lauf, "heron") + .01 * Koennen.w(sp.lauf, "ruhig")) * (.75 if Werk.schwur.has("stumpf") else 1.) if ab > .28 or gelungen else 0.; gelungen = false; wacheT = 0.
+			var ab := sp.uhr - letzter; letzter = sp.uhr; fenster = FENSTER * float(W["fenster"]) * (1.3 + .2 * sp.hat("geduld") if sp.hat("geduld") > 0 else 1.) * float([1., 1.5, 2.2][int(Einst.w["hilf_fenster"])]) * (.67 if sp.hat("f_blind") > 0 else 1.) * (1. + .01 * Netsuke.wert(sp.lauf, "heron") + .01 * Koennen.w(sp.lauf, "ruhig")) * (.75 if Woche.schwur(sp.lauf, "stumpf") else 1.) if ab > .28 or gelungen else 0.; gelungen = false; wacheT = 0.
 			if zustand in [FREI, HIEB, PARADE, WACHE, TRINK] or (zustand == SPRUNG and t > .15): _wache(); return
 	puffer = a; pufferT = .3
 func _wache() -> void:
@@ -44,7 +44,8 @@ func wehrt(g: Samurai) -> int:
 	return 2 if wacheT <= fenster else 1
 func pariert(g: Samurai) -> void:
 	var d := g.global_position - global_position; d.y = 0; ziel = d.normalized(); yaw = winkel(ziel); parArt = "hoch" if float(g.art["kipp"]) > 45. else "quer"
-	_merke(); zustand = PARADE; t = 0; pariertT = 0.; gelungen = true; unverwundbar = .1; v = -ziel * 2.6; paraden += 1; paradeU = sp.uhr; Waffenprobe.zaehl(sp, "parade"); Waffenprobe.blinke(self, "antwort"); sp.parade(self, g); Koennen.pariert(self); if sp.lauf.ring != null: sp.lauf.ring.pariert(wacheT, fenster)
+	_merke(); zustand = PARADE; t = 0; pariertT = 0.; gelungen = true; unverwundbar = .1; v = -ziel * 2.6; paraden += 1; paradeU = sp.uhr; if Woche.hat(sp.lauf, "wache"): tinte = minf(tinte + 1., maxTinte)
+	Waffenprobe.zaehl(sp, "parade"); Waffenprobe.blinke(self, "antwort"); sp.parade(self, g); Koennen.pariert(self); if sp.lauf.ring != null: sp.lauf.ring.pariert(wacheT, fenster)
 func geblockt(g: Samurai) -> void:
 	var d := g.global_position - global_position; d.y = 0; ziel = d.normalized(); yaw = winkel(ziel); geblockt_n += 1; unverwundbar = .06; v = -ziel * 4.; ruckeln(-ziel, .7); innenT = 1.6; innen += (1.3 if g.helm else 1.) * maxf(.15, 1. - .3 * sp.hat("fels") - .01 * Koennen.w(sp.lauf, "weich")); sp.block_klang(self, g); sp.platz.block(g); if sp.lauf.ring != null: sp.lauf.ring.geblockt(wacheT, fenster)
 	if innen >= leben: innen = leben * .6; _merke(); zustand = WANK; t = 0; v = -ziel * 6.; puffer = ""; sp.ninja_gebrochen()
@@ -237,7 +238,7 @@ func _puffer(e: Vector3) -> void:
 			zustand = HIEB; t = 0; getroffen = false; hiebe += 1; ziel = sp.zielrichtung(self, e); var b := Basis(Vector3.UP, winkel(ziel)) * Basis(Vector3.BACK, deg_to_rad(float(schlag["kipp"])))
 			sp.klang.spiel("wirbel" if schluss() or ausDash else "hieb%d" % (randi() % 3), global_position, -4., {"katana": 1., "nodachi": .76, "kodachi": 1.25, "kusarigama": .9, "faecher": 1.45, "pinsel": .7}[waffe]); var rw := sp.reichweite(); sp.nach((float(schlag["treffer"]) - .035) / tempo, func() -> void: if zustand == HIEB: sp.strich = Hieb.neu(sp, self, b, float(schlag["hoehe"]), float(schlag["w0"]), float(schlag["w1"]), float(schlag["radius"]) * rw, float(schlag["breite"]) * .6, .38 if schluss() else .28, float(schlag.get("gerade", 0.)) * rw); if ausDash: sp.strich.faerbe(Vector3(.75, .9, 1.)))
 		"sprung":
-			if dashs >= 1 + sp.hat("schritt") + sp.hat("m_wind") + Koennen.w(sp.lauf, "luft"): puffer = a; return      # erst Luft holen
+			if dashs >= 1 + int(Woche.hat(sp.lauf, "glocken")) + sp.hat("schritt") + sp.hat("m_wind") + Koennen.w(sp.lauf, "luft"): puffer = a; return      # erst Luft holen
 			dashs += 1; dashRuhe = .22 * (1. - .01 * Koennen.w(sp.lauf, "atem")); dashHit.clear(); sturm = false; dashF = sp.platz.dash_tempo(self); sp.dash_beginn(self)
 			_merke(); zustand = SPRUNG; t = 0; ziel = e.normalized() if e.length() > .2 else richt(yaw); yaw = winkel(ziel); sp.raetsel.dash(ziel); unverwundbar = .26 * (1. + .01 * Koennen.w(sp.lauf, "schatten")) + sp.platz.dash_schutz(); geistT = 0; kombo = 0; sp.klang.spiel("sprung", global_position, -5.); for i in 9: sp.blut.tropfen(global_position + Vector3(0, .1, 0), -ziel * randf_range(1, 5) + Blut.zufall() * 1.2 + Vector3.UP * 1.5, randf_range(.03, .08), false)
 			sp.blut.fleck(global_position, Vector2(1.5, .9), 4 + randi() % 4, atan2(-ziel.z, -ziel.x), .42, 0., false)
@@ -261,7 +262,7 @@ func treffer(von: Vector3, schaden := 1) -> bool:
 	if sp.umbau.steht(self, schaden): return false
 	sp.taeter = Chronik.taeter(sp, von)
 	if sp.lauf.ring != null: sp.lauf.ring.getroffen(schaden > 1); schaden = schaden if int(Uebung.w["wund"]) == 1 else 0
-	sp.lauf.bossOhne = false; schaden += int(Werk.schwur.has("gnadenlos")) + sp.hat("f_schwur"); schaden += clampi(floori(innen), 0, maxi(0, leben - schaden - 1))
+	sp.lauf.bossOhne = false; schaden += int(Woche.schwur(sp.lauf, "gnadenlos")) + sp.hat("f_schwur"); schaden += clampi(floori(innen), 0, maxi(0, leben - schaden - 1))
 	if not wachs and schaden > 0 and sp.ruhige_hand() > 0. and sp.faengt_ab(): schaden = 0
 	if wachs: wachs = false; schaden = 0; sp.druckwelle(global_position + Vector3(0, 1.1, 0), 1.1, Vector3(1., .8, .5), .4)
 	innen = 0.; leben -= schaden; erlitten += 1; if leben <= 0 and sp.rette(): leben = mini(sp.rettet, maxLeben)

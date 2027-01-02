@@ -7,7 +7,7 @@ func _teil(n: String, zu: Node3D, f: Vector3) -> MeshInstance3D:
 func zeige(a: String, f: String) -> void:
 	if a == art and f == farbe: return
 	art = a; farbe = f; for k in T: k.queue_free()
-	T.clear(); P.clear(); o_ = Vector3.INF; var c: Vector3 = Werk.SCHALE[f][1]; var n: int = {"blaetter": 12, "falter": 3, "irrlicht": 2, "zettel": 5, "spatz": 1, "koi": 1}.get(a, 0)
+	T.clear(); P.clear(); o_ = Vector3.INF; var c: Vector3 = Werk.SCHALE[f][1]; var n: int = {"blaetter": 12, "falter": 3, "irrlicht": 2, "zettel": 5, "spatz": 1, "koi": 1, "kranich": 3}.get(a, 0)
 	for i in n:
 		var k := Node3D.new(); add_child(k); T.append(k); P.append(Vector3.ZERO)
 		match a:
@@ -15,6 +15,7 @@ func zeige(a: String, f: String) -> void:
 			"falter": for s in 2: _teil("ge_falter", k, c.lerp(Vector3.ONE, .2 * i))
 			"irrlicht": _teil("ge_licht", k, c); k.scale = Vector3.ONE * (1.5 if i == 0 else 1.05)
 			"zettel": _teil("ge_zettel", k, c)
+			"kranich": _teil("ge_kranich", k, c); for s in 2: _teil("ge_schwinge", k, c)
 			"spatz":
 				for m: String in ["vg_leib", "vg_fluegel", "vg_fluegel"]: _teil(m, k, c)
 				(k.get_child(1) as Node3D).position = Vector3(.045, .125, -.02); (k.get_child(2) as Node3D).position = Vector3(-.045, .125, -.02); k.scale = Vector3.ONE * .95
@@ -28,6 +29,7 @@ func folge(o: Vector3, yaw: float, v: Vector3, dt: float, kopf := Vector3.INF) -
 			"zettel": var a := w + zeit * .9; z += Vector3(cos(a) * .72, 1.05 + .12 * sin(zeit * 1.6 + w * 2.), sin(a) * .72) + hinter * .5; e = 1. - exp(-dt * 14.)
 			"falter": var a := zeit * (.9 + .2 * i) + w; z += Vector3(cos(a) * (.5 + .15 * sin(zeit * 1.3 + i)), 1.55 + .28 * sin(zeit * 1.9 + w), sin(a * 1.2) * .5) + hinter; e = 1. - exp(-dt * (5. + i))
 			"irrlicht": var a := zeit * 1.1 + w; z += Vector3(cos(a) * .62, 1.2 + .3 * sin(zeit * .9 + w), sin(a) * .62) + hinter * 1.4; e = 1. - exp(-dt * (6. - 2. * i))
+			"kranich": var a := zeit * .8 + w; z += Vector3(cos(a) * (.8 + .1 * i), 1.5 + .22 * sin(zeit * 1.1 + w * 2.) + .12 * i, sin(a) * (.8 + .1 * i)) + hinter * 1.2; e = 1. - exp(-dt * (7. - i))
 			"koi": var a := zeit * 1.25; z += Vector3(cos(a) * .82, .95 + .28 * sin(zeit * .8), sin(a) * .82) + hinter; e = 1. - exp(-dt * 7.)
 			"blaetter": var a := w * 2.4 + zeit * (.5 + .05 * (i % 4)) * (1. + tempo * .2); var h := .1 + fposmod(i * .37 + zeit * .12, 1.) * .35 + minf(tempo, 6.) * .16 * (.5 + .5 * sin(zeit * 2. + i)); z += Vector3(cos(a) * (.4 + .05 * (i % 5)), h, sin(a) * (.4 + .05 * (i % 5))) + hinter * (1. + .25 * (i % 4)); e = 1. - exp(-dt * (3.5 + i % 4))
 			"spatz":
@@ -40,6 +42,9 @@ func folge(o: Vector3, yaw: float, v: Vector3, dt: float, kopf := Vector3.INF) -
 			"falter":
 				if d.length() > .0005: k.rotation.y = lerp_angle(k.rotation.y, Ninja.winkel(d), 1. - exp(-dt * 6.))
 				var f := .25 + .95 * absf(sin(zeit * 11. + i * 2.)); k.rotation.x = .35; (k.get_child(0) as Node3D).rotation.z = f; (k.get_child(1) as Node3D).rotation.z = PI - f
+			"kranich":
+				if d.length() > .0005: k.rotation.y = lerp_angle(k.rotation.y, Ninja.winkel(d), 1. - exp(-dt * 6.))
+				var f := .25 + .5 * sin(zeit * 6. + i * 2.); k.rotation.z = .15 * sin(zeit * 1.4 + w); (k.get_child(1) as Node3D).rotation.z = f; (k.get_child(2) as Node3D).rotation.z = PI - f
 			"irrlicht": k.rotation = Vector3(clampf(-v.z * .1, -.9, .9), 0, clampf(v.x * .1, -.9, .9)); k.scale = Vector3(1., 1. + .18 * sin(zeit * 9. + i * 2.), 1.) * (1.5 if i == 0 else 1.05)
 			"koi":
 				if d.length() > .0005: k.rotation.y = lerp_angle(k.rotation.y, Ninja.winkel(-d), 1. - exp(-dt * 7.))

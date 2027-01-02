@@ -279,7 +279,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "woche", "alltag"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -304,6 +304,8 @@ func _eingabe() -> void:
 			"profil": await _profil_pruefen()
 			"phasen": await _phasen_pruefen()
 			"waffen": await _waffen_pruefen()
+			"woche": await _woche_pruefen()
+			"alltag": await _alltag_pruefen()
 			"studio": await _studio_pruefen()
 			"funde": await _funde_pruefen()
 			"koennen": await _koennen_pruefen()
@@ -363,7 +365,7 @@ func _titel_pruefen() -> void:
 	sp.zum_titel(); await _warte(60); _ok("Titelbild steht, Anzeige ist weg, kein Kampf", T.visible and not sp.anzeige.visible and sp.gegner.is_empty() and sp.lauf.phase == Lauf.TITEL); await _druck(_maus(1)); await _los(_maus(1)); _ok("Klick ins Leere startet nichts", sp.titelbild and T.weg < 0.)
 	for i in 3: await tipp.call(KEY_DOWN)
 	_ok("Pfeile waehlen Einstellungen", T.wahl == 3); await tipp.call(KEY_ENTER); _ok("Einstellungen vom Titelbild aus", sp.anzeige.m.visible and sp.anzeige.m.seite_ == "einst"); await tipp.call(KEY_ESCAPE); _ok("Escape fuehrt zurueck zum Titelbild", not sp.anzeige.m.visible and T.visible and not get_tree().paused and sp.titelbild)
-	sp.frei_wellen = true; await tipp.call(KEY_UP); await tipp.call(KEY_ENTER); _ok("Trials oeffnet die Pruefungen", sp.anzeige.m.visible and sp.anzeige.m.seite_ == "proben"); for i in 4: await tipp.call(KEY_DOWN)
+	sp.frei_wellen = true; await tipp.call(KEY_UP); await tipp.call(KEY_ENTER); _ok("Trials oeffnet die Pruefungen", sp.anzeige.m.visible and sp.anzeige.m.seite_ == "proben"); for i in 5: await tipp.call(KEY_DOWN)
 	await tipp.call(KEY_ENTER); await _warte(70); _ok("Uebung: Burg, Torwaechter, Gaben dabei", sp.uebung and not sp.titelbild and sp.lauf.raum == "burg" and sp.lauf.stufe == Lauf.TOR1 and sp.lauf.gaben.size() == 6 and sp.anzeige.visible and not T.visible); await _warte(150); var lief: int = sp.lauf.rekord["laeufe"]
 	_ok("Uebung: der Torwaechter ist da", sp.gegner.size() == 1 and sp.gegner[0] is Waechter); sp.frei_wellen = false; sp.ninja.leben = 1; sp.ninja.unverwundbar = 0; sp.ninja.zustand = Ninja.FREI; sp.ninja.treffer(sp.ninja.position + Vector3.RIGHT); await _warte(130); _ok("Tod in der Uebung zaehlt nicht als Lauf", sp.vorbei and sp.lauf.rekord["laeufe"] == lief and sp.anzeige.ende_.visible); await _druck(_maus(1)); await _los(_maus(1)); _ok("Noch einmal: wieder beim Torwaechter", not sp.vorbei and sp.lauf.stufe == Lauf.TOR1 and sp.uebung)
 	await _druck(_taste(KEY_ESCAPE)); await _los(_taste(KEY_ESCAPE)); await _warte(4); sp.anzeige.m.knopf[4].pressed.emit(); await _warte(70); _ok("Pause: zurueck zum Titelbild", sp.titelbild and T.visible and sp.gegner.is_empty()); await _warte(60); await _lehre_pruefen(); sp.zum_titel(); await _warte(60); T.nimm(0); await _warte(70); _ok("Begin fuehrt ins Studio", not sp.titelbild and not sp.uebung and sp.lauf.modus == "werk"); sp.zum_titel(); await _warte(60); T.nimm(1); await _warte(70); _ok("Straight In startet einen echten Lauf", not sp.titelbild and not sp.uebung and sp.lauf.stufe == 1 and sp.lauf.gaben.is_empty()); await _warte(40)
@@ -751,7 +753,7 @@ func _studio_pruefen() -> void:
 	_ok("Jedes Stueck hat Tat, Modell und Portraet" + fehlt, fehlt == ""); for k: String in Schal.FORM: N_.schal.schneide(k); await _warte(6)
 	_ok("Vorschaukameras meiden die Ebene des Kantenbilds im Browser", ([G.raum] + W.bilder).all(func(v: SubViewport) -> bool: return v.get_camera_3d().cull_mask & (1 << 19) == 0))
 	for k: String in Tracht.STUECKE["geist"]:
-		N_.geist.zeige(k, "jade"); await _warte(40); var zahl: int = {"kein": 0, "blaetter": 12, "falter": 3, "irrlicht": 2, "zettel": 5, "spatz": 1, "koi": 1}[k]; if N_.geist.T.size() != zahl or not N_.geist.T.all(func(x: Node3D) -> bool: return x.is_inside_tree() and x.global_position.distance_to(N_.global_position) < 3.): _ok("Begleiter %s" % k, false)
+		N_.geist.zeige(k, "jade"); await _warte(40); var zahl: int = {"kein": 0, "blaetter": 12, "falter": 3, "irrlicht": 2, "zettel": 5, "spatz": 1, "koi": 1, "kranich": 3}[k]; if N_.geist.T.size() != zahl or not N_.geist.T.all(func(x: Node3D) -> bool: return x.is_inside_tree() and x.global_position.distance_to(N_.global_position) < 3.): _ok("Begleiter %s" % k, false)
 	_ok("Alle Begleiter bleiben beim Ninja", N_.geist.T.size() == 1); N_.geist.zeige("kein", "jade"); _ok("Bewegte Stoffe haben je eine Nummer", Tracht.STUECKE["stoff"].keys().all(func(k: String) -> bool: return Tracht.STOFF.has(k)) and Tracht.STOFF.size() == 11)
 	_ok("Alle Schalschnitte laufen", N_.schal.im.get_surface_count() == 1); Tracht.lies(null); N_.farbe(); Werk.pigment = pg; await _warte(4)
 	for w: String in Werk.WAFFEN:
@@ -1410,7 +1412,12 @@ func _parade_pruefen() -> void:
 		else: print("  Mausziel: Zustand ", N_.zustand, " Opfer h ", N_.opfer == h, " g ", g.zustand, g.global_position, " h ", h.zustand, h.global_position, " Maus ", sp.get_viewport().get_mouse_position(), " soll ", mm.position, " Ninja ", N_.global_position)
 		await _warte(150)
 	_ok("Finisher trifft den Gebrochenen unter der Maus", treffer_ == 2)
-	for n_: String in Finisher.alle: g = _feind(Vector3(1.6, 0, 0), true); sp.argumente["finisher"] = n_; tot = sp.getoetet_n; g.brich(); await _warte(8); N_.yaw = -PI / 2.; N_.vollstrecke(); await _warte(170); if sp.getoetet_n != tot + 1: _ok("Finisher " + n_, false)
+	for n_: String in Finisher.alle:
+		g = _feind(Vector3(1.6, 0, 0), true); sp.argumente["finisher"] = n_; tot = sp.getoetet_n; g.brich(); await _warte(8); N_.yaw = -PI / 2.; N_.vollstrecke(); await _warte(170)
+		for w_ in 200:
+			if sp.getoetet_n > tot and N_.zustand == Ninja.FREI: break
+			await _warte(1)
+		if sp.getoetet_n != tot + 1: _ok("Finisher " + n_, false)
 	sp.argumente.erase("finisher"); _ok("Alle %d Finisher einzeln" % Finisher.alle.size(), true); sp.unsterblich = false
 	_leeren(); await _warte(60); g = _feind(Vector3(0, 0, -5.), false); g.warte = 99.; g.zustand = Samurai.NAH; g.marke = false; g.gestAb = sp.zeit - .1; await _warte(12); _ok("Wer nicht dran ist, droht", g.gestT > 0. and g.gest != ""); g.marke = true; await _warte(2); _ok("Im Angriff ist die Geste vorbei", g.gestT == 0.); g.marke = false; g.fuerchte(g.global_position + Vector3(0, 0, 2)); await _warte(3); _ok("Nach einem Finisher zittern die anderen", g.gest == "g_angst" and g.gestT > 0.)
 # Alle Gegner in Blickrichtung hintereinander, damit der Iai-Test nicht vom Zufall abhaengt
@@ -1649,3 +1656,38 @@ func _koennen_pruefen() -> void:
 	sp.ins_atelier(); await _warte(140); _ok("Station mit Pult", L.orte.any(func(x: Dictionary) -> bool: return x["titel"] == "The Copybook") and Modell.gibt("heftpult")); Koennen.stand = {}; Koennen.ep = Koennen.bis(5); L._oeffne("koennen", Lauf.PULT); _ok("Seite offen", H.offen and get_tree().paused); await _warte(20)
 	var besucht := {}; for k: String in Koennen.BAUM: for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]: H.wahl = k; H._geh(d); if H.wahl != k: besucht[H.wahl] = true
 	_ok("Jeder Strich ist erreichbar: %d" % besucht.size(), besucht.size() == 25); H.wahl = "fuss"; H.lerne(); H.wahl = "atem"; H.lerne(); _ok("Lernen", Koennen.rang("fuss") == 1 and Koennen.rang("atem") == 1); H.vergiss(); _ok("Zuruecknehmen fragt erst", Koennen.verteilt() == 2); H.vergiss(); _ok("dann alles zurueck", Koennen.verteilt() == 0 and Koennen.punkte() == 5); H.zu(); _ok("Zu, Spiel laeuft", not get_tree().paused); Koennen.lies(null)
+func _woche_pruefen() -> void:
+	var L := sp.lauf; var N_ := sp.ninja; var U := func(s: String) -> int: return int(Time.get_unix_time_from_datetime_string(s))
+	_ok("Kalenderwochen nach ISO", Woche.name_(U.call("2027-01-02")) == "2026-W53" and Woche.name_(U.call("2027-01-04")) == "2027-W01" and Woche.name_(U.call("2024-12-30")) == "2025-W01" and Woche.name_(U.call("2026-06-17")) == "2026-W25")
+	var P := {}; for w in 60: var R := Woche.regeln("2027-W%02d" % w); P[R] = true; if R[0] == R[1]: _ok("Zwei verschiedene Regeln", false)
+	_ok("In 60 Wochen %d Paare" % P.size(), P.size() > 25); _ok("Gleiche Woche, gleiche Regeln", Woche.regeln("2027-W05") == Woche.regeln("2027-W05")); _ok("Alle Schwuere gibt es", Woche.REGELN.values().all(func(r: Array) -> bool: return (r[2] as Array).all(func(s: String) -> bool: return Werk.SCHWUERE.has(s))))
+	var K: Array = []; for i in 2: sp.beginne(false, Lauf.LAENGE, "woche"); await _warte(40); var w_ := N_.waffe; L.wellen.clear(); L._tore_weg(); L._tore_auf(); K.append([w_, L.raum, L.tore.map(func(t: Dictionary) -> int: return t["art"])])
+	_ok("Zweimal dasselbe Los", K[0] == K[1]); Werk.schwur = {"leer": true}
+	var los := func(r: Array) -> void: Woche.zwang = r; sp.beginne(false, Lauf.LAENGE, "woche")
+	los.call(["glas", "flut"]); await _warte(60); _ok("Glass Week: %d Leben, %.2f Schaden" % [N_.maxLeben, sp.macht()], N_.maxLeben == 3 and absf(sp.macht() - 2.) < .01); N_.tinte = 0.; await _warte(3); _ok("eigene Schwuere ruhen", not Woche.schwur(L, "leer"))
+	los.call(["flut", "trocken"]); await _warte(60); N_.tinte = 0.; await _warte(3); _ok("High Water: Tusche immer voll, %.2f Schaden" % sp.macht(), N_.tinte == N_.maxTinte and sp.macht() < .7); N_.leben = 2; Woche.finisher(L); _ok("Dry Well: kein Kuerbis, Finisher heilen", N_.maxFlaschen == 0 and N_.leben == 3)
+	los.call(["eile", "papier"]); await _warte(60); _ok("Short Days: schneller", sp.grundtempo() > 1.15); _stelle([Vector3(0, 0, -4)]); await _warte(3); _ok("Paper Armour: halbes Leben", absf((sp.gegner[0] as Samurai).zf() - .5) < .01 and Woche.schwur(L, "gnadenlos")); _stelle([])
+	los.call(["eng", "namen"]); await _warte(60); _ok("halbe Preise, feste Helme", Woche.preis(L, 45) == 23 and Woche.schwur(L, "enge") and Woche.schwur(L, "helme"))
+	var vor := Werk.pigment; var tv := Werk.taten.duplicate(); Werk.taten.erase("woche1"); Werk.beste["wochen"] = 0; Werk.beste["wocheSieg"] = ""; Werk.beste["woche"] = ""; L.stufe = 14; L.sieg = true; L._merke(); _ok("Sieg: Lohn, Tat und Krone", Werk.pigment >= vor + 40 and Werk.taten.has("woche1") and Tracht.frei("hut", "krone") and not Tracht.frei("geist", "kranich") and Werk.beste["wocheRaum"] == 14)
+	var p2 := Werk.pigment; L._merke(); _ok("derselbe Sieg zaehlt nur einmal", int(Werk.beste["wochen"]) == 1); Werk.pigment = vor; Werk.taten = tv; _ok("zweiter Lohn kleiner", p2 > 0)
+	los.call(["glocken", "wache"]); await _warte(60); L.stufe = 3; Fortgang.halte(L, Lauf.KLINGE); var d: Dictionary = Werk.angefangen["woche"]; _ok("angefangene Wochenrolle gilt", Fortgang.stimmt("woche", d, sp)); var alt := d.duplicate(true); alt["lauf"]["tagName"] = "2020-W01"; _ok("die von frueher nicht", not Fortgang.stimmt("woche", alt, sp)); Werk.angefangen.erase("woche"); Werk.schwur = {}; Woche.zwang = []
+func _alltag_pruefen() -> void:
+	var L := sp.lauf; var N_ := sp.ninja; sp.argumente["alltag"] = "1"; Stimmen.gewonnen = {"reiher": 2, "tor": 3, "schatten": 2, "spieler": 1}; Stimmen.enden = 1; Werk.freunde = {"wolf": 2, "kind": 2, "moench": 1, "schirm": 1}; Werk.begleiter = ""; for k: String in Oeffnung.ALLE: Werk.studio.get(k)
+	Koennen.ep = Koennen.bis(12); sp.ins_atelier(); await _warte(130); var A := L.alltag; _ok("Alltag laeuft, %d Bewohner" % A.wer.size(), A != null and A.wer.size() >= 8)
+	var weit := 0.; var zu := 0; for p: Array in Alltag.PLAETZE:
+		if p[2] != "" and not Oeffnung.ist(p[2]): zu += 1; continue
+		weit = maxf(weit, A._frei(p[0]).distance_to(p[0])); var w := A.weg(Vector3(-2.9, 0, -4.9), p[0]); if w.is_empty() or w[w.size() - 1].distance_to(A._frei(p[0])) > .1: _ok("Platz %s ist zu Fuss erreichbar" % str(p[0]), false)
+	_ok("Plaetze: hoechstens %.2f m daneben, %d verschlossen" % [weit, zu], weit < 1.1)
+	N_.position = Vector3(0, 0, -1.); var orte_ := {}; for k: String in A.wer: orte_[k] = (A.wer[k] as Statist).global_position; A.wart[k] = .1
+	var fest := 0; var ruck := 0.; var vor := orte_.duplicate(); for i in 900:
+		await _warte(1); for k: String in A.wer: var o := (A.wer[k] as Statist).global_position; ruck = maxf(ruck, o.distance_to(vor[k])); vor[k] = o; if not (A.wer[k] as Statist).pfad.is_empty() and sp.halte(o, .2).distance_to(o) > .05: fest += 1
+	var ging := 0; for k: String in A.wer: if (A.wer[k] as Statist).global_position.distance_to(orte_[k]) > 1.: ging += 1
+	_ok("%d sind gegangen, nie durch Dinge (%d), nie gesprungen (%.2f m)" % [ging, fest, ruck], ging >= 4 and fest < 20 and ruck < .12)
+	var s: Statist = A.wer["seller"]; var g := false; for x in L.orte: if x.get("wer", "") == "seller": g = (x["o"] as Vector3).distance_to(s.global_position) < 1.3
+	_ok("Der Ort zum Reden geht mit", g); if not A.spricht.is_empty(): A._schluss()
+	Stimmen.lies(); Alltag.lies(); var namen := Alltag.D.all(func(d: Array) -> bool: return (d[3] as Array).size() >= 2 and (d[3] as Array).all(func(z: Array) -> bool: return z[0] in [d[0], d[1]])); _ok("%d Gespraeche, jede Zeile hat jemanden" % Alltag.D.size(), namen and Alltag.D.size() > 30)
+	A.beginne_rede(Alltag.D[0]); N_.position = sp.halte((A.wer["inkstone"] as Statist).global_position + Vector3(4, 0, 2), .5); var sagte := {}
+	for i in 1500: await _warte(1); for k: String in ["seller", "inkstone"]: sagte[(A.wer[k] as Statist).rede] = true; if A.spricht.is_empty(): break
+	_ok("Sie treffen sich und reden", A.spricht.is_empty() and (Alltag.D[0][3] as Array).all(func(z: Array) -> bool: return sagte.has(z[1])))
+	Stimmen.stumm = false; Werk.taten["woche1"] = true; Tracht.an["hut"] = "krone"; A.gesehen = {}; s.redeT = 0.; A._bemerkt("seller", s); _ok("Zur Krone faellt dem Haendler etwas ein: " + s.rede, s.redeT > 5. and s.rede != ""); Tracht.an = Tracht.ALT.duplicate(); Stimmen.stumm = true
+	N_.position = s.global_position + Vector3(0, 0, 1.2); await _warte(5); var p0 := s.global_position; A.wart["seller"] = 0.; await _warte(60); _ok("Wer angesprochen wird, bleibt stehen", s.global_position.distance_to(p0) < .05)

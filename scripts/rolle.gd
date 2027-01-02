@@ -47,7 +47,7 @@ func _draw() -> void:
 	var b := (W - 150.) * a; var x0 := W * .5 - b * .5; var y0 := 84.; var h := 330.; draw_rect(Rect2(x0, y0, b, h), HELL); for s: float in [x0, x0 + b]: draw_rect(Rect2(s - 17., y0 - 20., 34., h + 40.), SCHWARZ); draw_rect(Rect2(s - 9., y0 - 34., 18., h + 68.), ROT)
 	if a > .96:
 		var S := stationen(); var n := S.size(); var ort := func(i: int) -> Vector2: return Vector2(x0 + 100. + (b - 200.) * (i + .0) / maxf(n - 1, 1), y0 + 178. + 26. * sin(i * 1.15 + .4))
-		if L.modus in ["", "tag"]:
+		if L.modus in ["", "tag", "woche"]:
 			for G: Array in ([Lauf.GEBIETE[1 + L.weg], Lauf.GEBIETE[4]] if L.tief else [Lauf.GEBIETE[0], Lauf.GEBIETE[1 + L.weg] if L.stufe > Lauf.TOR1 else ["Three Roads", 9, 14]]): var p: Vector2 = ort.call(int(G[1]) - int(S[0][0])); draw_string(laut, Vector2(p.x - 40., y0 + 44.), (G[0] as String).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, SCHWARZ)
 			var gr_ := Lauf.LAENGE - Lauf.TOR1 if L.tief else Lauf.TOR1; var tr: float = ((ort.call(gr_ - 1) as Vector2).x + (ort.call(gr_) as Vector2).x) * .5 + 8.; draw_dashed_line(Vector2(tr, y0 + 22.), Vector2(tr, y0 + h - 22.), Color(SCHWARZ, .35), 3., 10.)
 		else: draw_string(laut, Vector2(x0 + 60., y0 + 44.), "TRIAL OF MASTERS" if L.modus == "bosse" else "THE LONG SCROLL", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, SCHWARZ)
@@ -55,7 +55,7 @@ func _draw() -> void:
 			var p: Vector2 = ort.call(i); var q: Vector2 = ort.call(i + 1); if int(S[i + 1][0]) <= L.stufe: Gesicht.zug(self, [p, (p + q) * .5 + Vector2(0, 7. * sin(i * 2.)), q], 13., Vector2.ZERO, 1., 1., 1., SCHWARZ)
 			else: draw_dashed_line(p, q, Color(SCHWARZ, .4), 4., 9.)
 		for i in n:
-			var r: int = S[i][0]; var art: int = S[i][1]; var p: Vector2 = ort.call(i); var jetzt := r == L.stufe; var war := r < L.stufe; var meister := art in Lauf.MEISTERARTEN + [Lauf.SHOGUN, Lauf.MALER] or r == Lauf.MITTE2 and L.modus in ["", "tag"]; var g := 40. if jetzt or meister else 31.
+			var r: int = S[i][0]; var art: int = S[i][1]; var p: Vector2 = ort.call(i); var jetzt := r == L.stufe; var war := r < L.stufe; var meister := art in Lauf.MEISTERARTEN + [Lauf.SHOGUN, Lauf.MALER] or r == Lauf.MITTE2 and L.modus in ["", "tag", "woche"]; var g := 40. if jetzt or meister else 31.
 			if jetzt: draw_circle(p, g + 9. + 2.5 * sin(t * 5.), ROT)
 			if art == 0 and not war and not jetzt:
 				if r == L.stufe + 1 and L.phase == Lauf.TORE and L.tore.size() > 0:      # offene Tore: das hier steht zur Wahl
@@ -64,7 +64,7 @@ func _draw() -> void:
 				else: draw_circle(p, 12., SCHWARZ); draw_circle(p, 8., HELL)
 				continue
 			draw_circle(p, g, SCHWARZ); if not war and not jetzt: draw_circle(p, g - 3., HELL); draw_circle(p, g - 6., SCHWARZ)
-			_zeichen(art if art > 0 else 0, p, g * (1.35 if war or jetzt else 1.1), HELL if war or jetzt else Color(.62, .61, .6)); var nam: String = ("Duel" if L.stufe <= Lauf.TOR1 else L.duell()) if r == Lauf.MITTE2 and L.modus in ["", "tag"] else ("Start" if r == 1 and art == 0 else str(KURZ.get(art, ""))); _mitte(nam, p + Vector2(0, g + 30. + (0. if i % 2 == 0 or not meister else 0.)), 22, SCHWARZ, wort)
+			_zeichen(art if art > 0 else 0, p, g * (1.35 if war or jetzt else 1.1), HELL if war or jetzt else Color(.62, .61, .6)); var nam: String = ("Duel" if L.stufe <= Lauf.TOR1 else L.duell()) if r == Lauf.MITTE2 and L.modus in ["", "tag", "woche"] else ("Start" if r == 1 and art == 0 else str(KURZ.get(art, ""))); _mitte(nam, p + Vector2(0, g + 30. + (0. if i % 2 == 0 or not meister else 0.)), 22, SCHWARZ, wort)
 			if jetzt: Bilder.kasten(self, Rect2(p.x - 74., p.y - g - 56., 148., 34.), ROT, 0.); _mitte("YOU ARE HERE", p + Vector2(0, -g - 31.), 20, HELL, laut)
 	# Gaben
 	var ids := _ids(); var oy := 492.; var ab := (1. - a) * 500.

@@ -236,7 +236,7 @@ var wacheTest := false; var ohneTreffer := 0
 func haelt() -> bool: return not vorbei and (wacheTest or Input.is_action_pressed("wache") or (wacheAn and Einst.w["halten"]))
 var wacheAn := false; var abzug := {}; var haut := 0.
 # Wie viel Spielzeit je echter Sekunde vergeht, wenn nichts gebremst ist (Einstellungen, Hilfen)
-func grundtempo() -> float: return [1., .9, .8, .7][int(Einst.w["hilf_tempo"])] * (lauf.ring.tempo() if lauf.ring != null else 1.) if lauf.phase == Lauf.KAMPF else 1.
+func grundtempo() -> float: return (1.18 if Woche.hat(lauf, "eile") else 1.) * [1., .9, .8, .7][int(Einst.w["hilf_tempo"])] * (lauf.ring.tempo() if lauf.ring != null else 1.) if lauf.phase == Lauf.KAMPF else 1.
 # Ruhige Hand: jeder soundsovielte Treffer kostet nichts, mit jeder Niederlage etwas oefter
 func ruhige_hand() -> float: return minf(.2 + .04 * int(Einst.w["hilf_tode"]), .6) if Einst.w["hilf_haut"] else 0.
 func faengt_ab() -> bool:
@@ -329,7 +329,7 @@ func finisher_schritt(n: Ninja, was: String, x: Array) -> void:
 			nach(maxf(.03, fall - .03), func() -> void: if is_instance_valid(g): _vollendet(g, F, orte, n.ziel), g)
 func _vollendet(g: Samurai, F: Dictionary, orte: Array, d: Vector3) -> void:
 	var r := d.rotated(Vector3.UP, -deg_to_rad(float(F["stoss"][0]))); for o: Vector3 in orte: blut.spritz(o, (r + Blut.zufall() * .35).normalized(), 1.25); blut.stoss(o, Vector3.UP, 2.2, true, .4)
-	blut.lache(g.global_position, 2.2); var o := g.global_position; getoetet(g); ninja.tinte = minf(ninja.tinte + 1., ninja.maxTinte); ruettel = minf(ruettel + .3, .95); klang.spiel("platsch", o, -2.)
+	blut.lache(g.global_position, 2.2); var o := g.global_position; getoetet(g); Woche.finisher(lauf); ninja.tinte = minf(ninja.tinte + 1., ninja.maxTinte); ruettel = minf(ruettel + .3, .95); klang.spiel("platsch", o, -2.)
 	if hat("g_lampe") > 0:
 		druckwelle(o, 6., GOLD, .6, true)
 		for x in platz.nahe(o, 6.5):
@@ -388,7 +388,7 @@ func ninja_trifft(n: Ninja, s: Dictionary) -> void:
 	if tote >= 3: lahm = .5; lahmF = .3
 
 # Alles, was jeden Schlag staerker macht
-func macht() -> float: return (1. + .12 * hat("schliff")) * (1.6 if hat("f_glas") > 0 else 1.) * (1.5 if hat("g_rot") > 0 and ninja.leben == 1 else 1.) * platz.opfer() * (1. + .01 * Netsuke.wert(lauf, "shade") if ninja.leben <= 2 else 1.)
+func macht() -> float: return (2. if Woche.hat(lauf, "glas") else .67 if Woche.hat(lauf, "flut") else 1.) * (1. + .12 * hat("schliff")) * (1.6 if hat("f_glas") > 0 else 1.) * (1.5 if hat("g_rot") > 0 and ninja.leben == 1 else 1.) * platz.opfer() * (1. + .01 * Netsuke.wert(lauf, "shade") if ninja.leben <= 2 else 1.)
 func tat(n: String) -> void: if not uebung and Werk.tat(n) and anzeige != null: anzeige.meldung(Werk.TATEN[n][0], Werk.TATEN[n][1], true)
 func _nachhieb(o: Vector3, d: Vector3, i: int, schaden: float) -> void:
 	var w := randf_range(-60, 60) + (0. if i % 2 == 0 else 180.); var h := Hieb.neu(self, ninja, Basis(Vector3.UP, Ninja.winkel(d)) * Basis(Vector3.BACK, deg_to_rad(w)), 1., -80, 80, 2.6, .5, .24); h.wer = null; h.global_position = o + d * (.7 + .25 * i) + Vector3(0, 1.05, 0); klang.spiel("hieb%d" % (i % 3), o, -8., 1.35)
@@ -404,7 +404,7 @@ func getoetet(g: Samurai) -> void:
 	Waffenprobe.zaehl(self, "tote"); getoetet_n += 1; platz.getoetet(g); gegner.erase(g); _praege(g); ninja.nadeln = mini(ninja.nadeln + 1, ninja.maxNadeln)
 	if hat("m_blut") > 0 and getoetet_n % 4 == 0 and ninja.leben > 0: ninja.leben = mini(ninja.leben + 1, ninja.maxLeben)
 	for x in gegner: x.erschrick(g.global_position)
-	if Werk.schwur.has("atem") and not g.boss and not gegner.is_empty(): var oa := g.global_position; nach(.45, func() -> void: ring(oa, 5.2, 7.); klang.spiel("gong", oa, -12., 1.5))
+	if Woche.schwur(lauf, "atem") and not g.boss and not gegner.is_empty(): var oa := g.global_position; nach(.45, func() -> void: ring(oa, 5.2, 7.); klang.spiel("gong", oa, -12., 1.5))
 	klang.spiel("spalt", g.global_position, -1.); zeichen(g.global_position + Vector3(randf_range(-.4, .4), 2.45, 0), [11, 12, 12, 13].pick_random(), .5, .55, false)
 	var o := g.global_position; if hat("durst") > 0 and getoetet_n % (7 - 2 * hat("durst")) == 0 and ninja.leben > 0: ninja.leben = mini(ninja.leben + 1, ninja.maxLeben); klang.spiel("ting", o, -6., .8)
 	if hat("platzen") + hat("m_blut") > 0: nach(.09, func() -> void: _platzen(o))
@@ -500,7 +500,7 @@ func _nadel_trifft(g: Samurai, d: Vector3, x: Dictionary) -> void:
 # ---- Mon: springt aus Gefallenen und rollt zum Ninja. Gezaehlt wird sofort
 func _praege(g: Samurai) -> void:
 	if uebung or lauf.modus in ["werk", "bosse"]: return
-	var z := roundi((3. + randf() * 2. + {1: 10., 2: 30., 3: 24., 4: 22., 5: 40.}.get(g.rang, 0.)) * (1. + .5 * hat("glueck")) * (3. if hat("f_gier") > 0 else 1.) * (1. + .01 * Koennen.w(lauf, "aermel"))); lauf.mon += z; lauf.monGesamt += z; if lauf.mon >= 150: tat("reich")
+	var z := roundi((3. + randf() * 2. + {1: 10., 2: 30., 3: 24., 4: 22., 5: 40.}.get(g.rang, 0.)) * (1. + .5 * hat("glueck")) * (3. if hat("f_gier") > 0 else 1.) * (2. if Woche.hat(lauf, "eile") else 1.) * (1. + .01 * Koennen.w(lauf, "aermel"))); lauf.mon += z; lauf.monGesamt += z; if lauf.mon >= 150: tat("reich")
 	for i in mini(z, 14): var w := randf() * TAU; muenzen.append({"o": g.global_position + Vector3(0, 1.1, 0), "v": Vector3(cos(w), 0, sin(w)) * randf_range(1., 3.4) + Vector3(0, randf_range(3., 5.5), 0), "t": -randf() * .25, "w": randf() * TAU})
 static func _ersatzmuenze() -> Mesh: var z := CylinderMesh.new(); z.top_radius = .09; z.bottom_radius = .09; z.height = .025; z.radial_segments = 10; z.rings = 1; var m := StandardMaterial3D.new(); m.albedo_color = Color(.9, .6, .15); z.material = m; return z
 func _muenzen_lauf(dt: float) -> void:
@@ -612,8 +612,8 @@ func ninja_tot(_r: Vector3) -> void: vorbei = true; vorbeiT = 0; lahm = 2.2; lah
 func will_angreifen(g: Samurai) -> bool:
 	if angriffT > 0 or vorbei or ninja.zustand == Ninja.FINAL: return false
 	var n := 0; for x in gegner: if is_instance_valid(x) and x != g and x.marke: n += 1
-	if n >= (1 if haerte() < 3.95 else 2) + int(Werk.schwur.has("meute")): return false
-	angriffT = maxf(.3, .77 - haerte() * .0575) * (.7 if Werk.schwur.has("meute") else 1.); return true
+	if n >= (1 if haerte() < 3.95 else 2) + int(Woche.schwur(lauf, "meute")): return false
+	angriffT = maxf(.3, .77 - haerte() * .0575) * (.7 if Woche.schwur(lauf, "meute") else 1.); return true
 func warnung(g: Samurai, d: float) -> void:
 	if g.gefaehrlich(): klang.spiel("bruch", g.global_position, -8., 1.5); klang.spiel("ting", g.global_position, -3., .6); var w := zeichen(g.global_position, 27, d + .1, 1.05 if g.boss else .9, false); w.set_meta("an", g); w.set_meta("y", 4.1 if g is Waechter else (3.3 if g.boss else 2.75)); w.set_instance_shader_parameter("innen", GOLD * 1.25); return      # 危: nicht blocken
 	if g.kettenI > 0: return

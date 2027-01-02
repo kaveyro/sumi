@@ -1,8 +1,8 @@
 class_name Fortgang
 # Ein angefangener Lauf: festgehalten beim Betreten jedes Raums und wenn sich die Tore oeffnen. Je Art des Laufs (Weg, Tagesrolle, endlose Rolle, Meister) gibt es einen Platz in Werk.angefangen.
 # Der Raum selbst beginnt beim Fortsetzen von vorn, ein geschaffter Kampf bleibt geschafft. Stirbt oder siegt der Ninja, ist der Platz wieder leer.
-const ARTEN := {"": "", "tag": "Daily Scroll", "rolle": "The Long Scroll", "bosse": "Trial of Masters"}
-const LAUF := ["stufe", "art", "gaben", "route", "beutel", "raum", "weg", "tief", "mon", "monGesamt", "blicke", "getrunken", "redeStufe", "traf", "begegnet", "folgen", "geloest", "zeit", "tagName", "heil"]
+const ARTEN := {"": "", "tag": "Daily Scroll", "woche": "Weekly Scroll", "rolle": "The Long Scroll", "bosse": "Trial of Masters"}
+const LAUF := ["stufe", "art", "gaben", "route", "beutel", "raum", "weg", "tief", "mon", "monGesamt", "blicke", "getrunken", "redeStufe", "traf", "begegnet", "folgen", "geloest", "zeit", "tagName", "heil", "regeln"]
 const NINJA := ["waffe", "leben", "maxLeben", "tinte", "maxTinte", "flaschen", "maxFlaschen", "maxNadeln", "innen", "paraden", "finisher", "erlitten", "geblockt_n", "hiebe"]
 static func _alle(o: Object, K: Array) -> Dictionary:
 	var d := {}; for k: String in K: var v: Variant = o.get(k); d[k] = Array(v as Array, TYPE_NIL, &"", null) if v is Array else (v as Dictionary).duplicate(true) if v is Dictionary else v
@@ -55,6 +55,7 @@ static func stimmt(m: Variant, x: Variant, sp: Spiel) -> bool:
 	var l: Dictionary = d["lauf"]; var n: Dictionary = d["ninja"]; for k: Variant in l["gaben"]: if not Lauf.GABEN.has(k) or not l["gaben"][k] is int: return false
 	if int(l["stufe"]) < 1 or int(l["weg"]) not in [0, 1, 2] or not Lauf.RAEUME.has(l["raum"]) or not _zahlen(l["route"]) or not (l["beutel"] as Array).all(func(r: Variant) -> bool: return Lauf.RAEUME.has(r)) or not (l["begegnet"] as Array).all(func(r: Variant) -> bool: return Ereignis.ALLE.has(r)): return false
 	if int(d["hin"]) >= 0 and not Lauf.SCHILD.has(d["hin"]) or int(d["hin"]) < 0 and (d["tore"] as Array).is_empty(): return false
+	if m == "woche" and l["tagName"] != Woche.jetzt() or not (l["regeln"] as Array).all(func(r: Variant) -> bool: return Woche.REGELN.has(r)): return false
 	if m == "tag" and l["tagName"] != Time.get_date_string_from_system(): return false      # die Tagesrolle von gestern ist vorbei
 	for t: Variant in d["tore"]: if not t is Array or (t as Array).size() != 2 or not t[0] is int or not t[1] is float or not Lauf.SCHILD.has(t[0]): return false
 	if not Werk.WAFFEN.has(n["waffe"]) or int(n["leben"]) < 1 or int(n["maxLeben"]) < int(n["leben"]) or int(n["flaschen"]) < 0: return false

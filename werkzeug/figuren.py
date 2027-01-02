@@ -189,7 +189,7 @@ def fuchskopf(B, J, hut="kasa"):
         for s in (1, -1):
             H.teil(rohr([(s * .05, .05, .09), (s * .105, .07, .15), (s * .135, .05, .225), (s * .11, .01, .31), (s * .07, -.02, .36)], [.027, .025, .02, .012, .003], 12), .93, .55, .5); [H.teil(rohr([(s * x, y, z), (s * (x + .007), y, z + .012)], [r, r], 12), .12, 0, .3) for x, y, z, r in ((.088, .064, .13, .029), (.122, .063, .18, .0265))]
         maehne(H, [(a, 30 - 8 * (i % 3), (sin(rad(a)) * (.24 + .03 * (i % 2)), cos(rad(a)) * .26 - .05, -.2 - .07 * (i % 3)), .05, 1.4) for i, a in enumerate((64, 84, 104, 124, 144, 164, 184, 204, 224, 244, 264, 284, 298))], .93, .7, .034, .016); maehne(H, [(a, 62, (sin(rad(a)) * .17, cos(rad(a)) * .18 - .04, .1 - .04 * (i % 2)), .07, 1.3) for i, a in enumerate((40, 90, 140, 190, 240, 290, 330))], .9, .6, .034, .016); return
-    if hut in ("bluete", "reiher", "kabuto"):      # Haar am Hinterkopf, darauf Kranz, Federschopf oder Helm
+    if hut in ("bluete", "reiher", "kabuto", "krone"):      # Haar am Hinterkopf, darauf Kranz, Federschopf oder Helm
         for i, a in enumerate((-46, -24, 0, 24, 46)):
             if hut != "kabuto": H.teil(straehne((sin(rad(a)) * .02, -.09, .105), (sin(rad(a)) * .1, -.25, .17 - .02 * abs(i - 2)), (sin(rad(a)) * .2, -.36, -.12 - .05 * (i % 2)), .036, .018, (1, 0, 0), 10), .07, .7, .8 + .03 * (i % 3), 24)
         if hut == "bluete":      # Kranz aus Blueten und Blaettern
@@ -198,6 +198,12 @@ def fuchskopf(B, J, hut="kasa"):
                 for k in range(5): q = a_ * cos(k * TAU / 5 + i) + b_ * sin(k * TAU / 5 + i); H.teil(straehne(o, o + q * gr * .6 + aus * .014, o + q * gr + aus * .006, .03, .008, np.cross(aus, q), 6, .6, .9), .5 if i % 3 else .97, .9 if i % 3 else 0, .5)
                 H.teil(kugel(o + aus * .014, (.011, .011, .011), 8, 6), .97 if i % 3 else .62, 0 if i % 3 else .55, .5)
                 if i % 2 == 0: H.teil(straehne(o, o + a_ * .04 + aus * .02, o + a_ * .075 - UP * .02, .024, .006, b_, 7), .22, 0, .5)
+        elif hut == "krone":      # gefaltete Papierkrone: Zacken, doppelter Rand, rotes Siegel vorn
+            W = np.linspace(0, TAU, 57); r = lambda w, d=0.: V(cos(w) * (.128 + d), -.012 + sin(w) * (.15 + d), 0)
+            zack = lambda w: .07 + .085 * abs(((w - pi / 2) / TAU * 7 + .5) % 1 * 2 - 1) ** .9
+            H.teil(platte([[r(w, .018 * k) + V(0, 0, .055 + zack(w) * k) for w in W] for k in (0, .5, 1)], .006), .97, .2, .4, 25); H.teil(platte([[r(w, .007) + V(0, 0, .052 + .03 * k) for w in W] for k in (0, 1)], .007), .9, .2, .4, 25)
+            for k in range(7): w = pi / 2 + (k + .5) * TAU / 7; H.teil(kugel(r(w, .02) + V(0, 0, .055 + .16), (.013, .013, .013), 8, 6), .62, .55, .5)
+            H.teil(quader((0, .149, .1), (.05, .006, .05)), .5, .55, .5)
         elif hut == "reiher":      # drei lange Schmuckfedern und ein Stirnband
             H.teil(rohr([V(cos(w) * .1, -.01 + sin(w) * .128, .058 - .01 * sin(w)) for w in np.linspace(0, TAU, 33)], [.011] * 33, 8), .95, 0, .5)
             for x, l, h in ((0, .56, .1), (.03, .48, .06), (-.03, .5, .03), (.055, .36, .0), (-.055, .38, -.02)): H.teil(straehne((x, -.05, .1), (x * 2.6, -.22, .24 + h), (x * 4.5, -.14 - l, .1 + h), .03, .01, (1, 0, 0), 14, .9, .7), .97 if abs(x) < .05 else .1, 0, .6, 30)
@@ -476,7 +482,7 @@ WAS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv and os.path.basena
 def alles():
     ex = lambda J: {"knochen": KN, "gelenke": {k: [v[0], v[2], -v[1]] for k, v in J.items()}}
     for kleid in ("ninja", "mantel", "hakama", "moench", "feder", "mino", "happi", "zettel", "platte") if not WAS else [w[5:] for w in WAS if w.startswith("leib_")]: J = gelenke(.19); B = Bau(KN); ninja(B, J, kleid); B.schreib("leib_" + kleid, ex(J))
-    for hut in ("kasa", "fuchs", "kapuze", "horn", "korb", "bluete", "reiher", "kabuto", "laterne") if not WAS else [w[4:] for w in WAS if w.startswith("hut_")]: B = Bau(KN); fuchskopf(B, J, hut); B.schreib("hut_" + hut, ex(J))
+    for hut in ("kasa", "fuchs", "kapuze", "horn", "korb", "bluete", "reiher", "kabuto", "laterne", "krone") if not WAS else [w[4:] for w in WAS if w.startswith("hut_")]: B = Bau(KN); fuchskopf(B, J, hut); B.schreib("hut_" + hut, ex(J))
     if WAS: return
     for name, bau, sch in (("samurai_oni", oni, .205), ("samurai_ronin", ronin, .205), ("samurai_tengu", tengu, .205)): J = gelenke(sch); B = Bau(KN); bau(B, J); B.schreib(name, ex(J))
     for name, bau in (("kopf_oni", onikopf), ("kopf_ronin", roninkopf), ("kopf_tengu", tengukopf), ("kopf_ronin_angst", lambda B, J: roninkopf(B, J, True))): B = Bau(KN); bau(B, J); B.schreib(name, ex(J))

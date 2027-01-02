@@ -42,7 +42,7 @@ static func _gilt(w: Array, f: Dictionary) -> bool:
 	for x: Array in w:
 		if x[1] == ":":
 			if not kennt.has(x[2]): return false
-		elif x[0] in ["mit", "letzter"]:
+		elif x[0] in ["mit", "letzter", "kleid", "hut", "schnitt", "stoff", "geist"]:
 			if str(f.get(x[0], "")) != x[2]: return false
 		else:
 			var a := int(f.get(x[0], 0)); var b := int(x[2])
@@ -50,7 +50,8 @@ static func _gilt(w: Array, f: Dictionary) -> bool:
 	return true
 # Alles, worauf sich eine Bedingung beziehen kann
 static func fakten(sp: Spiel, im_lauf: bool) -> Dictionary:
-	var n := sp.ninja; var f := {"tode": tode, "enden": enden, "striche": striche.size(), "funde": Fund.zahl(), "raum": sp.lauf.stufe if im_lauf else raum, "leben": n.leben, "mit": n.waffe, "schwur": Werk.schwur.size(), "letzter": letzter, "fassung": 1 if sp.fassung != "" or sp.gegner.any(func(g: Variant) -> bool: return is_instance_valid(g) and g.fass != null) else 0, "verflucht": 1 if sp.lauf.verflucht() else 0}
+	var n := sp.ninja; var f := {"tode": tode, "enden": enden, "striche": striche.size(), "funde": Fund.zahl(), "raum": sp.lauf.stufe if im_lauf else raum, "leben": n.leben, "mit": n.waffe, "schwur": Werk.schwur.size(), "letzter": letzter, "fassung": 1 if sp.fassung != "" or sp.gegner.any(func(g: Variant) -> bool: return is_instance_valid(g) and g.fass != null) else 0, "verflucht": 1 if sp.lauf.verflucht() else 0, "sieg": 1 if not Werk.chronik.is_empty() and Werk.chronik[0]["sieg"] else 0}
+	for k: String in Tracht.an: f[k] = Tracht.an[k]
 	for k: String in LEUTE: f["treffen_" + k] = treffen.get(k, 0)
 	for k: String in ["reiher", "tor", "glocke", "weiss", "spieler", "schatten", "shogun", "maler", "vollendet", "offen", "weiter"]: f["t_" + k] = verloren.get(k, 0); f["s_" + k] = gewonnen.get(k, 0)
 	return f

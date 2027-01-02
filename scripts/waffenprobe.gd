@@ -27,7 +27,7 @@ static func zaehl(sp: Spiel, was: String, n := 1) -> void:
 	for i in 3: if not vor[i] and frei(w, i): sp.anzeige.meldung(ALLE[w][i][0], "New strike: %s." % WANN[ALLE[w][i][2]], true); sp.klang.spiel("gong", sp.ninja.global_position, -6., 1.3); Werk.sichere()
 # Welcher besondere Schlag liegt gerade bereit? -1 keiner
 static func bereit(n: Ninja, wann: String) -> int:
-	if n.sp.lauf.modus == "tag" or n.sp.uhr < float(_bereit.get(wann, -9.)) or (n.sp.lauf.modus == "lehre" and not n.sp.argumente.has("technik")): return -1
+	if n.sp.lauf.modus in ["tag", "woche"] or n.sp.uhr < float(_bereit.get(wann, -9.)) or (n.sp.lauf.modus == "lehre" and not n.sp.argumente.has("technik")): return -1
 	for i in 3: if ALLE[n.waffe][i][2] == wann and (frei(n.waffe, i) or n.sp.argumente.has("technik")): return i
 	return -1
 # Aus dem Zustand vor dem Hieb: Name des Schlags oder leer

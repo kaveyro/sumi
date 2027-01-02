@@ -226,7 +226,7 @@ func orte(L: Lauf) -> void:
 		if not Werk.studio.has(k): L.ort(A[4], A[3], A[0], A[2], "paint it back", kaufe.bind(k), int(A[1]), {"still": true, "pigment": true, "ton": Vector3.ONE * .45})
 		elif k == "koto": L.ort(A[4], A[3], A[0], "silent" if sp.klang.platte == "" else "the theme of %s" % LIEDER[sp.klang.platte][1], "play", lied, 0, {"still": true, "ton": Spiel.JADE * 1.1 if sp.klang.platte != "" else Vector3.ONE * .95})
 		elif k == "teich": L.ort(A[4], A[3], A[0], "they remember faces. You have none.", "feed them", fuettere, 0, {"still": true})
-	for k: String in bewohner: var mit := Werk.begleiter == k; var p: Vector3 = GARTEN[k]; L.ort(p + Vector3(0, 0, 1.3), Begleiter.WER[k][2], Begleiter.WER[k][0], "walks with you" if mit else Begleiter.WER[k][1], "stay here" if mit else "come along", _geh_mit.bind(k), 0, {"still": true, "ton": Spiel.JADE * 1.1 if mit else Vector3.ONE * .8})
+	for k: String in bewohner: var mit := Werk.begleiter == k; var p: Vector3 = (bewohner[k] as Statist).global_position; L.ort(p + Vector3(0, 0, 1.3), Begleiter.WER[k][2], Begleiter.WER[k][0], "walks with you" if mit else Begleiter.WER[k][1], "stay here" if mit else "come along", _geh_mit.bind(k), 0, {"still": true, "ton": Spiel.JADE * 1.1 if mit else Vector3.ONE * .8}); L.orte.back()["wer"] = k
 func _geh_mit(k: String) -> bool:
 	if Werk.begleiter == k: Werk.begleiter = ""; Werk.sichere()
 	else: Begleiter.waehle(k); (bewohner[k] as Statist).sage((Begleiter.WER[k][5] as Array).pick_random())

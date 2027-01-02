@@ -29,7 +29,7 @@ class Gestalt extends Statist:
 
 var sp: Spiel; var bereit := true; var f: Gestalt; var wer := ""; var t := 0.; var altT := 0.; var g: Samurai; var von := Vector3.ZERO; var zu := Vector3.ZERO; var mal := 0; var getroffen: Array = []; var da := 0.; var voll := 1.; var schild := 0; var oft := {}; var schirmM: MeshInstance3D
 func _init(s: Spiel) -> void: sp = s
-func gilt() -> bool: return Werk.begleiter != "" and stufe(Werk.begleiter) > 0 and sp.lauf != null and sp.lauf.modus not in ["tag", "lehre", "werk"]
+func gilt() -> bool: return Werk.begleiter != "" and stufe(Werk.begleiter) > 0 and sp.lauf != null and sp.lauf.modus not in ["tag", "woche", "lehre", "werk"]
 func neu() -> void: weg(false); bereit = true; voll = 1.
 func weg(staub := true) -> void:
 	if is_instance_valid(f):

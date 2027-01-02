@@ -1,0 +1,159 @@
+# Was die Bewohner des Studios miteinander reden. "= a | b | Bedingungen", dann abwechselnd "wer: Satz"
+= seller | inkstone
+seller: Half price on everything. For neighbours.
+inkstone: You have never sold anything to me.
+seller: You have never had money.
+inkstone: I am a stone.
+= seller | inkstone
+inkstone: Your crate is standing in my light.
+seller: It is a quality crate.
+inkstone: It is a quality shadow.
+= seller | inkstone | tode>=5
+inkstone: The ninja came back again.
+seller: Good. I had a bet.
+inkstone: With whom?
+seller: The cat.
+= seller | inkstone | kennt:fund_napf
+seller: Has the cat eaten?
+inkstone: Twice. Do not let her tell you otherwise.
+seller: She told me otherwise.
+= gate | heron
+gate: Name?
+heron: We have lived in the same room for weeks.
+gate: Name.
+heron: ... The Heron.
+gate: You may stand there.
+= gate | heron
+heron: You are standing in front of the door again.
+gate: It is a good door.
+heron: There is no door. It is a gap between two screens.
+gate: Then somebody has to do it.
+= gate | seller
+gate: Papers.
+seller: I sell papers. Would you like to buy some?
+gate: ...
+gate: How much?
+= gate | seller | s_tor>=2
+seller: Does it hurt? When they cut you in half?
+gate: The left half does.
+= gate | inkstone
+inkstone: Nobody is coming, you know. You may sit down.
+gate: I sat down once.
+inkstone: And?
+gate: Somebody came.
+= heron | inkstone
+heron: The pond is wrong. He forgot the reflections.
+inkstone: He did not forget. He was afraid of them.
+heron: So am I. I had not thought of that.
+= heron | inkstone
+inkstone: Five feathers. I counted.
+heron: Six, this morning.
+inkstone: Ah. Then it was a good morning.
+= heron | seller
+seller: I could get you a very good moon.
+heron: I have a moon.
+seller: A second one.
+heron: Go on.
+= shade | heron
+shade: You lead with the right foot.
+heron: You lead with mine.
+shade: It was lying there.
+= shade | heron | s_schatten>=3
+heron: Do you still want to be the one with the face?
+shade: On Tuesdays.
+= shade | gate
+gate: Halt. Who goes there?
+shade: Nobody.
+gate: Nobody may pass.
+shade: Thank you.
+= shade | inkstone
+inkstone: You are late.
+shade: I was never expected.
+inkstone: I expected you an hour ago.
+shade: ... That is kind.
+= shade | seller
+seller: For you, nothing. I cannot see what you are paying with.
+shade: I am paying with my left hand.
+seller: I am looking at your left hand.
+shade: So you can see it.
+= kind | inkstone
+kind: Tell me one with a dragon.
+inkstone: There was a dragon. He used all my ink on it. There was no more story.
+kind: Was it a good dragon?
+inkstone: It was the best dragon.
+= kind | gate
+kind: Can I go through?
+gate: No.
+kind: Now?
+gate: No.
+kind: And now?
+gate: ... Quickly.
+= kind | wolf
+kind: Are you dangerous?
+wolf: Yes.
+kind: Can I sit on you?
+wolf: Yes.
+= kind | seller
+kind: What does this cost?
+seller: More than you have.
+kind: I have a folded wasp.
+seller: ... It costs one folded wasp.
+= wolf | heron
+wolf: You smell of water.
+heron: You smell of everything else.
+= wolf | gate
+gate: No dogs.
+wolf: I am a wolf.
+gate: It does not say anything about wolves.
+= schirm | seller
+schirm: It is going to rain.
+seller: It has never rained in here.
+schirm: I have made nine umbrellas. It is going to rain.
+= schirm | heron
+schirm: An umbrella for the lady?
+heron: I like to get wet.
+schirm: Then one with a hole.
+heron: ... You are the first to offer.
+= moench | inkstone
+inkstone: Beautiful evening.
+moench: ...
+inkstone: Yes. Exactly.
+= moench | seller
+seller: What does your silence cost?
+moench: ...
+seller: I will take two.
+= puppe | gate
+puppe: Look. Nobody is holding me.
+gate: Nobody is holding me either.
+puppe: Is it always this heavy?
+gate: You get used to your legs.
+= puppe | heron
+puppe: Show me the one where you stand on one leg.
+heron: That is not a trick. That is how I stand.
+puppe: Again!
+= puppe | inkstone | s_spieler>=1
+puppe: I bowed and nobody clapped.
+inkstone: I have no hands, little one. I was very moved.
+# Was nach dem letzten Lauf die Runde macht
+= seller | gate | letzter=tor
+seller: I hear you threw somebody out again.
+gate: They had no papers.
+seller: They live here.
+gate: They had no papers.
+= heron | inkstone | letzter=reiher
+inkstone: You might hold back a little.
+heron: That would be rude.
+= seller | heron | sieg>=1
+seller: To the end of the scroll! And what do they bring back? Nothing to sell.
+heron: They brought themselves back.
+seller: Yes. As I said.
+= inkstone | shade | sieg>=1
+inkstone: All the way to the end, this time.
+shade: I know. I was behind them.
+inkstone: You could have helped.
+shade: I did not trip them.
+= seller | inkstone | raum<=3
+seller: Back already?
+inkstone: Do not say anything.
+seller: I said two words.
+inkstone: That was both of them.

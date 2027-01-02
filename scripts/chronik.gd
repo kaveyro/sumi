@@ -28,10 +28,10 @@ static func nenne(g: Samurai) -> String:
 	if g is Moench: return "a Bell Monk"
 	if g is Krieger: return ["a Spearman", "an Archer", "a Gate Shield"][clampi((g as Krieger).typ, 0, 2)]
 	return ["an Oni", "a Ronin", "a Tengu"][clampi(g.wer, 0, 2)]
-static func art(x: Dictionary) -> String: return {"tag": "Daily Scroll", "bosse": "Trial of Masters", "rolle": "The Long Scroll"}.get(x["modus"], "")
+static func art(x: Dictionary) -> String: return {"tag": "Daily Scroll", "woche": "Weekly Scroll", "bosse": "Trial of Masters", "rolle": "The Long Scroll"}.get(x["modus"], "")
 static func ende(x: Dictionary) -> String:
 	if str(x.get("extra", "")) != "": return str(x["extra"])
-	if x["sieg"]: return "Reached the end of the scroll" if x["modus"] in ["", "tag"] else "Won"
+	if x["sieg"]: return "Reached the end of the scroll" if x["modus"] in ["", "tag", "woche"] else "Won"
 	return "Fell to %s" % x["durch"] if str(x["durch"]) != "" else "Fell"
 
 # ---- Bedienung

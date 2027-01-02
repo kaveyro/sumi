@@ -109,6 +109,13 @@ def ge_zettel(B):
     B.teil(platte([[V(x, 0, z) for x in (-.05, 0, .05)] for z in np.linspace(.13, -.13, 5)], .006), .96, .2)
     for z, b in ((.08, .03), (.05, .035), (.0, .008), (-.05, .03), (-.08, .02)):
         for s in (1, -1): B.teil(quader((0, s * .006, z), (b * 2, .003, .014 if b > .01 else .07)), ROT_ if z == .05 else .06, GOLD if z == .05 else 0, winkel=30)
+def ge_kranich(B):
+    """Gefalteter Kranich ohne Fluegel: Rumpf, langer Hals mit Schnabel, spitzer Schwanz"""
+    B.teil(platte([[V(x, y, z) for x in (-.03, 0, .03)] for y, z in ((.07, .0), (.0, -.03), (-.07, .0))], .006), .97, .2); B.teil(platte([[V(x * .6, y, z) for x in (-.03, 0, .03)] for y, z in ((.05, .0), (.11, .07), (.13, .11))], .006), .95, .2)
+    B.teil(rohr([(0, .13, .11), (0, .175, .085)], [.011, .002], 5), .55, GOLD); B.teil(platte([[V(x * (1 - k), -.05 - .13 * k, .0 + .09 * k) for x in (-.03, 0, .03)] for k in (0, .5, .98)], .006), .93, .2)
+def ge_schwinge(B):
+    """Rechter Fluegel, Gelenk am Rumpf, reicht nach +x"""
+    B.teil(platte([[V(x, y0 + (y1 - y0) * k, .012 * (k == .5)) for k in (0, .5, 1)] for x, y0, y1 in ((0, .05, -.05), (.08, .035, -.045), (.19, -.03, -.05))], .005), .97, .2); B.teil(quader((.07, -.005, .006), (.03, .03, .003)), ROT_, GOLD, winkel=30)
 def ge_licht(B):
     B.teil(rohr([V(.012 * sin(z * 30), 0, z) for z in np.linspace(-.05, .13, 12)], [.052 * math.sqrt(max(0., 1 - ((z + .0) / .055) ** 2)) + .003 if z < .0 else .055 * (1 - z / .13) ** 1.4 + .001 for z in np.linspace(-.05, .13, 12)], 14), .97, GLUT, winkel=60)
 def ge_blatt(B): B.teil(platte([[V(x * (.35 + .65 * sin(pi * min(1, v + .15))), .07 * v - .03, .012 * x * x * 900 * .01) for x in (-.032, 0, .032)] for v in np.linspace(0, 1, 5)], .004), .5, .9)
@@ -120,6 +127,6 @@ def sperre(B):
     for i, x in enumerate((-.92, -.46, .46, .92)):
         for j in range(3): o = V(x + (.045 if j % 2 else -.02), .05 + .012 * j, h(x) - .09 - .13 * j); B.teil(quader(o, (.13, .008, .15), rot(V(0, 1, 0), .16 if j % 2 else -.16)), .97, .2, winkel=30)
     B.teil(quader((0, .05, .6), (.24, .012, .34)), .96, .2, winkel=30); B.teil(quader((0, .06, .6), (.15, .012, .15)), ROT_, GOLD, winkel=30); B.teil(quader((0, -.05, .6), (.24, .012, .34)), .96, .2, winkel=30); B.teil(quader((0, -.06, .6), (.15, .012, .15)), ROT_, GOLD, winkel=30)
-ALLE = {"sperre": sperre, "ge_falter": ge_falter, "ge_zettel": ge_zettel, "ge_licht": ge_licht, "ge_blatt": ge_blatt, "heftpult": heftpult, "fd_tisch": tisch, "fd_kamm": kamm, "fd_tusche": tusche, "fd_schluessel": schluessel, "fd_napf": napf, "fd_feder": feder, "fd_kreisel": kreisel, "fd_maske": maskeh, "fd_lampe": lampe, "fd_buch": buch, "fd_skizze": skizze, "kz_leib": kz_leib, "kz_kopf": kz_kopf, "kz_bein": kz_bein, "kz_schwanz": kz_schwanz, "kz_spitze": kz_spitze, "vg_leib": vg_leib, "vg_fluegel": vg_fluegel}
+ALLE = {"sperre": sperre, "ge_falter": ge_falter, "ge_zettel": ge_zettel, "ge_kranich": ge_kranich, "ge_schwinge": ge_schwinge, "ge_licht": ge_licht, "ge_blatt": ge_blatt, "heftpult": heftpult, "fd_tisch": tisch, "fd_kamm": kamm, "fd_tusche": tusche, "fd_schluessel": schluessel, "fd_napf": napf, "fd_feder": feder, "fd_kreisel": kreisel, "fd_maske": maskeh, "fd_lampe": lampe, "fd_buch": buch, "fd_skizze": skizze, "kz_leib": kz_leib, "kz_kopf": kz_kopf, "kz_bein": kz_bein, "kz_schwanz": kz_schwanz, "kz_spitze": kz_spitze, "vg_leib": vg_leib, "vg_fluegel": vg_fluegel}
 if __name__ == "__main__":
     for n in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ALLE): B = Bau(); ALLE[n](B); B.schreib(n)

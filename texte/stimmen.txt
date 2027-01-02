@@ -955,3 +955,53 @@ I have been practising with half a face. It helps with yours. I only watch the s
 + shade | studio
 [kennt:fund_maske] You have a smudge. Left side. My side.
 [kennt:fund_skizze] He had terrible ears. I looked for it on purpose.
+# ================= KLEIDUNG UND LETZTER LAUF (alltag.gd) =================
++ inkstone | kleid
+[hut=laterne] You left the light on. In your head.
+[hut=krone] Your majesty. The floor is wet, your majesty.
+[hut=bluete] Oh, that looks like May. He painted those on a good day.
+[kleid=zettel] Those are his letters. Please do not get me on them.
+[kleid=platte] I can hear you from the third courtyard. All of you.
+[geist=koi] There is a fish following you. I assume you know.
+[stoff=tusche] You are dripping. I am not complaining. I am a little flattered.
+[sieg=1] You have been all the way to the end. It is on your sleeves.
+[raum<=2] That was short. I had not even closed the lid.
++ seller | kleid
+[kleid=mino] Straw! I have a cousin in straw.
+[kleid=happi] Is there a festival? Nobody told me. I would have brought fish.
+[kleid=mantel] That coat has room for a great deal of stolen goods. I am only saying.
+[hut=krone] A king! Kings never carry money. Such a pity.
+[hut=korb] A basket. So I do not have to remember your face. Very considerate.
+[hut=fuchs] Ears! Now you can hear my offers.
+[schnitt=papier] Those charms are mine. Were mine. Did they work?
+[stoff=gold] Gold seams? You told me you had no money.
+[sieg=1] All the way to the end and back. Did you see my crate there? I lost a crate there.
+[letzter=tor] The Gatekeeper again? I can sell you papers.
++ heron | kleid
+[hut=reiher] That is my crest. You are wearing it backwards. Leave it. It suits you.
+[kleid=feder] Crow. Hm. We do not talk about the crows.
+[geist=kranich] Three of them. They asked me whether I am real.
+[stoff=wellen] Your hem moves like water. Somebody paid attention.
+[schnitt=koi] A fish on a string. I am trying to be polite about it.
+[schnitt=breit] A cape. You will fall over it. I will watch.
+[letzter=reiher] You came to my garden and left very quickly.
+[sieg=1] You are standing differently. Longer neck.
++ gate | kleid
+[kleid=hakama] That is mine. It looks better on me. Keep it.
+[kleid=platte] Proper clothing. At last.
+[hut=kabuto] Helmet. Good. Straps?
+[hut=laterne] No open flames in the hall.
+[hut=horn] The Shogun will want those back.
+[geist=zettel] Five permits, and none of them valid.
+[geist=spatz] The bird has no papers.
+[letzter=tor] You did not bring your papers. I am sorry about the rest.
+[sieg=1] You passed. It is in the book.
++ shade | kleid
+[hut=kapuze] Two lights in the dark. I know somebody who looks like that.
+[kleid=moench] Since when do you pray?
+[stoff=sterne] You are wearing the sky. I am wearing you. So I am wearing the sky.
+[stoff=glut] You are burning at the edge. I can feel it at mine.
+[schnitt=kein] No scarf. Now nobody can tell us apart.
+[schnitt=flamme] Three strokes. I only got two.
+[letzter=schatten] It was you or me. It was me.
+[sieg=1] You got to the end. I was one step behind. As always.

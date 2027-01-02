@@ -35,6 +35,20 @@ func _haltung(t: float) -> PackedFloat32Array:
 		"schatten": return Posen.h(Posen.sam["ruhe2"], {"HY": -.04 + a * .012, "BN": 6. + a * 2., "KW": sin(t * .7) * 14., "GW": -60, "GR": .26, "GH": -.3, "LX": -.16, "LY": -.3, "LZ": .18})
 		"kniet": return Posen.h(Posen.reiher["hocke"], {"HY": -.5 + a * .008, "BN": 16. + a * 1.5, "KN": -8. + a, "GW": -40, "GR": .24, "GH": -.34, "LX": -.14, "LY": -.34, "LZ": .2})
 	return Posen.h(Posen.sam["ruhe"], {"HY": -.2 + a * .012, "HN": 20, "BN": 20. + a * 2., "KN": -20, "HW": sin(t * .4) * 5., "KW": sin(t * .5 + 1.) * 12., "ZH": 0, "GW": -28, "GR": .3, "GH": -.3 + a * .01, "LX": -.12, "LY": -.32, "LZ": .28, "FRX": .16, "FRZ": .1, "FLX": -.17, "FLZ": -.12, "FLW": 14})
+# Zu Fuss unterwegs: Wegpunkte abgehen, dann in die Richtung schauen, um die es dort geht
+var pfad := PackedVector3Array(); var tempo := 1.1; var phase := randf(); var v := 0.; var wartet := false; var partner: Statist; var blick_ := Vector3.INF
+func geh_hin(w: PackedVector3Array, blick: Vector3, schnell: float) -> void: pfad = w; blick_ = blick; tempo = schnell; schaut = blick if w.is_empty() else schaut
+func _geht(dt: float) -> void:
+	var soll := 0.
+	if not pfad.is_empty():
+		var d := pfad[0] - global_position; d.y = 0.; var l := d.length()
+		if l < .12:
+			pfad.remove_at(0); if pfad.is_empty(): schaut = blick_
+		elif not wartet:
+			var a := Ninja.winkel(d); yaw = lerp_angle(yaw, a, 1. - exp(-dt * 5.)); var rest := l; for i in pfad.size() - 1: rest += pfad[i].distance_to(pfad[i + 1])
+			soll = tempo * clampf(1.15 - absf(angle_difference(yaw, a)), .15, 1.) * clampf(rest * 1.6, .35, 1.); global_position += d.normalized() * minf(l, v * dt)
+	v = lerpf(v, soll, 1. - exp(-dt * 6.)); phase = fposmod(phase + v * dt / (Bewegung.GEH * scale.y), 1.)
 func _process(dt: float) -> void:
-	redeT -= dt; var z := (schaut if schaut != Vector3.INF else sp.ninja.global_position) - global_position; z.y = 0.; if z.length() > .3: yaw = lerp_angle(yaw, Ninja.winkel(z), 1. - exp(-dt * 2.5))
-	rotation.y = yaw; folge(_mit(_haltung(sp.zeit), dt), dt, 1., Vector3.ZERO, false)
+	_geht(dt); redeT -= dt; var z := (schaut if schaut != Vector3.INF else sp.ninja.global_position) - global_position; z.y = 0.; if z.length() > .3 and (pfad.is_empty() or wartet): yaw = lerp_angle(yaw, Ninja.winkel(z), 1. - exp(-dt * 2.5))
+	rotation.y = yaw; var q := _haltung(sp.zeit); var g := smoothstep(.1, .8, v); if g > 0.: q = Bewegung.geh(q, phase, Vector3(0, 0, -1), g)
+	folge(_mit(q, dt) if g < .05 else q, dt, 1., Vector3.ZERO, false)
