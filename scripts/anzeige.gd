@@ -8,13 +8,13 @@ func _ready() -> void:
 	for x: Array in [[Rect2(30, 22, 530, 100), .62], [Rect2(40, 88, 350, 52), .33]]: rahmen.append(_balken(x[0], x[1])); (rahmen.back().material as ShaderMaterial).set_shader_parameter("farbton", Vector3(.95, .945, .935))
 	bl = _balken(Rect2(54, 44, 470, 58), .1); for i in 5: tropfen_.append(_balken(Rect2(64 + i * 104, 100, 96, 30), .3 + i * .23))
 	zeichen_.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); zeichen_.mouse_filter = Control.MOUSE_FILTER_IGNORE; zeichen_.material = Bilder.stoff("tusche2d", 0, {"rausch": Bilder.hol("rausch")}); schilder.add_child(zeichen_); zeichen_.draw.connect(_stempelzeichen)
-	wisch.set_anchors_preset(Control.PRESET_FULL_RECT); wisch.mouse_filter = Control.MOUSE_FILTER_IGNORE; wisch.visible = false; wisch.material = Bilder.stoff("wische", 0, {"rausch": Bilder.hol("rausch"), "pinsel": Bilder.hol("pinsel")}); var cw := CanvasLayer.new(); cw.layer = 4; add_child(cw); cw.add_child(wisch); var ct := CanvasLayer.new(); ct.layer = 2; add_child(ct); titelseite.sp = sp; ct.add_child(titelseite); rede.sp = sp; add_child(rede); ausklang.sp = sp; add_child(ausklang); gesicht.sp = sp; add_child(gesicht); rolle.sp = sp; add_child(rolle); chronik.sp = sp; add_child(chronik); waffen.sp = sp; add_child(waffen); kleider.sp = sp; add_child(kleider); heft.sp = sp; add_child(heft); foto.sp = sp; add_child(foto); _menue_bau()
+	wisch.set_anchors_preset(Control.PRESET_FULL_RECT); wisch.mouse_filter = Control.MOUSE_FILTER_IGNORE; wisch.visible = false; wisch.material = Bilder.stoff("wische", 0, {"rausch": Bilder.hol("rausch"), "pinsel": Bilder.hol("pinsel")}); var cw := CanvasLayer.new(); cw.layer = 4; add_child(cw); cw.add_child(wisch); var ct := CanvasLayer.new(); ct.layer = 2; add_child(ct); titelseite.sp = sp; ct.add_child(titelseite); rede.sp = sp; add_child(rede); ausklang.sp = sp; add_child(ausklang); gesicht.sp = sp; add_child(gesicht); rolle.sp = sp; add_child(rolle); chronik.sp = sp; add_child(chronik); waffen.sp = sp; add_child(waffen); kleider.sp = sp; add_child(kleider); heft.sp = sp; add_child(heft); foto.sp = sp; add_child(foto); manga.sp = sp; add_child(manga); _menue_bau()
 func _balken(r: Rect2, saat: float) -> ColorRect: var c := ColorRect.new(); c.position = r.position; c.size = r.size; c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.material = Bilder.stoff("balken", 0, {"pinsel": Bilder.hol("pinsel"), "saat": saat}); add_child(c); return c
 
-var rede := Gespraech.new(); var gesicht := Gesicht.new(); var ausklang := Ausklang.new(); var rolle := Rolle.new(); var chronik := Chronik.new(); var waffen := Waffenwahl.new(); var kleider := Garderobe.new(); var heft := Uebungsheft.new()
+var manga := Mangaseite.new(); var rede := Gespraech.new(); var gesicht := Gesicht.new(); var ausklang := Ausklang.new(); var rolle := Rolle.new(); var chronik := Chronik.new(); var waffen := Waffenwahl.new(); var kleider := Garderobe.new(); var heft := Uebungsheft.new()
 var finger := Finger.new()
 # Liegt eine Seite ueber dem Spiel, zeigt sich der echte Mauszeiger: das Fadenkreuz aus Tusche laege darunter
-func zeiger() -> bool: return m.visible or sp.titelbild or foto.offen or not sp.stick and (waffen.offen or kleider.offen or heft.offen or chronik.offen or rolle.offen or wahl.offen)
+func zeiger() -> bool: return m.visible or sp.titelbild or foto.offen or not sp.stick and (manga.offen or waffen.offen or kleider.offen or heft.offen or chronik.offen or rolle.offen or wahl.offen)
 func redet() -> bool: return rede.offen or gesicht.offen or ausklang.offen or chronik.offen or waffen.offen or kleider.offen or heft.offen
 
 # Banner quer ueber die Seite: Boss (gross, gold) und Raumname (kleiner, Farbe des Schauplatzes)
@@ -390,7 +390,7 @@ func _process(dt: float) -> void:
 	if get_tree().paused: sp.klang.dumpf = 1.
 	if not sp.pruefung: var soll := Input.MOUSE_MODE_VISIBLE if zeiger() else VERSTECKT; if Input.mouse_mode != soll: Input.mouse_mode = soll
 	var still := 1. - clampf(sp.kamF * 1.6, 0., 1.) if sp.kamSoll > .5 else 1.; if eT > Endseite.AB: still = 0.
-	if foto.offen:
+	if foto.offen or manga.offen:
 		for c in tropfen_: c.visible = false
 		return
 	if sp.lauf.gedenken != null and not sp.lauf.gedenken.kampf(): still = 0.; for c in tropfen_: c.visible = false
@@ -403,7 +403,7 @@ func _process(dt: float) -> void:
 var _weg_ := {}
 func nurFoto(ja: bool) -> void:
 	if ja:
-		_weg_ = {}; for c in get_children(): if c != foto and (c is CanvasItem or c is CanvasLayer): _weg_[c] = c.get("visible"); c.set("visible", false)
+		_weg_ = {}; for c in get_children(): if c != foto and c != manga and (c is CanvasItem or c is CanvasLayer): _weg_[c] = c.get("visible"); c.set("visible", false)
 	else: for c: Variant in _weg_: if is_instance_valid(c): (c as Node).set("visible", _weg_[c])
 func _menue_bau() -> void:
 	var schalter := func(k: String) -> Callable: return func(_d := 0) -> void: Einst.setze(sp, k, not Einst.w[k])
@@ -414,7 +414,7 @@ func _menue_bau() -> void:
 	var wort := func(k: String, ja: String, nein: String) -> Callable: return func() -> String: return ja if Einst.w[k] else nein
 	m.sp = sp; m.seiten = {"pause": [["Resume", func() -> void: menue(false)], ["New run", func() -> void: menue(false); sp.neu()], ["The Studio", func() -> void: menue(false); sp.ins_atelier(), func() -> String: return "this run waits for you" if sp.lauf.gehalten else ""], ["Two players", func() -> void: m.zeige("koop"), func() -> String: return "on" if sp.koop.an else "off"], ["Settings", func() -> void: m.zeige("einst")], ["Title screen", func() -> void: menue(false); wische(sp.zum_titel), func() -> String: return "this run waits for you" if sp.lauf.gehalten else ""], ["Photo mode", func() -> void: menue(false); foto.auf()], ["Last finisher", func() -> void: if sp.film.da(): menue(false); foto.auf(true), func() -> String: return "again, slowly" if sp.film.da() else "none in this room"], ["Quit", func() -> void: get_tree().quit(), func() -> String: return "this run waits for you" if sp.lauf.gehalten else ""]],
 		"einst": [["Music", rund.call("musik"), zahl_.call("musik"), regler.call("musik"), "Drums, flute and strings."], ["Effects", rund.call("effekte"), zahl_.call("effekte"), regler.call("effekte"), "Steel, steps and everything wet."], ["Voices", rund.call("stimmen"), zahl_.call("stimmen"), func(d: int) -> void: regler.call("stimmen").call(d); sp.klang.mund.sprich.callv([["heron", "Come. The moon is waiting."], ["brush", "Faster, darling."], ["gate", "Nobody passes."], ["knife", "Less."]].pick_random()), "Everyone speaks Japanese, in talk and in battle."], ["Screen shake", rund.call("wackeln"), zahl_.call("wackeln"), regler.call("wackeln"), "How hard the page shakes when a blow lands."],
-			["Flashes", schalter.call("blitze"), wort.call("blitze", "on", "off"), schalter.call("blitze"), "Inverted frames on heavy blows. Turn off if flicker bothers you."], ["Controls", func() -> void: m.zeige("tasten"), func() -> String: return "%s, %s ..." % [Tasten.name("hieb", 0), Tasten.name("wache", 0)], Callable(), "Every key and button, yours to change."], ["Assists", func() -> void: m.zeige("hilfen"), func() -> String: return "on" if Einst.w["hilf_haut"] or Einst.w["halten"] or int(Einst.w["hilf_tempo"]) + int(Einst.w["hilf_fenster"]) > 0 else "off", Callable(), "More time, a wider guard, a softer road. Nothing is taken away for it."],
+			["Flashes", schalter.call("blitze"), wort.call("blitze", "on", "off"), schalter.call("blitze"), "Inverted frames on heavy blows. Turn off if flicker bothers you."], ["Last page", schalter.call("seite"), wort.call("seite", "on", "off"), schalter.call("seite"), "After every master, the killing blow once more, as a manga page you can keep."], ["Controls", func() -> void: m.zeige("tasten"), func() -> String: return "%s, %s ..." % [Tasten.name("hieb", 0), Tasten.name("wache", 0)], Callable(), "Every key and button, yours to change."], ["Assists", func() -> void: m.zeige("hilfen"), func() -> String: return "on" if Einst.w["hilf_haut"] or Einst.w["halten"] or int(Einst.w["hilf_tempo"]) + int(Einst.w["hilf_fenster"]) > 0 else "off", Callable(), "More time, a wider guard, a softer road. Nothing is taken away for it."],
 			["Profile", func() -> void: sicher = ""; profilWort = ""; _profil_bau(); m.zeige("profil"), func() -> String: return "copies, updates", Callable(), "Automatic copies of your progress, a file to take along, and new versions."],
 			["Text size", stufe.call("schrift", 3), func() -> String: return ["normal", "large", "largest"][int(Einst.w["schrift"])], stufe.call("schrift", 3), "How big sentences are written: hints, cards and everyone who talks."], ["Motion", schalter.call("bewegung"), wort.call("bewegung", "captured", "hand-made"), schalter.call("bewegung"), "Motion capture, or the poses drawn by hand."], ["Paper", schalter.call("pergament"), wort.call("pergament", "parchment", "white"), schalter.call("pergament"), "The sheet everything is drawn on."], ["Picture", stufe.call("bild", 4), func() -> String: return Guete.NAMEN[int(Einst.w["bild"])], stufe.call("bild", 4), "How finely the page is drawn. By itself, it follows what your graphics card can manage."], ["Language", func(_d := 0) -> void: Einst.setze(sp, "sprache", "en" if Deutsch.an else "de"), func() -> String: return "Deutsch" if Deutsch.an else "English", func(_d := 0) -> void: Einst.setze(sp, "sprache", "en" if Deutsch.an else "de"), "English or German, for everything that is written."], ["Fullscreen", schalter.call("voll"), wort.call("voll", "on", "off"), schalter.call("voll"), "Fill the screen or play in a window."], ["Back", _zurueck, Callable(), Callable(), "Back to where you were."]]}
 	var zu := ["Back", func() -> void: menue(false), Callable(), Callable(), "Back to where you were."]
@@ -524,6 +524,7 @@ func _input(e: InputEvent) -> void:
 	if finger.ereignis(e): get_viewport().set_input_as_handled(); return
 	if sp.koop.horcht(e): m.zeige("koop"); get_viewport().set_input_as_handled(); return
 	sp.geraet(e)
+	if manga.offen: manga.ereignis(e); get_viewport().set_input_as_handled(); return
 	if foto.offen: foto.ereignis(e); get_viewport().set_input_as_handled(); return
 	if waffen.offen: waffen.ereignis(e); get_viewport().set_input_as_handled(); return
 	if heft.offen: heft.ereignis(e); get_viewport().set_input_as_handled(); return

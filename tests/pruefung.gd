@@ -119,7 +119,7 @@ func _process(_d: float) -> void:
 			if n == 190: sp.anzeige.foto.auf(not sp.argumente.has("foto")); if sp.argumente.has("foto"): sp.anzeige.foto.o = Vector3(2.6, 1., 3.5); sp.anzeige.foto.w = .5; sp.anzeige.foto.n = .02
 			if n == 200 and sp.argumente.has("blick"): sp.anzeige.foto._faerbe(int(sp.argumente["blick"]))
 			if n == 230 and sp.argumente.has("knips"): sp.anzeige.foto.knipse()
-			if n == 250 and sp.argumente.has("knips"): print("ERGEBNIS Bild ", sp.anzeige.foto.zuletzt, " ", sp.anzeige.foto.letztesBild)
+			if n == 250 and sp.argumente.has("knips"): print("ERGEBNIS Bild ", sp.anzeige.foto.letztesBild)
 		"stimmen": _stimmen_zeigen()      # zeig=studio | rede:wer:anlass | karten:art | maler:nr | spiegel | shade | ankunft
 		"iai": _kampf(true); if sp.umkehr > 0 and bilder.size() < 9 and not n in bilder and n % 3 == 0: bilder.push_front(n)
 		"tod": if n == 200: for i in 6: sp.ninja.unverwundbar = 0; sp.ninja.treffer(sp.ninja.global_position + Vector3(1, 0, 0))
@@ -178,6 +178,7 @@ func _process(_d: float) -> void:
 		"form": _form()
 		"konter": _konterbild()
 		"meisterwaffe": _meisterwaffenbild()
+		"seite": _seitenbild()
 		"namen": _namenbild()
 		"siegel": _siegelbild()
 		"neu": _neu()
@@ -368,7 +369,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["meisterwaffe", "zahlen", "netz", "koop", "koopbot", "meer", "siegel", "konter", "beiname", "hiebe", "menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "zweit", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
+	if teil in ["seite", "meisterwaffe", "zahlen", "netz", "koop", "koopbot", "meer", "siegel", "konter", "beiname", "hiebe", "menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "zweit", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -417,6 +418,7 @@ func _eingabe() -> void:
 			"netz": await _netz_pruefen()
 			"zahlen": await _zahlen_pruefen()
 			"meisterwaffe": await _meisterwaffe_pruefen()
+			"seite": await _seite_pruefen()
 			"koopbot": await _koop_bot()
 			"guete": _guete_pruefen()
 			"sprache": _sprache_pruefen()
@@ -522,8 +524,8 @@ func _menue_pruefen() -> void:
 	sp.neu(); await _warte(30); var A := sp.anzeige; var M := A.m; var tipp := func(k: Key) -> void: await _druck(_taste(k)); await _los(_taste(k)); await _warte(4)
 	await tipp.call(KEY_ESCAPE); _ok("Escape oeffnet das Menue, Anzeige ist weg", M.visible and get_tree().paused and not A.visible and M.knopf[0].has_focus()); await _warte(30)
 	for i in 4: await tipp.call(KEY_DOWN)
-	_ok("Pfeil runter waehlt den fuenften Eintrag", M.knopf[4].has_focus()); await tipp.call(KEY_ENTER); _ok("Enter oeffnet die Einstellungen", M.seite_ == "einst" and M.knopf.size() == 15 and M.knopf[0].has_focus()); var mu: int = Einst.w["musik"]
-	await tipp.call(KEY_LEFT); await tipp.call(KEY_LEFT); _ok("Pfeil links macht die Musik leiser", int(Einst.w["musik"]) == mu - 2); await tipp.call(KEY_RIGHT); await tipp.call(KEY_RIGHT); _ok("Pfeil rechts macht sie wieder lauter", int(Einst.w["musik"]) == mu); await tipp.call(KEY_UP); _ok("Pfeil hoch springt ans Ende", M.knopf[14].has_focus()); var kw: int = Einst.w["knoepfe"]; (M.seiten["tasten"][12][1] as Callable).call(); _ok("Knopfsymbole von Hand gewaehlt", int(Einst.w["knoepfe"]) == 1 and A.pad("A") == "Cross"); Einst.w["knoepfe"] = kw; for i in 4: await tipp.call(KEY_UP)
+	_ok("Pfeil runter waehlt den fuenften Eintrag", M.knopf[4].has_focus()); await tipp.call(KEY_ENTER); _ok("Enter oeffnet die Einstellungen", M.seite_ == "einst" and M.knopf.size() == 16 and M.knopf[0].has_focus()); var mu: int = Einst.w["musik"]
+	await tipp.call(KEY_LEFT); await tipp.call(KEY_LEFT); _ok("Pfeil links macht die Musik leiser", int(Einst.w["musik"]) == mu - 2); await tipp.call(KEY_RIGHT); await tipp.call(KEY_RIGHT); _ok("Pfeil rechts macht sie wieder lauter", int(Einst.w["musik"]) == mu); await tipp.call(KEY_UP); _ok("Pfeil hoch springt ans Ende", M.knopf[15].has_focus()); var kw: int = Einst.w["knoepfe"]; (M.seiten["tasten"][12][1] as Callable).call(); _ok("Knopfsymbole von Hand gewaehlt", int(Einst.w["knoepfe"]) == 1 and A.pad("A") == "Cross"); Einst.w["knoepfe"] = kw; for i in 4: await tipp.call(KEY_UP)
 	await tipp.call(KEY_ENTER); _ok("Enter schaltet das Papier um", Einst.w["pergament"]); await tipp.call(KEY_ENTER); await tipp.call(KEY_ESCAPE); _ok("Escape fuehrt zurueck zur Pause", M.visible and M.seite_ == "pause" and M.knopf[4].has_focus())
 	var fehlt := []; for ps_: bool in [false, true]: sp.ps = ps_; for x: String in Tasten.KNOPF.values(): if not Knopf.kennt(A.pad(x)): fehlt.append(x)
 	sp.ps = false; _ok("Jede Controllertaste hat ein Symbol %s" % [fehlt], fehlt.is_empty() and Knopf.satzbreite(Bilder.schrift("wort"), "{Cross}  take", 24) > 60.)
@@ -2708,3 +2710,38 @@ func _meisterwaffe_pruefen() -> void:
 	L._nimm_waffe("nodachi", Vector3.ZERO); _ok("Staender: weiter zur ersten", Werk.form("nodachi") == 0); Werk.taten = tt; Werk.hat = hh; Werk.formen = ff; N_.ruestung("katana"); M.neu()
 	# Die zweite Person fuehrt ihre eigene
 	_stelle([]); sp.koop.komm(5); await _warte(3); var war := sp.koop.als(sp.koop.b); sp.meisterw.masken = 2; sp.koop.als(war); _ok("Zu zweit: jeder seine eigenen Masken", sp.meisterw.masken == 0 and sp.koop.meisterw.masken == 2); sp.koop.geh()
+# ---- Der letzte Hieb als Mangaseite
+var _seit := -1
+func _fast_tot(art: int, weg := 0) -> void:
+	var L := sp.lauf; L.stufe = 13; L.route.resize(13); L.weg = weg; sp.frei_wellen = true; L.betrete(art)
+func _gleich_vorbei(g: Samurai) -> void: g.punkte = 1; g.global_position = Vector3(0, 0, -1.5); g.v = Vector3.ZERO; sp.ninja.position = Vector3.ZERO; sp.ninja.yaw = 0.; g.brich(); g.zustand = Samurai.OFFEN; g.t = 0.; sp.ninja.vollstrecke()
+func _seitenbild() -> void:
+	var M := sp.anzeige.manga; sp.argumente["seiten"] = "1"; sp.anzeige.hinweis = 0.; if n == 20: _fast_tot(int(sp.argumente["art"]), int(sp.argumente.get("weg", "0")))
+	if n == 21 and sp.argumente.has("waffe"): sp.argumente["form"] = "2"; sp.ninja.ruestung(sp.argumente["waffe"])
+	if sp.anzeige.rede.offen: sp.anzeige.rede.zu()
+	if n == 200 and not sp.gegner.is_empty(): _gleich_vorbei(sp.gegner[0])
+	if M.offen and _seit < 0: _seit = n; print("ERGEBNIS Seite ab ", n, " ", M.wann)
+	if bilder[0] == 9999 and M.offen and (M.fertig and M.t > .8 or _seit == n - int(sp.argumente.get("nach", "9999"))): bilder = [n + 1]
+	if bilder[0] == 9999 and n > 1500: print("ERGEBNIS keine Seite"); bilder = [n + 1]
+func _seite_pruefen() -> void:
+	sp.neu(); sp.frei_wellen = false; await _warte(70); var M := sp.anzeige.manga; var F := sp.film; var L := sp.lauf; var N_ := sp.ninja; sp.argumente["seiten"] = "1"; _ok("Ohne Finisher keine Seite", not M.holt())
+	var g := _stelle([Vector3(0, 0, -1.5)]); N_.yaw = 0.; g[0].haltung = 0.; g[0].brich(); await _warte(20); g[0].zustand = Samurai.OFFEN; g[0].t = 0.; N_.vollstrecke(); await _warte(200); _ok("Ein Samurai ist keine Seite wert", F.da() and not M.holt())
+	for x: Array in [[Lauf.KOENIG, 0], [Lauf.KRANICH, 0], [Lauf.GLOCKE, 0], [Lauf.SPIELER, 2], [Lauf.ARCHIV, 3], [Lauf.THRON, 4], [Lauf.FAEHRE, 5], [Lauf.SHOGUN, 0]]:
+		_fast_tot(x[0], x[1]); for i in 400: if sp.gegner.is_empty() or not sp.gegner[0].boss or sp.gegner[0].zustand == Samurai.KOMMT: await _warte(1)
+		if sp.gegner.is_empty(): _ok("Meister %d kommt" % x[0], false); continue
+		var b := sp.gegner[0]; var wer: String = b.titel; _gleich_vorbei(b); for i in 900: if not M.offen: await _warte(1)
+		_ok("%s: die Seite geht auf" % wer, M.offen and sp.get_tree().paused); if not M.offen: continue
+		_ok("  vier Augenblicke nacheinander %s" % str(M.wann), M.wann[0] < M.wann[1] and M.wann[1] < M.wann[2] and M.wann[2] < M.wann[3]); var da_ := M.bilder.size(); _ok("  faengt beim ersten an", da_ == 0 and M.feld == 0); M.t = 1.; await _druck(_taste(KEY_SPACE)); await _los(_taste(KEY_SPACE)); _ok("  schneller", M.eil > 1.)
+		for i in 900: if not M.fertig: await _warte(1)
+		_ok("  vier Felder, dann steht sie", M.fertig and M.bilder.size() == 4 and M.offen and F.haelt); M.t = 1.
+		if x[0] == Lauf.KOENIG: await _druck(_taste(KEY_F)); await _los(_taste(KEY_F)); await _warte(6); _ok("  Sichern laesst alles heil", M.offen and M.gesichert == 1 and not M.ohne)
+		await _druck(_pad(JOY_BUTTON_A)); await _los(_pad(JOY_BUTTON_A)); await _warte(3); _ok("  weiter: alles wie vorher", not M.offen and not F.laeuft and Engine.time_scale > .5 and sp.kam.near == 2. and sp.kam.h_offset == 0. and N_.visible); _ok("  nur einmal", not M.holt())
+		for i in 400: if L.phase == Lauf.FERTIG: await _warte(1)
+		_ok("  und es geht weiter (%d)" % L.phase, L.phase != Lauf.FERTIG); sp.anzeige.rede.zu(); sp.neu(); sp.frei_wellen = false; await _warte(30)
+	_fast_tot(Lauf.KOENIG); for i in 400: if sp.gegner.is_empty() or sp.gegner[0].zustand == Samurai.KOMMT: await _warte(1)
+	Einst.w["seite"] = false; _gleich_vorbei(sp.gegner[0]); var kam := false; for i in 500: kam = kam or M.offen; await _warte(1)
+	_ok("Abgeschaltet kommt sie nicht", not kam and L.phase != Lauf.FERTIG); Einst.w["seite"] = true; sp.neu(); sp.frei_wellen = false; await _warte(30)
+	# Der Schatten fuehrt den letzten Hieb
+	_fast_tot(Lauf.KRANICH); for i in 400: if sp.gegner.is_empty() or sp.gegner[0].zustand == Samurai.KOMMT: await _warte(1)
+	sp.koop.komm(5); await _warte(3); var b2: Ninja = sp.koop.b; var h := sp.gegner[0]; h.punkte = 1; h.global_position = Vector3(0, 0, -1.5); N_.position = Vector3(5, 0, 4); b2.position = Vector3.ZERO; b2.yaw = 0.; h.brich(); h.zustand = Samurai.OFFEN; h.t = 0.; var war := sp.koop.als(b2); b2.vollstrecke(); sp.koop.als(war); for i in 900: if not M.offen: await _warte(1)
+	_ok("Auch der Hieb des Schattens wird eine Seite", M.offen and F.wer() == b2); M.zu(); await _warte(3); sp.koop.geh(); sp.argumente.erase("seiten")

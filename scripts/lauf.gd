@@ -617,7 +617,7 @@ func _process(dt: float) -> void:
 	match phase:
 		FERTIG:
 			warteT -= e
-			if warteT <= 0.:
+			if warteT <= 0. and not sp.anzeige.manga.holt():
 				var wer: String = {"reiher": "heron", "tor": "gate", "glocke": "bell", "weiss": "twin", "spieler": "puppeteer", "archivar": "archivist", "regent": "regent", "faehrmann": "ferry", "schatten": "shade", "shogun": "shogun"}.get(nachher, ""); nachher = ""; if wer != "" and worte(wer, "nach", func() -> void: phase = FERTIG): phase = REDE; return
 				if geht_tiefer(): _wahl()
 				elif stufe >= ziel() or (sp.uebung and stufe >= sp.uebungRaum): _siegen()
@@ -844,7 +844,10 @@ const WERKPLATZ := [Vector3(-5.6, 0, 3.4), Vector3(6.1, 0, -6.8), Vector3(7.3, 0
 # ---- Der letzte Tisch: The Painter legt den Pinsel weg, und jemand muss entscheiden
 const AUSGAENGE := {"vollendet": [59, "The Last Stroke", "sign it, and it is finished", "Finished the scroll"], "offen": [57, "Leave It Open", "put the brush down beside his", "Left the scroll open"], "weiter": [17, "Take the Brush", "and the chair, and the lamp", "Took the brush"]}
 func _letzte_wahl() -> void:
-	sp.tat("maler"); _meister_besiegt_tief(); phase = REDE; sp.klang.ziel = 0.; sp.gemalt.voll = 1.; sp.nach(1.1, func() -> void: sp.anzeige.wische(_am_tisch), self)
+	sp.tat("maler"); _meister_besiegt_tief(); phase = REDE; sp.klang.ziel = 0.; sp.gemalt.voll = 1.; sp.nach(1.1, _zum_tisch, self)
+func _zum_tisch() -> void:
+	if sp.anzeige.manga.holt(): sp.nach(.2, _zum_tisch, self)
+	else: sp.anzeige.wische(_am_tisch)
 func _meister_besiegt_tief() -> void:
 	if zaehlt(): Stimmen.schlug("maler")
 	if bossOhne: sp.tat("rein")

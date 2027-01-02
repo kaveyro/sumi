@@ -2447,7 +2447,6 @@ Every tenth pool your blade drinks closes a wound.	Jede zehnte Lache, die deine 
 Thin Skin	Dünne Haut
 The ink demon wakes a quarter sooner and stays three seconds longer.	Der Tintendämon erwacht ein Viertel früher und bleibt drei Sekunden länger.
 Ink demon	Tintendämon
-Demon	Dämon
 Let the ink demon out.	Lass den Tintendämon heraus.
 Blood Is Ink	Blut ist Tinte
 Blood stays on the ground as ink. Pools run together and grow.	Blut bleibt als Tinte liegen. Lachen laufen zusammen und wachsen.
@@ -2804,7 +2803,6 @@ the Ink Sea	das Tuschemeer
 THE INK SEA	DAS TUSCHEMEER
 The Helmsman	Der Steuermann
 THE HELMSMAN	DER STEUERMANN
-The Ferryman	Der Fährmann
 THE FERRYMAN	DER FÄHRMANN
 Ferryman	Fährmann
 Sea	Meer
@@ -2851,7 +2849,6 @@ Harpooner	Harpunier
 a Harpooner	ein Harpunier
 the tide	die Flut
 Lantern Gold	Laternengold
-Five Roads	Fünf Wege
 Reach the end of the court as well.	Erreiche auch das Ende des Hofs.
 Paid in Full	Alles bezahlt
 Defeat The Ferryman.	Besiege den Fährmann.
@@ -2922,8 +2919,8 @@ When the water draws back, find high ground.	Wenn das Wasser zurückweicht, such
 Take the blow you know and deflect it. The rest will wait.	Pariere den Schlag, den du kennst. Der Rest wartet.
 Court Manners	Hofmanieren
 COURT MANNERS	HOFMANIEREN
-The Sunken Bell	Die versunkene Glocke
-THE SUNKEN BELL	DIE VERSUNKENE GLOCKE
+The Sunken Bell	Der Glockenhammer
+THE SUNKEN BELL	DER GLOCKENHAMMER
 The Pale Pair	Das blasse Paar
 THE PALE PAIR	DAS BLASSE PAAR
 Borrowed Strings	Geliehene Fäden
@@ -2943,3 +2940,19 @@ Left behind by %s. You find it in The Arms Book, next to the %s.	Beute aus dem D
 %s still holds it.	Gehört noch jemandem: %s.
 %s still holds it. Win it.	Gehört noch jemandem: %s. Hol sie dir.
 Win a boss duel with a weapon for its second stance. The last masters leave a third.	Ein gewonnenes Meisterduell bringt die zweite Haltung einer Waffe. Die Endmeister hinterlassen eine dritte.
+save this page	Seite sichern
+go on	weiter
+faster	schneller
+Last page	Letzte Seite
+LAST PAGE	LETZTE SEITE
+After every master, the killing blow once more, as a manga page you can keep.	Nach jedem Meister der Todesstoß noch einmal, als Mangaseite zum Behalten.
+Room %d of %d	Raum %d von %d
+Two Shadows	Zwei Schatten
+TWO SHADOWS	ZWEI SCHATTEN
+Two Players: a second ninja at the same screen, or online. Send a link from the browser version, and your friend only has to open it.	Zu zweit: ein zweiter Ninja am selben Bildschirm oder online. Verschick aus der Browserfassung einen Link, mehr braucht dein Gegenüber nicht.
+A sixth road, The Ink Sea, with The Ferryman at the end of it.	Ein sechster Weg, das Tuschemeer, und an seinem Ende der Fährmann.
+Every last master leaves a weapon with a rule of its own, such as a bell for a hammer.	Jeder Endmeister hinterlässt eine Waffe mit eigener Regel, etwa eine Glocke als Hammer.
+Each weapon answers a deflection in its own way, and two seals on one foe do something new.	Jede Waffe kontert nach einer Parade auf ihre Art, und zwei Siegel auf einem Gegner ergeben etwas Neues.
+Some foes carry a name. Whoever kills you gets one too, and waits for you.	Manche Gegner tragen einen Beinamen. Wer dich besiegt, bekommt auch einen und wartet auf dich.
+After every master the killing blow returns as a manga page you can keep. The Ledger counts what ends your runs.	Nach jedem Meister kommt der Todesstoß als Mangaseite zum Behalten zurück. Die Bilanz zählt, woran deine Läufe enden.
+The crash in the fights against the oni and other masters is gone.	Der Absturz im Kampf gegen den Oni und andere Meister ist behoben.

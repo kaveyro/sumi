@@ -8,7 +8,7 @@ static var an := false
 var sp: Spiel; var stick := -1; var mitte := Vector2.ZERO; var wo := Vector2.ZERO; var halt := {}; var unten := {}; var da := 0.; var menue_ := false; var laut := Bilder.schrift("laut")
 func _ready() -> void: set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; process_mode = PROCESS_MODE_ALWAYS; visible = false
 func im_kampf() -> bool:
-	var A := sp.anzeige; return not (sp.titelbild or get_tree().paused or A.m.visible or A.redet() or A.foto.offen or A.rolle.offen or A.wahl.offen)
+	var A := sp.anzeige; return not (sp.titelbild or get_tree().paused or A.m.visible or A.redet() or A.foto.offen or A.manga.offen or A.rolle.offen or A.wahl.offen)
 # Auf der Endseite liegen nur die drei Knoepfe, die dort etwas tun, und zwar auf der schwarzen Haelfte
 const AM_ENDE := {"hieb": Vector2(170, -190), "iai": Vector2(385, -150), "pause": Vector2(540, -100)}
 func am_ende() -> bool: return sp.anzeige.ende_.visible
