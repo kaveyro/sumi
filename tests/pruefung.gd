@@ -77,7 +77,7 @@ func _process(_d: float) -> void:
 				for i in 14: Werk.chronik.append({"tag": "2027-01-%02d" % (14 - i), "modus": ["", "", "", "rolle", "tag"][i % 5], "weg": [0, 1, -1][i % 3], "sieg": i % 4 == 2, "stufe": [14, 9, 14, 11][i % 4], "raum": ["glocke", "hang", "gipfel", "burg"][i % 4], "durch": ["The Drowned Bell", "a Wolf", "", "The Shade"][i % 4], "waffe": Werk.WAFFEN.keys()[i % 4], "netsuke": Netsuke.WERT.keys()[i % 5], "gaben": Lauf.GABEN.keys().slice(i, i + 9 + i * 2).reduce(func(a: Dictionary, k: String) -> Dictionary: a[k] = 1; return a, {}), "tote": 31 + i, "paraden": 44, "finisher": 12, "erlitten": 9, "kette": 27, "zeit": 611. + i * 9, "schwur": i % 3, "lohn": 30})
 				for i in (22 if sp.argumente.has("alle") else 9): Werk.bilder[Bildrolle.ALLE[i * (1 if sp.argumente.has("alle") else 2) % 22][0]] = true
 				sp.anzeige.chronik.auf(int(sp.argumente["buch"]))
-			if n == 90 and sp.argumente.has("seite"): sp.get_tree().paused = false; sp.anzeige.menue(true, sp.argumente["seite"])
+			if n == 90 and sp.argumente.has("seite"): sp.get_tree().paused = false; sp.anzeige.menue(true, sp.argumente["seite"]); if sp.argumente.has("fokus"): sp.anzeige.m.knopf[int(sp.argumente["fokus"])].grab_focus()
 		"film":      # fin=kopf: einen Finisher ausfuehren, dann in Zeitlupe ansehen. foto=1 nur die freie Kamera
 			if n == 30: sp.frei_wellen = false; sp.argumente["finisher"] = sp.argumente.get("fin", "kopf"); var g := _stelle([Vector3(0, 0, -1.5), Vector3(4, 0, -4)]); sp.ninja.yaw = 0.; g[0].brich()
 			if n == 50: sp.gegner[0].zustand = Samurai.OFFEN; sp.gegner[0].t = 0.; sp.ninja.vollstrecke()
@@ -516,6 +516,17 @@ func _werk_pruefen() -> void:
 	Netsuke.haengt = "shade"; Netsuke.raeume["shade"] = 0; sp.neu(); await _warte(5); var mk := sp.macht(); N_.leben = 2; _ok("Torn Mask: mehr Schaden bei zwei Leben", absf(sp.macht() / mk - 1.2) < .01); L.modus = "tag"; _ok("In der Tagesrolle wirkt kein Netsuke", absf(sp.macht() / mk - 1.) < .01)
 	Netsuke.haengt = "katze"; Netsuke.raeume["katze"] = 0; L.modus = ""; sp.neu(); await _warte(5); L.gaben = {"bersten": 1}; var hb: Variant = Werk.hat.get("blick"); Werk.hat.erase("blick"); L.art = Lauf.WIND; L._wahl(); await _warte(5); _ok("Cat Whisker: einmal neu ziehen", L.darf_neu()); L.neu_ziehen(); await _warte(5); _ok("danach nicht mehr", not L.darf_neu()); if hb != null: Werk.hat["blick"] = hb
 	Netsuke.haengt = ""; sp.ins_atelier(); await _warte(110)
+	# Jede Erklaerung unten passt ins Bild, auf Englisch und Deutsch, auch in grosser Schrift
+	var lang := ""; var n_ := 0; var war_ := Deutsch.an; var gr_ := Bilder.gross; var me := sp.anzeige.m; sp.anzeige.menue(true, "freunde"); await _warte(4)
+	for s: String in me.seiten: for ein_: Array in me.seiten[s]:
+		if ein_.size() < 5: continue
+		for de: bool in [false, true]:
+			Deutsch.schalte(de)
+			for gz: float in [1., 1.4]:
+				Bilder.gross = gz; var was: String = ein_[4] if ein_[4] is String else str((ein_[4] as Callable).call()); var E := me.erklaerung(was); n_ += 1
+				if (E[0] as Array).size() > 2 or int(E[1]) < 20 or (E[0] as Array).any(func(z: String) -> bool: return me.wort.get_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, -1, int(E[1])).x > me.size.x - 830.): lang = was
+	for k: String in Begleiter.WER: for de: bool in [false, true]: Deutsch.schalte(de); var E := me.erklaerung(str(Begleiter.WER[k][1]) + "  Help again to deepen the bond."); n_ += 1; if (E[0] as Array).size() > 2 or int(E[1]) < 20: lang = k
+	Deutsch.schalte(war_); Bilder.gross = gr_; sp.anzeige.menue(false); await _warte(4); _ok("Erklaerungen passen alle ins Bild (%d geprueft) %s" % [n_, lang], lang == "" and n_ > 100)
 	for s: String in ["werke", "schwuere", "netsuke", "taten", "proben"]: sp.anzeige.menue(true, s); await _warte(12); _ok("Seite %s: jeder Eintrag im Bild" % s, sp.anzeige.m.visible and sp.anzeige.m.knopf.all(func(k: Button) -> bool: return k.position.y + k.size.y < 1000.)); sp.anzeige.menue(false); await _warte(4)
 	# Jede Waffe: ganze Folge, Dash-Hieb, Nadel und Finisher ohne Fehler
 	sp.frei_wellen = false; L.modus = ""; Werk.taten["tor"] = true

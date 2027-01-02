@@ -2266,3 +2266,5 @@ Companions you can call once per room.	Gefährten, die du einmal je Raum rufen k
 Every master fights in phases.	Jeder Meister kämpft in Phasen.
 Copies of your profile, and updates from inside the game.	Kopien deines Profils und Updates aus dem Spiel heraus.
 In The Copybook the arrow keys no longer skip the fork.	Im Übungsheft überspringt die Auswahl die Abzweigung nicht mehr.
+Help again to deepen the bond.	Hilf ihnen noch einmal, um die Bindung zu vertiefen.
+Long notes at the bottom of a menu fit on the screen.	Lange Erklärungen unten im Menü passen ins Bild.

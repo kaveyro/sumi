@@ -93,8 +93,10 @@ func _male() -> void:
 		# Erklaerung und Tasten auf hellem Grund, auf dem Punktraster waeren sie kaum zu lesen
 		var was := ""; for i in knopf.size(): if knopf[i].has_focus() and seite_ != "taten": was = eintraege[i][4] if eintraege[i][4] is String else str((eintraege[i][4] as Callable).call())
 		if hoert != "": was = "Press it now.  Esc keeps the old one."
-		var gr := Bilder.g(34.); while gr > 24 and wort.get_string_size(Deutsch.t(was), HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > size.x - 830.: gr -= 1
-		if was != "": Bilder.kasten(text, Rect2(Vector2(746, 936. - gr * 1.24 + tief), Vector2(wort.get_string_size(Deutsch.t(was), HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x + 52., gr * 1.76)), HELL, 4., SCHWARZ); text.draw_string(wort, Vector2(772, 936 + tief), Deutsch.t(was), HORIZONTAL_ALIGNMENT_LEFT, -1, gr, SCHWARZ)
+		if was != "":
+			var E := erklaerung(was); var gr: int = E[1]; var Z: Array = E[0]; var b := 0.; for z: String in Z: b = maxf(b, wort.get_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x)
+			var y := (936. if Z.size() == 1 else 945. - gr * 1.22) + tief; Bilder.kasten(text, Rect2(Vector2(746, y - gr * (1.24 if Z.size() == 1 else 1.08)), Vector2(b + 52., gr * (1.76 if Z.size() == 1 else 2.7))), HELL, 4., SCHWARZ)
+			for k in Z.size(): text.draw_string(wort, Vector2(772, y + gr * 1.22 * k), Z[k], HORIZONTAL_ALIGNMENT_LEFT, -1, gr, SCHWARZ)
 		Bilder.kasten(text, Rect2(Vector2(736, 976 + tief), Vector2(Knopf.satzbreite(wort, hilfe, 27) + 48., 52)), HELL, 3., SCHWARZ); Knopf.satz(text, wort, Vector2(760, 1012 + tief), hilfe, 27, SCHWARZ); return
 	_kasten_text(Vector2(776, 896 + tief), "GIFTS", 25, laut, SCHWARZ, HELL)
 	if L.gaben.is_empty(): text.draw_string(wort, Vector2(752, 962 + tief), Deutsch.t("None yet. Clear the room to earn one."), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(.2, .2, .2))
@@ -104,6 +106,18 @@ func _male() -> void:
 		text.draw_string(wort, o, Deutsch.t(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, SCHWARZ); var b := wort.get_string_size(Deutsch.t(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
 		for j in int(Lauf.GABEN[id][2]): if int(Lauf.GABEN[id][2]) > 1: Bilder.raute(text, o + Vector2(b + 20. + j * 20., -8), 8., j < L.hat(id))
 		k += 1
+# Erklaerung in einer Zeile, wenn sie gut lesbar hineinpasst, sonst in zwei. Was dabei herauskommt: [Zeilen, Schriftgroesse]
+func erklaerung(was: String) -> Array:
+	var s := Deutsch.t(was); var platz := size.x - 830.; var br := func(z: String, g: int) -> float: return wort.get_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x
+	var gr := Bilder.g(34.); while gr > 26 and br.call(s, gr) > platz: gr -= 1
+	if br.call(s, gr) <= platz: return [[s], gr]
+	gr = 30
+	while true:
+		var Z := [""]; for w: String in s.split(" ", false): var z: String = (Z[-1] + " " + w).strip_edges(); if br.call(z, gr) > platz and Z[-1] != "": Z.append(w)
+		else: Z[-1] = z
+		if Z.size() < 3 or gr <= 18: return [Z, gr]
+		gr -= 1
+	return []
 # Alle Taten in zwei Spalten, geschaffte mit gefuellter Raute
 var blatt := 0
 func blaetter() -> int: return ceili(Werk.TATEN.size() / 24.)
