@@ -47,13 +47,13 @@ static func ende(x: Dictionary) -> String:
 	return "Fell to %s" % x["durch"] if str(x["durch"]) != "" else "Fell"
 
 # ---- Bedienung
-func _zahl() -> int: return Werk.chronik.size() if blatt == 0 else Bildrolle.ALLE.size() if blatt == 1 else Fund.ALLE.size()
+func _zahl() -> int: return 1 if blatt == 3 else Werk.chronik.size() if blatt == 0 else Bildrolle.ALLE.size() if blatt == 1 else Fund.ALLE.size()
 func _ruecke(d: int) -> void:
 	if blatt == 1: bild = posmod(bild + d, _zahl())
 	elif blatt == 2: fund = posmod(fund + d, _zahl())
 	elif _zahl() > 0: wahl = posmod(wahl + d, _zahl())
 	sp.klang.spiel("blink", Vector3.ZERO, -13.)
-func _blaettere(d := 1) -> void: blatt = posmod(blatt + d, 3); t = minf(t, .1); sp.klang.spiel("zieh", Vector3.ZERO, -14., 1.3)
+func _blaettere(d := 1) -> void: blatt = posmod(blatt + d, 4); t = minf(t, .1); sp.klang.spiel("zieh", Vector3.ZERO, -14., 1.3)
 func ereignis(e: InputEvent) -> void:
 	if t < .15: return
 	if e.is_action_pressed("pause"): zu(); return
@@ -78,7 +78,7 @@ func ereignis(e: InputEvent) -> void:
 		if b in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: _ruecke(-1 if b == MOUSE_BUTTON_WHEEL_UP else 1)
 		elif b == MOUSE_BUTTON_LEFT:
 			var p := (e as InputEventMouseButton).position
-			for i in 3: if _lasche(i).has_point(p) and i != blatt: _blaettere(i - blatt); return
+			for i in 4: if _lasche(i).has_point(p) and i != blatt: _blaettere(i - blatt); return
 			_zeigt(p)
 		return
 	if e is InputEventKey and (e as InputEventKey).pressed:
@@ -88,7 +88,7 @@ func ereignis(e: InputEvent) -> void:
 			KEY_DOWN, KEY_S: _ruecke(1 if blatt != 1 else 4)
 			KEY_LEFT, KEY_A: _ruecke(-1)
 			KEY_RIGHT, KEY_D: _ruecke(1)
-func _lasche(i: int) -> Rect2: return Rect2(96. + i * 356., 62., 336., 62.)
+func _lasche(i: int) -> Rect2: return Rect2(96. + i * 352., 62., 336., 62.)
 func _zeile(i: int) -> Rect2: return Rect2(96., 176. + (i - _ab()) * 76., size.x * .42, 68.)
 func _feld(i: int) -> Rect2: var b := (size.x * .5 - 96.) / 4.; var h := b * .6; return Rect2(96. + (i % 4) * b, 172. + (i / 4) * h, b - 14., h - 14.)
 func _ab() -> int: return clampi(wahl - REIHEN / 2, 0, maxi(0, Werk.chronik.size() - REIHEN))
@@ -105,12 +105,13 @@ func _draw() -> void:
 	scheibe.visible = false
 	if not offen: return
 	var a := 1. - pow(1. - clampf(t / .2, 0., 1.), 3.); draw_rect(Rect2(Vector2.ZERO, size), Color(SCHWARZ, .93))
-	for i in 3: var r := _lasche(i); Bilder.kasten(self, r, HELL if i == blatt else Color(.17, .17, .17), 3. if i == blatt else 0., ROT, .2); _s(laut, r.position + Vector2(26., 43.), ["THE LAST RUNS", "FOUND PICTURES", "LOST THINGS"][i], 34, SCHWARZ if i == blatt else Color(.62, .61, .6))
-	var z := "%d of %d" % [Werk.bilder.size(), Bildrolle.ALLE.size()] if blatt == 1 else "%d of %d returned" % [Fund.zahl(), Fund.ALLE.size()] if blatt == 2 else "%d kept" % Werk.chronik.size(); _s(wort, Vector2(1180., 104.), z, 26, Color(.7, .69, .67))
+	for i in 4: var r := _lasche(i); Bilder.kasten(self, r, HELL if i == blatt else Color(.17, .17, .17), 3. if i == blatt else 0., ROT, .2); _s(laut, r.position + Vector2(26., 43.), ["THE LAST RUNS", "FOUND PICTURES", "LOST THINGS", "THE LEDGER"][i], 34, SCHWARZ if i == blatt else Color(.62, .61, .6))
+	var z := "%d of %d" % [Werk.bilder.size(), Bildrolle.ALLE.size()] if blatt == 1 else "%d of %d returned" % [Fund.zahl(), Fund.ALLE.size()] if blatt == 2 else "%d runs" % Statistik.laeufe if blatt == 3 else "%d kept" % Werk.chronik.size(); _s(wort, Vector2(1540., 104.), z, 26, Color(.7, .69, .67))
 	if blatt == 0: _laeufe(a)
 	elif blatt == 1: _bilder(a)
+	elif blatt == 3: _zahlen(a)
 	else: _funde(a)
-	sp.anzeige.tasten(self, [["D-pad" if sp.stick else "W  S", "choose"], [sp.anzeige.pad("RB") if sp.stick else "Tab", "other page"], [sp.anzeige.pad("B") if sp.stick else "Esc", "close"]], Vector2(size.x * .5, size.y - 46.), a)
+	sp.anzeige.tasten(self, ([["D-pad" if sp.stick else "W  S", "choose"]] if blatt != 3 else []) + [[sp.anzeige.pad("RB") if sp.stick else "Tab", "other page"], [sp.anzeige.pad("B") if sp.stick else "Esc", "close"]], Vector2(size.x * .5, size.y - 46.), a)
 func _laeufe(a: float) -> void:
 	var C := Werk.chronik; if C.is_empty(): _s(wort, Vector2(110., 250.), "Nothing is written here yet. Go and give it something to write.", 30, HELL); return
 	for i in range(_ab(), mini(_ab() + REIHEN, C.size())):
@@ -166,3 +167,31 @@ func _funde(a: float) -> void:
 	else: draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(P.get_center() - Vector2(110., 270.), Vector2(220., 220.)), Rect2((int(L[5]) % 4) * 256, (int(L[5]) / 4) * 256, 256, 256), Color(.72, .71, .69))
 	_s(laut, Vector2(o.x, P.get_center().y + 50.), (str(F[0]) if s > 0 else "Not found yet").to_upper(), 42, SCHWARZ, HORIZONTAL_ALIGNMENT_CENTER, br)
 	draw_multiline_string(wort, Vector2(o.x, P.get_center().y + 104.), Deutsch.t(F[3] if s > 0 else "%s is missing something. When a room in %s falls quiet, look for a golden sign on the ground." % [L[0], Fund.ORTE[F[2]]]), HORIZONTAL_ALIGNMENT_CENTER, br, 27, 3, Color(.16, .16, .16)); if s == 2: draw_rect(Rect2(P.get_center().x - 60., P.get_center().y + 190., 120., 3.), ROT); draw_multiline_string(wort, Vector2(o.x, P.get_center().y + 238.), Deutsch.t(F[6]), HORIZONTAL_ALIGNMENT_CENTER, br, 27, 3, SCHWARZ)
+
+# ---- Das vierte Blatt: alle Laeufe zusammen
+func _kasten(x: float, y: float, b: float, h: float, s: String, a: float) -> Vector2: Bilder.kasten(self, Rect2(x + (1. - a) * 500., y, b, h), HELL, 5., ROT, .04); _s(laut, Vector2(x + 30. + (1. - a) * 500., y + 48.), s, 30, SCHWARZ); return Vector2(x + 30. + (1. - a) * 500., y + 78.)
+func _balken(o: Vector2, b: float, teil: float, s: String, w: String, f: Color, zeichen := -1) -> void:
+	var x := o.x + (44. if zeichen >= 0 else 0.); if zeichen >= 0: _glyph(zeichen, Vector2(o.x + 16., o.y + 15.), 32., HELL)
+	var gr := 23; while gr > 15 and wort.get_string_size(Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > b - (x - o.x) - 92.: gr -= 1
+	_s(wort, Vector2(x, o.y + 17.), s, gr, SCHWARZ); _s(laut, Vector2(o.x, o.y + 18.), w, 24, SCHWARZ, HORIZONTAL_ALIGNMENT_RIGHT, b); draw_rect(Rect2(x, o.y + 26., b - (x - o.x), 7.), Color(SCHWARZ, .12)); draw_rect(Rect2(x, o.y + 26., (b - (x - o.x)) * clampf(teil, 0., 1.) * clampf(t * 2.4, 0., 1.), 7.), f)
+func _gross_(s: String) -> String: return s.left(1).to_upper() + s.substr(1)
+func _zahlen(a: float) -> void:
+	var S := Statistik; var B := (size.x - 192. - 48.) / 3.; var X := [96., 96. + B + 24., 96. + 2. * (B + 24.)]; var b := B - 60.; var oben := 152.; var hoch := size.y - 262. - 262.
+	var T := S.reihe(S.tode, 6); var H := S.reihe(S.treffer, 6); var o := _kasten(X[0], oben, B, hoch, "WHAT ENDS YOUR RUNS", a); var je := (hoch - 100.) / 6.
+	for i in T.size(): _balken(o + Vector2(0., i * je), b, float(T[i][1]) / T[0][1], _gross_(T[i][0]), str(T[i][1]), ROT)
+	if T.is_empty(): _s(wort, o + Vector2(0., 22.), "Nobody yet.", 24, GRAU)
+	o = _kasten(X[1], oben, B, hoch, "WHAT CUTS YOU MOST", a); for i in H.size(): _balken(o + Vector2(0., i * je), b, float(H[i][1]) / H[0][1], _gross_(H[i][0]), str(H[i][1]), SCHWARZ)
+	if H.is_empty(): _s(wort, o + Vector2(0., 22.), "Counted from now on.", 24, GRAU)
+	o = _kasten(X[2], oben, B, hoch, "GIFTS YOU REACH FOR", a); var L := S.lieblinge(4); var V := S.lieblinge(2, true); var i_ := 0
+	for g: Array in L: _balken(o + Vector2(0., i_ * je), b, g[1], Lauf.GABEN[g[0]][1], "%d of %d" % [g[2], g[3]], Rolle.ton(Lauf.GABEN[g[0]][0]), Lauf.bild(g[0])); i_ += 1
+	if not V.is_empty(): _s(laut, o + Vector2(0., i_ * je + 20.), "AND WALK PAST", 24, GRAU); o.y += 34.
+	for g: Array in V: _balken(o + Vector2(0., i_ * je), b, g[1], Lauf.GABEN[g[0]][1], "%d of %d" % [g[2], g[3]], GRAU, Lauf.bild(g[0])); i_ += 1
+	if L.is_empty() and V.is_empty(): _s(wort, o + Vector2(0., 22.), "Counted from now on.", 24, GRAU)
+	# Unten: wo es endet, womit, und ein Satz dazu
+	var u := oben + hoch + 24.; var hu := 238.; var B2 := B * 2. + 24.; o = _kasten(X[0], u, B2, hu, "WHERE IT ENDS", a); var m := 1; for w in S.raeume: m = maxi(m, w)
+	var n := Statistik.RAUMZAHL - 1; var br := (B2 - 60.) / n
+	for i in n:
+		var w := S.raeume[i]; var h := 92. * w / m * clampf(t * 2.4, 0., 1.); var q := Vector2(o.x + i * br, u + hu - 44.); draw_rect(Rect2(q.x + 4., q.y - 2., br - 8., 2.), Color(SCHWARZ, .3)); draw_rect(Rect2(q.x + 4., q.y - h, br - 8., h), ROT if w == m and w > 0 else SCHWARZ)
+		_s(wort, q + Vector2(0., 26.), str(i + 1), 19, GRAU, HORIZONTAL_ALIGNMENT_CENTER, br); if w > 0: _s(laut, q + Vector2(0., -h - 8.), str(w), 21, SCHWARZ, HORIZONTAL_ALIGNMENT_CENTER, br)
+	_s(wort, Vector2(o.x, u + 48.), Deutsch.t("%d of %d won, %s on the road") % [S.siege, S.laeufe, Endseite.uhr(S.zeit)], 23, GRAU, HORIZONTAL_ALIGNMENT_RIGHT, B2 - 60.)
+	o = _kasten(X[2], u, B, hu, "THE INKSTONE'S ADVICE", a); draw_multiline_string(wort, o + Vector2(0., 24.), Deutsch.t(S.rat()), HORIZONTAL_ALIGNMENT_LEFT, b, 25, 5, SCHWARZ)

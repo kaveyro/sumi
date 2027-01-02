@@ -306,7 +306,7 @@ func treffer(von: Vector3, schaden := 1) -> bool:
 	sp.lauf.bossOhne = false; schaden += int(Woche.schwur(sp.lauf, "gnadenlos")) + sp.hat("f_schwur"); schaden += clampi(floori(innen), 0, maxi(0, leben - schaden - 1))
 	if not wachs and schaden > 0 and sp.ruhige_hand() > 0. and sp.faengt_ab(): schaden = 0
 	if wachs: wachs = false; schaden = 0; sp.druckwelle(global_position + Vector3(0, 1.1, 0), 1.1, Vector3(1., .8, .5), .4)
-	innen = 0.; leben -= schaden; erlitten += 1; if leben <= 0 and sp.rette(): leben = mini(sp.rettet, maxLeben)
+	Statistik.traf(sp, schaden); innen = 0.; leben -= schaden; erlitten += 1; if leben <= 0 and sp.rette(): leben = mini(sp.rettet, maxLeben)
 	var r := (global_position - von); r.y = 0; r = r.normalized(); _merke(); v = r * 7.; t = 0; unverwundbar = .7 * (1. + .01 * Koennen.w(sp.lauf, "narbe")); Koennen.fuenf = 0; sp.blut.spritz(global_position + Vector3(0, 1.15, 0), r, .7); setze("blut", .55 * (1. - float(leben) / maxLeben)); sp.ninja_verletzt(); if leben > 0: sp.beiname.verletzt(von)
 	if leben <= 0:
 		leben = 0; zustand = TOT

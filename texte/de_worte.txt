@@ -2896,3 +2896,27 @@ Your friend is gone	Dein Gegenüber ist weg
 The road goes on alone.	Der Weg geht allein weiter.
 Your friend is here	Dein Gegenüber ist da
 They play the shadow.	Und spielt den Schatten.
+THE LEDGER	DIE BILANZ
+%d runs	%d Läufe
+WHAT ENDS YOUR RUNS	WAS DEINE LÄUFE BEENDET
+WHAT CUTS YOU MOST	WAS DICH AM MEISTEN TRIFFT
+GIFTS YOU REACH FOR	WAS DU GERN NIMMST
+AND WALK PAST	UND LIEGEN LÄSST
+WHERE IT ENDS	WO ES ENDET
+THE INKSTONE'S ADVICE	DER TUSCHSTEIN RÄT
+Nobody yet.	Noch niemand.
+Counted from now on.	Wird ab jetzt gezählt.
+%d of %d won, %s on the road	%d von %d gewonnen, %s unterwegs
+Someone with a name	Jemand mit Namen
+someone with a name	jemand mit Namen
+A few more runs and this page has something to say.	Noch ein paar Läufe, dann hat diese Seite etwas zu sagen.
+Nobody has stopped you yet. Swear an oath.	Dich hat noch niemand aufgehalten. Leiste einen Schwur.
+The Tengu strikes in quick rows. Do not answer the first one, deflect to the last.	Der Tengu schlägt in schnellen Reihen. Antworte nicht auf den ersten Hieb, pariere bis zum letzten.
+The Oni lifts high and waits. Count with him, then deflect.	Der Oni holt weit aus und wartet. Zähl mit ihm, dann pariere.
+The Ronin feints. Watch his blade, not his feet.	Der Ronin wechselt den Takt. Achte auf die Klinge, nicht auf die Füße.
+Archers first. Send the arrow back or stand behind somebody.	Erst die Schützen. Schick den Pfeil zurück oder stell dich hinter jemanden.
+Dash past the spear, never away from it.	Spring am Speer vorbei, nie von ihm weg.
+Cut a lane through the fire before you fight in it.	Schlag eine Schneise ins Feuer, bevor du darin kämpfst.
+When the water draws back, find high ground.	Wenn das Wasser zurückweicht, such dir einen hohen Platz.
+%s has ended more of your runs than anyone. The Trials let you practise that duel.	%s hat mehr deiner Läufe beendet als alle anderen. In den Proben kannst du dieses Duell üben.
+Take the blow you know and deflect it. The rest will wait.	Pariere den Schlag, den du kennst. Der Rest wartet.

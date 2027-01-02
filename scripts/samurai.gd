@@ -152,16 +152,19 @@ func _tief(q: PackedFloat32Array, u: float) -> PackedFloat32Array:
 	if schlagart == "feger": var k := clampf(u, 0., 1.); q[Posen.HY] -= .26 * k; q[Posen.GH] -= .34 * k; q[Posen.HN] += 14. * k; q[Posen.KS] -= 10. * k
 	return q
 func _los() -> void: zustand = NAH; t = 0; start = p.duplicate(); mische = 1.; warte = randf_range(.3, 1.) * wild; marke = false; kette = []; kettenI = 0
+# Der Tengu in den ersten vier Raeumen: keine Viererreihe, und seine schnellen Folgehiebe kommen einen Hauch spaeter
+func frueh() -> bool: return wer == 2 and sp.lauf.stufe <= 4 and sp.lauf.modus in ["", "tag", "woche"] and not boss
 func _waehle_kette() -> void:
 	kettenI = 0; if probe != "": kette = [[probe, .6]]; return
-	var K: Array = (KETTEN[wer] as Array).filter(func(k: Array) -> bool: return sp.haerte() >= .9 or not k.any(func(x: Array) -> bool: return x[0] in ["stich", "feger"])); kette = K.pick_random()
+	var K: Array = (KETTEN[wer] as Array).filter(func(k: Array) -> bool: return sp.haerte() >= .9 or not k.any(func(x: Array) -> bool: return x[0] in ["stich", "feger"])); if frueh(): K = K.filter(func(k: Array) -> bool: return k.size() < 4)
+	kette = K.pick_random()
 	if wild < 1. and kette.size() < 3: kette = kette + [["quer", .5]] if kette[-1][0] != "quer" else kette + [["hoch", .5]]
 func _hole_aus(schnell := 1.) -> void:
 	if kette.is_empty(): _waehle_kette()
 	if kettenI == 0: Stimme.laut(self, "a", .7 if boss else .28)
 	zustand = AUS; t = 0; geblinkt = false; getan = false; angriffe += 1; start = p.duplicate(); mische = 0; schlagart = kette[kettenI][0]
 	art = satz[schlagart] if satz.has(schlagart) else (Posen.wae if eigen else Posen.sam)[schlagart]; if Bewegung.an and not satz.has(schlagart) and schlagart in ["hoch", "quer"]: art = art.merged(Bewegung.BOGEN["s_" + schlagart], true)
-	ausT = float(kette[kettenI][1]) * randf_range(.95, 1.08) * maxf(.78, 1.055 - sp.haerte() * .03) * (.86 if Woche.schwur(sp.lauf, "schnell") else 1.) * (.9 if sp.hat("f_gier") > 0 else 1.) * (.88 if hetze > 0. else 1.) * schnell * (.92 if wild < 1. else 1.) * (1.15 if wisch > 0. else 1.); sp.warnung(self, ausT); stern.set_instance_shader_parameter("ton", Spiel.GOLD if gefaehrlich() else BLAU)
+	ausT = float(kette[kettenI][1]) * (1.14 if frueh() and kettenI > 0 else 1.) * randf_range(.95, 1.08) * maxf(.78, 1.055 - sp.haerte() * .03) * (.86 if Woche.schwur(sp.lauf, "schnell") else 1.) * (.9 if sp.hat("f_gier") > 0 else 1.) * (.88 if hetze > 0. else 1.) * schnell * (.92 if wild < 1. else 1.) * (1.15 if wisch > 0. else 1.); sp.warnung(self, ausT); stern.set_instance_shader_parameter("ton", Spiel.GOLD if gefaehrlich() else BLAU)
 # Mein Schlag kommt an: pariert, geblockt oder getroffen
 func _trifft(n: Ninja) -> void:
 	if sp.koop.netz and sp.koop.wartet_noch(self, n): return

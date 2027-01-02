@@ -131,6 +131,7 @@ func _process(_d: float) -> void:
 		"gesichter": if n == 5: add_child((load("res://werkzeug/gesichter.gd") as GDScript).new()); bilder = [99999]
 		"probe": _probe()
 		"boss": _boss()
+		"zahlen": if n == 40: _zahlen_fuellen(); sp.anzeige.chronik.auf(3)
 		"titelblatt": if n == 2: sp.zum_titel()
 		"koop":      # zu zweit: raum= typ= rang= duett=1 liegt=1 studio=1
 			if n == 2: sp.frei_wellen = false; sp.anzeige.hinweis = 0.; sp.lauf.stufe = 6; sp.unsterblich = true; sp.raum(sp.argumente.get("raum", "hain")); sp.koop.komm(5); if sp.argumente.has("studio"): sp.ins_atelier()
@@ -366,7 +367,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["netz", "koop", "koopbot", "meer", "siegel", "konter", "beiname", "hiebe", "menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "zweit", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
+	if teil in ["zahlen", "netz", "koop", "koopbot", "meer", "siegel", "konter", "beiname", "hiebe", "menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "zweit", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -413,6 +414,7 @@ func _eingabe() -> void:
 			"meer": await _meer_pruefen()
 			"koop": await _koop_pruefen()
 			"netz": await _netz_pruefen()
+			"zahlen": await _zahlen_pruefen()
 			"koopbot": await _koop_bot()
 			"guete": _guete_pruefen()
 			"sprache": _sprache_pruefen()
@@ -1782,7 +1784,7 @@ func _funde_pruefen() -> void:
 	var eng := L.orte.filter(func(x: Dictionary) -> bool: return sp.halte(x["o"], .35).distance_to(x["o"]) > .6).map(func(x: Dictionary) -> String: return x["titel"]); _ok("Kein Tischchen versperrt eine Station " + str(eng), eng.is_empty()); var ei := _ineinander(); for k: String in ei.keys(): if int(ei[k]) < 12 or k.begins_with("ding18.4|-0.0"): ei.erase(k)      # st_bilder haengen an der Wand
 	_ok("Nichts steckt ineinander %s" % ei, ei.is_empty()); _ok("Alle zehn stehen", S.tischchen.size() == 10 and Stimmen.fakten(sp, false)["funde"] == 10)
 	var C := sp.anzeige.chronik; C.auf(2); await _warte(4); _ok("Logbuch zeigt das Ding", is_instance_valid(C.stueck) and C.stueck.mesh != null); for i in 10: C._ruecke(1)
-	_ok("Logbuch: drei Blaetter", C.blatt == 2 and C.fund == 0); C._blaettere(); _ok("rundherum", C.blatt == 0); C.zu()
+	_ok("Logbuch: vier Blaetter", C.blatt == 2 and C.fund == 0); C._blaettere(); C._blaettere(); _ok("rundherum", C.blatt == 0); C.zu()
 	var c := ConfigFile.new(); c.set_value("werk", "funde", {"kamm": 2, "quatsch": 1, "napf": 7}); Fund.lies(c); _ok("Spielstand wird geprueft gelesen", Fund.stand == {"kamm": 2, "napf": 2}); Fund.stand = {}
 
 # ---- Stufen und Skilltree
@@ -2453,7 +2455,7 @@ func _finger_pruefen() -> void:
 	await _fingertipp(1, F._ort("hieb"), true); await _warte(8); _ok("Zweiter Finger: Hieb beim Laufen", N_.hiebe > h); await _fingertipp(1, F._ort("hieb"), false); await _warte(50); vor = N_.position; await _fingertipp(1, F._ort("sprung"), true); await _warte(2); _ok("Dash", N_.zustand == Ninja.SPRUNG); await _fingertipp(1, F._ort("sprung"), false); await _warte(40)
 	await _fingertipp(1, F._ort("wache"), true); await _warte(3); _ok("Deckung haelt, solange der Finger liegt", sp.haelt()); await _fingertipp(1, F._ort("wache"), false); _ok("  und faellt danach", not sp.haelt()); await _fingertipp(0, Vector2(430, 800), false); await _warte(25); vor = N_.position; await _warte(10); _ok("Losgelassen: er steht", N_.position.distance_to(vor) < .05 and sp.eingabe() == Vector3.ZERO)
 	await _fingertipp(0, Vector2(320, 800), true); await _fingerzug(0, Vector2(320, 700)); await _fingertipp(1, F._ort("pause"), true); await _warte(4); _ok("Pause", A.m.visible); await _fingertipp(1, F._ort("pause"), false); await _fingertipp(0, Vector2(320, 700), false); await _warte(4); _ok("Nichts haengt", F.halt.is_empty() and F.stick < 0 and Input.emulate_mouse_from_touch)
-	var k: Control = A.m.knopf[3]; var o := k.get_global_transform_with_canvas() * (k.size * .5); await _fingertipp(0, o, true); await _fingertipp(0, o, false); await _warte(6); _ok("Antippen oeffnet die Einstellungen", A.m.seite_ == "einst"); await _fingertipp(0, F._zurueck(), true); await _fingertipp(0, F._zurueck(), false); await _fingertipp(0, F._zurueck(), true); await _fingertipp(0, F._zurueck(), false); await _warte(6); _ok("Zweimal Zurueck: weiter", not A.m.visible and not get_tree().paused); await _warte(20)
+	var k: Control = A.m.knopf[4]; var o := k.get_global_transform_with_canvas() * (k.size * .5); await _fingertipp(0, o, true); await _fingertipp(0, o, false); await _warte(6); _ok("Antippen oeffnet die Einstellungen", A.m.seite_ == "einst"); await _fingertipp(0, F._zurueck(), true); await _fingertipp(0, F._zurueck(), false); await _fingertipp(0, F._zurueck(), true); await _fingertipp(0, F._zurueck(), false); await _warte(6); _ok("Zweimal Zurueck: weiter", not A.m.visible and not get_tree().paused); await _warte(20)
 	await _fingertipp(1, F._ort("rolle"), true); await _fingertipp(1, F._ort("rolle"), false); await _warte(30); _ok("Karte auf", A.rolle.offen); await _fingertipp(0, F._zurueck(), true); await _fingertipp(0, F._zurueck(), false); await _warte(40); _ok("Karte zu", not A.rolle.offen)
 	A.wahl.auf(["schaerfe", "eile", "herz"] as Array[String]); sp.lauf.phase = Lauf.WAHL; await _warte(50); var r: Rect2 = Rect2(Vector2(A.wahl.size.x * .5 - 10., 480.), Vector2(20, 20)); await _fingertipp(0, r.get_center(), true); await _fingertipp(0, r.get_center(), false); await _warte(6); _ok("Karte antippen nimmt sie", A.wahl.genommen >= 0); await _warte(120)
 	A.rede.auf("gate", PackedStringArray(["One.", "Two."])); await _warte(20); for i in 4: await _fingertipp(0, Vector2(900, 500), true); await _fingertipp(0, Vector2(900, 500), false); await _warte(16)
@@ -2641,3 +2643,25 @@ func _netz_pruefen() -> void:
 	g = _stelle([Vector3(-6, 0, 3.2)])[0]; ort.call(); A.unverwundbar = 0.; A.leben = A.maxLeben; K.binde(g, A); _schlag(g, [["quer", .5]]); await _warte(50); _ok("Wer hier sitzt, hat keine Verzoegerung", A.leben < A.maxLeben)
 	_stelle([Vector3(3, 0, -5)]); ort.call(); K.zweit.fuelle(); var v := K.zweit.vorrat; _fern(0, 0., 0., 0., -1.); await _warte(20); _fern(); _ok("Ihr rechter Stick wirft", K.zweit.vorrat < v)
 	K.nimm("0"); await _warte(5); _ok("Reisst die Verbindung, geht es allein weiter", not K.an and not K.netz and sp.ninja == A and not sp.vorbei); _nz[2] += 5; _fern(); await _warte(5); _ok("Und sie kann wiederkommen", K.netz and K.b.hiebe == 0); K.geh(); await _warte(3); _ok("Schluss", not K.netz and Tasten.zweiter == -1)
+# ---- Das Logbuch zaehlt
+func _zahlen_fuellen() -> void:
+	Statistik.leere(); Statistik.tode = {"a Tengu": 7, "The Heron": 4, "a draft": 2, "someone with a name": 2, "the tide": 1, "one of the Drowned": 1}; Statistik.treffer = {"a Tengu": 96, "a Ronin": 61, "The Gatekeeper": 44, "an Archer": 31, "the fire": 12, "a Gate Shield": 9}; Statistik.laeufe = 27; Statistik.siege = 9; Statistik.zeit = 9340.
+	for i in 18: Statistik.raeume[i] = [0, 3, 4, 2, 4, 0, 1, 2, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0][i]
+	var K := Lauf.GABEN.keys(); for i in 12: Statistik.gaben[K[i * 5]] = [4 + i, maxi(0, 7 - i)]
+func _zahlen_pruefen() -> void:
+	var S := Statistik; S.leere(); sp.neu(); sp.frei_wellen = false; await _warte(70); var n := sp.ninja; sp.lauf.stufe = 3
+	var g: Samurai = _stelle([Vector3(0, 0, -1.8)])[0]; n.position = Vector3.ZERO; n.unverwundbar = 0.; n.leben = n.maxLeben; n.treffer(g.global_position, 1); _ok("Ein Treffer zaehlt beim richtigen Gegner: %s" % S.treffer, S.treffer.size() == 1 and S.reihe(S.treffer, 1)[0][1] == 1)
+	_ok("Beinamen zaehlen zusammen", S._name("Goro the Patient") == "someone with a name" and S._name("The Heron") == "The Heron" and S._name("one of the Drowned") == "one of the Drowned")
+	var k: Array[String] = ["bersten", "bannen", "faden"]; sp.anzeige.wahl.auf(k); sp.anzeige.wahl.zu(); sp.lauf.nimm("bannen"); _ok("Angebot und Wahl", S.gaben["bannen"] == [1, 1] and S.gaben["faden"] == [1, 0])
+	sp.uebung = true; S.traf(sp, 5); sp.uebung = false; _ok("Uebung zaehlt nicht", S.reihe(S.treffer, 1)[0][1] == 1)
+	sp.taeter = "a Tengu"; sp.lauf.sieg = false; S.ende(sp.lauf); sp.lauf.sieg = true; S.ende(sp.lauf); sp.lauf.sieg = false; _ok("Ein Lauf verloren, einer gewonnen", S.laeufe == 2 and S.siege == 1 and S.tode == {"a Tengu": 1} and S.raeume[2] == 1 and S.waffen[n.waffe] == [2, 1])
+	var c := ConfigFile.new(); S.schreib(c); var vor := [S.treffer.duplicate(), S.tode.duplicate(), S.gaben.duplicate(true), S.raeume.duplicate(), S.waffen.duplicate(true)]; var d := ConfigFile.new(); d.parse(c.encode_to_text()); S.lies(d); _ok("Gespeichert und wieder gelesen", vor == [S.treffer, S.tode, S.gaben, S.raeume, S.waffen] and S.laeufe == 2)
+	d.set_value("statistik", "gaben", {"gibtsnicht": [3, 1], "bannen": ["x", 2], "faden": [2, 9]}); d.set_value("statistik", "tode", "kaputt"); d.set_value("statistik", "siege", 99); S.lies(d); _ok("Kaputtes wird verworfen", S.gaben == {"faden": [2, 2]} and S.tode.is_empty() and S.siege == 2)
+	var war := Werk.chronik; Werk.chronik = [{"modus": "", "sieg": false, "stufe": 5, "durch": "The Heron", "waffe": "katana", "zeit": 60.}, {"modus": "", "sieg": true, "stufe": 14, "durch": "", "waffe": "kodachi", "zeit": 200.}]; S.lies(ConfigFile.new()); Werk.chronik = war; _ok("Alter Spielstand: die letzten Laeufe zaehlen nach", S.laeufe == 2 and S.siege == 1 and S.tode == {"The Heron": 1} and S.raeume[4] == 1)
+	_zahlen_fuellen(); var L := S.lieblinge(4); var V := S.lieblinge(2, true); _ok("Lieblinge und Liegengebliebenes", L.size() > 1 and L[0][1] >= L[1][1] and L.all(func(x: Array) -> bool: return x[1] >= .4) and V.size() == 2 and V[0][1] <= V[1][1]); _ok("Rat passt zum haeufigsten Gegner: " + S.rat(), S.rat().begins_with("The Tengu"))
+	for t_: String in ["a Ronin", "an Oni", "an Archer", "the fire", "the tide", "The Heron", "a draft"]: S.tode = {t_: 3}; if S.rat() == "": _ok("Rat fehlt: " + t_, false)
+	_zahlen_fuellen(); var C := sp.anzeige.chronik; C.auf(3); await _warte(20); _ok("Viertes Blatt steht", C.blatt == 3); C._ruecke(1); C._blaettere(); _ok("und rundherum", C.blatt == 0); S.leere(); C._blaettere(-1); await _warte(5); _ok("auch leer", C.blatt == 3); C.zu()
+	# Balance: der Tengu in den ersten Raeumen
+	var o: Array[Vector3] = [Vector3(0, 0, -5)]; g = _stelle(o)[0]; g.wer = 2; sp.lauf.stufe = 3; var lang := 0; for i in 80: g._waehle_kette(); lang = maxi(lang, g.kette.size())
+	sp.lauf.stufe = 6; var spaet := 0; for i in 80: g._waehle_kette(); spaet = maxi(spaet, g.kette.size())
+	_ok("Tengu: frueh hoechstens drei Hiebe (%d), spaeter vier (%d)" % [lang, spaet], lang <= 3 and spaet == 4)

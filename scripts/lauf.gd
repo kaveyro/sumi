@@ -494,7 +494,7 @@ func gib(id: String) -> void:
 		"f_duerre": n.maxFlaschen = 0; n.flaschen = 0
 	sp.druckwelle(n.global_position, 1.8, Vector3(.9, .02, .05) if GABEN[id][0] == FLUCH else Spiel.JADE, .6, true)
 func nimm(id: String) -> void:
-	gib(id); var nz := Netsuke.zaehlt_doppelt(self, LICHT if GABEN[id][0] == SIEGELART else int(GABEN[id][0])); if (doppelt or nz) and _nochmal(id): gib(id)
+	Statistik.nahm(self, id); gib(id); var nz := Netsuke.zaehlt_doppelt(self, LICHT if GABEN[id][0] == SIEGELART else int(GABEN[id][0])); if (doppelt or nz) and _nochmal(id): gib(id)
 	sp.anzeige.meldung(str(GABEN[id][1]) + ("" if int(GABEN[id][2]) < 2 else " " + roem(hat(id))), ("{%s}  shows your gifts and the road" if sp.stick else "%s  shows your gifts and the road") % sp.anzeige._t("rolle", "")[0])
 	if vorab: vorab = false; phase = KAMPF; sp.pause = 1.; return
 	if id == "f_schwur": noch = 3; doppelt = false; art = 0
@@ -874,7 +874,7 @@ func _lohn() -> int:
 func _merke() -> void:
 	neu_rekord = false; lohn = _lohn(); Ausbau.zahle_ein(self); if sp.uebung: return
 	Fortgang.ende(self); if zaehlt(): Werk.erinnere(gaben); Aushang.zaehle(self)
-	Chronik.merke(self)
+	Chronik.merke(self); Statistik.ende(self)
 	Koennen.gib(self); Oeffnung.pruefe(); if Koennen.stufe() >= 10: sp.tat("stufe10")
 	if Koennen.stufe() >= 30: sp.tat("stufe30")
 	Werk.pigment += lohn; Werk.summe["tote"] += sp.getoetet_n; Werk.summe["paraden"] += sp.ninja.paraden; Werk.summe["finisher"] += sp.ninja.finisher
