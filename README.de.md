@@ -6,7 +6,7 @@
 
 ![Ein Ninja in Tusche und Jade vor roter Sonne](docs/title.jpg)
 
-Roguelite von oben, im Prinzip „Nine Sols top-down“ mit eigenen Figuren und eigener Welt: wenige, gefährliche Gegner, Paraden, Siegel und Finisher. Comic-Konturen und Tusche, dazu gezielte Farbe. Vierzehn Räume je Lauf, mit ganzem Gesicht neunzehn. Nach The Gatekeeper wählt man zwischen Dorf, Pass, Theater und Bibliothek (drei davon je Lauf), am Ende wartet The Unpainted. Sechzehn Gegnerarten (Schneeläufer, Wolfskrieger, Lawinenträger, Oni im Helm, Ronin, Tengu, Speerträger, Bogenschütze, Torschild, Ertrunkener, Glockenmönch, Puppe, Tänzerin, Leser, Aschehund, Entwurf), fünf Waffen, drei Siegelarten, 97 Gaben, 25 Umbauten, sieben Meister und drei Enden. Wie es weitergeht, steht in `PLAN.md`.
+Roguelite von oben, im Prinzip „Nine Sols top-down“ mit eigenen Figuren und eigener Welt: wenige, gefährliche Gegner, Paraden, Siegel und Finisher. Comic-Konturen und Tusche, dazu gezielte Farbe. Vierzehn Räume je Lauf, mit ganzem Gesicht neunzehn. Nach The Gatekeeper wählt man zwischen Dorf, Pass, Theater, Bibliothek und Maskenhof (drei davon je Lauf), am Ende wartet The Unpainted. Achtzehn Gegnerarten (Schneeläufer, Wolfskrieger, Lawinenträger, Oni im Helm, Ronin, Tengu, Speerträger, Bogenschütze, Torschild, Ertrunkener, Glockenmönch, Puppe, Tänzerin, Leser, Aschehund, Höfling, leeres Gewand, Entwurf), fünf Waffen, drei Siegelarten, 98 Gaben, 25 Umbauten, acht Meister und drei Enden. Wie es weitergeht, steht in `PLAN.md`.
 
 Start aus dem Quelltext: `Sumi starten.bat` (Godot 4.8 unter C:/Godot), nach dem Klonen vorher einmal `Godot --headless --path . --import`
 
@@ -76,6 +76,12 @@ Werte: `LEBEN_`, `REIHEN` (Ketten je Phase), `NAH_` (Abstand, ab dem er angreift
 - **The Puppeteer** (`puppenspieler.gd`), Raum 14: Seine Puppen fangen die Hiebe für ihn ab. In der zweiten Phase führt er die Hülle von The Heron.
 - **War Fan:** schickt Wind voraus und Geschosse zurück, fünf Umbauten. Abgewehrte Geschosse treffen jetzt den, der sie warf (in 2.3 flogen sie vorbei).
 
+## The Court of Masks (nach 4.0)
+- **Weg:** `weg` 4 in `lauf.gd`, Räume `maskengang`, `innenhof`, `ankleide`, `thronsaal`, gebaut von `werkzeug/hof.py`. Je Lauf stehen drei der fünf Wege offen.
+- **Maskenregel** (`hof.gd`): Wer gebrochen wird, verliert seine Maske. Wer darüberläuft, trägt sie zehn Sekunden: rot (Hiebe gehen durch Deckung und tiefer), weiß (jede Deckung ist eine perfekte Parade), Fuchs (der Sprung schneidet). Gegner ohne Maske suchen sich ebenfalls eine.
+- **Höflinge** (`hoefling.gd`) kämpfen je nach Maske anders, im Duell The Chamberlain. **The Faceless Regent** (`regent.gd`), Raum 14, drei Phasen: eine Verbeugung, in die man nicht schlagen darf, und ein Hof, dessen Hälften nacheinander aufleuchten.
+- **Ansehen:** `bash tests/neu.sh name I 3 quer "50 100" maske=oni traegt=fuchs`, der Regent mit `R`, der Chamberlain mit `I2`. Test: `bash tests/teil.sh hof`.
+
 ## The Burning Library (4.0)
 - **Weg:** `weg` 3 in `lauf.gd`, Räume `regale`, `lesesaal`, `zettelkasten`, `archiv`, gebaut von `werkzeug/bibliothek.py`. Nach dem Torwächter stehen je Lauf drei der vier Wege offen (`_drei()`).
 - **Feuer** (`brand.gd`, `glut.gdshader`): breitet sich über Papier aus, brennt Gegner wie Ninja, ein Siegel bläst es aus.
@@ -92,7 +98,7 @@ Werte: `LEBEN_`, `REIHEN` (Ketten je Phase), `NAH_` (Abstand, ab dem er angreift
 - **Drei Enden:** `_drei_wege()` und `AUSGAENGE` in `lauf.gd`, Texte und Schlussbild in `ausklang.gd`. Das dritte geht erst, wenn alle sechs Werkzeuge den Ninja gut kennen (`vertraut()`).
 
 ## Unterwegs (3.0)
-Begegnungen mit Entscheidung (`ereignis.gd`), Raumziele (`auftrag.gd`), der Dieb (`dieb.gd`), neunzehn versteckte Bilder (`bildrolle.gd`, gestellt mit `szene=aufnahme` in `tests/pruefung.gd`), die Rückseite des Papiers. Im Studio: Übungsraum gegen jeden bekannten Gegner (`uebung.gd`) und Laufchronik (`chronik.gd`).
+Begegnungen mit Entscheidung (`ereignis.gd`), Raumziele (`auftrag.gd`), der Dieb (`dieb.gd`), 22 versteckte Bilder (`bildrolle.gd`, gestellt mit `szene=aufnahme` in `tests/pruefung.gd`), die Rückseite des Papiers. Im Studio: Übungsraum gegen jeden bekannten Gegner (`uebung.gd`) und Laufchronik (`chronik.gd`).
 
 ## Das Studio, Begleiter, Haltungen (3.1)
 **Studio:** Gebäude und Garten in `werkzeug/arena.py` (`werkstatt()`, Einzelstücke `st_*`), Leben darin in `scripts/atelier.gd`: begehbare Flächen (`FLAECHE`, statt des Kreises der Arenen), Waffenkammer, Statuen besiegter Meister (`MEISTER`), Wohnplätze der Begleiter (`GARTEN`), Ausbau gegen Pigment (`AUSBAU`, gespeichert in `Werk.studio`), Koto mit den Liedern der Meister (`klang.platte`). `scripts/strohmann.gd`: Übungspuppen, die Schaden zählen und nur in der Nähe als Gegner gelten. `scripts/waffenwahl.gd`: Seite je Waffe mit Bild (eigener SubViewport, Tuscherand aus `shader/waffenbild.gdshader`), Werten, beiden Haltungen, Umbauten und Preis.

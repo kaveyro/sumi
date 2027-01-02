@@ -714,6 +714,45 @@ I sell him matches. I sell you water. Do not look at me like that, I have a cart
 Fire does not like to be stepped through quickly. Dash, and it forgets what it was doing.
 = kni_ar1 | knife | gabe | 58 | s_archivar>=1
 He carries my big brother. All that steel, and he used it to open letters.
+# ================= THE FACELESS REGENT: wurde als Rahmen gemalt, in den noch ein Gesicht sollte. Er leiht sich eines nach dem anderen =================
+= reg_v1 | regent | vor | 80 | t_regent=0,s_regent=0
+You walk in with your own face. How rude.
+He painted the robe first. Then the crown, then the throne. Then somebody called him to dinner.
+= reg_v2 | regent | vor | 70 | t_regent>=1,s_regent=0
+I wore yours for a while after you left. It did not fit. It kept wanting to go home.
+= reg_v3 | regent | vor | 72 | t_regent>=2,s_regent=0
+Forty people bow to me every morning. To the mask, I mean. I have tried leaving it on the chair. They bow to the chair.
+= reg_v4 | regent | vor | 74 | s_regent>=1
+You have seen what is under here. Nobody else has. I have decided to find that funny.
+= reg_v5 | regent | vor | 76 | s_archivar>=1,s_regent>=1
+The Archivist has a folder of me. Forty sketches, one face. Did he show you? Did it look kind?
+= reg_v6 | regent | vor | 78 | striche>=2
+Someone is drawing you a face, line by line. I can see it from here. Do you have any idea what I would give?
+= reg_v7 | regent | vor | 60 | leben=1
+You are almost worn through. Hold still, and I will put you on.
+= reg_n1 | regent | nach | 80 | s_regent=1
+So. That is how it looks. You may say it.
+Nothing. Good. That is what I thought it would be.
+= reg_n2 | regent | nach | 70 | s_regent>=2
+When you meet him, do not ask him for a handsome one. Ask him for one that can laugh.
+= reg_n3 | regent | nach | 72 | s_regent>=3
+I had a thought. If I have no face, then I have never made one at anybody. Put that in your book.
++ regent | vor
+Bow. Or be bowed.
+Which of us would you like to fight?
+The court is in session. The court is me.
++ regent | nach
+Leave the masks. They know the way back.
+You hit every one of me. Thorough.
+= ink_re1 | inkstone | studio | 62 | t_regent>=1
+The Regent. Yes. He sat on this table for a whole winter with an oval where the head goes.
+Every morning the old man looked at it and said, tomorrow.
+= sel_re1 | seller | studio | 60 | s_regent>=1
+I sold the court its masks. Forty pieces, one mould. They complained they all looked alike. I said, put them on.
+= pin_re1 | brush | gabe | 58 | t_regent>=1
+At court the one who moves first has already lost. Let them bow. Count to two. Then go.
+= kni_re1 | knife | gabe | 58 | s_regent>=1
+Lacquer over paper over wood. I went through all three, and there was still nobody.
 
 # ================= Die restlichen Striche =================
 = ink_strich3 | inkstone | strich | 90 | striche=2

@@ -7,7 +7,8 @@ const ALLE := [
 	[["The second fox ran north.", "There is no one there to hit.", "Throw a needle after it anyway."], "g_fuchs", "The Den", "nadel"],
 	[["One lamp, one hand, a hundred shadows.", "Out, and back, and out again,", "three quick steps before the light can follow."], "g_lampe", "The Lamp Room", "dash"],
 	[["The black ran out before he did.", "You carry some. You are not even hurt.", "Give him a drink."], "g_rot", "The Dry Well", "trank"],
-	[["Everything is kept here.", "Somebody left the lamps burning.", "Put one out before you go."], "g_asche", "The Cold Stove", "lampe"]]
+	[["Everything is kept here.", "Somebody left the lamps burning.", "Put one out before you go."], "g_asche", "The Cold Stove", "lampe"],
+	[["Forty faces and one of them is yours.", "At court nobody strikes first.", "Raise your blade to the empty seat, three times."], "g_larve", "The Mask Maker", "wache"]]
 var sp: Spiel; var ruheT := 0.; var folge: Array[float] = []; var richt := Vector3.ZERO; var gelaufen: Array[int] = []; var stufe := 0; var offen := -1
 func _init(s: Spiel) -> void: sp = s
 func neu() -> void: gelaufen.clear(); offen = -1; raum()
@@ -21,8 +22,8 @@ static func gebiet(i: int) -> int:
 static func ganz(g: int) -> bool: return Bildrolle.fehlt(g).is_empty()
 static func stueck(i: int) -> String: var g := gebiet(i); return ALLE[g][0][bilder(g).find(i)]
 # Der Satz, so weit man ihn hat
-static func satz(g: int) -> String:
-	var B := bilder(g); var s := PackedStringArray(); for k in B.size(): s.append(str(ALLE[g][0][k]) if Werk.bilder.has(Bildrolle.ALLE[B[k]][0]) else ". . .")
+static func satz(g: int, lesbar := false) -> String:      # Stueck fuer Stueck uebersetzt: am ganzen Satz griffe nur ein Teil
+	var B := bilder(g); var s := PackedStringArray(); for k in B.size(): s.append((Deutsch.t(str(ALLE[g][0][k])) if lesbar else str(ALLE[g][0][k])) if Werk.bilder.has(Bildrolle.ALLE[B[k]][0]) else ". . .")
 	return " ".join(s)
 func gilt() -> bool:
 	var L := sp.lauf; return L.phase == Lauf.TORE and L.modus in ["", "rolle"] and not L.hinten and L.art not in [Lauf.FREMDER, Lauf.HAENDLER, Lauf.RUECKSEITE] and L.orte.is_empty() and not sp.uebung and ganz(L.gebiet()) and not L.gebiet() in gelaufen

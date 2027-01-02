@@ -1,10 +1,10 @@
 class_name Rolle extends Control
 # Die Rolle: oben der Weg durch den Lauf, darunter jede genommene Gabe mit Rang und Wirkung. Tab, M oder die Ansichtstaste, das Spiel steht so lange
-const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const ROT := Color(.8, .02, .04); const SPALTEN := 3; const REIHEN := 6; const HOCH := 84.
+const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const ROT := Color(.8, .02, .04); const SPALTEN := 3; const REIHEN := 6; const HOCH := 80.
 # Farbe je Schule, dieselbe wie der Rahmen ihres Meisters
 const REIHE := [Lauf.UMBAU, Lauf.SIEGELART, Lauf.KLINGE, Lauf.WIND, Lauf.LICHT, Lauf.BLUT, Lauf.HERZ, Lauf.NADEL, Lauf.PAAR, Lauf.MEISTER, Lauf.HAENDLER, Lauf.FUND, Lauf.FLUCH]
 const VON := {Lauf.SIEGELART: "stamp", Lauf.LICHT: "stamp", Lauf.KLINGE: "knife", Lauf.WIND: "brush", Lauf.BLUT: "cinnabar", Lauf.HERZ: "paper", Lauf.NADEL: "needle", Lauf.HAENDLER: "seller", Lauf.UMBAU: "inkstone"}
-const KURZ := {Lauf.KLINGE: "Blade", Lauf.WIND: "Wind", Lauf.LICHT: "Seal", Lauf.BLUT: "Blood", Lauf.HERZ: "Heart", Lauf.NADEL: "Needle", Lauf.ONI: "Oni", Lauf.RAST: "Rest", Lauf.KOENIG: "The Gate", Lauf.KRANICH: "The Heron", Lauf.HAENDLER: "Ink Seller", Lauf.DUELL: "Duel", Lauf.FLUCH: "Shrine", Lauf.GLOCKE: "The Bell", Lauf.DORF: "Village", Lauf.SCHNEE: "White Pass", Lauf.WEISS: "The Twin", Lauf.THEATER: "Theatre", Lauf.SPIELER: "Puppeteer", Lauf.BRAND: "Library", Lauf.ARCHIV: "Archivist", Lauf.UNGEMALT: "Unpainted", Lauf.SHOGUN: "The Shogun", Lauf.MALER: "The Painter", Lauf.FREMDER: "Someone"}
+const KURZ := {Lauf.KLINGE: "Blade", Lauf.WIND: "Wind", Lauf.LICHT: "Seal", Lauf.BLUT: "Blood", Lauf.HERZ: "Heart", Lauf.NADEL: "Needle", Lauf.ONI: "Oni", Lauf.RAST: "Rest", Lauf.KOENIG: "The Gate", Lauf.KRANICH: "The Heron", Lauf.HAENDLER: "Ink Seller", Lauf.DUELL: "Duel", Lauf.FLUCH: "Shrine", Lauf.GLOCKE: "The Bell", Lauf.DORF: "Village", Lauf.SCHNEE: "White Pass", Lauf.WEISS: "The Twin", Lauf.THEATER: "Theatre", Lauf.SPIELER: "Puppeteer", Lauf.BRAND: "Library", Lauf.ARCHIV: "Archivist", Lauf.HOF: "Court", Lauf.THRON: "The Regent", Lauf.UNGEMALT: "Unpainted", Lauf.SHOGUN: "The Shogun", Lauf.MALER: "The Painter", Lauf.FREMDER: "Someone"}
 var sp: Spiel; var offen := false; var t := 0.; var seite := 0; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var _halt := false; var _stand := false
 func _ready() -> void: set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; visible = false; z_index = 6
 func darf() -> bool: return not sp.titelbild and not sp.vorbei and not sp.anzeige.redet() and sp.lauf.modus not in ["werk", "lehre", "erinnerung"] and sp.lauf.phase not in [Lauf.WECHSEL, Lauf.ENDE, Lauf.TITEL, Lauf.REDE]
@@ -48,7 +48,7 @@ func _draw() -> void:
 	if a > .96:
 		var S := stationen(); var n := S.size(); var ort := func(i: int) -> Vector2: return Vector2(x0 + 100. + (b - 200.) * (i + .0) / maxf(n - 1, 1), y0 + 178. + 26. * sin(i * 1.15 + .4))
 		if L.modus in ["", "tag", "woche"]:
-			for G: Array in ([Lauf.GEBIETE[[1, 2, 3, 5][clampi(L.weg, 0, 3)]], Lauf.GEBIETE[4]] if L.tief else [Lauf.GEBIETE[0], Lauf.GEBIETE[[1, 2, 3, 5][clampi(L.weg, 0, 3)]] if L.stufe > Lauf.TOR1 else ["Four Roads", 9, 14]]): var p: Vector2 = ort.call(int(G[1]) - int(S[0][0])); draw_string(laut, Vector2(p.x - 40., y0 + 44.), Deutsch.t((G[0] as String).to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, SCHWARZ)
+			for G: Array in ([Lauf.GEBIETE[Lauf.WEGGEBIET[clampi(L.weg, 0, 4)]], Lauf.GEBIETE[4]] if L.tief else [Lauf.GEBIETE[0], Lauf.GEBIETE[Lauf.WEGGEBIET[clampi(L.weg, 0, 4)]] if L.stufe > Lauf.TOR1 else ["Five Roads", 9, 14]]): var p: Vector2 = ort.call(int(G[1]) - int(S[0][0])); draw_string(laut, Vector2(p.x - 40., y0 + 44.), Deutsch.t((G[0] as String).to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, SCHWARZ)
 			var gr_ := Lauf.LAENGE - Lauf.TOR1 if L.tief else Lauf.TOR1; var tr: float = ((ort.call(gr_ - 1) as Vector2).x + (ort.call(gr_) as Vector2).x) * .5 + 8.; draw_dashed_line(Vector2(tr, y0 + 22.), Vector2(tr, y0 + h - 22.), Color(SCHWARZ, .35), 3., 10.)
 		else: draw_string(laut, Vector2(x0 + 60., y0 + 44.), Deutsch.t("TRIAL OF MASTERS" if L.modus == "bosse" else "THE LONG SCROLL"), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, SCHWARZ)
 		for i in n - 1:
@@ -64,7 +64,7 @@ func _draw() -> void:
 				else: draw_circle(p, 12., SCHWARZ); draw_circle(p, 8., HELL)
 				continue
 			draw_circle(p, g, SCHWARZ); if not war and not jetzt: draw_circle(p, g - 3., HELL); draw_circle(p, g - 6., SCHWARZ)
-			_zeichen(art if art > 0 else 0, p, g * (1.35 if war or jetzt else 1.1), HELL if war or jetzt else Color(.62, .61, .6)); var nam: String = ("Duel" if L.stufe <= Lauf.TOR1 else L.duell()) if r == Lauf.MITTE2 and L.modus in ["", "tag", "woche"] else ("Start" if r == 1 and art == 0 else str(KURZ.get(art, ""))); _mitte(nam, p + Vector2(0, g + 30. + (0. if i % 2 == 0 or not meister else 0.)), 22, SCHWARZ, wort)
+			_zeichen(art if art > 0 else 0, p, g * (1.35 if war or jetzt else 1.1), HELL if war or jetzt else Color(.62, .61, .6)); var nam: String = ("Duel" if L.stufe <= Lauf.TOR1 else L.duell()) if r == Lauf.MITTE2 and L.modus in ["", "tag", "woche"] else ("Start" if r == 1 and art == 0 else str(KURZ.get(art, ""))); _mitte(nam, p + Vector2(0, g + 30. + (26. if meister and r != Lauf.MITTE2 and wort.get_string_size(Deutsch.t(nam), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x > 96. else 0.)), 22, SCHWARZ, wort)
 			if jetzt: Bilder.kasten(self, Rect2(p.x - 74., p.y - g - 56., 148., 34.), ROT, 0.); _mitte("YOU ARE HERE", p + Vector2(0, -g - 31.), 20, HELL, laut)
 	# Gaben
 	var ids := _ids(); var oy := 492.; var ab := (1. - a) * 500.

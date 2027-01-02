@@ -46,7 +46,7 @@ func wehrt(g: Samurai) -> int:
 	var d := g.global_position - global_position; d.y = 0; d = d.normalized()
 	if sp.umbau.begegnet(self, g): return 2
 	if zustand not in [WACHE, PARADE] or richt(yaw).dot(d) < -.1 or g.gefaehrlich(): return 0
-	return 2 if wacheT <= fenster else 1
+	return 2 if wacheT <= fenster or sp.hof.haelt() else 1
 func pariert(g: Samurai) -> void:
 	var d := g.global_position - global_position; d.y = 0; ziel = d.normalized(); yaw = winkel(ziel); parArt = "hoch" if float(g.art["kipp"]) > 45. else "quer"
 	_merke(); zustand = PARADE; t = 0; pariertT = 0.; gelungen = true; unverwundbar = .1; v = -ziel * 2.6; paraden += 1; paradeU = sp.uhr; if Woche.hat(sp.lauf, "wache"): tinte = minf(tinte + 1., maxTinte)

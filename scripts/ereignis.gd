@@ -2,18 +2,18 @@ class_name Ereignis
 # Begegnungen zwischen den Kaempfen: jemand oder etwas steht im Hof, und es gibt zwei oder drei Antworten. Manche wirken erst viel spaeter.
 # Kennung: [Name, wer spricht (Stimmen.GAESTE), Figur [Leib, Kopf, Waffe, Akzent, Glut, Groesse] oder Ding, Gebiete, Worte beim ersten Mal, Worte danach]
 const ALLE := {
-	"wolf": ["The Wounded Wolf", "wolf", ["samurai_wolf", "kopf_wolf", "", Vector3(.5, .56, .66), Vector3(1., .75, .2), 1.], [0, 1, 2, 3, 5],
+	"wolf": ["The Wounded Wolf", "wolf", ["samurai_wolf", "kopf_wolf", "", Vector3(.5, .56, .66), Vector3(1., .75, .2), 1.], [0, 1, 2, 3, 5, 6],
 		["Do not come closer. Or do. It makes little difference.", "The pass is four days behind me. I followed a smell of wet ink, and then there was a spear.", "Our kind does not ask. I am only telling you that I am bleeding."], ["You again. The ink keeps drawing me with this wound."]],
-	"wette": ["The Silent Wager", "moench", ["samurai_moench", "kopf_moench", "", Vector3(.36, .5, .86), Vector3(.7, .85, 1.), 1.], [0, 1, 2, 3, 5],
+	"wette": ["The Silent Wager", "moench", ["samurai_moench", "kopf_moench", "", Vector3(.36, .5, .86), Vector3(.7, .85, 1.), 1.], [0, 1, 2, 3, 5, 6],
 		["My student has never been hit. He mentions it at breakfast.", "Fight him. If he does not touch you, I will make one of your gifts twice what it was.", "If he does, I keep the gift. I collect them. I have very few hobbies."], ["He has been practicing. He has been unbearable.", "One of your gifts against my silence. As before."]],
-	"tausch": ["The Card Cheat", "falter", ["samurai_tengu", "kopf_tengu", "", Vector3(.62, .4, .9), Vector3(.8, .4, 1.), 1.], [0, 1, 2, 3, 5],
+	"tausch": ["The Card Cheat", "falter", ["samurai_tengu", "kopf_tengu", "", Vector3(.62, .4, .9), Vector3(.8, .4, 1.), 1.], [0, 1, 2, 3, 5, 6],
 		["Pick a card. No, not from mine. From yours.", "I turn it over, and it is another card. Same weight, different hand. This is the only trick I know.", "I learned it from a man who was painted without a mouth. Very discreet teacher."], ["Ah, a returning customer. They usually return angry."]],
 	"faehre": ["The Ferryman", "laeufer", ["samurai_laeufer", "kopf_laeufer", "", Vector3(.3, .6, .8), Vector3(.5, .9, 1.), 1.], [0, 1, 2],
 		["There is no river here. I know. I was painted before the river was.", "I can still take you across. You will simply have to imagine the water, as I do.", "On the other side there is a shop, and a place to sit. I made sure of it."], ["Careful, the step is wet. It is not. But careful."]],
 	"glocke": ["The Loose Bell", "", "seil", [0, 1, 2], [], []],
 	"spiegel": ["The Bronze Mirror", "", "spiegel", [0, 2, 3, 5], [], []],
 	"grab": ["The Swept Grave", "", "", [0, 1, 2], [], []],
-	"kind": ["The Paper Child", "kind", ["samurai_alte", "kopf_papierne", "", Vector3(.84, .68, .42), Vector3(1., .9, .6), .66], [0, 1, 2, 3, 5],
+	"kind": ["The Paper Child", "kind", ["samurai_alte", "kopf_papierne", "", Vector3(.84, .68, .42), Vector3(1., .9, .6), .66], [0, 1, 2, 3, 5, 6],
 		["I am folded from a corner. The corner he spilled tea on.", "Do you want to play? I have something in one hand, and something else in the other hand.", "One of them is a wasp."], ["You came back! I have new things in my hands."]],
 	"faden": ["The Thread Seller", "ertrunken", ["samurai_ertrunken", "kopf_ertrunken", "", Vector3(.28, .56, .66), Vector3(.6, .92, 1.), 1.], [0, 1, 3, 5],
 		["I do not take mon. Mon sinks.", "I take a little blood. It is the only red I can get that does not run.", "In return I tie two of your gifts together. Or I tie you together. Both are a kind of sewing."], ["Still damp. Still open for business."]],

@@ -39,7 +39,7 @@ func _bei(x: float) -> bool: return t >= x and altT < x
 func _beginne(n: String) -> void: szene = n; zustand = EIGEN; t = 0.; altT = -1.; marke = false; kette = []; start = p.duplicate(); start[Posen.DR] = 0.; von = global_position; von.y = 0.; siegel = 0; innen = 0.; direkt = false; luft = 0.; fort_ = false; eigen = false; bann = 0.; _raeume()
 func auftritt() -> void: global_position = Vector3(0, 0, -4.6); yaw = PI; stelle(S_["taucht"]); fx = PackedFloat32Array(); _beginne("auftritt"); von = Vector3(0, 0, -4.6); sp.ninja.unverwundbar = 3.; if get_script() == Reiherin: sp.auftritt("heron", self)
 func steht_auf(d: Vector3) -> void:
-	punkte -= 1; abschnitt += 1; lebenMax = _kraft(abschnitt); leben = lebenMax; amEnde = false; serie = 0; blockN = 0; letzte = -1; bl = .2; setze("blut", bl); schlagart = "hoch"; _beginne("maske"); ziel = d; zornig = abschnitt > 1 and rang not in [11, 13]
+	punkte -= 1; abschnitt += 1; lebenMax = _kraft(abschnitt); leben = lebenMax; amEnde = false; serie = 0; blockN = 0; letzte = -1; bl = .2; setze("blut", bl); schlagart = "hoch"; _beginne("maske"); ziel = d; zornig = abschnitt > 1 and rang not in [11, 13, 15]
 func _szene(dt: float) -> Vector3:
 	var n := sp.ninja; var o := global_position; o.y = 0.; var hin := o; n.unverwundbar = maxf(n.unverwundbar, .3)
 	match szene:

@@ -714,6 +714,45 @@ Ihm verkaufe ich Streichhölzer. Dir verkaufe ich Wasser. Schau mich nicht so an
 Feuer mag es nicht, wenn man schnell hindurchgeht. Spring, und es vergisst, was es gerade tat.
 = kni_ar1 | knife | gabe | 58 | s_archivar>=1
 Er trägt meinen großen Bruder. So viel Stahl, und er hat damit Briefe geöffnet.
+# ================= THE FACELESS REGENT: wurde als Rahmen gemalt, in den noch ein Gesicht sollte. Er leiht sich eines nach dem anderen =================
+= reg_v1 | regent | vor | 80 | t_regent=0,s_regent=0
+Du kommst mit deinem eigenen Gesicht herein. Wie unhöflich.
+Er hat zuerst das Gewand gemalt. Dann die Krone, dann den Thron. Dann rief ihn jemand zum Essen.
+= reg_v2 | regent | vor | 70 | t_regent>=1,s_regent=0
+Nachdem du weg warst, habe ich deins eine Weile getragen. Es passte nicht. Es wollte immer nach Hause.
+= reg_v3 | regent | vor | 72 | t_regent>=2,s_regent=0
+Jeden Morgen verbeugen sich vierzig Leute vor mir. Vor der Maske, meine ich. Ich habe sie einmal auf dem Stuhl liegen lassen. Sie verbeugten sich vor dem Stuhl.
+= reg_v4 | regent | vor | 74 | s_regent>=1
+Du hast gesehen, was hier drunter ist. Sonst niemand. Ich habe beschlossen, das komisch zu finden.
+= reg_v5 | regent | vor | 76 | s_archivar>=1,s_regent>=1
+Der Archivar hat eine Mappe von mir. Vierzig Skizzen, ein Gesicht. Hat er sie dir gezeigt? Sah es freundlich aus?
+= reg_v6 | regent | vor | 78 | striche>=2
+Jemand zeichnet dir ein Gesicht, Strich für Strich. Ich sehe es von hier. Hast du eine Ahnung, was ich dafür gäbe?
+= reg_v7 | regent | vor | 60 | leben=1
+Du bist fast durchgescheuert. Halt still, dann ziehe ich dich an.
+= reg_n1 | regent | nach | 80 | s_regent=1
+So. So sieht das also aus. Du darfst es ruhig sagen.
+Nichts. Gut. Das hatte ich mir gedacht.
+= reg_n2 | regent | nach | 70 | s_regent>=2
+Wenn du ihn triffst, bitte ihn nicht um ein schönes. Bitte ihn um eines, das lachen kann.
+= reg_n3 | regent | nach | 72 | s_regent>=3
+Mir kam ein Gedanke. Wer kein Gesicht hat, hat auch nie eines gezogen. Schreib das in dein Buch.
++ regent | vor
+Verbeug dich. Oder du wirst gebeugt.
+Gegen wen von uns möchtest du kämpfen?
+Der Hof tagt. Der Hof bin ich.
++ regent | nach
+Lass die Masken liegen. Sie kennen den Rückweg.
+Du hast jeden von mir getroffen. Gründlich.
+= ink_re1 | inkstone | studio | 62 | t_regent>=1
+Der Regent. Ja. Einen ganzen Winter lag er auf diesem Tisch, mit einem Oval, wo der Kopf hingehört.
+Jeden Morgen sah der Alte es an und sagte: morgen.
+= sel_re1 | seller | studio | 60 | s_regent>=1
+Die Masken des Hofs sind von mir. Vierzig Stück, eine Form. Sie klagten, alle sähen gleich aus. Ich sagte: setzt sie auf.
+= pin_re1 | brush | gabe | 58 | t_regent>=1
+Bei Hofe hat schon verloren, wer sich zuerst bewegt. Lass sie sich verbeugen. Zähl bis zwei. Dann los.
+= kni_re1 | knife | gabe | 58 | s_regent>=1
+Lack über Papier über Holz. Ich bin durch alle drei gegangen, und es war immer noch niemand da.
 
 # ================= Die restlichen Striche =================
 = ink_strich3 | inkstone | strich | 90 | striche=2

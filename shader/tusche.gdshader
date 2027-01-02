@@ -154,16 +154,32 @@ void fragment() {
 				if (ort == 18) s1 *= 1.0 - 0.75 * step(0.82, fract(q.x * 0.24 + q.y * 0.1));
 				float s2 = smoothstep(0.06, -0.06, length(q - vec2(0.3, 0.4)) - (ort == 19 ? 6.0 : 4.4) + fr_); float fuge = mix(0.5, 1.0, smoothstep(0.02, 0.05, t)); v_mal = vec4(vec3(0.2 + 0.17 * s2) * fuge, 0.9 * s1); if (ort == 19) { float ri = smoothstep(0.03, 0.0, abs(rr - 8.1) - 0.06) + smoothstep(0.03, 0.0, abs(rr - 7.75) - 0.02); v_mal = mix(v_mal, vec4(0.85, 0.06, 0.08, 0.9), clamp(ri, 0.0, 1.0) * smoothstep(0.3, 0.36, ab)); }
 			}
-			if (ort > 23) {      // Burning Library: verkohlte Stellen mit glimmendem Rand, nach aussen immer mehr
+			if (ort > 23 && ort < 28) {      // Burning Library: verkohlte Stellen mit glimmendem Rand, nach aussen immer mehr
 				float ko = texture(rausch, wp.xz * 0.052 + 0.44).r * 0.8 + n2 * 0.1 + 0.4 * smoothstep(6.5, 11.5, rr) - 0.13 - (ort == 25 ? 0.05 : 0.0), sw = smoothstep(0.735, 0.747, ko), gl = smoothstep(0.716, 0.726, ko) * (1.0 - smoothstep(0.738, 0.75, ko));
 				v_mal = vec4(0.07, 0.05, 0.05, 0.86 * sw); v_mal = mix(v_mal, vec4(1.5, 0.5, 0.06, 1.0), gl * (0.72 + 0.28 * sin(TIME * 2.2 + wp.x * 1.3 + wp.z)));
 				float pl = smoothstep(0.55, 0.57, texture(rausch, wp.xz * vec2(0.03, 0.22) + 0.6).g); v_mal = mix(v_mal, vec4(licht_ton * 0.62, 0.3), pl * (1.0 - sw) * (1.0 - gl));
 			}
-			else if (ort > 19) {      // The Unpainted: breite Pinselbahnen statt Erde, im Zelt und auf dem Tisch warm, auf dem Linienblatt blau
+			else if (ort > 19 && ort < 24) {      // The Unpainted: breite Pinselbahnen statt Erde, im Zelt und auf dem Tisch warm, auf dem Linienblatt blau
 				float bn = texture(rausch, wp.xz * vec2(0.035, 0.16) + 0.3).r, bm = texture(rausch, wp.xz * vec2(0.15, 0.045) + 0.7).g, st = texture(rausch, wp.xz * vec2(0.06, 0.9)).g;
 				vec3 f1 = mix(laub_ton, licht_ton * 0.8, ort == 20 ? 0.45 : 0.72) * 0.84, f2 = mix(schatten_ton, licht_ton, 0.5) * 0.9; v_mal = vec4(mix(f1, f2, smoothstep(0.5, 0.515, bm)), 0.8); v_mal.rgb *= 1.0 - 0.14 * smoothstep(0.52, 0.535, bn); v_mal.a *= 1.0 - 0.5 * smoothstep(0.62, 0.66, st);
 				if (ort == 21) v_mal = mix(v_mal, vec4(0.1, 0.24, 0.6, 0.7), max(linie(wp.x * 0.5, 0.035), linie(wp.z * 0.5, 0.035)) * smoothstep(0.34, 0.4, ab));
 				if (ort == 23) { vec2 g = (wp.xz + vec2(0.0, 1.0)) / 7.6 + 0.5; if (all(greaterThan(g, vec2(0.01))) && all(lessThan(g, vec2(0.99)))) v_mal = mix(v_mal, vec4(0.72, 0.04, 0.05, 0.85), smoothstep(0.4, 0.6, textureLod(zeichen, (vec2(2.0, 14.0) + g) / vec2(4.0, 18.0), 1.0).r) * smoothstep(0.33, 0.39, ab)); }
+			}
+			if (ort > 27) {      // Court of Masks: Lack in zwei Farben, Laeufer und Teppiche mit Goldkante, im Thronsaal das Gesicht, das niemandem gehoert
+				vec2 q = wp.xz; float we = 0.9 + 0.1 * smoothstep(0.3, 0.7, fract(q.y * 5.0 + 0.5 * floor(q.x * 5.0))), ba = smoothstep(0.24, 0.3, ab), e = 0.03; vec3 rot_ = vec3(0.74, 0.07, 0.11), gold = vec3(1.0, 0.68, 0.2), nacht = vec3(0.16, 0.08, 0.26);
+				if (ort != 29 && m == 2) v_mal = vec4(COLOR.r < 0.72 ? nacht * (ort == 30 ? 2.1 : 1.5) : vec3(0.98, 0.93, 0.86), 0.62 * smoothstep(0.02, 0.05, t));
+				if (ort == 28 || ort == 31) {
+					float x = abs(q.x), br = ort == 28 ? 1.55 : 1.8, in_ = smoothstep(e, -e, x - br), ka = smoothstep(e, 0.0, abs(x - br + 0.2) - 0.05), ra = abs(fract(q.y * 0.5) - 0.5) * 2.0 + x * 0.9, mu = smoothstep(0.03, 0.0, abs(ra - 0.75) - 0.05) * step(x, br - 0.34);
+					v_mal = mix(v_mal, vec4(mix(rot_ * we, gold, max(ka, mu * 0.55)), 0.94), in_ * mix(0.75, 1.0, ba));
+				}
+				if (ort == 30 || ort == 31) {
+					vec2 o = q - vec2(0.0, 0.4); float r_ = length(o), R_ = ort == 30 ? 4.6 : 4.3, in_ = smoothstep(e, -e, r_ - R_), ka = max(smoothstep(e, 0.0, abs(r_ - R_ + 0.22) - 0.07), smoothstep(e, 0.0, abs(r_ - R_ + 0.55) - 0.025));
+					vec2 sz = vec2(o.x * 1.15, o.y * 2.3); float zl = floor(sz.y); vec2 se = vec2(fract(sz.x + 0.5 * mod(zl, 2.0)) - 0.5, fract(sz.y) * 0.5); float wl = smoothstep(0.03, 0.0, abs(fract(length(se) * 6.0) - 0.5) - 0.13) * step(length(se), 0.5);
+					gold = mix(gold, vec3(0.62, 0.44, 0.3), 0.55); vec3 gr = ort == 30 ? mix(vec3(0.5, 0.1, 0.34), vec3(0.86, 0.42, 0.52), wl * 0.7) * we : nacht * 0.8; float z = ka;
+					if (ort == 31) { vec2 g = o / 6.0 + 0.5; if (all(greaterThan(g, vec2(0.01))) && all(lessThan(g, vec2(0.99)))) z = max(z, smoothstep(0.4, 0.6, textureLod(zeichen, (vec2(2.0, 16.0) + g) / vec2(4.0, 18.0), 1.0).r) * ba); }
+					v_mal = mix(v_mal, vec4(mix(gr, z > ka ? vec3(0.44, 0.28, 0.66) : gold, z), 0.94), in_ * mix(0.8, 1.0, ba));
+				}
+				if (ort == 29) v_mal = mix(vec4(0.98, 0.97, 1.0, 0.4), vec4(rot_, 0.85), max(smoothstep(e, 0.0, abs(rr - 8.7) - 0.1), smoothstep(e, 0.0, abs(rr - 9.05) - 0.03)) * smoothstep(0.3, 0.36, ab));
 			}
 			if (regen > 0.01) {      // Pfuetzen und Ringe der Tropfen
 				float pf = smoothstep(0.7, 0.712, texture(rausch, wp.xz * 0.055 + 0.17).r * 0.94 + n2 * 0.06) * step(wp.y, 0.045); vec2 wq = wp.xz * 1.7; float ringe = 0.0;

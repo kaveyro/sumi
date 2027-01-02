@@ -1,7 +1,7 @@
 class_name Chronik extends Control
 # Das Buch im Studio: links die letzten zwanzig Laeufe, rechts der gewaehlte mit Waffe, Gaben und Ende. Zweites Blatt: die gefundenen Bilder
 const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const ROT := Color(.8, .02, .04); const GRAU := Color(.42, .41, .4); const REIHEN := 10; const MERKT := 20
-const WEGE := ["The Drowned Village", "The White Pass", "The Shadow Theatre", "The Burning Library"]
+const WEGE := ["The Drowned Village", "The White Pass", "The Shadow Theatre", "The Burning Library", "The Court of Masks"]
 var sp: Spiel; var offen := false; var t := 0.; var wahl := 0; var blatt := 0; var bild := 0; var fund := 0; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var _halt := false; var maus := Vector2.ZERO
 func _ready() -> void: set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; visible = false; z_index = 6
 func auf(b := 0) -> void: offen = true; visible = true; t = 0.; wahl = 0; blatt = b; get_tree().paused = true; maus = get_local_mouse_position(); sp.klang.spiel("zieh", Vector3.ZERO, -9., .8)
@@ -26,6 +26,7 @@ static func nenne(g: Samurai) -> String:
 	if g is Entwurf: return "a draft"
 	if g is Puppe: return "a Puppet"
 	if g is Leser: return "a Reader"
+	if g is Hoefling: return "a Courtier" if (g as Hoefling).maske != "" else "an Empty Robe"
 	if g is Taenzerin: return "a Fan Dancer"
 	if g is Ertrunkener: return "one of the Drowned"
 	if g is Moench: return "a Bell Monk"
@@ -135,7 +136,7 @@ func _bilder(a: float) -> void:
 	var h := br * 9. / 16.; draw_rect(Rect2(o - Vector2(6., 6.), Vector2(br + 12., h + 12.)), SCHWARZ); draw_texture_rect(Bildrolle.textur(bild), Rect2(o, Vector2(br, h)), false); _s(laut, o + Vector2(0., h + 62.), str(B[1]).to_upper(), 40, SCHWARZ); draw_multiline_string(wort, o + Vector2(0., h + 106.), Deutsch.t(B[2]), HORIZONTAL_ALIGNMENT_LEFT, br, 27, 3, Color(.16, .16, .16))
 	# Unten der Satz, den alle Bilder dieses Gebiets zusammen ergeben
 	var ge := Raetsel.gebiet(bild); var voll := Raetsel.ganz(ge); var u := P.end.y - 172.; draw_rect(Rect2(Vector2(o.x, u), Vector2(br, 3.)), SCHWARZ); _s(wort, Vector2(o.x, u + 32.), ("solved: " + str(Lauf.GABEN[Raetsel.ALLE[ge][1]][1]) if Werk.geloest.has(ge) else "on the back, across all pictures of %s" % B[3]), 21, ROT if voll else GRAU)
-	draw_multiline_string(wort, Vector2(o.x, u + 68.), Deutsch.t(Raetsel.satz(ge)), HORIZONTAL_ALIGNMENT_LEFT, br, 26, 3, SCHWARZ)
+	draw_multiline_string(wort, Vector2(o.x, u + 68.), Raetsel.satz(ge, true), HORIZONTAL_ALIGNMENT_LEFT, br, 26, 3, SCHWARZ)
 func _fzeile(i: int) -> Rect2: return Rect2(96., 172. + i * 78., size.x * .42, 70.)
 # Das Ding selbst, langsam gedreht, in einer eigenen kleinen Welt
 var vitrine: SubViewport; var stueck: MeshInstance3D; var gelenk := Node3D.new(); var scheibe := Control.new(); var steht := ""

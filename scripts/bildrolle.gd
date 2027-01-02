@@ -19,12 +19,15 @@ const ALLE := [
 	["pinsel", "For Whoever Comes", "If you can read this you are holding it up yourself. Good. Then you have hands.", "the Unpainted"],
 	["regal", "Everything I Kept", "I never threw one away. I only said so, and had them carried down here.", "the Burning Library"],
 	["lampen", "Reading Hour", "I gave them lamps to read by. I should have given them water.", "the Burning Library"],
-	["ofen", "The Cold Winter", "That winter I burned the bad ones to keep my hands warm. They were the best I ever made.", "the Burning Library"]]
+	["ofen", "The Cold Winter", "That winter I burned the bad ones to keep my hands warm. They were the best I ever made.", "the Burning Library"],
+	["hofstaat", "Forty Courtiers", "I was paid for forty faces. I painted one, and carved it forty times.", "the Court of Masks"],
+	["ankleide", "Before the Audience", "He would not let me see him without one. I drew what I saw.", "the Court of Masks"],
+	["thron", "A Seat for Someone", "They asked who sits there. I said I would add him later.", "the Court of Masks"]]
 static var _t := {}
 static func textur(i: int) -> Texture2D:
 	var n: String = ALLE[i][0]; if not _t.has(n): var p := "res://texturen/rolle_%s.jpg" % n; _t[n] = load(p) if ResourceLoader.exists(p) else Bilder.hol("papier")
 	return _t[n]
-static func wo(i: int, gebiet: int) -> bool: return str(ALLE[i][3]) == ["the Courtyards", "the Drowned Village", "the White Pass", "the Shadow Theatre", "the Unpainted", "the Burning Library"][gebiet]
+static func wo(i: int, gebiet: int) -> bool: return str(ALLE[i][3]) == ["the Courtyards", "the Drowned Village", "the White Pass", "the Shadow Theatre", "the Unpainted", "the Burning Library", "the Court of Masks"][gebiet]
 # Welches Bild fehlt in diesem Gebiet noch?
 static func fehlt(gebiet: int) -> Array[int]:
 	var r: Array[int] = []; for i in ALLE.size(): if wo(i, gebiet) and not Werk.bilder.has(ALLE[i][0]): r.append(i)

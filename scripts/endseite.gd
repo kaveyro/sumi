@@ -32,6 +32,7 @@ func _titel() -> Array:
 	if sp.uebung and sp.uebungRaum < Lauf.TOR1: return ["THE HERON HAS FALLEN", "The garden is quiet again."] if sp.lauf.sieg else ["SHE STANDS ALONE", "Watch her feet. Deflect the feathers."]
 	if sp.uebung: return ["THE GATE IS OPEN", "You are ready for the road."] if sp.lauf.sieg else ["THE GATE HOLDS", "Watch the gold. Deflect the rest."]
 	if sp.lauf.sieg and sp.lauf.tief: return {"Finished the scroll": ["IT IS FINISHED", "Signed in the corner. It took forty years and one stranger."], "Took the brush": ["A NEW SHEET", "You left the face for last. You know how that goes."]}.get(sp.lauf.ausgang, ["IT IS NOT FINISHED", "That is how you can tell that it is alive."])
+	if sp.lauf.sieg and sp.lauf.weg == 4: return ["NOBODY BOWS", "The court has taken off its faces. Underneath, everyone is waiting to be painted."]
 	if sp.lauf.sieg and sp.lauf.weg == 3: return ["RETURNED, LATE", "The fire goes out by itself once nobody feeds it. One page is still warm. It has your name on it."]
 	if sp.lauf.sieg and sp.lauf.weg == 2: return ["THE STRINGS ARE CUT", "The house is dark. Somewhere in the back row, one pair of hands is clapping."]
 	if sp.lauf.sieg and sp.lauf.weg == 1: return ["THE PAGE IS YOURS", "Nothing was ever painted past this point. Your footprints are the first."]

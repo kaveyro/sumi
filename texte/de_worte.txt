@@ -959,7 +959,7 @@ Win the friendship of all six companions.	Gewinne die Freundschaft aller sechs B
 Read the Back	Lies die Rückseite
 Understand one of his sentences, and do as it says.	Versteh einen seiner Sätze und tu, was er sagt.
 Every Word of It	Wort für Wort
-Solve all five picture riddles.	Löse alle fünf Bilderrätsel.
+Solve every picture riddle.	Löse jedes Bilderrätsel.
 Dry Lips	Trockene Lippen
 Defeat the Gatekeeper without a drink.	Besiege den Torwächter, ohne zu trinken.
 Iron Tea	Eisentee
@@ -2192,3 +2192,61 @@ The Edge Of The Page	Der Rand der Seite
 Needs %s.	Dafür fehlt: %s.
 THE ARCHIVIST, UNBOUND	DER ARCHIVAR, ENTFESSELT
 Every page he swallowed wants out.	Jede Seite, die er geschluckt hat, will hinaus.
+The Hall of Faces	Der Saal der Gesichter
+The Inner Court	Der innere Hof
+The Dressing Room	Die Kleiderkammer
+The Empty Throne	Der leere Thron
+The Court of Masks	Der Hof der Masken
+the Court of Masks	der Hof der Masken
+THE COURT	DER HOF
+the road goes behind a face	der Weg führt hinter ein Gesicht
+THE THRONE	DER THRON
+nobody sits on it	niemand sitzt darauf
+Every face here is looking for someone.	Jedes Gesicht hier sucht jemanden.
+Bow, or be made to.	Verbeug dich, sonst hilft jemand nach.
+The clothes are already moving.	Die Kleider bewegen sich schon.
+It was never built for anyone.	Er wurde nie für jemanden gebaut.
+The Chamberlain	Der Kammerherr
+THE CHAMBERLAIN	DER KAMMERHERR
+The Faceless Regent	Der gesichtslose Regent
+the Faceless Regent	der gesichtslose Regent
+THE FACELESS REGENT	DER GESICHTSLOSE REGENT
+Lend me yours.	Leih mir deins.
+Somebody Else's Face	Das Gesicht eines anderen
+On every road, each fifth fallen foe leaves a mask behind, and masks hold half as long again.	Auf jedem Weg lässt jeder fünfte Gefallene eine Maske zurück, und Masken halten anderthalbmal so lang.
+The Red Mask	Die rote Maske
+Your cuts go through any guard, and much deeper.	Deine Hiebe gehen durch jede Deckung und viel tiefer.
+The White Mask	Die weiße Maske
+Every guard is a perfect deflection.	Jede Deckung ist eine perfekte Parade.
+The Fox Mask	Die Fuchsmaske
+Your dash cuts everyone it passes.	Dein Sprung schneidet alle, an denen du vorbeikommst.
+A fifth road leads on from the keep.	Ein fünfter Weg führt von der Burg weiter.
+Five Roads	Fünf Wege
+Court	Hof
+The Regent	Der Regent
+Court Violet	Hofviolett
+Reach the end of the village, the pass, the theatre and the library.	Erreiche das Ende von Dorf, Pass, Theater und Bibliothek.
+Bare Faced	Ohne Maske
+Defeat The Faceless Regent.	Besiege den gesichtslosen Regenten.
+Reach the end of all five roads.	Erreiche das Ende aller fünf Wege.
+Forty Courtiers	Vierzig Höflinge
+I was paid for forty faces. I painted one, and carved it forty times.	Man bezahlte mir vierzig Gesichter. Ich malte eines und schnitzte es vierzigmal.
+Before the Audience	Vor der Audienz
+He would not let me see him without one. I drew what I saw.	Ohne durfte ich ihn nicht sehen. Ich habe gezeichnet, was ich sah.
+A Seat for Someone	Ein Platz für jemanden
+They asked who sits there. I said I would add him later.	Sie fragten, wer dort sitzt. Ich sagte, den male ich später dazu.
+Forty faces and one of them is yours.	Vierzig Gesichter, und eines davon ist deins.
+At court nobody strikes first.	Bei Hofe schlägt niemand zuerst.
+Raise your blade to the empty seat, three times.	Heb deine Klinge dreimal vor dem leeren Platz.
+The Mask Maker	Der Maskenmacher
+a Courtier	ein Höfling
+an Empty Robe	ein leeres Gewand
+Courtier	Höfling
+Empty Robe	Leeres Gewand
+NOBODY BOWS	NIEMAND VERBEUGT SICH
+The court has taken off its faces. Underneath, everyone is waiting to be painted.	Der Hof hat seine Gesichter abgelegt. Darunter warten alle darauf, gemalt zu werden.
+the bow is a trap: keep your blade still until it ends	die Verbeugung ist eine Falle: halt die Klinge still, bis sie endet
+one side burns, then the other: cross the line, then cross back	erst brennt die eine Seite, dann die andere: über die Linie und wieder zurück
+walk over the fallen mask to wear it, before they do	lauf über die gefallene Maske und trag sie, bevor sie es tun
+Practice the Regent	Regent üben
+Straight to the empty throne. Never strike into a bow.	Direkt zum leeren Thron. Schlag nie in eine Verbeugung.
