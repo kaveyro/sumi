@@ -28,7 +28,7 @@ static func waehle(L_: Lauf) -> String:
 static func _eigene(L_: Lauf) -> Array: return L_.gaben.keys().filter(func(k: String) -> bool: return Lauf.GABEN[k][0] in Lauf.SCHULEN and k not in ["herz", "kuerbis", "tinte"])
 func beginne(k: String) -> void:
 	id = k; L.begegnet.append(k); L._tore_auf(); var A: Array = ALLE[k]; ort = Vector3(0, 0, -1.); for o: Vector3 in [Vector3(0, 0, -1.2), Vector3(-2.4, 0, -.6), Vector3(2.4, 0, -.6), Vector3(0, 0, 1.6)]: ort = o; if L.frei(o, 1.1): break
-	if A[2] is Array: figur = L._figur(A[2][0], A[2][1], A[2][2], ort, Vector3.INF); figur.setze("akzent", A[2][3]); figur.setze("glut", A[2][4]); figur.scale = Vector3.ONE * .96 * float(A[2][5]); figur.hoehe = 3.5 * float(A[2][5]); figur.yaw = 0.
+	if A[2] is Array: figur = L._figur(A[2][0], A[2][1], A[2][2], ort, Vector3.INF); figur.setze("akzent", A[2][3]); figur.setze("glut", A[2][4]); figur.scale = Vector3.ONE * .96 * float(A[2][5]); figur.hoehe = 3.5 * float(A[2][5]); figur.yaw = 0.; figur.stimme = A[1]
 	elif k == "grab": L._ding("schirm", ort + Vector3(1.1, 0, -.5), .4); L._ding("lampe", ort + Vector3(-.9, 0, -.5), 0.); L._ding("grab", ort + Vector3(0, 0, -.6), 0.)
 	else: L._ding(A[2], ort - Vector3(0, 0, .5), 0.)
 	if k == "schirm": L._ding("schirm", ort + Vector3(-1.5, 0, -.9), .3); L._ding("schirm", ort + Vector3(1.6, 0, -.7), 2.)

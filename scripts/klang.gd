@@ -8,12 +8,13 @@ func untergrund() -> String:
 	for k: String in BODEN: if ort in BODEN[k]: return k
 	return ""
 var _s := {}; var _p: Array[AudioStreamPlayer] = []; var _r: Array[AudioStreamPlayer3D] = []; var _i := 0; var _j := 0; var musik := {}; var laut := {}; var hitze := 0.; var ziel := 0.; var titel := false; var boss := 0; var dumpf := 0.; var tiefpass := AudioEffectLowPassFilter.new(); var ort := ""; var _tp := 20000.
+var mund := Mund.new()
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS; AudioServer.set_bus_volume_db(0, -5.); var b := AudioEffectHardLimiter.new(); b.ceiling_db = -1.; AudioServer.add_bus_effect(0, b)
 	for n: String in ["Musik", "Effekte", "Stimmen"]: if AudioServer.get_bus_index(n) < 0: AudioServer.add_bus(); AudioServer.set_bus_name(AudioServer.bus_count - 1, n); AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
-	tiefpass.cutoff_hz = 20000.; AudioServer.add_bus_effect(AudioServer.get_bus_index("Musik"), tiefpass)
+	add_child(mund); tiefpass.cutoff_hz = 20000.; AudioServer.add_bus_effect(AudioServer.get_bus_index("Musik"), tiefpass)
 	for n: String in EFFEKTE: _s[n] = load("res://klang/%s.wav" % n)
-	for a: String in Stimme.ARTEN: for x: String in Stimme.WAS: var sn := "st_%s_%s" % [a, x]; _s[sn] = load("res://klang/%s.wav" % sn)
+	for a: String in Stimme.ARTEN: for x: String in Stimme.WAS: var sn := "jp_%s_%s" % [a, x]; _s[sn] = load("res://klang/%s.wav" % sn)
 	for k: String in BODEN: for i in 4: _s["schritt_%s%d" % [k, i]] = load("res://klang/schritt_%s%d.wav" % [k, i])
 	for i in 14: var a := AudioStreamPlayer.new(); a.bus = "Effekte"; add_child(a); _p.append(a)
 	for i in 28: var a := AudioStreamPlayer3D.new(); a.bus = "Effekte"; a.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED; a.attenuation_filter_cutoff_hz = 20500.; a.panning_strength = 1.6; a.max_db = 6.; add_child(a); _r.append(a)
@@ -26,9 +27,9 @@ func _buendel(n: String, L: Array) -> void:
 	var y := AudioStreamSynchronized.new(); y.stream_count = L.size(); for i in L.size(): y.set_sync_stream(i, _schleife(L[i])); y.set_sync_stream_volume(i, -60.); laut[L[i]] = 0.
 	_spieler(n, y); if n == "lauf": musik[n].play()
 func spiel(n: String, o := Vector3.ZERO, db := 0., tempo := 1.) -> void:
-	tempo *= randf_range(.93, 1.07) if n not in ["sieg", "tod"] else 1.
-	if o == Vector3.ZERO: var a := _p[_i]; _i = (_i + 1) % _p.size(); a.stream = _s[n]; a.bus = "Stimmen" if n.begins_with("st_") else "Effekte"; a.volume_db = db; a.pitch_scale = tempo; a.play()
-	else: var a := _r[_j]; _j = (_j + 1) % _r.size(); a.stream = _s[n]; a.bus = "Stimmen" if n.begins_with("st_") else "Effekte"; a.volume_db = db + 3.; a.pitch_scale = tempo; a.global_position = o; a.play()
+	tempo *= 1. if n in ["sieg", "tod"] else randf_range(.98, 1.02) if n.begins_with("jp_") else randf_range(.93, 1.07)
+	if o == Vector3.ZERO: var a := _p[_i]; _i = (_i + 1) % _p.size(); a.stream = _s[n]; a.bus = "Stimmen" if n.begins_with("jp_") else "Effekte"; a.volume_db = db; a.pitch_scale = tempo; a.play()
+	else: var a := _r[_j]; _j = (_j + 1) % _r.size(); a.stream = _s[n]; a.bus = "Stimmen" if n.begins_with("jp_") else "Effekte"; a.volume_db = db + 3.; a.pitch_scale = tempo; a.global_position = o; a.play()
 # Neuer Schauplatz: andere Geraeusche, kurz ausgeblendet
 func schauplatz(n: String) -> void:
 	if n == ort: return

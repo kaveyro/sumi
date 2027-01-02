@@ -105,7 +105,7 @@ func baue() -> void:
 		else: entwurf[k] = _netz("st_plan", (AUSBAU[k][4] as Vector3) + Vector3(0, 0, -.95)); (entwurf[k] as MeshInstance3D).material_override = sp.arenaM.material_override
 	for k: String in GARTEN:
 		if Begleiter.stufe(k) <= 0: continue
-		var F: Array = Begleiter.WER[k][3]; var f := Statist.new(); f.sp = sp; add_child(f); f.richte(F[0], F[1], F[2]); f.global_position = GARTEN[k]; f.setze("akzent", F[3]); f.setze("glut", F[4]); f.scale = Vector3.ONE * .96 * float(F[5]); f.hoehe = 3.5 * float(F[5]); bewohner[k] = f
+		var F: Array = Begleiter.WER[k][3]; var f := Statist.new(); f.sp = sp; add_child(f); f.richte(F[0], F[1], F[2]); f.global_position = GARTEN[k]; f.setze("akzent", F[3]); f.setze("glut", F[4]); f.scale = Vector3.ONE * .96 * float(F[5]); f.hoehe = 3.5 * float(F[5]); f.stimme = Begleiter.stimme_(k); bewohner[k] = f
 # ---- Was an den Stationen steht und sich mit dem Spielstand aendert. Alles Feste steckt im Raum selbst (werkzeug/arena.py _stationen)
 var entwurf := {}; var farben := {}; var tuch: ShaderMaterial; var marke: MeshInstance3D; var rahmen := {}; var dampf: MultiMeshInstance3D
 # The Folding Screen: sechs Felder, auf jedem erscheint, wer in der Erinnerung gespielt wird

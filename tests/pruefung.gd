@@ -1808,9 +1808,10 @@ func _alltag_pruefen() -> void:
 	var s: Statist = A.wer["seller"]; var g := false; for x in L.orte: if x.get("wer", "") == "seller": g = (x["o"] as Vector3).distance_to(s.global_position) < 1.3
 	_ok("Der Ort zum Reden geht mit", g); if not A.spricht.is_empty(): A._schluss()
 	Stimmen.lies(); Alltag.lies(); var namen := Alltag.D.all(func(d: Array) -> bool: return (d[3] as Array).size() >= 2 and (d[3] as Array).all(func(z: Array) -> bool: return z[0] in [d[0], d[1]])); _ok("%d Gespraeche, jede Zeile hat jemanden" % Alltag.D.size(), namen and Alltag.D.size() > 30)
+	Einst.w["stimmen"] = 0      # die Pruefung laeuft schneller als der Ton, und sie lassen einander ausreden
 	A.beginne_rede(Alltag.D[0]); N_.position = sp.halte((A.wer["inkstone"] as Statist).global_position + Vector3(4, 0, 2), .5); var sagte := {}
 	for i in 1500: await _warte(1); for k: String in ["seller", "inkstone"]: sagte[(A.wer[k] as Statist).rede] = true; if A.spricht.is_empty(): break
-	_ok("Sie treffen sich und reden", A.spricht.is_empty() and (Alltag.D[0][3] as Array).all(func(z: Array) -> bool: return sagte.has(z[1])))
+	_ok("Sie treffen sich und reden", A.spricht.is_empty() and (Alltag.D[0][3] as Array).all(func(z: Array) -> bool: return sagte.has(z[1]))); Einst.w["stimmen"] = 7
 	Stimmen.stumm = false; Werk.taten["woche1"] = true; Tracht.an["hut"] = "krone"; A.gesehen = {}; s.redeT = 0.; A._bemerkt("seller", s); _ok("Zur Krone faellt dem Haendler etwas ein: " + s.rede, s.redeT > 5. and s.rede != ""); Tracht.an = Tracht.ALT.duplicate(); Stimmen.stumm = true
 	N_.position = s.global_position + Vector3(0, 0, 1.2); await _warte(5); var p0 := s.global_position; A.wart["seller"] = 0.; await _warte(60); _ok("Wer angesprochen wird, bleibt stehen", s.global_position.distance_to(p0) < .05)
 # ---- Erinnerungen: ein einfacher Spieler, der jede zu Ende bringt
@@ -2165,17 +2166,35 @@ func _schatten_pruefen() -> void:
 	sp.unsterblich = false
 
 # Stimmen ohne Worte: alle Dateien da, jeder klingt nach sich, niemand redet pausenlos, und der Regler schaltet sie ab
+# Jede Zeile, die jemand sagen kann, ist gesprochen. Im Gespraech laeuft genau die gezeigte, und wer weiterblaettert oder schliesst, schneidet sie ab
+func _mund_pruefen() -> void:
+	Stimmen.lies(); var Z := []; for x in Stimmen.G: for z: String in x["zeilen"]: Z.append([x["wer"], z])
+	for k: String in Stimmen.K: for x: Array in Stimmen.K[k]: Z.append([k.get_slice("|", 0), x[1]])
+	Alltag.lies(); for d: Array in Alltag.D: for x: Array in d[3]: Z.append(x)
+	for k: String in Ereignis.ALLE: var A: Array = Ereignis.ALLE[k]; for z: String in A[4] + A[5]: Z.append([A[1], z])
+	for k: String in Erinnerung.VOR: for z: String in Erinnerung.VOR[k][1]: Z.append([Erinnerung.VOR[k][0], z])
+	for k: String in Erinnerung.NACH: for x: Array in Erinnerung.NACH[k]: for z: String in x[1]: Z.append([x[0], z])
+	for k: String in Begleiter.WER: for z: String in Begleiter.WER[k][5]: Z.append([Begleiter.stimme_(k), z])
+	for z: String in Lauf.SPRUECHE: Z.append(["seller", z])
+	for z: String in Umbau.SPRUECHE: Z.append(["inkstone", z])
+	for l: String in FileAccess.get_file_as_string("res://texte/ja_worte.txt").split("\n", false): if l[0] != "#": Z.append([l.get_slice("\t", 0), l.get_slice("\t", 1)])
+	var fehlt := Z.filter(func(x: Array) -> bool: return str(x[1]).strip_edges() != "..." and not FileAccess.file_exists(Mund.pfad(x[0], x[1]))); for x: Array in fehlt.slice(0, 12): print("   ohne Stimme: ", x)
+	_ok("%d Zeilen, alle gesprochen" % Z.size(), fehlt.is_empty() and Z.size() > 900)
+	var M := sp.klang.mund; var R := sp.anzeige.rede; var v := M.gesprochen; R.auf("heron", PackedStringArray(["You are not finished.", "He told me one would come who was not finished. I have been standing since."])); await _warte(20); var erste := M.gespraech.stream
+	_ok("Im Gespraech wird gesprochen", M.gespraech.playing and M.gesprochen == v + 1 and erste.get_length() > .6); R.zT = 99.; R.weiter(); await _warte(3); _ok("Weiterblaettern: die naechste Zeile, die alte bricht ab", M.gespraech.playing and M.gespraech.stream != erste and M.gesprochen == v + 2)
+	R.zu(); await _warte(2); _ok("Ueberspringen: still", not M.redet()); var f := Statist.new(); f.sp = sp; sp.add_child(f); f.werde("seller"); f.global_position = sp.ninja.global_position + Vector3(2, 0, 0); f.sage("The cat owes me money."); await _warte(4); _ok("Wer nebenbei redet, ist zu hoeren", M.nebenbei.playing and M.nebenbei.volume_db > -3.)
+	f.global_position += Vector3(30, 0, 0); await _warte(3); _ok("  und aus der Ferne nicht", M.nebenbei.volume_db < -20.); f.queue_free(); await _warte(3); _ok("  und schweigt, wenn er geht", not M.nebenbei.playing)
 func _kehle_pruefen() -> void:
-	var alle := 0; for a: String in Stimme.ARTEN: for x: String in Stimme.WAS: var w: AudioStream = sp.klang._s["st_%s_%s" % [a, x]]; alle += int(w != null and w.get_length() > .15 and w.get_length() < 2.6)
-	_ok("72 Laute", alle == 72); for k: String in Stimmen.LEUTE.keys() + Stimmen.GAESTE.keys(): if not Stimme.LEUTE.has(k): _ok("%s hat eine Stimme" % k, false)
+	var alle := 0; for a: String in Stimme.ARTEN: for x: String in Stimme.WAS: var w: AudioStream = sp.klang._s["jp_%s_%s" % [a, x]]; alle += int(w != null and w.get_length() > .15 and w.get_length() < 3.6)
+	_ok("105 Rufe", alle == 105); await _mund_pruefen()
 	sp.frei_wellen = false; sp.unsterblich = true; var K := {}
 	for r: int in [0, 2, 3, 4, 5, 6, 9, 10, 11, 13, 15]:
 		sp.neu(); await _warte(5); for x in sp.gegner: x.queue_free()
-		sp.gegner.clear(); sp.naechsterRang = r; sp._spawne(); var g: Samurai = sp.gegner[0]; var W := Stimme.wer(g); K[str(W[0]) + str(W[1])] = true; var v := Stimme.gesagt; if r > 0: g.set("szene", ""); g._los()
+		sp.gegner.clear(); sp.naechsterRang = r; sp._spawne(); var g: Samurai = sp.gegner[0]; var W := Stimme.wer(g); K[str(W[0])] = true; var v := Stimme.gesagt; if r > 0: g.set("szene", ""); g._los()
 		for i in 420: await _warte(1)
 		var z := Stimme.gesagt - v; _ok("Rang %d: %s, %d Laute in sieben Sekunden" % [r, W, z], z <= 9 and (z >= 1 or r == 0))
-	_ok("Zehn Meister, zehn Stimmen (%d)" % K.size(), K.size() >= 11); var v2 := Stimme.gesagt; var R := sp.anzeige.rede; R.auf("gate", PackedStringArray(["This is a long sentence, so that somebody has enough to say?"])); await _warte(70); _ok("Im Gespraech: %d Silben" % (Stimme.gesagt - v2), Stimme.gesagt - v2 >= 3 and Stimme.gesagt - v2 <= 8); R.leere()
-	Einst.w["stimmen"] = 0; v2 = Stimme.gesagt; Stimme.laut(sp.gegner[0], "r"); R.auf("gate", PackedStringArray(["This is a long sentence."])); await _warte(30); R.leere(); _ok("Abgeschaltet: still", Stimme.gesagt == v2); Einst.w["stimmen"] = 7; sp.unsterblich = false
+	_ok("Zehn Meister, zehn Stimmen (%d)" % K.size(), K.size() >= 11); var v2 := Stimme.gesagt; var R := sp.anzeige.rede
+	Einst.w["stimmen"] = 0; v2 = Stimme.gesagt; Stimme.laut(sp.gegner[0], "r"); var g2 := sp.klang.mund.gesprochen; R.auf("gate", PackedStringArray(["Nobody passes."])); await _warte(30); R.leere(); _ok("Abgeschaltet: still", Stimme.gesagt == v2 and sp.klang.mund.gesprochen == g2); Einst.w["stimmen"] = 7; sp.unsterblich = false
 
 # Touch: Stick, Knoepfe, mehrere Finger zugleich, Menues durch Antippen, nichts bleibt haengen
 func _fingertipp(i: int, o: Vector2, an: bool) -> void: var e := InputEventScreenTouch.new(); e.index = i; e.position = get_viewport().get_screen_transform() * o; e.pressed = an; Input.parse_input_event(e); await _warte(3)

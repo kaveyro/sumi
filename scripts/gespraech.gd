@@ -8,11 +8,12 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; visible = false; z_index = 4; text.set_anchors_and_offsets_preset(PRESET_FULL_RECT); text.mouse_filter = MOUSE_FILTER_IGNORE; text.draw.connect(_male); add_child(tafel); add_child(text)
 func auf(wer_: String, z: PackedStringArray, danach_ := Callable(), halt := false) -> void:
 	wer = wer_; zeilen = z; i = 0; t = 0.; zT = 0.; toene = 0; danach = danach_; offen = true; visible = true; haelt_ = halt; if halt: get_tree().paused = true
-	sp.klang.spiel("zieh", Vector3.ZERO, -12., 1.2); _setze()
+	sp.klang.spiel("zieh", Vector3.ZERO, -12., 1.2); _setze(); _sprich(); if Mund.an(): for x in z: sp.klang.mund.hol(Mund.kennung(wer, x))
+func _sprich() -> void: sp.klang.mund.sprich(wer, zeilen[i])
 func _setze() -> void: tafel.setze(wer, Vector2(410., size.y - 452.), Vector2(330., 235.), .76, -.035, .2)
 func zu() -> void:
 	if not offen: return
-	offen = false; visible = false; if haelt_: get_tree().paused = false
+	offen = false; visible = false; sp.klang.mund.still(); if haelt_: get_tree().paused = false
 	var d := danach; danach = Callable(); if d.is_valid(): d.call()
 	fertig.emit()
 func leere() -> void: danach = Callable(); if offen: zu()
@@ -22,7 +23,7 @@ func weiter() -> void:
 	if not _ganz(): zT = 99.; return
 	i += 1; zT = 0.; toene = 0
 	if i >= zeilen.size(): i = zeilen.size() - 1; zu()
-	else: sp.klang.spiel("blink", Vector3.ZERO, -18.)
+	else: sp.klang.spiel("blink", Vector3.ZERO, -18.); _sprich()
 func ereignis(e: InputEvent) -> void:
 	if e.is_action_pressed("pause"): zu()
 	elif e is InputEventKey and (e as InputEventKey).pressed and not e.is_echo() and (e as InputEventKey).physical_keycode in [KEY_ENTER, KEY_KP_ENTER]: weiter()
@@ -31,10 +32,9 @@ func _process(dt: float) -> void:
 	if not offen: return
 	var e := minf(dt / maxf(Engine.time_scale, .001), .05); t += e; zT += e; var L := Stimmen.mensch(wer)
 	var n := int(zT * TEMPO / 4.)
-	if n > toene and zT < 90. and not _ganz():      # jede Figur hat ihre eigene Stimme ohne Worte, und wer keine hat, einen Laut
-		toene = n; var zl := Deutsch.t(zeilen[i]); var b := zl.unicode_at(mini(n * 4, zl.length() - 1)); var spricht := Stimme.LEUTE.has(wer) and int(Einst.w["stimmen"]) > 0
-		if spricht: if n % 3 == 1: Stimme.silbe(sp, wer, b, .16 if zl.ends_with("?") and n * 4 > zl.length() - 14 else 0.)
-		if b > 64 and not spricht: sp.klang.spiel(L[3], Vector3.ZERO, -13., float(L[4]) * (.9 + .03 * (b % 8)))
+	if n > toene and zT < 90. and not _ganz():      # sind die Stimmen abgeschaltet, tippt es leise
+		toene = n; var zl := Deutsch.t(zeilen[i]); var b := zl.unicode_at(mini(n * 4, zl.length() - 1));
+		if b > 64 and not Mund.an(): sp.klang.spiel(L[3], Vector3.ZERO, -13., float(L[4]) * (.9 + .03 * (b % 8)))
 	_setze(); var a := 1. - pow(1. - clampf(t / .18, 0., 1.), 3.); tafel.zeige(a, t * .25, Vector2(-260. * (1. - a) - 6. * minf(t, 4.), -26. + 4. * sin(t * 1.3))); text.queue_redraw()
 func _male() -> void:
 	if not offen: return

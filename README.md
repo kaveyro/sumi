@@ -44,7 +44,7 @@ A ninja, a brush of blood, fourteen gates, and a blank page behind the last one.
 - **Your profile is safe.** The game keeps copies of its own, and you can save your profile to a file and load it elsewhere. The Windows version offers new releases by itself: one button loads the package from GitHub, checks it and starts again.
 - **Things on the road.** Strangers with a choice to make, rooms with a task, a thief, nineteen paintings hidden behind things you can break, and the back of the paper.
 - **Practice and logbook.** Spar with any foe you have met, as slow as you like, and read up on your last twenty runs.
-- **Wordless voices.** Everyone calls, breathes and mutters, nobody uses words. There is a slider for it.
+- **Japanese voices.** Every line of every conversation is spoken in Japanese, and everyone shouts in battle. Skip a line and the voice stops. All voices are synthetic designs, none belongs to a real person. There is a slider for it.
 - **English and German.** Everything in the game can be read in both, switch in the settings at any time.
 - **Runs on smaller machines too.** The picture adjusts itself to your graphics card, or you pick one of three levels.
 - **Trials.** A daily scroll that is the same for everyone, three masters in a row, a road without end, and Two at Once: five pairs of masters in one room. On the daily scroll your own best run walks beside you.
@@ -87,4 +87,4 @@ Godot 4.8 opens the folder directly. After cloning, let it import once: `godot -
 The builds need Godot's export templates in `web/vorlagen`. The game speaks English and German; code, comments and the detailed notes are in German: [README.de.md](README.de.md) explains the structure, [PLAN.md](PLAN.md) where the game is heading.
 
 ## Credits and licence
-Code and generated art: [MIT](LICENSE). Some movements are based on the Universal Animation Library by [Quaternius](https://quaternius.com) (CC0). Typefaces: Archivo Black and Inter (SIL OFL). Made with [Godot](https://godotengine.org) and [Blender](https://www.blender.org).
+Code and generated art: [MIT](LICENSE). **Not covered by it:** the voice recordings (`sprache/`, `klang/jp_*`). They were made with [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice), whose weights are licensed CC BY-NC, so treat them as non-commercial only. Some movements are based on the Universal Animation Library by [Quaternius](https://quaternius.com) (CC0). Typefaces: Archivo Black and Inter (SIL OFL). Made with [Godot](https://godotengine.org) and [Blender](https://www.blender.org).

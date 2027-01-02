@@ -1,39 +1,33 @@
 class_name Stimme
-# Stimmen ohne Worte. Meister rufen, wenn sie kommen, stossen Luft aus, wenn sie zuschlagen, und man hoert, wenn es wehtut. In Gespraechen werden Silben daraus.
-# Die Toene rechnet werkzeug/stimme.py. Der Ninja selbst bleibt stumm
-const ARTEN := ["tief", "glocke", "frau", "hauch", "alt", "maske", "mann", "kind"]; const WAS := ["a0", "a1", "w", "r", "t", "m0", "m1", "m2", "m3"]
-# Wer im Gespraech wie klingt: [Stimme, Tonhoehe]
-const LEUTE := {"inkstone": ["alt", 1.12], "seller": ["alt", 1.3], "heron": ["frau", .96], "gate": ["tief", 1.], "bell": ["glocke", 1.], "shade": ["hauch", 1.], "twin": ["hauch", 1.25], "puppeteer": ["maske", 1.2], "archivist": ["alt", .86], "regent": ["maske", .84], "shogun": ["tief", 1.14], "painter": ["alt", .96],
-	"knife": ["mann", 1.2], "brush": ["frau", 1.08], "stamp": ["tief", 1.35], "cinnabar": ["frau", .82], "paper": ["hauch", 1.1], "needle": ["frau", 1.26], "wolf": ["tief", .92], "moench": ["tief", 1.08], "falter": ["maske", 1.45], "laeufer": ["mann", .94], "kind": ["kind", 1.], "ertrunken": ["glocke", 1.5], "ronin": ["mann", 1.05]}
+# Kurze Rufe im Kampf, auf Japanisch. Meister rufen, wenn sie kommen und wenn sie zuschlagen, und man hoert, wenn es wehtut. Ganze Saetze spricht scripts/mund.gd.
+# Die Aufnahmen macht werkzeug/japanisch.py (klang/jp_*.wav, kuenstlich entworfene Stimmen). Der Ninja selbst bleibt stumm
+const ARTEN := ["gate", "heron", "bell", "shade", "twin", "puppeteer", "archivist", "regent", "shogun", "painter", "mann", "raufer", "frau", "ertrunken", "moench"]; const WAS := ["a0", "a1", "a2", "w0", "w1", "r", "t"]
 static var zuletzt := {}; static var gesagt := 0; static var alle := 0.
+# [Stimme, Tonhoehe]
 static func wer(g: Samurai) -> Array:
-	if g is Zwilling: return ["hauch", 1.25]
-	if g is Puppenspieler: return ["maske", 1.2]
-	if g is Shogun: return ["tief", 1.14]
-	if g is Archivar: return ["alt", .86]
-	if g is Regent: return ["maske", .84]
-	if g is Maler: return ["alt", .96]
-	if g is Schatten: return ["hauch", 1.]
-	if g is Glocke: return ["glocke", 1.]
-	if g is Waechter: return ["tief", 1.]
-	if g is Hoefling: return ["maske", 1. + .25 * float(g.get_instance_id() % 5) / 5.]
+	var v := float(absi(hash(g.get_instance_id())) % 7) / 7.
+	if g is Zwilling: return ["twin", 1.]
+	if g is Puppenspieler: return ["puppeteer", 1.]
+	if g is Shogun: return ["shogun", 1.]
+	if g is Archivar: return ["archivist", 1.]
+	if g is Regent: return ["regent", 1.]
+	if g is Maler: return ["painter", 1.]
+	if g is Schatten: return ["shade", 1.]
+	if g is Glocke: return ["bell", 1.]
+	if g is Waechter: return ["gate", 1.]
+	if g is Hoefling: return ["raufer", 1.06 + .1 * v]
 	if g is Puppe or g is Wolf or g is Aschehund or g is Entwurf or g is Strohmann: return []
-	if g is Taenzerin: return ["frau", 1.12]
-	if g is Ertrunkener: return ["glocke", 1.4]
-	if g is Moench or g is Traeger: return ["tief", 1.1]
-	if g is Reiherin: return ["frau", .96]
-	return ["mann", .9 + .35 * float(g.get_instance_id() % 7) / 7.]
-# was: a = Schlag, sonst wie in WAS. Jeder holt zwischendurch Luft, und es ruft nie ein ganzer Haufen zugleich
+	if g is Taenzerin: return ["frau", .97 + .07 * v]
+	if g is Ertrunkener: return ["ertrunken", .94 + .1 * v]
+	if g is Moench or g is Traeger: return ["moench", .95 + .1 * v]
+	if g is Reiherin: return ["heron", 1.]
+	return ["mann" if g.get_instance_id() % 2 == 0 else "raufer", .93 + .13 * v]
+# was: a = Schlag, w = getroffen, r = Auftritt, t = Fall. Jeder holt zwischendurch Luft, und es ruft nie ein ganzer Haufen zugleich
 static func laut(g: Samurai, was: String, wie := 1.) -> void:
 	if int(Einst.w["stimmen"]) == 0 or not is_instance_valid(g) or g.sp == null or wie < 1. and randf() > wie: return
 	var W := wer(g); if W.is_empty(): return
 	var z := g.sp.uhr; var i := g.get_instance_id(); var wichtig := was in ["r", "t"]; if z < alle: zuletzt.clear(); alle = 0.
-	if not wichtig and (z - float(zuletzt.get(i, -9.)) < (.9 if g.boss else 1.6) or z - alle < .22): return
+	if not wichtig and (z - float(zuletzt.get(i, -9.)) < (1.3 if g.boss else 2.) or z - alle < .35): return
 	zuletzt[i] = z; alle = z; gesagt += 1; if zuletzt.size() > 40: zuletzt.clear()
-	g.sp.klang.spiel("st_%s_%s" % [W[0], was if was != "a" else "a%d" % (randi() % 2)], g.global_position + Vector3(0, 1.6, 0), {"a": -9., "w": -8., "r": -4., "t": -5.}.get(was, -8.) - (0. if g.boss else 5.), W[1])
-# Eine Silbe im Gespraech. hoch = am Ende einer Frage
-static func silbe(sp: Spiel, k: String, b: int, hoch := 0., o := Vector3.ZERO, db := -12.) -> bool:
-	if int(Einst.w["stimmen"]) == 0 or not LEUTE.has(k): return false
-	var W: Array = LEUTE[k]; sp.klang.spiel("st_%s_m%d" % [W[0], b % 4], o, db, float(W[1]) * (.95 + .02 * (b % 6)) * (1. + hoch)); gesagt += 1; return true
-static func satz(sp: Spiel, k: String, s: String, o: Vector3) -> void:
-	for i in clampi(s.length() / 11, 1, 5): sp.nach(.02 + i * .17, func() -> void: silbe(sp, k, s.unicode_at(mini(i * 9, s.length() - 1)), .18 if s.ends_with("?") and i >= 3 else 0., o, -15.))
+	var n: String = {"a": "a%d" % (0 if randf() < .6 else randi_range(1, 2)), "w": "w%d" % int(randf() > .65)}.get(was, was)      # meist nur ein Schrei, ab und zu ein Wort
+	g.sp.klang.spiel("jp_%s_%s" % [W[0], n], g.global_position + Vector3(0, 1.6, 0), {"a": -7., "w": -7., "r": -2., "t": -3.}.get(was, -7.) - (0. if g.boss else 4.), W[1])

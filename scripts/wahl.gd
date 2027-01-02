@@ -17,7 +17,7 @@ func _ready() -> void:
 	kopf.set_anchors_and_offsets_preset(PRESET_FULL_RECT); kopf.mouse_filter = MOUSE_FILTER_IGNORE; kopf.draw.connect(_kopf); add_child(kopf)
 
 func auf(k: Array[String], wer := "", satz := "") -> void:
-	meister = wer; spruch = satz; karten = k; offen = true; visible = true; t = 0.; wahl = mini(1, k.size() - 1); genommen = -1; gT = 0.; an = [0., 0., 0.]; maus = get_local_mouse_position()
+	meister = wer; spruch = satz; karten = k; offen = true; visible = true; t = 0.; wahl = mini(1, k.size() - 1); genommen = -1; gT = 0.; an = [0., 0., 0.]; maus = get_local_mouse_position(); if satz != "" and wer != "": sp.klang.mund.sprich(wer, satz)
 	for i in 3:
 		blatt[i].visible = i < k.size(); if i >= k.size(): continue
 		var G: Array = Lauf.GABEN[k[i]]; var s: Array = SZENE[int(G[0]) if SZENE.has(G[0]) else (int(G[4]) if G[0] == Lauf.MEISTER else int(G[5][0]))]; var m := grund[i].material as ShaderMaterial; m.set_shader_parameter("szene", Bilder.hol(s[0])); m.set_shader_parameter("art", s[1]); feld[i].render_target_update_mode = SubViewport.UPDATE_ALWAYS; (blatt[i].material as ShaderMaterial).set_shader_parameter("cut", 0.)

@@ -1,0 +1,144 @@
+# Saetze, die im Code stehen: wer, Tabulator, englisch, Tabulator, japanisch. Gesprochen von werkzeug/japanisch.py
+wolf	Do not come closer. Or do. It makes little difference.	近寄るな。いや、寄ってもいい。大して変わらん。
+wolf	The pass is four days behind me. I followed a smell of wet ink, and then there was a spear.	峠から四日。濡れた墨のにおいを追ってきたら、槍があった。
+wolf	Our kind does not ask. I am only telling you that I am bleeding.	俺たちは頼まない。血が出ている、と言っているだけだ。
+wolf	You again. The ink keeps drawing me with this wound.	またお前か。墨は俺を、いつもこの傷ごと描く。
+wolf	You smell like paper. I will find you.	紙のにおいがする。必ず見つけてやる。
+wolf	Yes. That is how we would have done it.	ああ。俺たちでも、そうした。
+wolf	I said I would find you.	見つけると言ったろう。
+wolf	I smelled ink.	墨のにおいがした。
+wolf	Hold still. Not you.	動くな。お前じゃない。
+wolf	You called. I was close.	呼んだな。近くにいた。
+moench	My student has never been hit. He mentions it at breakfast.	弟子は一度も打たれたことがない。朝飯のたびに、そう言う。
+moench	Fight him. If he does not touch you, I will make one of your gifts twice what it was.	戦ってみよ。触れられなければ、贈り物を一つ、倍にしてやろう。
+moench	If he does, I keep the gift. I collect them. I have very few hobbies.	触れられたら、贈り物はもらう。集めておるのだ。道楽が少なくてな。
+moench	He has been practicing. He has been unbearable.	あれは稽古を積んだ。うるさくてかなわん。
+moench	One of your gifts against my silence. As before.	そなたの贈り物と、わしの沈黙を賭ける。前と同じだ。
+moench	He is a little disappointed. So am I. Eat.	弟子は少しがっかりしておる。わしもだ。食べなさい。
+moench	Not once. He will be quiet for a week. Thank you.	一度も触れられなかったな。これで一週間は静かになる。礼を言う。
+moench	Ah. There. He saw it too. Now I must hear about it.	ああ。当たった。あれも見ていた。また聞かされるのう。
+moench	Listen.	聞け。
+falter	Pick a card. No, not from mine. From yours.	一枚引いて。いや、私のじゃない。あなたのから。
+falter	I turn it over, and it is another card. Same weight, different hand. This is the only trick I know.	裏返せば、別の札。重さは同じ、手が違う。私の芸はこれだけです。
+falter	I learned it from a man who was painted without a mouth. Very discreet teacher.	口を描いてもらえなかった男に習いました。実に口の堅い師匠で。
+falter	Ah, a returning customer. They usually return angry.	おや、またのお越し。たいてい、怒って戻ってくるのですがね。
+falter	And there it is. Please do not ask where the other one went.	はい、このとおり。元の札がどこへ行ったかは、聞かないで。
+falter	Three! My hands are shaking. Yours are not. How rude.	三枚!私の手は震えているのに、あなたは平気。失礼な。
+laeufer	There is no river here. I know. I was painted before the river was.	ここに川はない。わかってる。わしは、川より先に描かれたんだ。
+laeufer	I can still take you across. You will simply have to imagine the water, as I do.	それでも渡してやれるよ。水は思い浮かべておくれ。わしもそうしてる。
+laeufer	On the other side there is a shop, and a place to sit. I made sure of it.	向こう岸には店と、座るところがある。ちゃんと確かめておいた。
+laeufer	Careful, the step is wet. It is not. But careful.	気をつけて。足元が濡れてる。濡れてないけど、気をつけて。
+laeufer	Sit in the middle. Do not look at the bottom, there is none.	真ん中に座りな。底は見るなよ。ないんだから。
+laeufer	You are going in circles. It is a good circle.	ぐるぐる回ってるよ。きれいな輪だ。
+kind	I am folded from a corner. The corner he spilled tea on.	わたしは紙のすみっこで折ってあるの。お茶をこぼしたところ。
+kind	Do you want to play? I have something in one hand, and something else in the other hand.	遊ぶ?こっちの手に何か入ってて、あっちの手に、別のが入ってるの。
+kind	One of them is a wasp.	片方は、蜂。
+kind	You came back! I have new things in my hands.	帰ってきた!手の中、新しいのにしたよ。
+kind	And then what happened? No. Do not say. I will make it up.	それから、どうなったの?だめ、言わないで。自分で考える。
+kind	You found it! Nobody finds it. I will have to hide better.	当たり!誰も当てられないのに。もっと上手に隠さなくちゃ。
+kind	That was the wasp. His name is Ichi. He is sorry.	それは蜂。名前はイチ。ごめんねって言ってる。
+kind	Is this the story? Am I in it?	これがお話?わたしも出てくる?
+kind	Wasps! I brought wasps!	蜂だよ!蜂、連れてきたよ!
+kind	Who goes there?	そこにいるのはだれだ!
+kind	Nobody passes.	だれも通さぬ!
+ertrunken	I do not take mon. Mon sinks.	銭はいらない。銭は沈むから。
+ertrunken	I take a little blood. It is the only red I can get that does not run.	血を少しもらう。にじまない赤は、それしか手に入らないんだ。
+ertrunken	In return I tie two of your gifts together. Or I tie you together. Both are a kind of sewing.	代わりに、贈り物を二つ結んであげる。それとも、あなたを縫い合わせようか。どちらも縫い物だから。
+ertrunken	Still damp. Still open for business.	まだ湿ってる。まだ、やってるよ。
+ertrunken	Mind the wet end.	濡れたほうの端に、気をつけて。
+ertrunken	Hold still. It only hurts where the needle is.	じっとして。痛いのは、針のあるところだけ。
+ertrunken	There. A little shorter than before. Everyone is, after.	できた。前より少し短いね。みんな、そうなるんだ。
+ronin	I was a swordsman. Then it rained, and I saw that nobody had thought of this.	昔は剣客でした。雨が降って、誰もこれを思いつかなかったと気づいたのです。
+ronin	Paper, oil, twelve ribs. It will turn one blow in each of the next three rooms.	紙と油と、十二本の骨。この先の三部屋で、一度ずつ攻撃を受け流します。
+ronin	Or take the ribs. They used to be swords.	骨だけ持っていってもいい。元は刀ですから。
+ronin	It opens the other way now. I have improved it.	今度のは逆に開きます。改良しました。
+ronin	Do not run with it open. Everyone runs with it open.	開いたまま走らないで。みんな、開いたまま走るんです。
+ronin	They were happy as ribs. They will adjust.	骨のままで幸せだったのに。まあ、慣れるでしょう。
+schirm	Stay under. It is new.	下に入って。新品ですよ。
+schirm	Twelve ribs. Mind the drip.	骨は十二本。しずくにお気をつけて。
+puppe	Look at me. Look at me. Look at me.	見て。見て。わたしを見て。
+puppe	I do this one by myself now.	これ、もう一人でできるの。
+shade	Left is mine.	左は僕がやる。
+shade	I know how you move. I was you.	君の動きは知ってる。僕は君だったから。
+shade	Do not get used to it.	これに慣れるなよ。
+seller	Mon first. Then we are friends.	まず銭。お友達になるのは、それから。
+seller	I sold a brush to the painter once. He never paid.	昔、先生に筆を一本売ったよ。まだ払ってもらってない。
+seller	Everything here was found. Mostly.	全部、拾ったものだよ。だいたいはね。
+seller	You have no face. That is good for business.	顔がないね。商売にはもってこいだ。
+seller	The Gatekeeper buys nothing. Suspicious man.	門番は何も買わない。怪しい男だよ。
+seller	Red ink? No. Nobody sells the red.	赤い墨?ないよ。赤は誰も売らない。
+seller	Come back alive. I give no credit to the dead.	生きて帰っておいで。死人につけは利かないよ。
+seller	Below the village it still tolls. Do not answer it.	村の下で、まだ鐘が鳴ってる。返事をしちゃだめだよ。
+seller	Slowly. It was expensive to steal.	ゆっくりお食べ。盗むのに、高くついたんだから。
+seller	Good eye. Well. Good mask.	お目が高い。いや、お面が高い。
+seller	No returns.	返品はお断り。
+seller	He would have painted you smarter.	先生なら、もっと賢く描いたろうにね。
+seller	A pleasure, faceless one.	毎度あり、顔なしさん。
+inkstone	Hold it still. I am a stone, after all.	しっかり持っておくれ。これでも石だからね。
+inkstone	Steel remembers. Let us make it forget.	鋼は覚えてるんだ。忘れさせてやろう。
+inkstone	Every edge was once a mistake.	どんな刃も、初めは失敗だったのさ。
+inkstone	This will spark. Try to look brave.	火花が出るよ。勇ましい顔をしておいで。
+inkstone	A new edge for an old hand.	古い手に、新しい刃を。
+inkstone	Ah. It stands. Good.	おや、立った。よしよし。
+inkstone	I am the Inkstone. I drew you just now, so let us see whether the arm works.	私はすずり。たった今お前を描いたところだよ。腕が動くか、見てみよう。
+inkstone	I have put someone in front of you. He is only a sketch. Do not be polite.	前に一人置いたからね。ただの下描きさ。遠慮はいらないよ。
+inkstone	That will do. The arm works. The rest is the road.	よろしい。腕は動くね。あとは道が教えてくれる。
+inkstone	Come to the studio first. Everyone is waiting to have an opinion about you.	まずは仕事場へおいで。みんな、お前に一言言いたくて待ってるよ。
+heron	He said, hold still. This is how it went.	動くな、とあの方は言いました。こういうことがあったのです。
+heron	When he looks at the paper, you may move. When he looks at you, you are a picture.	紙を見ている間は、動いてもいい。こちらを見たら、あなたは絵です。
+heron	There is a comb on the table over there. You will know what to do with it.	あちらの机に櫛があります。どうすればいいか、わかるはず。
+inkstone	She was black, and rude, and she walked across everything.	黒くて、ふてぶてしくて、何の上でも歩く子だったよ。
+inkstone	He is trying to work. You are a cat.	あの人は仕事をしたい。お前は猫だ。
+inkstone	I do not think I have to explain it.	説明はいらないだろう。
+heron	Four in the morning. The river behind the house.	朝の四時。家の裏の川です。
+heron	He sat on the bank for forty mornings and thought he was watching me.	四十の朝、あの方は岸に座って、私を見ているつもりでいました。
+heron	Stand still. If you move, they know. When one is close enough, be quick.	じっと立って。動けば気づかれます。近くに来たら、素早く。
+gate	There was a boy before there was a gate.	門の前に、まず男の子がいた。
+gate	He had a stick, and a doorway, and one rule.	棒と、戸口と、決まりが一つ。
+gate	Stand here. No. Wider. Now nobody passes.	ここに立て。違う。もっと足を開け。これで、誰も通さぬ。
+shade	He was twenty. He had never hit anybody.	あの人は二十歳。人を殴ったこともなかった。
+shade	He drew what he was afraid of. Then he drew himself in front of it.	怖いものを描いた。それから、その前に自分を描いた。
+shade	Badly. Then he did it again.	下手くそにね。それから、もう一回描いた。
+inkstone	All ten are home. So there is one left, and it is not a thing.	十個とも帰ってきたね。残りは一つ。それは、物じゃないんだ。
+inkstone	It is evening. He is tired. There is light in the house.	夕方だよ。あの人はくたびれてる。家には明かりがついてる。
+heron	It hit him on the ear.	耳に当たりました。
+heron	He drew that too. Later he put the drawing in the stove, because she was laughing in it, and he could not look at it.	それも絵にしました。後で、かまどに入れました。絵の中であの人が笑っていて、見ていられなかったのです。
+heron	He kept the comb.	櫛は、取っておきました。
+inkstone	One evening in autumn she went out through the garden, the way she always did.	ある秋の夕方、あの子は庭から出ていった。いつもどおりにね。
+inkstone	He sat down and drew her before it got dark. He got as far as the hips.	暗くなる前に、あの人は座って描き始めた。腰まで描いた。
+inkstone	He could draw everything about her except this.	あの子のことなら何でも描けた。これだけを除いてね。
+heron	He never saw one miss. He thought we were patient.	しくじるところは一度も見なかった。辛抱強いのだと思ったのです。
+heron	We were hungry. But it is a nice thought, and he drew it very well.	お腹がすいていただけ。でも、すてきな考えです。それに、とても上手に描いてくれました。
+painter	Good evening. Would you let me through? Please.	こんばんは。通してくれるかい?頼むよ。
+painter	I see. Then I will go around by the garden.	そうか。じゃあ、庭から回るとしよう。
+painter	Only me.	私だよ。
+painter	I understand. It is a good door.	わかったよ。いい扉だね。
+gate	He had the word for it. It was on the back of the order the whole time.	言葉なら、あったのだ。ずっと、命令の裏に書いてあった。
+shade	He did not win. Look at the sheet. He is just still standing.	勝ってはいないよ。紙を見なよ。まだ立ってる、それだけ。
+shade	First attempt at somebody brave. There was no second one. He thought it had not worked.	勇敢な誰か、最初の試み。二度目はなかった。失敗したと思ったんだ。
+inkstone	He did this every evening, for six years. It was forty steps longer. I counted them.	毎晩こうしたんだよ。六年間。四十歩よけいに歩いてね。数えてたのさ。
+inkstone	Then the boy grew up, and nobody stood in the door any more.	やがてあの子は大きくなって、戸口には誰も立たなくなった。
+inkstone	He still went around by the garden.	それでもあの人は、庭から回ったんだよ。
+painter	Hold still.	動かないで。
+painter	You moved.	動いたね。
+painter	No. Back. The same as before.	いや。戻って。さっきと同じに。
+painter	I had your neck. Now I have nothing.	首が描けていたのに。全部なくなった。
+painter	I can hear you, you know.	聞こえてるよ。
+painter	Ow!	いたっ!
+painter	Not that one.	それはだめだ。
+painter	Please.	頼むよ。
+painter	I am working.	仕事中なんだ。
+painter	That was the good one.	あれは、いいやつだったのに。
+painter	Why?	どうして?
+painter	I saw that.	見たぞ。
+painter	... Good night, cat.	…おやすみ、猫。
+mann	Look, a bird.	ほら、鳥だ。
+mann	Is that your mother calling?	お母さんが呼んでないかい?
+mann	I only want to see the door.	扉を見たいだけなんだ。
+mann	Ow. Good evening.	いてっ。こんばんは。
+mann	Another time, then.	では、また今度。
+mann	Very strict here.	ここは厳しいね。
+mann	I shall write a letter.	手紙を書くとしよう。
+mann	My knee.	膝が。
+mann	Understood.	承知しました。
+mann	Thank you, thank you.	ありがとう、ありがとう。

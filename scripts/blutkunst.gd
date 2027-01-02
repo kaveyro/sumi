@@ -119,7 +119,7 @@ func siegel(g: Samurai) -> void:
 func dornen(o: Vector3, r: float, zahl: int, schaden: float) -> void:
 	o.y = 0.; var t_ := ton(); mi.set_instance_shader_parameter("akzent", t_ * .8); mi.set_instance_shader_parameter("glut", t_ * 1.25)
 	for i in zahl:
-		var w := i * 2.4 + randf() * .5; var l := r * sqrt((i + .5) / zahl); var p := o + Vector3(cos(w), 0, sin(w)) * l; D.append({"o": p, "t": -.1 * l / r - randf() * .03, "h": randf_range(.75, 1.25) * lerpf(1.9, 1.1, l / r), "w": randf() * TAU, "k": Vector3(cos(w), 0, sin(w)) * lerpf(.06, .38, l / r)})
+		var w := i * 2.4 + randf() * .5; var l := r * sqrt((i + .5) / zahl); var p := o + Vector3(cos(w), 0, sin(w)) * l; D.append({"o": p, "t": -.1 * l / r - randf() * .03, "h": randf_range(.75, 1.2) * lerpf(.98, .6, l / r), "w": randf() * TAU, "k": Vector3(cos(w), 0, sin(w)) * lerpf(.06, .38, l / r)})
 	while D.size() > DORNEN: D.pop_front()
 	sp.klang.spiel("spalt", o, -2., .8); sp.klang.spiel("bruch", o, -7., 1.3); sp.blut.stoss(o + Vector3(0, .5, 0), Vector3.ZERO, r * .9, false, .22); sp.welt.rund(o, r, 2)
 	for i in 30: var w := randf() * TAU; sp.blut.tropfen(o + Vector3(cos(w), .1, sin(w)) * r * randf(), Vector3(cos(w) * 1.5, randf_range(3., 8.), sin(w) * 1.5), randf_range(.025, .07))
@@ -191,7 +191,7 @@ func flute() -> void:
 	dornen(o, 2.2, 14, s); for i in 2: sp.nach(.12 + .13 * i, func() -> void: _kranz(o, 3.5 + 1.5 * i, 16 + 8 * i, s * (.8 - .2 * i)))
 	_ende(true)
 func _kranz(o: Vector3, r: float, zahl: int, schaden: float) -> void:
-	for i in zahl: var w := TAU * i / zahl + randf() * .2; D.append({"o": o + Vector3(cos(w), 0, sin(w)) * (r + randf_range(-.4, .4)), "t": -randf() * .05, "h": randf_range(1.35, 1.9), "w": randf() * TAU, "k": Vector3(cos(w), 0, sin(w)) * .4})
+	for i in zahl: var w := TAU * i / zahl + randf() * .2; D.append({"o": o + Vector3(cos(w), 0, sin(w)) * (r + randf_range(-.4, .4)), "t": -randf() * .05, "h": randf_range(.75, 1.05), "w": randf() * TAU, "k": Vector3(cos(w), 0, sin(w)) * .4})
 	while D.size() > DORNEN: D.pop_front()
 	sp.druckwelle(o, r + .6, ROT, .5, true); sp.klang.spiel("spalt", o, -1., .9); sp.ruettel = minf(sp.ruettel + .35, 1.); sp.welt.rund(o, r + .5, 2); for g: Samurai in sp.platz.nahe(o, r + .9): if g.global_position.distance_to(o) > r - 1.: _trifft(g, schaden, g.global_position - o, 1.4)
 func _ende(laut: bool) -> void:

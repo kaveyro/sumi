@@ -8,6 +8,7 @@ const WER := {
 	"kind": ["The Paper Child", "Throws paper darts at everyone and hands you an ink.", 41, ["samurai_alte", "kopf_papierne", "", Vector3(.84, .68, .42), Vector3(1., .9, .6), .66], "Tell the paper child a story.", ["Is this the story? Am I in it?", "Wasps! I brought wasps!"]],
 	"puppe": ["A Puppet Without Strings", "Dances. Everyone turns to watch it, and their backs to you. Then it bursts.", 45, ["samurai_puppe", "kopf_puppe", "", Vector3(.85, .08, .1), Vector3(1., .8, .5), 1.], "Defeat The Puppeteer.", ["Look at me. Look at me. Look at me.", "I do this one by myself now."]],
 	"schatten": ["The Shade", "Fights beside you for a few breaths: six cuts, each through somebody else.", 31, ["samurai_schatten", "kopf_schatten", "kodachi", Vector3(.78, .3, .7), Vector3(1., .4, .85), 1.02], "Defeat The Shade twice.", ["Left is mine.", "I know how you move. I was you.", "Do not get used to it."]]}
+static func stimme_(k: String) -> String: return "shade" if k == "schatten" else k
 static func stufe(k: String) -> int:
 	var s := int(Werk.freunde.get(k, 0)); if k == "puppe" and int(Stimmen.gewonnen.get("spieler", 0)) > 0: s = maxi(s, mini(3, int(Stimmen.gewonnen["spieler"])))
 	if k == "schatten" and int(Stimmen.gewonnen.get("schatten", 0)) > 1: s = maxi(s, mini(3, int(Stimmen.gewonnen["schatten"]) - 1))
@@ -47,7 +48,7 @@ func ruf() -> bool:
 func _komm() -> bool:
 	var n := sp.ninja; wer = Werk.begleiter; bereit = false; voll = 0.; t = 0.; altT = 0.; mal = 0; oft = {}; g = null; getroffen = []; var W: Array = WER[wer]; var F: Array = W[3]; f = Gestalt.new(); f.sp = sp; sp.add_child(f); f.richte(F[0], F[1], F[2]); f.setze("akzent", F[3]); f.setze("glut", F[4]); f.scale = Vector3.ONE * .98 * float(F[5]); f.hoehe = 3.5 * float(F[5])
 	var d := n.ziel if n.ziel.length() > .5 else Ninja.richt(n.yaw); var q := Vector3(-d.z, 0, d.x); var o := sp.halte(n.global_position + q * 1.5 - d * .3, .4); if wer == "puppe": o = sp.halte(n.global_position + d * 2.2, .5)
-	f.global_position = o; f.yaw = Ninja.winkel(d); von = o; zu = o; sp.blut.stoss(o + Vector3(0, 1., 0), Vector3.ZERO, 2.8, false, .6); sp.druckwelle(o, 2., F[4], .45, true); sp.klang.spiel("einzug", o, -5., 1.3); sp.zeichen(o + Vector3(0, 2.4, 0), W[2]); f.sage((W[5] as Array).pick_random()); sp.anzeige.gelernt("ruf"); n.unverwundbar = maxf(n.unverwundbar, .25)
+	f.global_position = o; f.yaw = Ninja.winkel(d); von = o; zu = o; sp.blut.stoss(o + Vector3(0, 1., 0), Vector3.ZERO, 2.8, false, .6); sp.druckwelle(o, 2., F[4], .45, true); sp.klang.spiel("einzug", o, -5., 1.3); sp.zeichen(o + Vector3(0, 2.4, 0), W[2]); f.stimme = stimme_(wer); f.sage((W[5] as Array).pick_random()); sp.anzeige.gelernt("ruf"); n.unverwundbar = maxf(n.unverwundbar, .25)
 	match wer:
 		"schirm": schild = 2; n.wachs = true; if Modell.gibt("schirm"): schirmM = MeshInstance3D.new(); schirmM.mesh = Modell.netz("schirm", Modell.lade("schirm")); schirmM.material_override = Koerper.material(); sp.add_child(schirmM)
 		"kind": n.tinte = minf(n.tinte + 1., n.maxTinte); sp.klang.spiel("muenze", o, -6., 1.5)

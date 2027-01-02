@@ -376,7 +376,7 @@ func verliere(k: String) -> void: gaben.erase(k); sp.ninja.ruestung(sp.ninja.waf
 func _wolf() -> void:
 	if not folgen.has("wolf") or art not in ENDEN or sp.gegner.is_empty() or not is_instance_valid(sp.gegner[0]): return
 	var g := sp.gegner[0]; if not g.boss or not g.lebt() or g.punkte > 1 or g.leben > g.lebenMax * .6 or g.luft > 0. or g.zustand in [Samurai.OFFEN, Samurai.PRALL]: return
-	folgen.erase("wolf"); var o := sp.halte(g.global_position + (g.global_position - sp.ninja.global_position).normalized() * 1.9, .5); var w := _figur("samurai_wolf", "kopf_wolf", "kralle", o, g.global_position); w.setze("akzent", Vector3(.5, .56, .66)); w.setze("glut", Vector3(1., .75, .2)); w.yaw = Ninja.winkel(g.global_position - o); w.sage("I said I would find you.")
+	folgen.erase("wolf"); var o := sp.halte(g.global_position + (g.global_position - sp.ninja.global_position).normalized() * 1.9, .5); var w := _figur("samurai_wolf", "kopf_wolf", "kralle", o, g.global_position); w.setze("akzent", Vector3(.5, .56, .66)); w.setze("glut", Vector3(1., .75, .2)); w.yaw = Ninja.winkel(g.global_position - o); w.stimme = "wolf"; w.sage("I said I would find you.")
 	sp.blut.stoss(o + Vector3(0, 1, 0), Vector3.ZERO, 2.6, false, .5); sp.klang.spiel("sprung", o, 0., .7); sp.klang.spiel("schnitt1", o, 0.); for i in 3: Hieb.neu(sp, w, Basis(Vector3.UP, w.yaw) * Basis(Vector3.BACK, -.7 + .5 * i), 1.1, -70, 70, 2.6, .5, .3)
 	g.leben = maxf(1., g.leben - g.lebenMax * .2); g.brich(); sp.lahm = .7; sp.lahmF = .25; sp.ruettel = .8; sp.nach(3.4, _geht.bind(w), w)
 func raum_fertig() -> void:
@@ -649,7 +649,7 @@ const SPRUECHE := ["Mon first. Then we are friends.", "I sold a brush to the pai
 func _laden() -> void:
 	_tore_auf(); var P := Vector3(-6.2, 0, -.4)
 	for o: Vector3 in [P, Vector3(6.2, 0, -.4), Vector3(-5.6, 0, 2.6), Vector3(5.6, 0, 2.6), Vector3(0, 0, -4.2)]: if frei(o, 1.5): P = o; break
-	var hin := (Vector3(0, 0, .8) - P).normalized(); _ding("stand", P - hin * .7, atan2(hin.x, hin.z) + PI); var f := _figur("samurai_haendler", "kopf_haendler", "", P + hin * .35); f.sage(SPRUECHE.pick_random())
+	var hin := (Vector3(0, 0, .8) - P).normalized(); _ding("stand", P - hin * .7, atan2(hin.x, hin.z) + PI); var f := _figur("samurai_haendler", "kopf_haendler", "", P + hin * .35); f.stimme = "seller"; f.sage(SPRUECHE.pick_random())
 	var waren: Array[Dictionary] = []; var pool: Array = GABEN.keys().filter(func(k: String) -> bool: return _offen(k) and GABEN[k][0] != SIEGELART); mische(pool)
 	for k: String in pool.slice(0, 3 if Werk.hat.has("laden") else 2): waren.append({"id": k, "preis": 42 + 14 * hat(k) + (18 if GABEN[k][0] == PAAR else 0)})
 	waren.append({"id": "schliff", "preis": 45 + 15 * hat("schliff")}); if Werk.hat.has("laden") and hat("leben") < 2: waren.append({"id": "leben", "preis": 65})
@@ -733,7 +733,7 @@ func _sprich(wer: String) -> bool:
 	if alltag != null: alltag.halt(wer)
 	var fk := Fund.traegt(wer); if fk != "": _bringe(wer, fk); return false
 	var f := Stimmen.fakten(sp, false); var x := Stimmen.gespraech(wer, "studio", f); Stimmen.traf(wer); var g: Statist = leute[wer]
-	if x.is_empty(): g.sage(Stimmen.satz(wer, "studio", f)); sp.klang.spiel(Stimmen.LEUTE[wer][3], g.global_position, -4., Stimmen.LEUTE[wer][4]); return false
+	if x.is_empty(): g.sage(Stimmen.satz(wer, "studio", f)); return false
 	Stimmen.merke(x); g.redeT = 0.; sp.anzeige.rede.auf(wer, x["zeilen"], _werkorte); return false
 func neue_orte() -> void: if modus == "werk": _werkorte.call_deferred()
 # Wer mitgeht, wartet an der niedrigen Tuer

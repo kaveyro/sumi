@@ -28,7 +28,7 @@ func _mit(q: PackedFloat32Array, dt: float) -> PackedFloat32Array:
 	return Posen.ablauf(q, (geste[1] as Array).map(func(k: Array) -> Array: return [k[0], Posen.h(q, k[1]), k[2]]), gT)
 var stimme := ""
 func sage(s: String) -> void:
-	rede = s; redeT = 5.5; if stimme != "" and sp != null: Stimme.satz(sp, stimme, s, global_position)
+	rede = s; redeT = 5.5; if stimme != "" and sp != null: sp.klang.mund.sage(self, stimme, s)
 func _haltung(t: float) -> PackedFloat32Array:
 	var a := sin(t * 1.7 + saat)
 	match art:

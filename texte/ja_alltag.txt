@@ -1,0 +1,159 @@
+# Was die Bewohner des Studios miteinander reden. "= a | b | Bedingungen", dann abwechselnd "wer: Satz"
+= seller | inkstone
+seller: 全品半額。ご近所さんだけね。
+inkstone: お前から買ったことなんて、一度もないよ。
+seller: だって、お金を持ってないじゃないか。
+inkstone: 石だからね。
+= seller | inkstone
+inkstone: お前の箱が、光をさえぎってるよ。
+seller: 上等な箱だよ。
+inkstone: 上等な影だね。
+= seller | inkstone | tode>=5
+inkstone: 忍びがまた帰ってきたよ。
+seller: よしよし。賭けてたんだ。
+inkstone: 誰と?
+seller: 猫と。
+= seller | inkstone | kennt:fund_napf
+seller: 猫はごはん食べた?
+inkstone: 二回もね。だまされるんじゃないよ。
+seller: 食べてないって言ってたのに。
+= gate | heron
+gate: 名前は?
+heron: 何週間も同じ部屋にいますよ。
+gate: 名前。
+heron: …さぎ、です。
+gate: そこに立っていてよい。
+= gate | heron
+heron: また扉の前に立っていますね。
+gate: 良い扉だ。
+heron: 扉などありません。ついたてのすき間です。
+gate: ならば、誰かがやらねばならん。
+= gate | seller
+gate: 書類を。
+seller: 書類なら売ってるよ。買うかい?
+gate: …
+gate: いくらだ。
+= gate | seller | s_tor>=2
+seller: 痛いかい?真っ二つにされると。
+gate: 左半分は、痛い。
+= gate | inkstone
+inkstone: 誰も来やしないよ。お座り。
+gate: 一度、座ったことがある。
+inkstone: それで?
+gate: 来た。
+= heron | inkstone
+heron: 池が変です。水に映るものを描き忘れています。
+inkstone: 忘れたんじゃないよ。怖かったのさ。
+heron: 私も怖い。そこまで考えませんでした。
+= heron | inkstone
+inkstone: 羽が五枚。数えたよ。
+heron: 今朝は六枚です。
+inkstone: おや。じゃあ、いい朝だったんだね。
+= heron | seller
+seller: とびきりの月を仕入れてあげるよ。
+heron: 月ならあります。
+seller: 二つ目の月さ。
+heron: 続けて。
+= shade | heron
+shade: 右足から出るんだね。
+heron: それは私の足です。
+shade: 落ちてたから。
+= shade | heron | s_schatten>=3
+heron: 今でも、顔をもらうほうになりたいですか?
+shade: 火曜日だけね。
+= shade | gate
+gate: 止まれ。そこにいるのは誰だ。
+shade: 誰でもないよ。
+gate: 誰も通さぬ。誰でもない者なら、通ってよい。
+shade: どうも。
+= shade | inkstone
+inkstone: 遅かったね。
+shade: 待たれてなんかいないだろ。
+inkstone: 一時間前から待ってたよ。
+shade: …優しいんだね。
+= shade | seller
+seller: お客さんには、ただでいいよ。何で払ってるのか見えないからね。
+shade: 左手で払ってる。
+seller: 左手なら見てるよ。
+shade: じゃあ、見えてるじゃないか。
+= kind | inkstone
+kind: 竜のお話して。
+inkstone: 竜がいました。あの人が墨を全部使ってしまいました。お話はおしまい。
+kind: いい竜だった?
+inkstone: 最高の竜だったよ。
+= kind | gate
+kind: 通っていい?
+gate: だめだ。
+kind: 今は?
+gate: だめだ。
+kind: じゃあ、今は?
+gate: …急げ。
+= kind | wolf
+kind: こわいの?
+wolf: ああ。
+kind: 上に乗っていい?
+wolf: ああ。
+= kind | seller
+kind: これ、いくら?
+seller: 君の持ってるお金より高いよ。
+kind: 折り紙の蜂なら持ってる。
+seller: …ちょうど、折り紙の蜂一匹だ。
+= wolf | heron
+wolf: 水のにおいがする。
+heron: あなたは、ほかの全部のにおいがします。
+= wolf | gate
+gate: 犬は禁止だ。
+wolf: 俺は狼だ。
+gate: 狼のことは、書いていないな。
+= schirm | seller
+schirm: 雨になりますよ。
+seller: ここで雨なんて、降ったことないよ。
+schirm: 傘を九本作りました。雨になります。
+= schirm | heron
+schirm: お嬢さま、傘はいかが?
+heron: 濡れるのが好きなのです。
+schirm: では、穴のあいたのを。
+heron: …そう言ってくれたのは、あなたが初めてです。
+= moench | inkstone
+inkstone: いい晩だね。
+moench: …
+inkstone: うん。まったくだ。
+= moench | seller
+seller: その沈黙、いくらだい?
+moench: …
+seller: 二つもらうよ。
+= puppe | gate
+puppe: 見て。誰もわたしを持ってないの。
+gate: 私も、誰にも持たれていない。
+puppe: いつもこんなに重いの?
+gate: 足には、そのうち慣れる。
+= puppe | heron
+puppe: 片足で立つやつ、教えて。
+heron: あれは芸ではありません。私の立ち方です。
+puppe: もう一回!
+= puppe | inkstone | s_spieler>=1
+puppe: お辞儀したのに、誰も拍手してくれなかったの。
+inkstone: 私には手がないんだよ、おちびさん。とても感動したよ。
+# Was nach dem letzten Lauf die Runde macht
+= seller | gate | letzter=tor
+seller: また誰かを追い出したんだって?
+gate: 書類がなかった。
+seller: ここに住んでるんだよ。
+gate: 書類がなかった。
+= heron | inkstone | letzter=reiher
+inkstone: 少しは手加減しておやりよ。
+heron: それは無礼というものです。
+= seller | heron | sieg>=1
+seller: 巻物の終わりまで行って、何を持って帰ってきた?売れるものは何もなし。
+heron: 自分を持って帰ってきましたよ。
+seller: うん。だから、そう言ったろ。
+= inkstone | shade | sieg>=1
+inkstone: 今度は、終わりまで行ったんだよ。
+shade: 知ってる。後ろにいたから。
+inkstone: 手伝ってやればよかったのに。
+shade: 足は引っかけなかったよ。
+= seller | inkstone | raum<=3
+seller: もうお帰り?
+inkstone: 何も言うんじゃないよ。
+seller: 二言しか言ってないよ。
+inkstone: それで全部さ。

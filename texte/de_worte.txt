@@ -2373,7 +2373,7 @@ Ahead of your shadow	Schneller als dein Schatten
 Your shadow was faster	Dein Schatten war schneller
 %.1f seconds in this room, %.1f so far.	%.1f Sekunden in diesem Raum, %.1f bisher.
 Voices	Stimmen
-Calls, gasps and wordless talk. Nobody here speaks a language.	Rufe, Atem und Reden ohne Worte. Hier spricht niemand eine Sprache.
+Everyone speaks Japanese, in talk and in battle.	Alle sprechen Japanisch, im Gespräch und im Kampf.
 Call	Rufen
 Pause	Pause
 Map	Karte
@@ -2563,5 +2563,6 @@ The bow is no longer a blade. Needles, a star or a short bow hang at your side, 
 Aim them with the right stick or the pointer while you run wherever you like. Without aiming they find the nearest foe.	Ziel mit rechtem Stick oder Zeiger und lauf dabei, wohin du willst. Ohne Zielen finden sie den nächsten Gegner.
 Needles burst when you cut, the star leaps and comes home, a full draw goes through everyone.	Nadeln platzen bei deinem Hieb, der Stern springt und kommt heim, ein voller Schuss geht durch alle.
 The ink demon has claws now: a chain, a dash and a way of standing of its own.	Der Tintendämon hat jetzt Klauen: eigene Kette, eigener Dash, eigene Haltung.
-Five finishers only the demon knows.	Fünf Finisher, die nur der Dämon kennt.
+Five finishers only the demon knows. Blood thorns stay low, so you can see who stands in them.	Fünf Finisher, die nur der Dämon kennt. Blutdornen bleiben niedrig, damit man sieht, wer darin steht.
+Everyone speaks now, in Japanese. Whole conversations, and shouts in battle. Skip a line and the voice stops.	Alle sprechen jetzt, auf Japanisch. Ganze Gespräche, und Rufe im Kampf. Wer weiterblättert, schneidet die Stimme ab.
 The Copybook has seven branches, 45 levels and 14 masteries, one of two in every branch.	The Copybook hat sieben Zweige, 45 Stufen und 14 Meisterschaften, je Zweig eine von zweien.

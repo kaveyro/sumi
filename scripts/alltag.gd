@@ -83,7 +83,7 @@ func _bemerkt(k: String, f: Statist) -> void:
 	var t := str(Tracht.an) + Werk.schal; if t != tracht: tracht = t; gesehen = {}
 	if gesehen.has(k) or f.redeT > 0. or not spricht.is_empty() or Stimmen.stumm: return
 	gesehen[k] = true; if not Stimmen.LEUTE.has(k): return
-	var s := Stimmen.satz(k, "kleid", Stimmen.fakten(sp, false)); if s != "": f.sage(s); f.schaut = Vector3.INF; sp.klang.spiel(Stimmen.LEUTE[k][3], f.global_position, -9., Stimmen.LEUTE[k][4])
+	var s := Stimmen.satz(k, "kleid", Stimmen.fakten(sp, false)); if s != "": f.sage(s); f.schaut = Vector3.INF
 func _reden(dt: float) -> void:
 	if spricht.is_empty():
 		neuT -= dt; if neuT > 0.: return
@@ -97,10 +97,10 @@ func _reden(dt: float) -> void:
 	if i < 0:
 		if minf(nah(a), nah(b)) < 13. or spricht["t"] > 30.: spricht["i"] = 0; spricht["wann"] = spricht["t"]
 		return
-	if float(spricht["t"]) < float(spricht["wann"]): return
+	if float(spricht["t"]) < float(spricht["wann"]) or sp.klang.mund.nebenbei.playing and float(spricht["t"]) < float(spricht["wann"]) + 8.: return
 	if i >= Z.size(): _schluss(); return
 	var f: Statist = wer[Z[i][0]]; for g: Statist in [a, b]: if g != f: g.redeT = minf(g.redeT, .25)
-	f.sage(Z[i][1]); if nah(f) < 11.: var L := Stimmen.LEUTE if Stimmen.LEUTE.has(Z[i][0]) else Stimmen.GAESTE; var S: Array = L.get(Z[i][0], L.values()[0]); sp.klang.spiel(S[3], f.global_position, -12., S[4])
+	f.sage(Z[i][1]); if nah(f) < 11. and not Mund.an(): var L := Stimmen.LEUTE if Stimmen.LEUTE.has(Z[i][0]) else Stimmen.GAESTE; var S: Array = L.get(Z[i][0], L.values()[0]); sp.klang.spiel(S[3], f.global_position, -12., S[4])
 	spricht["i"] = i + 1; spricht["wann"] = float(spricht["t"]) + clampf(1.5 + str(Z[i][1]).length() * .05, 2.4, 5.2)
 func beginne_rede(x: Array) -> void:
 	var a: Statist = wer[x[0]]; var b: Statist = wer[x[1]]; b.pfad.clear(); var d := a.global_position - b.global_position; d.y = 0.; var best := Vector3.INF

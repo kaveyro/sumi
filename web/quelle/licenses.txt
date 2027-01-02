@@ -1,5 +1,10 @@
 SUMI is released under the MIT licence (see LICENSE in the source repository). It contains the following third-party components.
 
+==== Voice recordings (sprache/, klang/jp_*), non-commercial use only ====
+
+Synthetic voices made with OmniVoice (https://huggingface.co/k2-fsa/OmniVoice), whose model weights are licensed CC BY-NC 4.0.
+These recordings are NOT covered by the MIT licence of SUMI.
+
 ==== Archivo Black (typeface), SIL Open Font License 1.1 ====
 
 Copyright 2017 The Archivo Black Project Authors (https://github.com/Omnibus-Type/ArchivoBlack)
