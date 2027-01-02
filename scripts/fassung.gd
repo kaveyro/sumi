@@ -8,10 +8,14 @@ const WER := {
 	"weiss": {"titel": "THE TWIN, TWICE", "zeile": "It looked into the ice. The ice looked back.", "licht": [Vector3(.82, .84, .98), Vector3(.3, .3, .46), Vector3(.5, .5, .6), Vector3(1.6, .05, .08)], "ton": Vector3(1.5, .1, .12), "regen": -1.},
 	"spieler": {"titel": "THE PUPPETEER'S HAND", "zeile": "There was always a longer string.", "licht": [Vector3(1.04, .78, .58), Vector3(.24, .1, .24), Vector3(.8, .08, .1), Vector3(1.6, .7, .1)], "ton": Vector3(1.4, .9, .3), "regen": 0.},
 	"schatten": {"titel": "THE SHADE, UNFOLDED", "zeile": "He sketched you more than once.", "licht": [Vector3(.86, .74, 1.), Vector3(.24, .08, .36), Vector3(.7, .2, .66), Vector3(1.4, .1, 1.2)], "ton": Vector3(1.3, .3, 1.1), "regen": 0.},
-	"archivar": {"titel": "THE ARCHIVIST, UNBOUND", "zeile": "Every page he swallowed wants out.", "licht": [Vector3(.6, .62, .98), Vector3(.14, .1, .34), Vector3(.5, .34, .78), Vector3(1.6, .5, .05)], "ton": Vector3(1.6, .62, .14), "regen": 0.}}
+	"archivar": {"titel": "THE ARCHIVIST, UNBOUND", "zeile": "Every page he swallowed wants out.", "licht": [Vector3(.6, .62, .98), Vector3(.14, .1, .34), Vector3(.5, .34, .78), Vector3(1.6, .5, .05)], "ton": Vector3(1.6, .62, .14), "regen": 0.},
+	"shogun": {"titel": "THE SHOGUN, ON THE MARCH", "zeile": "When he says march, do not stop.", "licht": [Vector3(1.06, .86, .6), Vector3(.3, .1, .14), Vector3(.86, .36, .1), Vector3(1.7, .8, .1)], "ton": Vector3(1.6, .8, .12), "regen": 0.},
+	"maler": {"titel": "THE PAINTER, FROM MEMORY", "zeile": "He still knows how to draw every one of them.", "licht": [Vector3(.94, .9, .86), Vector3(.16, .16, .26), Vector3(.52, .5, .54), Vector3(1.6, .1, .08)], "ton": Vector3(1.5, .14, .1), "regen": 0.},
+	"regent": {"titel": "THE REGENT, WEARING YOU", "zeile": "He kept what you lent him.", "licht": [Vector3(.72, .92, .86), Vector3(.06, .2, .26), Vector3(.2, .6, .5), Vector3(.2, 1.4, .9)], "ton": Vector3(.16, 1.4, .86), "regen": 0.}}
 # Neue Angriffe: [Haltung des Meisters, golden, ab welcher Entfernung, Dauer]
 const NEU := {"blitz": ["sturm", true, 12., 1.3], "wirbel_": ["tanz", true, 12., .9], "boe": ["federn", false, 9., .7], "ritt": ["stoss", false, 14., 1.6], "baeumt": ["spalt", true, 6., 1.1], "pfiff": ["welle", true, 12., 1.2], "echo": ["laeuten", true, 9., 1.5], "sog": ["flut", true, 12., .8], "blasen": ["flut", false, 12., .9],
-	"kreuz": ["zug", true, 12., .9], "tausch": ["federn", false, 12., .45], "fang": ["federn", true, 12., .7], "hand": ["sturm", true, 12., 1.5], "dreifach": ["federn", true, 12., .9], "zeilen": ["federn", true, 12., .75], "buecher": ["sturm", true, 12., 1.3]}
+	"kreuz": ["zug", true, 12., .9], "tausch": ["federn", false, 12., .45], "fang": ["federn", true, 12., .7], "hand": ["sturm", true, 12., 1.5], "dreifach": ["federn", true, 12., .9], "zeilen": ["federn", true, 12., .75], "buecher": ["sturm", true, 12., 1.3],
+	"marsch": ["sturm", true, 12., 1.05], "heer": ["federn", true, 12., .8], "zitat": ["federn", true, 12., .9], "tropfen": ["sturm", true, 12., 1.], "spur": ["federn", false, 12., .6], "masken": ["sturm", true, 12., 1.]}
 const KETTEN := {
 	"reiher": [[[["blitz", 1.]], [["wirbel_", .9]], [["boe", .8], ["zug", .6]]], [[["blitz", .8]], [["wirbel_", .8], ["zug", .6]], [["boe", .65], ["boe", .5], ["zug", .5]]]],
 	"tor": [[[["ritt", 1.05], ["ritt", .85]], [["ritt", 1.]], [["baeumt", 1.]], [["weit", .84], ["rueck", .58]], [["rueck", .7], ["baeumt", .9]], [["ritt", .95], ["weit", .6]]], [[["pfiff", .95]], [["pfiff", .9], ["sprung", 1.]]], [[["pfiff", .8], ["quer", .5]], [["pfiff", .8]]]],
@@ -19,8 +23,11 @@ const KETTEN := {
 	"weiss": [[[["kreuz", .95]], [["tausch", .6], ["zug", .6]], [["tausch", .55], ["quer", .5], ["quer", .36]]], [[["kreuz", .8], ["kreuz", .7]], [["tausch", .5], ["tausch", .45], ["zug", .55]], [["kreuz", .8], ["tanz", .6]]]],
 	"spieler": [[[["fang", 1.05], ["quer", .6], ["quer", .42]], [["hand", 1.]]], [[["hand", .85]], [["fang", .9], ["quer", .52], ["feger", .95]], [["hand", .8], ["zug", .6]]]],
 	"schatten": [[[["dreifach", 1.]], [["dreifach", .9], ["zug", .6]]], [[["dreifach", .8], ["zug", .5], ["quer", .4]], [["dreifach", .75]]]],
-	"archivar": [[[["zeilen", 1.3]], [["buecher", 1.]], [["zeilen", 1.25], ["zug", .6]]], [[["wirbel_", .9], ["zug", .6]], [["zeilen", 1.15], ["quer", .46], ["quer", .36]], [["buecher", .9]]], [[["buecher", .85], ["zug", .5]], [["zeilen", 1.05], ["zeilen", 1.]], [["wirbel_", .8], ["federn", .5]]]]}
-static func art(g: Samurai) -> String: return "tor" if g is Waechter else "glocke" if g is Glocke else "weiss" if g is Zwilling else "spieler" if g is Puppenspieler else "schatten" if g is Schatten else "archivar" if g is Archivar else "reiher" if g.get_script() == Reiherin else ""
+	"archivar": [[[["zeilen", 1.3]], [["buecher", 1.]], [["zeilen", 1.25], ["zug", .6]]], [[["wirbel_", .9], ["zug", .6]], [["zeilen", 1.15], ["quer", .46], ["quer", .36]], [["buecher", .9]]], [[["buecher", .85], ["zug", .5]], [["zeilen", 1.05], ["zeilen", 1.]], [["wirbel_", .8], ["federn", .5]]]],
+	"shogun": [[[["marsch", 1.2]], [["heer", 1.1]], [["halt", 1.05], ["marsch", 1.05]]], [[["marsch", 1.], ["halt", .95]], [["heer", .95], ["zug", .6]], [["halt", .95], ["marsch", .9], ["hoch", .56]]], [[["halt", .85], ["marsch", .85], ["halt", .8]], [["heer", .85], ["marsch", .9]], [["marsch", .85], ["marsch", .8], ["zug", .5]]]],
+	"maler": [[[["zitat", 1.05]], [["tropfen", .9]], [["zitat", 1.], ["quer", .5]]], [[["zitat", .85], ["zitat", .8]], [["tropfen", .8], ["zug", .6]], [["zitat", .85], ["radiere", 1.]]]],
+	"regent": [[[["spur", .7]], [["masken", 1.]], [["spur", .7], ["quer", .5], ["quer", .4]]], [[["masken", .9], ["hoch", .6]], [["spur", .6], ["feger", .9]], [["masken", .85], ["zug", .62]]], [[["spur", .55], ["zug", .5], ["zug", .42]], [["masken", .8], ["federn", .5]], [["spur", .5], ["masken", .85]]]]}
+static func art(g: Samurai) -> String: return "tor" if g is Waechter else "glocke" if g is Glocke else "weiss" if g is Zwilling else "spieler" if g is Puppenspieler else "schatten" if g is Schatten else "archivar" if g is Archivar else "shogun" if g is Shogun else "maler" if g is Maler else "regent" if g is Regent else "reiher" if g.get_script() == Reiherin else ""
 # Kommt er in neuer Fassung?  Immer mit dem Schwur "Old Grudges", sonst nach dem zweiten Sieg jedes zweite Mal
 static func wann(sp: Spiel, k: String) -> bool:
 	if k == "" or sp.argumente.get("fassung", "") == "0": return false
@@ -43,8 +50,11 @@ func richte() -> void:
 		"tor": ross = Ross.new(); ross.sp = sp; add_child(ross); ross.global_position = Vector3(0, 0, -7.6); ross.yaw = PI; sattel = .95; b.fern = 5.4; b.tempo_ = 5.6; b.wende = .6
 		"weiss": _doppel("samurai_zwilling", "kopf_zwilling", "kodachi")
 		"schatten": for i in 2: _doppel("samurai_schatten", "kopf_schatten", "kodachi")
-func _doppel(leib: String, kopf: String, waffe: String) -> void:
-	var d := Koerper.new(); d.top_level = true; add_child(d); d.bau(leib, kopf, waffe); d.scale = b.scale; d.setze("da", 0.); d.setze("saat", b.saat); d.setze("akzent", (WER[k]["ton"] as Vector3) * .5); d.setze("glut", WER[k]["ton"]); doppel.append(d); dO.append(Vector3.ZERO); dY.append(0.); dT.append(0.)
+		"shogun": for i in 5: _doppel("samurai_speer", "kopf_speer", "naginata", 1.02)
+		"maler": _doppel("samurai_reiher", "kopf_reiher", "katana"); _doppel("samurai_waechter", "kopf_waechter", "naginata", 1.35); _doppel("samurai_glocke", "kopf_glocke", "glockenhammer", 1.35)
+		"regent": _doppel("leib_ninja", "hut_kasa", "katana", 1.)
+func _doppel(leib: String, kopf: String, waffe: String, gr := 0.) -> void:
+	var d := Koerper.new(); d.top_level = true; add_child(d); d.bau(leib, kopf, waffe); d.scale = b.scale if gr == 0. else Vector3.ONE * gr; d.setze("da", 0.); d.setze("saat", b.saat); d.setze("akzent", (WER[k]["ton"] as Vector3) * .5); d.setze("glut", WER[k]["ton"]); doppel.append(d); dO.append(Vector3.ZERO); dY.append(0.); dT.append(0.)
 func farben(Z: Array) -> void:
 	var F: Array = Spiel.FARBEN[sp.schauplatz]; var N_ := ["licht_ton", "schatten_ton", "laub_ton", "ader_ton"]; sp.create_tween().tween_method(func(u: float) -> void: for v: ShaderMaterial in sp.verdeck: for i in 4: v.set_shader_parameter(N_[i], (F[i] as Vector3).lerp(Z[i], u)), 0., 1., 1.4)
 func _wetter(r: float) -> void:
@@ -96,6 +106,11 @@ func _gefahren(dt: float) -> void:
 				elif nah < .75 and n.zustand not in [Ninja.FINAL, Ninja.TOT, Ninja.SPRUNG] and float(x["t"]) > .5: fort = true; _wunde(o)
 				elif u >= 1.: fort = true
 				if fort: sp.druckwelle(o, .9, WER[k]["ton"], .25); sp.klang.spiel("platsch", o, -5., 1.7)
+			"spur":      # er laeuft, wo der Ninja eben lief, mit denselben Bewegungen. Wer stehen bleibt, wird eingeholt
+				var T: Array = spur; var j := clampi(T.size() - 1 - int(lerpf(1.5, .85, smoothstep(0., 3.5, x["t"])) * 30.), 0, T.size() - 1); var s_: Array = T[j]; dO[0] = s_[0]; dY[0] = s_[1]; doppel[0].set_meta("pose", s_[2]); dT[0] = .3 if u < 1. else 0.; x["o"] = s_[0]; x["pause"] = float(x["pause"]) - dt
+				if fmod(float(x["t"]), .11) < dt: sp.blut.stoss(dO[0] + Vector3(0, .5, 0), Vector3.ZERO, .7, false, .3)
+				if float(x["t"]) > .7 and float(x["pause"]) <= 0. and N_.distance_to(x["o"]) < .75 and n.zustand not in [Ninja.FINAL, Ninja.TOT]: x["pause"] = 1.1; sp.klang.spiel("iai", N_, -2., 1.2); _streift(x["o"])
+				if u >= 1.: fort = true; sp.blut.stoss(dO[0] + Vector3(0, 1., 0), Vector3.ZERO, 2.2, false, .45)
 			"ross":
 				if u >= 0.: ross.global_position = (x["o"] as Vector3).lerp(x["z"], minf(u, 1.)); ross.yaw = Ninja.winkel(x["dir"])
 				if u > 0. and u < 1. and not x["getan"] and (ross.global_position - (x["dir"] as Vector3) * -.6).distance_to(N_) < 1.45: x["getan"] = true; _streift(ross.global_position)
@@ -109,6 +124,9 @@ func _schlaegt_ein(x: Dictionary, N_: Vector3) -> void:
 		"hand": sp.klang.spiel("wumm", o, 2., .7); sp.klang.spiel("bruch", o, -3., .6); sp.druckwelle(o, g * 1.2, Spiel.GOLD, .4, true); sp.welt.rund(o, g * .8, 3); sp.ruettel = .9; var d: Node = x["ding"]; sp.nach(.55, func() -> void: if is_instance_valid(d): d.queue_free())
 		"sog": sp.fontaene(o, 2.2); sp.fontaene(o + Vector3(1.4, 0, .6), 1.4); sp.fontaene(o + Vector3(-1.2, 0, .9), 1.4); sp.klang.spiel("glocke", o, 2., .6); sp.druckwelle(o, g, Spiel.GOLD, .45, true); sp.welt.rund(o, g * .8, 3); sp.ruettel = .9
 		"buch": sp.klang.spiel("wumm", o, 0., .9); sp.klang.spiel("zuend", o, -3., .9); sp.druckwelle(o, g * 1.2, Spiel.GOLD, .35, true); sp.funke(o + Vector3(0, .3, 0), 2.4, Vector3(1., .5, .08)); sp.welt.rund(o, g * .7, 2); sp.ruettel = maxf(sp.ruettel, .6); sp.glut.lege(o, .3); var d: Node3D = x["ding"]; d.global_position = o + Vector3(0, .12, 0); sp.nach(1.4, func() -> void: if is_instance_valid(d): d.queue_free())
+		"maske":
+			sp.klang.spiel("knack", o, 2., .8); sp.klang.spiel("wumm", o, -2., 1.); sp.druckwelle(o, g * 1.2, Spiel.GOLD, .35, true); sp.funke(o + Vector3(0, .3, 0), 2.6, Hof.TON[x["art_"]]); sp.welt.rund(o, g * .7, 2); sp.ruettel = maxf(sp.ruettel, .6); (x["ding"] as Node).queue_free(); x.erase("ding"); if x.has("bleibt"): sp.hof.wirf(o + Vector3(0, 1., 0), x["art_"], Vector3(randf_range(-1., 1.), 0, randf_range(-1., 1.)).normalized())
+		"tropfen": sp.klang.spiel("platsch", o, -5., .8 + .5 * randf()); sp.blut.fleck(o, Vector2.ONE * g * 1.9, randi() % 4, randf() * TAU, .3, 0., b.get("abschnitt") > 0); sp.blut.stoss(o + Vector3(0, .2, 0), Vector3.UP * 2., 1.5, false, .35); sp.ruettel = maxf(sp.ruettel, .2); if sp.gemalt.an: sp.gemalt.male(o, g * .8, 255.)
 		"nach": var h := Hieb.neu(sp, b, Basis(Vector3.UP, x["yaw"]), 1.1, -80, 80, g, .6, .26); h.wer = null; h.global_position = o + Vector3(0, 1.1, 0) - Ninja.richt(x["yaw"]) * .6; h.faerbe(Spiel.GOLD); sp.klang.spiel("hieb1", o, -4., .8)
 		_: sp.klang.spiel("wumm", o, -4., 1.); sp.druckwelle(o, g, Spiel.GOLD, .35, true); sp.welt.rund(o, g * .8, 2)
 	if nah: _wunde(o)
@@ -157,6 +175,13 @@ func aus(dt: float, ab: float, r: Vector3) -> Vector3:
 		"zeilen":      # er schreibt Zeile um Zeile dorthin, wo man gerade steht
 			b.dreh_ = 6.; for i in 3: if bei(b.ausT * (.05 + .3 * i)): var z := n.global_position; linie(z, Vector3.RIGHT.rotated(Vector3.UP, [.35, -.5, 1.57][i] + randf_range(-.2, .2)), b.ausT * .78); gef[-1]["was"] = "zeile"; sp.klang.spiel("laut_papier", z, -1., .8 + .15 * i)
 		"dreifach": if bei(.06): _umringe()
+		"marsch":      # das Gegenstueck zum Halt: erst das Zeichen, dann trifft es jeden, der steht
+			b.dreh_ = 4.; if bei(.05):
+				sp.zeichen(o + Vector3(0, 3.9, 0), 70, b.ausT + 1., 1.25, false); sp.druckwelle(o, 11., Spiel.JADE, b.ausT + .1, true); sp.klang.spiel("laut_tief", o, 3., 1.15); if not marsch_erklaert: marsch_erklaert = true; sp.anzeige.meldung("March", "Keep moving until it passes. Guarding counts as standing.")
+		"heer": if bei(.06): _heer(ph)
+		"zitat": if bei(.06): _zitat(); if ph > 0: _zitat()
+		"masken", "tropfen": b.luft = .5 * smoothstep(.2, 1., b.t / b.ausT)
+		"spur": if bei(.1): sp.klang.spiel("einzug", o, 0., 1.4); sp.druckwelle(n.global_position * Vector3(1, 0, 1), 1.8, WER[k]["ton"], .5, true)
 		"wirbel_", "boe", "blasen", "echo": pass
 	altT = b.t; if b.t > b.ausT: _los(); _anfang(s, ph, ab)
 	return soll
@@ -170,6 +195,14 @@ func _anfang(s: String, ph: int, ab: float) -> void:
 			for j in 1 + ph: var q := (n.global_position - o).normalized().rotated(Vector3.UP, 1.5 * j); for i in 7: kreis(n.global_position * Vector3(1, 0, 1) + q * (i - 2.5) * 1.9, .62 + .13 * i + .35 * j, 1.05, "blitz")
 			b.luft = .6
 		"wirbel_": _wirbel_los(ph, o, d)
+		"marsch": steht = 0.; sp.klang.spiel("gong", o, 1., 2.); sp.umkehr = .05; sp.umkehrTon = Vector3(.8, 1., .9)
+		"heer", "zitat": b.getan = true
+		"spur": b.getan = true; if not gef.any(func(x: Dictionary) -> bool: return x["art"] == "spur"): gef.append({"art": "spur", "o": n.global_position, "t": 0., "d": 5. + ph, "g": .7, "pause": 0., "was": ""}); sp.klang.spiel("sprung", n.global_position, -2., .6)
+		"tropfen":      # eine Spirale, die sich um ihn zuzieht. Innen ist es am laengsten trocken
+			b.getan = true; var za := 15 + 5 * ph; var w0 := randf() * TAU; var m0 := n.global_position * Vector3(1, 0, 1); for i in za: var u := i / float(za - 1); kreis(m0 + Ninja.richt(w0 + u * TAU * (1.9 + .5 * ph)) * lerpf(5.4, 0., u), .55 + 1.5 * u, 1.25, "tropfen")
+		"masken":
+			b.getan = true; for i in 3 + ph: var a: String = Hof.ARTEN[i % 3]; var x := kreis(n.global_position + (n.v * .35 if i % 2 == 0 else Vector3(randf_range(-2.6, 2.6), 0, randf_range(-2.6, 2.6))), .8 + .3 * i, 1.7, "maske"); x["folgt"] = 2.4; x["art_"] = a; if i == 2 + ph and Hof.drin(sp): x["bleibt"] = true
+			for x in gef: if x["was"] == "maske" and not x.has("ding"): var m := _mesh(Hof.netz(x["art_"])); m.material_override = Koerper.material(); Hof.faerbe(m, x["art_"]); m.scale = Vector3.ONE * 5.; m.rotation = Vector3(-.9, randf() * TAU, 0); m.visible = false; x["ding"] = m
 		"ritt":
 			vorD = d; L = clampf(ab + 5.5, 7., 15.); var z := sp.halte(o + d * L, 1.2); z.y = 0.; L = maxf(1., z.distance_to(o)); b.direkt = true; sp.klang.spiel("sprung", o, 2., .5); var h := Hieb.neu(sp, b, Basis(Vector3.UP, b.yaw), 1.4, 0, 0, 1, .7, .5, L); h.wer = null; h.global_position = o + Vector3(0, 1.4, 0) + d * 1.5
 		"baeumt": ross.steigtZiel = 0.; b.getan = true; var h := o + d * 1.9; sp.welt.rund(h, 2.6, 3); sp.klang.spiel("wumm", h, 3., .6); sp.ruettel = .9; sp.ring(h, 7.2, 10.)
@@ -182,6 +215,24 @@ func _anfang(s: String, ph: int, ab: float) -> void:
 		"fang": if gefangen > 0.: sp.klang.spiel("zieh", n.global_position, 2., .7)
 		"hand": for i in 3 + ph: var x := kreis(n.global_position + (n.v * .35 if i % 2 == 0 else Vector3(randf_range(-2.4, 2.4), 0, randf_range(-2.4, 2.4))), .85 + .34 * i, 2.15, "hand"); x["folgt"] = 2.6; var m := _mesh(Modell.netz("kreuz", Modell.lade("kreuz"))); m.material_override = Koerper.material(); m.scale = Vector3.ONE * 2.3; m.rotation = Vector3(PI + .16, randf() * TAU, .12); m.visible = false; m.set_instance_shader_parameter("akzent", ton); x["ding"] = m
 		"buecher": for i in 4 + ph: _buch(n.global_position + (n.v * .35 if i % 2 == 0 else Vector3(randf_range(-2.8, 2.8), 0, randf_range(-2.8, 2.8))), .8 + .27 * i)
+# Speertraeger in Reihen, quer ueber den Platz. Zwischen zweien ist immer Platz, und die naechste Reihe laeuft genau durch die Luecken
+func _heer(ph: int) -> void:
+	var N_ := sp.ninja.global_position * Vector3(1, 0, 1); var d := Vector3.RIGHT.rotated(Vector3.UP, [.0, .9, -.9, 1.57][heerN % 4]) * (1. if heerN % 2 == 0 else -1.); heerN += 1; var q := Vector3(-d.z, 0, d.x); var m := N_ - d * N_.dot(d); var S: Dictionary = Posen.speer["stoss"]
+	for i in 5:
+		if i > 2 and ph == 0: break
+		var ab := (i - 1) * 3. if i < 3 else (i - 3.5) * 3.; var t0 := b.ausT + (0. if i < 3 else .8); var z := m + q * ab; linie(z, d, t0); _geist(i, z - d * 10.5, d, 21., t0, .42, S); sp.blut.stoss(z - d * 9. + Vector3(0, 1., 0), Vector3.ZERO, 1.6, false, .4)
+	sp.klang.spiel("laut_tief", N_, 1., .8)
+func _geist(i: int, von: Vector3, d: Vector3, l: float, wann_: float, dauer: float, S: Dictionary) -> void:
+	dO[i] = von; dY[i] = Ninja.winkel(d); dT[i] = wann_ + dauer + .35; doppel[i].set_meta("aus", S["aus"]); doppel[i].set_meta("hieb", S["keys"][0][1]); doppel[i].set_meta("pose", S["aus"]); zug.append({"i": i, "von": von, "d": d.normalized(), "t": -wann_, "L": l, "T": dauer})
+# Er zitiert sich selbst: The Heron zieht durch, The Gatekeeper schlaegt auf, The Bell laeutet. Jeder mit dem Angriff, den man von ihm kennt
+func _zitat() -> void:
+	var i := zitatN % 3; zitatN += 1; if dT[i] > 0.: return
+	var N_ := sp.ninja.global_position * Vector3(1, 0, 1); var w: float = Ninja.winkel(b.global_position - N_) + [1.9, -1.7, 2.6][i]; var q := sp.halte(N_ + Ninja.richt(w) * float([5.2, 3., 3.8][i]), .8) * Vector3(1, 0, 1); var d := N_ - q; var l := d.length(); d = d.normalized() if l > .1 else Vector3.FORWARD; var t0 := b.ausT + .1
+	sp.blut.stoss(q + Vector3(0, 1.1, 0), Vector3.ZERO, 2.6, false, .5); sp.klang.spiel("wirbel", q, -2., .6 + .2 * i); _geist(i, q, d, [l + 3.4, 1., .4][i], t0, .18, [Posen.reiher["zug"], Posen.wae["spalt"], Posen.glocke["laeuten"]][i])
+	match i:
+		0: linie(N_, d, t0)
+		1: var x := kreis(q + d * 2.4, t0 + .05, 2.3); sp.nach(float(x["d"]), func() -> void: if not ende_: sp.ring(x["o"], 7., 8.))
+		2: var x := kreis(q + d * 1.6, t0 + .05, 1.7); sp.nach(float(x["d"]), func() -> void: if not ende_: sp.klang.spiel("glocke", q, 2., .7); sp.ring(x["o"], 6.4, 9., Spiel.GOLD, true))
 # Ein Folioband faellt von ganz oben und brennt dort weiter, wo er liegt
 func _buch(o: Vector3, d: float) -> void:
 	var x := kreis(o, d, 1.6, "buch"); x["folgt"] = 2.4; var m := _mesh(Modell.netz("fd_buch", Modell.lade("fd_buch"))); m.material_override = Koerper.material(); m.scale = Vector3.ONE * 3.4; m.rotation = Vector3(randf_range(-.5, .5), randf() * TAU, randf_range(-.4, .4)); m.visible = false; m.set_instance_shader_parameter("akzent", WER[k]["ton"]); x["ding"] = m
@@ -214,6 +265,13 @@ func schlag(dt: float, ab: float, r: Vector3) -> Vector3:
 			b.getan = true
 		"blitz": b.luft = maxf(0., .6 - b.t * .7); b.getan = true
 		"zeilen": b.getan = true
+		"marsch":
+			b.dreh_ = 0.; if b.t > .16 and not b.getan: steht = 0. if Shogun.ruehrt_sich(n) or n.zustand in [Ninja.WEH, Ninja.FINAL, Ninja.TOT] else steht + dt
+			if steht > .17 and not b.getan: b.getan = true; n.unverwundbar = 0.; var z := n.global_position; sp.fontaene(z, 1.1); sp.klang.spiel("iai", z, 1., .8); var h := Hieb.neu(sp, b, Basis(Vector3.UP, Ninja.winkel(r)), 1.1, 0, 0, 1, .7, .5, 5.); h.wer = null; h.faerbe(Spiel.GOLD); h.global_position = z + Vector3(0, 1.1, 0) - r * 2.5; _wunde(b.global_position)
+			elif b.t > .95 and not b.getan: b.getan = true; b.haltung -= 2.; b.haltungT = 2.2; sp.druckwelle(n.global_position, 1.8, Spiel.JADE, .4, true); sp.klang.spiel("parade", n.global_position, -6., .8); if b.haltung <= 0.: b.brich()
+			if b.zustand != Samurai.SCHLAG: return Vector3.ZERO
+		"masken", "tropfen": b.luft = maxf(0., .5 - b.t * .7); b.getan = true
+		"heer", "zitat", "spur": b.getan = true
 		"hand", "buecher": b.luft = maxf(0., .4 - b.t * .4); b.getan = true
 		"blasen": b.getan = true
 	altT = b.t; if b.t > ende: faden.visible = false; _weiter()
@@ -233,7 +291,10 @@ func _ross_los(d: float) -> void:
 	var N_ := sp.ninja.global_position + sp.ninja.v * .2; N_.y = 0.; linie(N_, q, d); ross.visible = true; var von := N_ - q * 15.; ross.global_position = von; ross.alt = von; gef.append({"art": "ross", "o": von, "z": N_ + q * 15., "dir": q, "t": -d + .32, "d": .95, "getan": false, "was": ""})
 
 # ---- Laeuft immer mit
+var spur: Array = []; var spurT := 0.; var steht := 0.; var heerN := 0; var zitatN := 0; static var marsch_erklaert := false
 func takt(dt: float) -> void:
+	if k == "regent":      # die letzten zwei Sekunden des Ninjas, dreissig Bilder je Sekunde
+		spurT += dt; if spurT >= 1. / 30.: spurT = fmod(spurT, 1. / 30.); var n := sp.ninja; spur.append([n.global_position * Vector3(1, 0, 1), n.yaw, n.p.duplicate()]); if spur.size() > 60: spur.pop_front()
 	_gefahren(dt); var tot := b.zustand == Samurai.TOT or b.todgeweiht
 	if tot and not ende_: ende_ = true; leere(); farben(Spiel.FARBEN[sp.schauplatz]); Stimmen.gewonnen["neu_" + k] = int(Stimmen.gewonnen.get("neu_" + k, 0)) + int(sp.lauf.zaehlt()); if WER.keys().filter(func(x: String) -> bool: return int(Stimmen.gewonnen.get("neu_" + x, 0)) > 0).size() >= 6: sp.tat("fassungen")
 	if b.zustand == Samurai.FINAL: leere()
@@ -265,14 +326,15 @@ func _ross_folgt(dt: float, tot: bool) -> void:
 func _doppel_lauf(dt: float, tot: bool) -> void:
 	for i in range(zug.size() - 1, -1, -1):
 		var x := zug[i]; x["t"] += dt; if float(x["t"]) < 0.: continue
-		dO[x["i"]] = (x["von"] as Vector3) + (x["d"] as Vector3) * float(x["L"]) * clampf(float(x["t"]) / .16, 0., 1.); if float(x["t"]) > .5: zug.remove_at(i)
+		dO[x["i"]] = (x["von"] as Vector3) + (x["d"] as Vector3) * float(x["L"]) * clampf(float(x["t"]) / float(x.get("T", .16)), 0., 1.); var gd := doppel[x["i"]]; if gd.has_meta("aus"): gd.set_meta("pose", Posen.misch(gd.get_meta("aus"), gd.get_meta("hieb"), smoothstep(0., .1, x["t"])))
+		if float(x["t"]) > float(x.get("T", .16)) + .34: zug.remove_at(i)
 	for i in doppel.size():
 		var d := doppel[i]; dT[i] -= dt; var frei := zug.any(func(x: Dictionary) -> bool: return x["i"] == i); var da := 0.
 		if k == "weiss":
 			da = 1. if not tot and b.zustand != Samurai.FINAL else 0.; if not frei and dT[i] <= 0.: var z := b.global_position * Vector3(-1, 0, -1); dO[i] = dO[i].lerp(z, 1. - exp(-dt * 5.)); dY[i] = lerp_angle(dY[i], b.yaw + PI, 1. - exp(-dt * 8.))
 		else: da = 1. if not tot and dT[i] > 0. else 0.
 		var a := move_toward(float(d.get_meta("da", 0.)), da, dt * 5.); d.set_meta("da", a); d.visible = a > .01; if not d.visible: continue
-		d.setze("da", a); d.setze("tarn", .35 if k == "weiss" else .2); d.global_position = dO[i] + Vector3(0, b.luft, 0); d.rotation.y = dY[i]; if d.has_meta("pose") and k == "schatten": d.stelle(d.get_meta("pose"))
+		d.setze("da", a); d.setze("tarn", .35 if k == "weiss" else .2); d.global_position = dO[i] + Vector3(0, b.luft, 0); d.rotation.y = dY[i]; if d.has_meta("pose") and k != "weiss": d.stelle(d.get_meta("pose"))
 		elif b.p.size() > 0: d.stelle(b.p)
 	# The Shade: jeder letzte Hieb einer Folge wiederholt sich an seinem Ort
 	if k == "schatten" and not tot and b.zustand == Samurai.SCHLAG and b.getan and hiebN != b.angriffe and b.schlagart in ["quer", "hoch", "stich"] and b.kettenI + 1 >= b.kette.size() and not zug.size() > 0:
@@ -290,7 +352,9 @@ func rest() -> float:
 		match x["art"]:
 			"kreis": if x["was"] != "fang" and N_.distance_to(x["o"]) < float(x["g"]) + .3 or x["was"] == "fang" and N_.distance_to(x["o"]) < 1.5: w = minf(w, float(x["d"]) - float(x["t"]))
 			"linie": if _quer(x, N_) < 1.: w = minf(w, float(x["d"]) - float(x["t"]))
+			"spur": w = minf(w, maxf(0., N_.distance_to(x["o"]) - .8) / 6.)
 			"wirbel": w = minf(w, maxf(0., N_.distance_to(x["o"]) - 1.3) / 2.9)
+	if b.schlagart == "marsch" and b.eigen and not b.getan: return maxf(0., b.ausT - b.t + .2) if b.zustand == Samurai.AUS else 0. if b.zustand == Samurai.SCHLAG else 9.
 	if b.zustand in [Samurai.AUS, Samurai.SCHLAG] and macht(b.schlagart):
 		if b.schlagart == "ritt" and not b.getan: var ab := maxf(0., N_.distance_to(b.global_position * Vector3(1, 0, 1)) - 1.7) / 17.; w = minf(w, b.ausT - b.t + ab if b.zustand == Samurai.AUS else ab)
 		return minf(w, sp.ring_rest())

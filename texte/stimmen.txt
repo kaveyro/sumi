@@ -931,6 +931,25 @@ It has let go of me. So this is what my hands weigh.
 He drew you badly a great many times. I went and found the others.
 = sha_f2 | shade | nach | 95 | fassung=1,kennt:sha_f1
 Fold us up again. Gently. Some of us were nearly you.
+= sho_f1 | shogun | vor | 95 | fassung=1
+I used to order everything to stand still. Look what came of it.
+Today we march. All of us. You too.
+= sho_f2 | shogun | nach | 95 | fassung=1,kennt:sho_f1
+They kept walking after I fell. Good. I never taught them that.
+= pai_f1 | painter | vor | 95 | fassung=1
+I have no sketches left. You cut them all up.
+So I am doing this from memory. Forgive the hands. I was never good at hands.
+= reg_f1 | regent | vor | 95 | fassung=1
+You left a face here the last time. I have been practising.
+You favour your left foot. Did nobody ever tell you?
+= reg_f2 | regent | nach | 95 | fassung=1,kennt:reg_f1
+Take it back. It was heavier than it looked.
++ shogun | vor
+[fassung=1] Left. Right. Left. Keep up.
++ painter | vor
+[fassung=1] Hold still. No, wait. Don't.
++ regent | vor
+[fassung=1] I will be you. You may be whoever is left.
 + heron | vor
 [fassung=1] The storm has an opening. So do I. Find it.
 + gate | vor

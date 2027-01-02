@@ -931,6 +931,25 @@ Es hat mich losgelassen. So viel wiegen also meine Hände.
 Er hat dich sehr oft schlecht gezeichnet. Ich bin die anderen holen gegangen.
 = sha_f2 | shade | nach | 95 | fassung=1,kennt:sha_f1
 Falt uns wieder zusammen. Vorsichtig. Manche von uns wären fast du geworden.
+= sho_f1 | shogun | vor | 95 | fassung=1
+Früher habe ich allem befohlen stillzustehen. Sieh dir an, was daraus geworden ist.
+Heute marschieren wir. Alle. Du auch.
+= sho_f2 | shogun | nach | 95 | fassung=1,kennt:sho_f1
+Sie sind weitergelaufen, als ich gefallen bin. Gut. Das habe ich ihnen nie beigebracht.
+= pai_f1 | painter | vor | 95 | fassung=1
+Ich habe keine Skizzen mehr. Du hast sie alle zerschnitten.
+Also mache ich es aus dem Gedächtnis. Entschuldige die Hände. Hände konnte ich noch nie.
+= reg_f1 | regent | vor | 95 | fassung=1
+Du hast beim letzten Mal ein Gesicht hiergelassen. Ich habe geübt.
+Du belastest den linken Fuß. Hat dir das nie jemand gesagt?
+= reg_f2 | regent | nach | 95 | fassung=1,kennt:reg_f1
+Nimm es zurück. Es war schwerer, als es aussah.
++ shogun | vor
+[fassung=1] Links. Rechts. Links. Nicht zurückfallen.
++ painter | vor
+[fassung=1] Halt still. Nein, warte. Lieber nicht.
++ regent | vor
+[fassung=1] Ich bin jetzt du. Du darfst sein, wer übrig bleibt.
 + heron | vor
 [fassung=1] Der Sturm hat eine Lücke. Ich auch. Finde sie.
 + gate | vor

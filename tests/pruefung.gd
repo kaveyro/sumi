@@ -561,8 +561,8 @@ func _werk_pruefen() -> void:
 func _fassung_pruefen() -> void:
 	var N_ := sp.ninja; var alt_g := Stimmen.gewonnen.duplicate(); Stimmen.gewonnen = {"reiher": 1}; Werk.schwur = {}; sp.neu(); await _warte(5)
 	_ok("Nach einem Sieg noch die alte Fassung", not Fassung.wann(sp, "reiher")); Werk.schwur = {"groll": true}; _ok("Old Grudges: sofort", Fassung.wann(sp, "reiher") and not Fassung.wann(sp, "tor")); Werk.schwur = {}; Stimmen.gewonnen = {}
-	_ok("Shogun und Maler bleiben", not Fassung.wann(sp, ""))
-	for x: Array in [["reiher", 3, "mond"], ["tor", 2, "burg"], ["glocke", 5, "glocke"], ["weiss", 6, "gipfel"], ["spieler", 9, "buehne"], ["schatten", 4, "steg"], ["archivar", 13, "archiv"]]:
+	Stimmen.gewonnen = {"shogun": 2}; _ok("Auch das Finale kennt neue Fassungen", Fassung.art(Shogun.new()) == "shogun" and Fassung.WER.has("maler") and Fassung.WER.has("regent")); Stimmen.gewonnen = {}
+	for x: Array in [["reiher", 3, "mond"], ["tor", 2, "burg"], ["glocke", 5, "glocke"], ["weiss", 6, "gipfel"], ["spieler", 9, "buehne"], ["schatten", 4, "steg"], ["archivar", 13, "archiv"], ["shogun", 10, "burg"], ["maler", 11, "skizze"], ["regent", 15, "thronsaal"]]:
 		_leeren(); sp.argumente["fassung"] = "1"; sp.frei_wellen = false; sp.raum(x[2]); sp.naechsterRang = x[1]; sp._spawne(); var g: Samurai = sp.gegner[0]; await _warte(20); N_.unverwundbar = 0.; sp.unsterblich = false; g._los(); g.sp.blickT = 0.; _ok("%s: neue Fassung" % x[0], g.fass != null and g.titel == Fassung.WER[x[0]]["titel"])
 		var da := {}; for ph in 2: for k: Array in Fassung.KETTEN[x[0]][ph]: for y: Array in k: if Fassung.NEU.has(y[0]): da[y[0]] = true
 		for a: String in da:
@@ -572,7 +572,7 @@ func _fassung_pruefen() -> void:
 				await _warte(1); N_.unverwundbar = 0.; N_.leben = 9; if g.fass.rest() < .5: droht = true
 				if N_.erlitten > l0: traf = 1
 				if g.zustand == Samurai.NAH: lief = true; g.warte = 9.
-			_ok("%s / %s: laeuft durch%s" % [x[0], a, ""], lief and g.zustand == Samurai.NAH); _ok("%s / %s: droht" % [x[0], a], droht or a in ["blasen", "boe", "tausch"]); if a in ["ritt", "blitz", "baeumt", "pfiff", "echo", "sog", "blasen", "kreuz", "hand", "dreifach", "wirbel_", "zeilen", "buecher"]: _ok("%s / %s: trifft, wer stehen bleibt" % [x[0], a], traf == 1)
+			_ok("%s / %s: laeuft durch%s" % [x[0], a, ""], lief and g.zustand == Samurai.NAH); _ok("%s / %s: droht" % [x[0], a], droht or a in ["blasen", "boe", "tausch"]); if a in ["ritt", "blitz", "baeumt", "pfiff", "echo", "sog", "blasen", "kreuz", "hand", "dreifach", "wirbel_", "zeilen", "buecher", "marsch", "heer", "zitat", "tropfen", "masken", "spur"]: _ok("%s / %s: trifft, wer stehen bleibt" % [x[0], a], traf == 1)
 		g.set("abschnitt", 0); g.zustand = Samurai.NAH; g.brich(); await _warte(60); _ok("%s: laesst sich brechen" % x[0], g.zustand == Samurai.OFFEN and (x[0] != "tor" or g.sattel < .1))
 	_leeren(); sp.argumente.erase("fassung"); sp.unsterblich = false; sp.raum("arena"); _ok("Neuer Raum, kein Gesicht mehr", sp.fassung == ""); Stimmen.gewonnen = alt_g
 # Texte: Aufbau stimmt, jede Zeile passt, und in genug gespielten Laeufen kommt jedes Gespraech einmal dran. Danach die Wege mit echten Tasten

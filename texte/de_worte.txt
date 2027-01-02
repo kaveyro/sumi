@@ -1906,7 +1906,7 @@ side cut	Seitenhieb
 slow before each blow	langsam vor jedem Hieb
 cost nothing	kosten nichts
 Who stands across from you. Masters appear once you have met them.	Wer dir gegenübersteht. Meister erscheinen, sobald du ihnen begegnet bist.
-Seven masters come back changed once you have beaten them often enough.	Sieben Meister kehren verändert zurück, wenn du sie oft genug besiegt hast.
+Ten masters come back changed once you have beaten them often enough.	Zehn Meister kehren verändert zurück, wenn du sie oft genug besiegt hast.
 How many at once.	Wie viele auf einmal.
 Samurai can be told to use a single blow, over and over.	Samurai können auf Wunsch immer nur einen einzigen Hieb schlagen.
 Any weapon, even one you have not unlocked yet.	Jede Waffe, auch eine, die du noch nicht freigeschaltet hast.
@@ -2297,3 +2297,12 @@ Reach room %d with the Long Bow.	Erreiche Raum %d mit dem Langbogen.
 Straight Through	Mitten hindurch
 The Long Bow	Der Langbogen
 A seventh weapon: hold to draw, let go to shoot. A shot into a blow deflects it.	Eine siebte Waffe: Halten spannt, Loslassen schießt. Ein Schuss in einen Schlag hinein pariert ihn.
+THE SHOGUN, ON THE MARCH	DER SHOGUN AUF DEM MARSCH
+When he says march, do not stop.	Sagt er Marsch, bleib nicht stehen.
+THE PAINTER, FROM MEMORY	DER MALER AUS DEM GEDÄCHTNIS
+He still knows how to draw every one of them.	Er kann sie alle noch auswendig zeichnen.
+THE REGENT, WEARING YOU	DER REGENT TRÄGT DICH
+He kept what you lent him.	Er hat behalten, was du ihm geliehen hast.
+March	Marsch
+Keep moving until it passes. Guarding counts as standing.	Bleib in Bewegung, bis es vorbei ist. Deckung zählt als Stehen.
+Three more masters come back changed: The Shogun, The Painter and The Faceless Regent.	Drei weitere Meister kehren verändert zurück: der Shogun, der Maler und der gesichtslose Regent.
