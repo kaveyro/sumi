@@ -40,13 +40,13 @@ static func uhr(x: float) -> String: return "%d:%02d" % [int(x) / 60, int(x) % 6
 func _zeilen() -> Array: return ([["Pigment", "+%d" % sp.lauf.lohn, ""]] if not sp.uebung else []) + [["Slain", str(sp.getoetet_n), "tote"], ["Best chain", str(sp.besteKombo), ""], ["Deflections", str(sp.ninja.paraden), ""], ["Finishers", str(sp.ninja.finisher), ""], ["Hits taken", str(sp.ninja.erlitten), ""], ["Time in battle", uhr(sp.lauf.zeit), ""]]
 func G_n() -> int: return sp.lauf.gaben.size()
 func _male() -> void:
-	var x := _kante(size.y * .19) + 74.; var y := size.y * .185; var T := _titel(); var f := size.x * (1. - _raus(.2)); var b := laut.get_string_size(T[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 84).x
-	Bilder.kasten(text, Rect2(x + f - 20., y - 84., b + 64., 104.), SCHWARZ, 6., HELL, .22); text.draw_string(laut, Vector2(x + f + 8., y), T[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 84, HELL); text.draw_string(wort, Vector2(x + f - 8., y + 68.), T[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(.15, .15, .15))
+	var x := _kante(size.y * .19) + 74.; var y := size.y * .185; var T := _titel(); var f := size.x * (1. - _raus(.2)); var b := laut.get_string_size(Deutsch.t(T[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 84).x
+	Bilder.kasten(text, Rect2(x + f - 20., y - 84., b + 64., 104.), SCHWARZ, 6., HELL, .22); text.draw_string(laut, Vector2(x + f + 8., y), Deutsch.t(T[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 84, HELL); text.draw_string(wort, Vector2(x + f - 8., y + 68.), Deutsch.t(T[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(.15, .15, .15))
 	var Z := _zeilen(); var y0 := y + 126.; var kl := G_n() > 8; var ab := 88. if not kl else 62.; var sp_n := 8 if not kl else 13; var ma := 1. if not kl else .68
 	for i in Z.size():
 		var u := _raus(.4 + i * .13); if u <= 0.: continue
-		var xx := _kante(y0 + i * 68.) + 90. + (1. - u) * 500.; var c := Color(SCHWARZ, u); var br := size.x - 170. - xx; text.draw_rect(Rect2(xx, y0 + i * 68. + 16., br, 2.), Color(SCHWARZ, .25 * u)); text.draw_string(wort, Vector2(xx, y0 + i * 68.), Z[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 31, c); text.draw_string(laut, Vector2(xx, y0 + i * 68. + 3.), Z[i][1], HORIZONTAL_ALIGNMENT_RIGHT, br, 44, c)
-		if sp.lauf.neu_rekord and Z[i][2] == "tote": var q := Vector2(xx + 140., y0 + i * 68. - 24.); Bilder.kasten(text, Rect2(q, Vector2(168, 32)), ROT, 0.); text.draw_string(laut, q + Vector2(14, 25), "NEW BEST", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, HELL)
+		var xx := _kante(y0 + i * 68.) + 90. + (1. - u) * 500.; var c := Color(SCHWARZ, u); var br := size.x - 170. - xx; text.draw_rect(Rect2(xx, y0 + i * 68. + 16., br, 2.), Color(SCHWARZ, .25 * u)); text.draw_string(wort, Vector2(xx, y0 + i * 68.), Deutsch.t(Z[i][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 31, c); text.draw_string(laut, Vector2(xx, y0 + i * 68. + 3.), Deutsch.t(Z[i][1]), HORIZONTAL_ALIGNMENT_RIGHT, br, 44, c)
+		if sp.lauf.neu_rekord and Z[i][2] == "tote": var q := Vector2(xx + 140., y0 + i * 68. - 24.); Bilder.kasten(text, Rect2(q, Vector2(168, 32)), ROT, 0.); text.draw_string(laut, q + Vector2(14, 25), Deutsch.t("NEW BEST"), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, HELL)
 	var G := sp.lauf.gaben; var yg := y0 + Z.size() * 68. + 26.; var ug := _raus(1.25)
 	if ug > 0. and not G.is_empty():
 		var i := 0

@@ -203,8 +203,8 @@ func _am_tor(j: Statist) -> void:
 # ---- Anzeige: oben eine ruhige Tafel mit Name und Aufgabe, unten die Tasten
 func _male() -> void:
 	if sp.anzeige.redet() or sp.anzeige.m.visible or not laeuft or schluss: return
-	var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var W := feld.size.x; var a := clampf(t * 2., 0., 1.); var hell := Color(.96, .955, .945, a); var s: String = str(A[0]).to_upper(); var b := maxf(laut.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x, wort.get_string_size(aufgabe, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x) + 64.
-	var hoch := 84. + (28. if soll > 1 else 0.); Bilder.kasten(feld, Rect2(W * .5 - b * .5, 34., b, hoch), Color(.03, .03, .03, .92 * a), 3., Color(.8, .02, .04, a), 0.); feld.draw_string(laut, Vector2(W * .5 - b * .5, 68.), s, HORIZONTAL_ALIGNMENT_CENTER, b, 30, hell); feld.draw_string(wort, Vector2(W * .5 - b * .5, 101.), aufgabe, HORIZONTAL_ALIGNMENT_CENTER, b, 25, Color(.8, .79, .77, a))
+	var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var W := feld.size.x; var a := clampf(t * 2., 0., 1.); var hell := Color(.96, .955, .945, a); var s: String = str(A[0]).to_upper(); var b := maxf(laut.get_string_size(Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x, wort.get_string_size(Deutsch.t(aufgabe), HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x) + 64.
+	var hoch := 84. + (28. if soll > 1 else 0.); Bilder.kasten(feld, Rect2(W * .5 - b * .5, 34., b, hoch), Color(.03, .03, .03, .92 * a), 3., Color(.8, .02, .04, a), 0.); feld.draw_string(laut, Vector2(W * .5 - b * .5, 68.), Deutsch.t(s), HORIZONTAL_ALIGNMENT_CENTER, b, 30, hell); feld.draw_string(wort, Vector2(W * .5 - b * .5, 101.), Deutsch.t(aufgabe), HORIZONTAL_ALIGNMENT_CENTER, b, 25, Color(.8, .79, .77, a))
 	if soll > 1: for i in soll: Bilder.raute(feld, Vector2(W * .5 + (i - (soll - 1) * .5) * 25., 126.), 8.5, i < n, Color(.0, .75, .5, a), hell)
 	var T := [sp.anzeige._t("laufen", "move")]; if A[8] != "" and (id != "kamm" or hat_kamm): T.append(sp.anzeige._t("hieb", A[8]))
 	if kampf(): T.append(sp.anzeige._t("wache", "deflect")); T.append(sp.anzeige._t("sprung", "dash"))

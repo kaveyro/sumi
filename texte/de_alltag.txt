@@ -1,0 +1,159 @@
+# Was die Bewohner des Studios miteinander reden. "= a | b | Bedingungen", dann abwechselnd "wer: Satz"
+= seller | inkstone
+seller: Alles zum halben Preis. Für Nachbarn.
+inkstone: Du hast mir noch nie etwas verkauft.
+seller: Du hattest noch nie Geld.
+inkstone: Ich bin ein Stein.
+= seller | inkstone
+inkstone: Deine Kiste steht mir im Licht.
+seller: Das ist eine Qualitätskiste.
+inkstone: Es ist ein Qualitätsschatten.
+= seller | inkstone | tode>=5
+inkstone: Der Ninja ist schon wieder zurück.
+seller: Gut. Ich hatte gewettet.
+inkstone: Mit wem?
+seller: Mit der Katze.
+= seller | inkstone | kennt:fund_napf
+seller: Hat die Katze schon gefressen?
+inkstone: Zweimal. Lass dir von ihr nichts anderes erzählen.
+seller: Sie hat mir was anderes erzählt.
+= gate | heron
+gate: Name?
+heron: Wir wohnen seit Wochen im selben Raum.
+gate: Name.
+heron: ... Die Reiherin.
+gate: Du darfst da stehen.
+= gate | heron
+heron: Du stehst schon wieder vor der Tür.
+gate: Es ist eine gute Tür.
+heron: Da ist keine Tür. Das ist eine Lücke zwischen zwei Wandschirmen.
+gate: Dann muss es eben jemand machen.
+= gate | seller
+gate: Papiere.
+seller: Papiere verkaufe ich. Möchtest du welche?
+gate: ...
+gate: Was kosten die?
+= gate | seller | s_tor>=2
+seller: Tut das weh? Wenn man dich in der Mitte durchschneidet?
+gate: Die linke Hälfte schon.
+= gate | inkstone
+inkstone: Es kommt keiner, weißt du. Du darfst dich setzen.
+gate: Ich habe mich einmal gesetzt.
+inkstone: Und?
+gate: Es kam jemand.
+= heron | inkstone
+heron: Der Teich stimmt nicht. Er hat die Spiegelungen vergessen.
+inkstone: Nicht vergessen. Er hatte Angst vor ihnen.
+heron: Die habe ich auch. Daran hatte ich nicht gedacht.
+= heron | inkstone
+inkstone: Fünf Federn. Ich habe gezählt.
+heron: Sechs, heute früh.
+inkstone: Ah. Dann war es ein guter Morgen.
+= heron | seller
+seller: Ich könnte dir einen sehr guten Mond besorgen.
+heron: Ich habe einen Mond.
+seller: Einen zweiten.
+heron: Sprich weiter.
+= shade | heron
+shade: Du beginnst mit dem rechten Fuß.
+heron: Du beginnst mit meinem.
+shade: Er lag da so rum.
+= shade | heron | s_schatten>=3
+heron: Willst du immer noch der mit dem Gesicht sein?
+shade: Dienstags.
+= shade | gate
+gate: Halt. Wer da?
+shade: Niemand.
+gate: Niemand kommt durch.
+shade: Danke.
+= shade | inkstone
+inkstone: Du kommst spät.
+shade: Mich hat nie jemand erwartet.
+inkstone: Ich habe dich vor einer Stunde erwartet.
+shade: ... Das ist nett.
+= shade | seller
+seller: Für dich gibt's nichts. Ich sehe ja nicht, womit du bezahlst.
+shade: Ich bezahle mit der linken Hand.
+seller: Ich schaue doch auf deine linke Hand.
+shade: Du siehst sie also.
+= kind | inkstone
+kind: Erzähl mir eine mit einem Drachen.
+inkstone: Es war einmal ein Drache. Für den ging meine ganze Tusche drauf. Aus.
+kind: War es ein guter Drache?
+inkstone: Es war der beste Drache.
+= kind | gate
+kind: Darf ich durch?
+gate: Nein.
+kind: Jetzt?
+gate: Nein.
+kind: Und jetzt?
+gate: ... Schnell.
+= kind | wolf
+kind: Bist du gefährlich?
+wolf: Ja.
+kind: Darf ich auf dir sitzen?
+wolf: Ja.
+= kind | seller
+kind: Was kostet das?
+seller: Mehr, als du hast.
+kind: Ich hab eine gefaltete Wespe.
+seller: ... Es kostet eine gefaltete Wespe.
+= wolf | heron
+wolf: Du riechst nach Wasser.
+heron: Du riechst nach allem anderen.
+= wolf | gate
+gate: Keine Hunde.
+wolf: Ich bin ein Wolf.
+gate: Von Wölfen steht da nichts.
+= schirm | seller
+schirm: Es wird regnen.
+seller: Hier drin hat es noch nie geregnet.
+schirm: Ich habe neun Schirme gemacht. Es wird regnen.
+= schirm | heron
+schirm: Ein Schirm für die Dame?
+heron: Ich werde gern nass.
+schirm: Dann einer mit Loch.
+heron: ... Das hat mir noch niemand angeboten.
+= moench | inkstone
+inkstone: Schöner Abend.
+moench: ...
+inkstone: Ja. Genau.
+= moench | seller
+seller: Was kostet dein Schweigen?
+moench: ...
+seller: Ich nehme zwei.
+= puppe | gate
+puppe: Guck mal. Mich hält keiner.
+gate: Mich hält auch keiner.
+puppe: Ist das immer so schwer?
+gate: An die Beine gewöhnt man sich.
+= puppe | heron
+puppe: Zeig mir das, wo du auf einem Bein stehst.
+heron: Das ist kein Kunststück. So stehe ich.
+puppe: Noch mal!
+= puppe | inkstone | s_spieler>=1
+puppe: Ich hab mich verbeugt, und keiner hat geklatscht.
+inkstone: Ich habe keine Hände, Kleines. Ich war sehr gerührt.
+# Was nach dem letzten Lauf die Runde macht
+= seller | gate | letzter=tor
+seller: Du hast wieder jemanden rausgeworfen, höre ich.
+gate: Es fehlten die Papiere.
+seller: Der wohnt hier.
+gate: Es fehlten die Papiere.
+= heron | inkstone | letzter=reiher
+inkstone: Du könntest dich ein wenig zurückhalten.
+heron: Das wäre unhöflich.
+= seller | heron | sieg>=1
+seller: Bis ans Ende der Rolle! Und was bringt er mit? Nichts zu verkaufen.
+heron: Sich selbst hat er mitgebracht.
+seller: Ja. Sag ich doch.
+= inkstone | shade | sieg>=1
+inkstone: Diesmal bis ganz ans Ende.
+shade: Ich weiß. Ich war dahinter.
+inkstone: Du hättest helfen können.
+shade: Ich habe kein Bein gestellt.
+= seller | inkstone | raum<=3
+seller: Schon zurück?
+inkstone: Sag nichts.
+seller: Das waren zwei Wörter.
+inkstone: Beide zu viel.

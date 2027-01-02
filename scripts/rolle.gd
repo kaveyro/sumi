@@ -26,7 +26,7 @@ func _blaettere(d: int) -> void: if _seiten() > 1: seite = posmod(seite + d, _se
 func _process(dt: float) -> void: if offen: t += minf(dt / maxf(Engine.time_scale, .001), .05); queue_redraw()
 static func ton(schule: int) -> Color: return Stimmen.LEUTE[VON[schule]][2] if VON.has(schule) else (Color(.95, .7, .2) if schule in [Lauf.PAAR, Lauf.MEISTER, Lauf.FUND] else ROT)
 func _zeichen(nr: int, o: Vector2, g: float, f: Color) -> void: draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(o - Vector2(g, g) * .5, Vector2(g, g)), Rect2((nr % 4) * 256, (nr / 4) * 256, 256, 256), f)
-func _mitte(s: String, o: Vector2, g: int, f: Color, schrift: Font) -> void: draw_string(schrift, Vector2(o.x - 120., o.y), s, HORIZONTAL_ALIGNMENT_CENTER, 240., g, f)
+func _mitte(s: String, o: Vector2, g: int, f: Color, schrift: Font) -> void: draw_string(schrift, Vector2(o.x - 120., o.y), Deutsch.t(s), HORIZONTAL_ALIGNMENT_CENTER, 240., g, f)
 # Welche Stationen die Karte zeigt: [Raum, Art], Art 0 = noch offen
 func stationen() -> Array:
 	var L := sp.lauf; var aus := []; var von := 1; var bis := L.ziel()
@@ -48,9 +48,9 @@ func _draw() -> void:
 	if a > .96:
 		var S := stationen(); var n := S.size(); var ort := func(i: int) -> Vector2: return Vector2(x0 + 100. + (b - 200.) * (i + .0) / maxf(n - 1, 1), y0 + 178. + 26. * sin(i * 1.15 + .4))
 		if L.modus in ["", "tag", "woche"]:
-			for G: Array in ([Lauf.GEBIETE[[1, 2, 3, 5][clampi(L.weg, 0, 3)]], Lauf.GEBIETE[4]] if L.tief else [Lauf.GEBIETE[0], Lauf.GEBIETE[[1, 2, 3, 5][clampi(L.weg, 0, 3)]] if L.stufe > Lauf.TOR1 else ["Four Roads", 9, 14]]): var p: Vector2 = ort.call(int(G[1]) - int(S[0][0])); draw_string(laut, Vector2(p.x - 40., y0 + 44.), (G[0] as String).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, SCHWARZ)
+			for G: Array in ([Lauf.GEBIETE[[1, 2, 3, 5][clampi(L.weg, 0, 3)]], Lauf.GEBIETE[4]] if L.tief else [Lauf.GEBIETE[0], Lauf.GEBIETE[[1, 2, 3, 5][clampi(L.weg, 0, 3)]] if L.stufe > Lauf.TOR1 else ["Four Roads", 9, 14]]): var p: Vector2 = ort.call(int(G[1]) - int(S[0][0])); draw_string(laut, Vector2(p.x - 40., y0 + 44.), Deutsch.t((G[0] as String).to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, SCHWARZ)
 			var gr_ := Lauf.LAENGE - Lauf.TOR1 if L.tief else Lauf.TOR1; var tr: float = ((ort.call(gr_ - 1) as Vector2).x + (ort.call(gr_) as Vector2).x) * .5 + 8.; draw_dashed_line(Vector2(tr, y0 + 22.), Vector2(tr, y0 + h - 22.), Color(SCHWARZ, .35), 3., 10.)
-		else: draw_string(laut, Vector2(x0 + 60., y0 + 44.), "TRIAL OF MASTERS" if L.modus == "bosse" else "THE LONG SCROLL", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, SCHWARZ)
+		else: draw_string(laut, Vector2(x0 + 60., y0 + 44.), Deutsch.t("TRIAL OF MASTERS" if L.modus == "bosse" else "THE LONG SCROLL"), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, SCHWARZ)
 		for i in n - 1:
 			var p: Vector2 = ort.call(i); var q: Vector2 = ort.call(i + 1); if int(S[i + 1][0]) <= L.stufe: Gesicht.zug(self, [p, (p + q) * .5 + Vector2(0, 7. * sin(i * 2.)), q], 13., Vector2.ZERO, 1., 1., 1., SCHWARZ)
 			else: draw_dashed_line(p, q, Color(SCHWARZ, .4), 4., 9.)
@@ -68,18 +68,18 @@ func _draw() -> void:
 			if jetzt: Bilder.kasten(self, Rect2(p.x - 74., p.y - g - 56., 148., 34.), ROT, 0.); _mitte("YOU ARE HERE", p + Vector2(0, -g - 31.), 20, HELL, laut)
 	# Gaben
 	var ids := _ids(); var oy := 492.; var ab := (1. - a) * 500.
-	var s := "YOUR GIFTS"; var sb := laut.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x; Bilder.kasten(self, Rect2(92., oy - 36. + ab, sb + 60., 54.), HELL, 0.); draw_string(laut, Vector2(122., oy + 6. + ab), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, SCHWARZ)
-	var W_: Dictionary = Werk.WAFFEN[sp.ninja.waffe]; draw_string(wort, Vector2(sb + 190., oy + 4. + ab), "%s%s     health %d of %d     %d mon%s" % [W_["name"], "     %s %s" % [Netsuke.WERT[Netsuke.haengt][0], Lauf.roem(Netsuke.stufe(Netsuke.haengt))] if Netsuke.gilt(L) else "", sp.ninja.leben, sp.ninja.maxLeben, L.mon, "     page %d of %d" % [seite + 1, _seiten()] if _seiten() > 1 else ""], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, HELL)
-	if ids.is_empty(): draw_string(wort, Vector2(122., oy + 78. + ab), "None yet. Clear the room to earn one.", HORIZONTAL_ALIGNMENT_LEFT, -1, 27, HELL)
+	var s := "YOUR GIFTS"; var sb := laut.get_string_size(Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x; Bilder.kasten(self, Rect2(92., oy - 36. + ab, sb + 60., 54.), HELL, 0.); draw_string(laut, Vector2(122., oy + 6. + ab), Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 40, SCHWARZ)
+	var W_: Dictionary = Werk.WAFFEN[sp.ninja.waffe]; draw_string(wort, Vector2(sb + 190., oy + 4. + ab), Deutsch.t("%s%s     health %d of %d     %d mon%s" % [W_["name"], "     %s %s" % [Netsuke.WERT[Netsuke.haengt][0], Lauf.roem(Netsuke.stufe(Netsuke.haengt))] if Netsuke.gilt(L) else "", sp.ninja.leben, sp.ninja.maxLeben, L.mon, "     page %d of %d" % [seite + 1, _seiten()] if _seiten() > 1 else ""]), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, HELL)
+	if ids.is_empty(): draw_string(wort, Vector2(122., oy + 78. + ab), Deutsch.t("None yet. Clear the room to earn one."), HORIZONTAL_ALIGNMENT_LEFT, -1, 27, HELL)
 	var br := (W - 200.) / SPALTEN; ids = ids.slice(seite * SPALTEN * REIHEN, (seite + 1) * SPALTEN * REIHEN); var re := maxi(ceili(float(ids.size()) / SPALTEN), 1)
 	for i in ids.size():
 		var o := Vector2(100. + (i / re) * br, oy + 36. + (i % re) * HOCH + ab); var id: String = ids[i]
-		if id.begins_with("_"): draw_rect(Rect2(o, Vector2(br - 18., HOCH - 10.)), Color(.24, .24, .24), false, 2.); draw_string(laut, o + Vector2(84., 30.), Platz.NAMEN[int(id.substr(1))], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(.5, .5, .5)); draw_string(wort, o + Vector2(84., 55.), "Empty. Each master has one gift for it.", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(.5, .5, .5)); continue
+		if id.begins_with("_"): draw_rect(Rect2(o, Vector2(br - 18., HOCH - 10.)), Color(.24, .24, .24), false, 2.); draw_string(laut, o + Vector2(84., 30.), Deutsch.t(Platz.NAMEN[int(id.substr(1))]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(.5, .5, .5)); draw_string(wort, o + Vector2(84., 55.), Deutsch.t("Empty. Each master has one gift for it."), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(.5, .5, .5)); continue
 		var G: Array = Lauf.GABEN[id]; var f := ton(G[0]); draw_rect(Rect2(o, Vector2(br - 18., HOCH - 10.)), Color(.11, .11, .11)); draw_rect(Rect2(o, Vector2(7., HOCH - 10.)), f); _zeichen(int(G[4]) if G.size() > 4 else int(G[0]), o + Vector2(46., 37.), 52., f.lightened(.25))
-		draw_string(laut, o + Vector2(84., 25.), (G[1] as String).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, HELL); var nb := laut.get_string_size((G[1] as String).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		draw_string(laut, o + Vector2(84., 25.), Deutsch.t((G[1] as String).to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, HELL); var nb := laut.get_string_size(Deutsch.t((G[1] as String).to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 		if int(G[2]) > 1: for k in int(G[2]): Bilder.raute(self, o + Vector2(104. + nb + k * 21., 17.), 8.5, k < L.hat(ids[i]), f.lightened(.25), Color(.11, .11, .11))
-		if Platz.WO.has(id): var pn: String = Platz.NAMEN[Platz.WO[id]]; var pb := laut.get_string_size(pn, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 18.; draw_rect(Rect2(o + Vector2(br - 26. - pb, 6.), Vector2(pb, 22.)), HELL); draw_string(laut, o + Vector2(br - 17. - pb, 23.), pn, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, SCHWARZ)
-		var gr := Bilder.g(19.); var z: String = G[3]; while gr > 15 and wort.get_multiline_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, br - 118., gr).y > 48.: gr -= 1
-		draw_multiline_string(wort, o + Vector2(84., 45.), z, HORIZONTAL_ALIGNMENT_LEFT, br - 118., gr, 2, Color(.8, .79, .77))
+		if Platz.WO.has(id): var pn: String = Platz.NAMEN[Platz.WO[id]]; var pb := laut.get_string_size(Deutsch.t(pn), HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 18.; draw_rect(Rect2(o + Vector2(br - 26. - pb, 6.), Vector2(pb, 22.)), HELL); draw_string(laut, o + Vector2(br - 17. - pb, 23.), Deutsch.t(pn), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, SCHWARZ)
+		var gr := Bilder.g(19.); var z: String = G[3]; while gr > 15 and wort.get_multiline_string_size(Deutsch.t(z), HORIZONTAL_ALIGNMENT_LEFT, br - 118., gr).y > 48.: gr -= 1
+		draw_multiline_string(wort, o + Vector2(84., 45.), Deutsch.t(z), HORIZONTAL_ALIGNMENT_LEFT, br - 118., gr, 2, Color(.8, .79, .77))
 	var T := [[sp.anzeige.pad("B") if sp.stick else Tasten.name("rolle", 0), "close"]]; if _seiten() > 1: T.append(["Stick" if sp.stick else "A  D", "turn the page"])
 	sp.anzeige.tasten(self, T, Vector2(W * .5, size.y - 34.), a)

@@ -67,7 +67,7 @@ func _process(dt: float) -> void:
 	if not offen: return
 	var e := minf(dt / maxf(Engine.time_scale, .001), .05); t += e; wt += e; frage -= e; for k: String in schein: schein[k] = maxf(0., float(schein[k]) - e * 1.6)
 	queue_redraw()
-func _s(f: Font, o: Vector2, s: String, g: int, c: Color, lage := HORIZONTAL_ALIGNMENT_LEFT, b := -1.) -> void: draw_string(f, o, s, lage, b, g, c)
+func _s(f: Font, o: Vector2, s: String, g: int, c: Color, lage := HORIZONTAL_ALIGNMENT_LEFT, b := -1.) -> void: draw_string(f, o, Deutsch.t(s), lage, b, g, c)
 # Ein Pinselstrich zwischen zwei Knoten, in der Mitte am dicksten
 func _strich(a: Vector2, b: Vector2, d: float, c: Color) -> void:
 	var q := (b - a).orthogonal().normalized(); var L := PackedVector2Array(); var R_ := PackedVector2Array()
@@ -76,7 +76,7 @@ func _strich(a: Vector2, b: Vector2, d: float, c: Color) -> void:
 func _draw() -> void:
 	if not offen: return
 	var a := 1. - pow(1. - clampf(t / .22, 0., 1.), 3.); var s := Koennen.stufe(); var pk := Koennen.punkte(); draw_rect(Rect2(Vector2.ZERO, size), Color(SCHWARZ, .95))
-	_s(laut, Vector2(96., 112.), "THE COPYBOOK", 58, HELL); var x := 96. + laut.get_string_size("THE COPYBOOK", HORIZONTAL_ALIGNMENT_LEFT, -1, 58).x + 60.; _s(laut, Vector2(x, 88.), "LEVEL %d" % s, 32, GELB); _s(wort, Vector2(x + 170., 88.), "%d point%s to spend" % [pk, "" if pk == 1 else "s"], 24, HELL if pk > 0 else Color(.62, .61, .59))
+	_s(laut, Vector2(96., 112.), "THE COPYBOOK", 58, HELL); var x := 96. + laut.get_string_size(Deutsch.t("THE COPYBOOK"), HORIZONTAL_ALIGNMENT_LEFT, -1, 58).x + 60.; _s(laut, Vector2(x, 88.), "LEVEL %d" % s, 32, GELB); _s(wort, Vector2(x + 170., 88.), "%d point%s to spend" % [pk, "" if pk == 1 else "s"], 24, HELL if pk > 0 else Color(.62, .61, .59))
 	var bk := Rect2(x, 102., 520., 12.); draw_rect(bk, Color(.2, .2, .2)); draw_rect(Rect2(bk.position, Vector2(bk.size.x * Koennen.anteil() * a, 12.)), GELB); _s(wort, Vector2(bk.end.x + 16., 115.), "the last page" if s >= Koennen.HOECHST else "%d to go" % (Koennen.bis(s + 1) - Koennen.ep) + _bringt(s + 1), 21, Color(.72, .71, .69))
 	var Z := _zurueck(); Bilder.kasten(self, Z, ROT if frage > 0. else Color(.17, .17, .17), 3., HELL if frage > 0. else Color(.4, .4, .4), .16); _s(wort, Z.position + Vector2(0., 35.), "sure? press again" if frage > 0. else "take all points back", 23, HELL, HORIZONTAL_ALIGNMENT_CENTER, Z.size.x)
 	for z in 5:

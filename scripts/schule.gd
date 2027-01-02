@@ -54,9 +54,9 @@ func _process(dt: float) -> void:
 func _male() -> void:
 	if i < 0 or i >= SCHRITTE.size() or sp.anzeige.redet() or schluss: return
 	var S: Array = SCHRITTE[i]; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var W := feld.size.x; var a := clampf(t / .25, 0., 1.); var y := 92. - 30. * (1. - a); var hell := Color(.96, .955, .945, a); var schwarz := Color(.03, .03, .03, a); var fertig := fertigT >= 0.
-	var tb := laut.get_string_size(S[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 56).x; var eb := wort.get_string_size(S[3], HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x; var k := "%d OF %d" % [i + 1, SCHRITTE.size()]; var kb := laut.get_string_size(k, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-	Bilder.kasten(feld, Rect2(W * .5 - tb * .5 - 44., y, tb + 88., 78.), Color(.1, .5, .34, a) if fertig else schwarz, 4., hell); feld.draw_string(laut, Vector2(W * .5 - tb * .5, y + 60.), S[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 56, hell)
-	Bilder.kasten(feld, Rect2(W * .5 - tb * .5 - 60., y - 30., kb + 36., 36.), Color(.8, .02, .04, a)); feld.draw_string(laut, Vector2(W * .5 - tb * .5 - 42., y - 3.), k, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, hell)
-	Bilder.kasten(feld, Rect2(W * .5 - eb * .5 - 30., y + 84., eb + 60., 46.), hell, 3., schwarz); feld.draw_string(wort, Vector2(W * .5 - eb * .5, y + 116.), S[3], HORIZONTAL_ALIGNMENT_LEFT, -1, 27, schwarz)
+	var tb := laut.get_string_size(Deutsch.t(S[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 56).x; var eb := wort.get_string_size(Deutsch.t(S[3]), HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x; var k := "%d OF %d" % [i + 1, SCHRITTE.size()]; var kb := laut.get_string_size(Deutsch.t(k), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+	Bilder.kasten(feld, Rect2(W * .5 - tb * .5 - 44., y, tb + 88., 78.), Color(.1, .5, .34, a) if fertig else schwarz, 4., hell); feld.draw_string(laut, Vector2(W * .5 - tb * .5, y + 60.), Deutsch.t(S[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 56, hell)
+	Bilder.kasten(feld, Rect2(W * .5 - tb * .5 - 60., y - 30., kb + 36., 36.), Color(.8, .02, .04, a)); feld.draw_string(laut, Vector2(W * .5 - tb * .5 - 42., y - 3.), Deutsch.t(k), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, hell)
+	Bilder.kasten(feld, Rect2(W * .5 - eb * .5 - 30., y + 84., eb + 60., 46.), hell, 3., schwarz); feld.draw_string(wort, Vector2(W * .5 - eb * .5, y + 116.), Deutsch.t(S[3]), HORIZONTAL_ALIGNMENT_LEFT, -1, 27, schwarz)
 	var m: int = S[4]; if m > 1: for j in m: Bilder.raute(feld, Vector2(W * .5 + (j - (m - 1) * .5) * 34., y + 156.), 13., j < n, Color(.0, .75, .5, a), hell)
 	sp.anzeige.tasten(feld, [sp.anzeige._t(S[1], S[2])], Vector2(W * .5, feld.size.y - 128.), a); sp.anzeige.tasten(feld, [sp.anzeige._t("rolle", "skip practice")], Vector2(W - 190., feld.size.y - 50.), a * .9)

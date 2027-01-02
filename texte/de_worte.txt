@@ -1,0 +1,2071 @@
+BETWEEN RUNS	ZWISCHEN DEN LÄUFEN
+ROOM %d	RAUM %d
+PRACTICE	ÜBUNG
+MASTER %d OF 3	MEISTER %d VON 3
+ROOM %d OF %d	RAUM %d VON %d
+The Road	Der Weg
+walk between the brushes to begin a run	geh zwischen die Pinsel, und der Lauf beginnt
+   %d pigment	   %d Pigment
+%d pigment, you have %d	%d Pigment, du hast %d
+%.0f total    %.1f a second	%.0f gesamt    %.1f pro Sekunde
+not enough:  %d %s	zu wenig:  %d %s
+call %s, once per room	ruf %s, einmal pro Raum
+finish them	bring es zu Ende
+shields only guard the front: seal through	Schilde decken nur vorn: mit dem Siegel hindurch
+a needle breaks their draw	eine Nadel stört den Schuss
+deflect the arrow and it flies back	pariere den Pfeil, und er fliegt zurück
+the monk wakes the others: hit him, it breaks the prayer	der Mönch weckt die anderen: triff ihn, das bricht das Gebet
+the golden ring: dash through it	der goldene Ring: spring hindurch
+it rises beneath you: dash away	es kommt von unten: spring weg
+gold cannot be blocked: dash	Gold lässt sich nicht blocken: spring
+when the light reaches the tip: deflect	wenn das Licht die Spitze erreicht: pariere
+dash through and plant a seal	spring hindurch und setz ein Siegel
+walk through a gate	geh durch ein Tor
+look around, then take the gate	sieh dich um, dann nimm das Tor
+Resume	Weiter
+New run	Neuer Lauf
+The Studio	Das Atelier
+this run waits for you	dieser Lauf wartet auf dich
+Settings	Einstellungen
+Title screen	Titelbild
+Photo mode	Fotomodus
+Last finisher	Letzter Finisher
+again, slowly	noch einmal, langsam
+none in this room	keiner in diesem Raum
+Quit	Beenden
+Music	Musik
+Drums, flute and strings.	Trommeln, Flöte und Saiten.
+Effects	Effekte
+Steel, steps and everything wet.	Stahl, Schritte und alles Nasse.
+Screen shake	Bildwackeln
+How hard the page shakes when a blow lands.	Wie stark die Seite bebt, wenn ein Hieb sitzt.
+Flashes	Blitze
+Inverted frames on heavy blows. Turn off if flicker bothers you.	Umgekehrte Bilder bei schweren Hieben. Schalte sie ab, wenn dich das Flackern stört.
+Controls	Steuerung
+Every key and button, yours to change.	Jede Taste und jeder Knopf, ganz nach deiner Hand.
+Assists	Hilfen
+More time, a wider guard, a softer road. Nothing is taken away for it.	Mehr Zeit, breitere Deckung, ein sanfterer Weg. Dafür wird dir nichts genommen.
+Profile	Profil
+copies, updates	Kopien, Updates
+Automatic copies of your progress, a file to take along, and new versions.	Automatische Kopien deines Fortschritts, eine Datei zum Mitnehmen und neue Versionen.
+Text size	Textgröße
+How big sentences are written: hints, cards and everyone who talks.	Wie groß Sätze geschrieben sind: Hinweise, Karten und alle, die reden.
+Motion	Bewegung
+Motion capture, or the poses drawn by hand.	Motion Capture oder von Hand gezeichnete Posen.
+Paper	Papier
+The sheet everything is drawn on.	Der Bogen, auf dem alles gezeichnet ist.
+Picture	Bild
+How finely the page is drawn. By itself, it follows what your graphics card can manage.	Wie fein die Seite gezeichnet wird. Von selbst richtet es sich nach deiner Grafikkarte.
+Fullscreen	Vollbild
+Fill the screen or play in a window.	Den Bildschirm füllen oder im Fenster spielen.
+Back	Zurück
+Back to where you were.	Zurück dorthin, wo du warst.
+needs 	braucht 
+%d pigment	%d Pigment
+Win a run to break this seal.	Gewinne einen Lauf, das bricht dieses Siegel.
+take %d pigment	nimm %d Pigment
+%d of %d	%d von %d
+%s  Worth %d pigment.	%s  Bringt %d Pigment.
+  Press again to send it back.	  Noch einmal drücken, und er geht zurück.
+A new stone. The circle stays the same.	Ein neuer Stein. Der Kreis bleibt derselbe.
+worn    	am Gürtel    
+walks with you    	geht mit dir    
+Turn the page	Umblättern
+Daily Scroll	Tagesrolle
+best room %d	bester Raum %d
+not tried today	heute noch nicht versucht
+The same gates, gifts and weapon for everyone, new every day.	Dieselben Tore, Gaben und Waffe für alle, jeden Tag neu.
+Weekly Scroll	Wochenrolle
+finished, best room %d	geschafft, bester Raum %d
+%s %s %d day%s left. Finishing it fills the Clothes Chest.	%s %s Noch %d Tag%s. Wer sie schafft, füllt die Kleidertruhe.
+Trial of Masters	Meisterprobe
+The Heron, the Gatekeeper and the Bell, one after the other.	Die Reiherin, der Torwächter und die Glocke, direkt nacheinander.
+The Long Scroll	Die lange Rolle
+Rooms without end, a master every sixth. Unlock it at the Grinding Stone.	Räume ohne Ende, jeder sechste mit Meister. Schalte sie am Schleifstein frei.
+Practice the Heron	Reiherin üben
+Straight to the duel in the moonlit garden.	Direkt zum Duell im Mondgarten.
+Practice the Gatekeeper	Torwächter üben
+Straight to the duel in the Keep, with six gifts.	Direkt zum Duell in der Burg, mit sechs Gaben.
+Practice the Bell	Glocke üben
+Straight to the last duel, under water.	Direkt zum letzten Duell, unter Wasser.
+Practice the Pale Twin	Bleichen Zwilling üben
+Straight to the summit. It fights with the gifts of your last run.	Direkt zum Gipfel. Er kämpft mit den Gaben deines letzten Laufs.
+Practice the Puppeteer	Puppenspieler üben
+Straight to the last stage. Finish the puppets before you go for him.	Direkt zur letzten Bühne. Erledige erst die Puppen, dann ihn.
+Practice the Archivist	Archivar üben
+Straight to the last shelf. Dash through the fire, never along it.	Direkt zum letzten Regal. Spring durch das Feuer, nie daran entlang.
+Learn the Blade	Die Klinge lernen
+The first lesson again: strike, dash, deflect, seal, finish.	Noch einmal die erste Lektion: schlagen, springen, parieren, siegeln, beenden.
+Back to the settings.	Zurück zu den Einstellungen.
+Press the key, mouse button or controller button you want. Esc keeps the old one.	Drück die Taste, Maustaste oder den Controllerknopf deiner Wahl. Esc behält die alte.
+Press the key you want. The left stick always works too. Esc keeps the old one.	Drück die Taste deiner Wahl. Der linke Stick geht immer. Esc behält die alte.
+Reset	Zurücksetzen
+Everything back to how it was.	Alles wieder so, wie es war.
+Foe	Gegner
+Guise	Gestalt
+How many	Wie viele
+Only this blow	Nur dieser Hieb
+Weapon	Waffe
+Stance	Stellung
+Reforging	Umschmiedung
+Seal	Siegel
+On your strike	Auf deinem Hieb
+On your deflect	Auf deiner Parade
+On your dash	Auf deinem Sprung
+On your seal	Auf deinem Siegel
+On your needle	Auf deiner Nadel
+Speed	Tempo
+Wounds	Wunden
+Begin	Beginnen
+Step out. Pause to change your mind or go home.	Tritt hinaus. Mit Pause änderst du etwas oder gehst heim.
+Game speed	Spieltempo
+How fast fights run, for you and for them.	Wie schnell die Kämpfe laufen, für alle.
+Deflect window	Paradefenster
+very wide	sehr weit
+How early you may guard and still deflect.	Wie früh du decken darfst und trotzdem parierst.
+Guard	Deckung
+press once	einmal drücken
+Hold the button, or press once to raise and once to lower.	Knopf halten, oder einmal drücken zum Heben und einmal zum Senken.
+Steady hand	Ruhige Hand
+%d%% of hits	%d%% der Treffer
+Some hits cost nothing. Every defeat makes it a little more, up to 60%.	Manche Treffer kosten nichts. Jede Niederlage macht es etwas mehr, bis 60%.
+Button symbols	Knopfsymbole
+Steam can pass a PS5 controller off as an Xbox one. Pick yours here.	Steam gibt einen PS5-Controller manchmal als Xbox aus. Wähle hier deinen.
+PS5 controller	PS5-Controller
+If yours does not respond over Bluetooth. Chrome and Edge only.	Falls deiner über Bluetooth nicht reagiert. Nur Chrome und Edge.
+Copy to a file	In Datei kopieren
+nothing to copy yet	noch nichts zu kopieren
+saved to your downloads	liegt in deinen Downloads
+saved to Documents / Sumi	liegt in Dokumente / Sumi
+Everything you own in one file: save it, move it to another computer, or to the browser version.	Alles, was du hast, in einer Datei: zum Sichern, für einen anderen Rechner oder für die Browserfassung.
+Load from a file	Aus Datei laden
+Replaces this profile. The one you have now is copied first, so nothing is lost.	Ersetzt dieses Profil. Dein jetziges wird vorher kopiert, es geht also nichts verloren.
+press again to return to it	noch einmal drücken, um es zu laden
+An automatic copy. One is made at every start and after every run.	Eine automatische Kopie. Bei jedem Start und nach jedem Lauf entsteht eine.
+Automatic copies	Automatische Kopien
+none yet	noch keine
+One is made at every start and after every run. The last twelve are kept.	Bei jedem Start und nach jedem Lauf entsteht eine. Die letzten zwölf bleiben.
+Look for updates	Nach Updates sehen
+at every start	bei jedem Start
+only when asked	nur auf Wunsch
+Asks GitHub once whether there is a newer version. Nothing about you is sent.	Fragt einmal bei GitHub, ob es eine neuere Version gibt. Über dich wird nichts gesendet.
+Press to look, press again to install. The game starts again by itself, your profile stays.	Drücken zum Nachsehen, noch einmal zum Installieren. Das Spiel startet von selbst neu, dein Profil bleibt.
+Profile loaded	Profil geladen
+The one before it was copied first.	Das vorherige wurde zuerst kopiert.
+that is not a Sumi profile	das ist kein Sumi-Profil
+Load a Sumi profile	Ein Sumi-Profil laden
+*.sumi;Sumi profile	*.sumi;Sumi-Profil
+The Wounded Wolf	Der verwundete Wolf
+Do not come closer. Or do. It makes little difference.	Komm nicht näher. Oder doch. Es macht kaum einen Unterschied.
+The pass is four days behind me. I followed a smell of wet ink, and then there was a spear.	Der Pass liegt vier Tage hinter mir. Ich folgte einem Geruch von nasser Tusche, und dann war da ein Speer.
+Our kind does not ask. I am only telling you that I am bleeding.	Unsereins bittet nicht. Ich erwähne nur, dass ich blute.
+You again. The ink keeps drawing me with this wound.	Du wieder. Die Tusche zeichnet mich immer mit dieser Wunde.
+The Silent Wager	Die stille Wette
+My student has never been hit. He mentions it at breakfast.	Mein Schüler wurde noch nie getroffen. Er erwähnt es beim Frühstück.
+Fight him. If he does not touch you, I will make one of your gifts twice what it was.	Kämpf gegen ihn. Berührt er dich nicht, mache ich eine deiner Gaben doppelt so stark.
+If he does, I keep the gift. I collect them. I have very few hobbies.	Wenn doch, behalte ich die Gabe. Ich sammle sie. Ich habe sehr wenige Hobbys.
+He has been practicing. He has been unbearable.	Er hat geübt. Er war unerträglich.
+One of your gifts against my silence. As before.	Eine deiner Gaben gegen mein Schweigen. Wie gehabt.
+The Card Cheat	Der Falschspieler
+Pick a card. No, not from mine. From yours.	Zieh eine Karte. Nein, nicht von meinen. Von deinen.
+I turn it over, and it is another card. Same weight, different hand. This is the only trick I know.	Ich drehe sie um, und es ist eine andere. Gleiches Gewicht, andere Hand. Mehr Tricks kann ich nicht.
+I learned it from a man who was painted without a mouth. Very discreet teacher.	Gelernt habe ich ihn von einem Mann, der ohne Mund gemalt war. Ein sehr diskreter Lehrer.
+Ah, a returning customer. They usually return angry.	Ah, Stammkundschaft. Die kommt meistens wütend zurück.
+The Ferryman	Der Fährmann
+There is no river here. I know. I was painted before the river was.	Hier ist kein Fluss. Ich weiß. Ich wurde vor dem Fluss gemalt.
+I can still take you across. You will simply have to imagine the water, as I do.	Übersetzen kann ich dich trotzdem. Du musst dir das Wasser nur vorstellen, so wie ich.
+On the other side there is a shop, and a place to sit. I made sure of it.	Drüben gibt es einen Laden und einen Platz zum Sitzen. Dafür habe ich gesorgt.
+Careful, the step is wet. It is not. But careful.	Vorsicht, die Stufe ist nass. Ist sie nicht. Aber Vorsicht.
+The Loose Bell	Die lose Glocke
+The Bronze Mirror	Der Bronzespiegel
+The Swept Grave	Das gefegte Grab
+I am folded from a corner. The corner he spilled tea on.	Ich bin aus einer Ecke gefaltet. Aus der, auf die er Tee gekleckert hat.
+Do you want to play? I have something in one hand, and something else in the other hand.	Willst du spielen? Ich habe etwas in der einen Hand und etwas anderes in der anderen.
+One of them is a wasp.	Eins davon ist eine Wespe.
+You came back! I have new things in my hands.	Du bist wieder da! Ich habe neue Sachen in den Händen.
+The Thread Seller	Die Garnhändlerin
+I do not take mon. Mon sinks.	Mon nehme ich nicht. Mon geht unter.
+I take a little blood. It is the only red I can get that does not run.	Ich nehme ein wenig Blut. Es ist das einzige Rot, das mir nicht verläuft.
+In return I tie two of your gifts together. Or I tie you together. Both are a kind of sewing.	Dafür binde ich zwei deiner Gaben zusammen. Oder dich. Beides ist eine Art Nähen.
+Still damp. Still open for business.	Noch feucht. Noch geöffnet.
+I was a swordsman. Then it rained, and I saw that nobody had thought of this.	Ich war Schwertkämpfer. Dann regnete es, und ich sah, dass daran keiner gedacht hatte.
+Paper, oil, twelve ribs. It will turn one blow in each of the next three rooms.	Papier, Öl, zwölf Streben. Er hält in den nächsten drei Räumen je einen Hieb ab.
+Or take the ribs. They used to be swords.	Oder nimm die Streben. Sie waren einmal Schwerter.
+It opens the other way now. I have improved it.	Er geht jetzt andersherum auf. Ich habe ihn verbessert.
+Bind the Wound	Die Wunde verbinden
+costs you a wound. It will not be forgotten.	kostet dich eine Wunde. Es wird nicht vergessen.
+Take the Claws	Die Krallen nehmen
+a Blade gift. The wolf does not need them any more.	eine Gabe der Klinge. Der Wolf braucht sie nicht mehr.
+Accept the Wager	Die Wette annehmen
+stake %s: win without a hit and it grows, or lose it	Einsatz %s: sieg ohne Treffer und sie wächst, sonst ist sie weg
+Bet Coin Instead	Lieber um Münzen
+win without a hit: 90 mon	Sieg ohne Treffer: 90 Mon
+Share His Rice	Seinen Reis teilen
+one wound closes	eine Wunde schließt sich
+He is a little disappointed. So am I. Eat.	Er ist ein wenig enttäuscht. Ich auch. Iss.
+Turn One Over	Eine umdrehen
+%s becomes a gift of another school, same rank	%s wird zur Gabe einer anderen Schule, gleicher Rang
+Turn Three Over	Drei umdrehen
+three gifts change at once, each one rank higher	drei Gaben wechseln auf einmal, jede einen Rang höher
+Cross With Him	Mit ihm übersetzen
+the next gates: a shop, a rest, and whatever he likes	die nächsten Tore: ein Laden, eine Rast und was ihm so gefällt
+Row Yourself	Selbst rudern
+a Wind gift, and blisters: one wound	eine Gabe des Windes und Blasen: eine Wunde
+Ring It Once	Einmal läuten
+your next foes arrive already shaken	deine nächsten Gegner kommen schon angeschlagen
+Ring It Three Times	Dreimal läuten
+someone answers. Beat them, and a gift counts twice.	jemand antwortet. Besieg ihn, und eine Gabe zählt doppelt.
+Reach In	Hineingreifen
+a gift grows one rank. You fall one hit sooner.	eine Gabe wächst um einen Rang. Du fällst einen Treffer früher.
+Break It	Zerschlagen
+two more needles for this run, and one wound	zwei Nadeln mehr für diesen Lauf und eine Wunde
+Look Away	Wegsehen
+a full brush, and a full gourd	ein voller Pinsel und eine volle Flasche
+Sweep the Leaves	Das Laub fegen
+two wounds close	zwei Wunden schließen sich
+Take the Offerings	Die Opfergaben nehmen
+55 mon. The one below will want a word.	55 Mon. Der da unten wird etwas dazu sagen.
+Leave a Name	Einen Namen dalassen
+once, a killing blow leaves you standing	einmal lässt dich ein tödlicher Hieb stehen
+you take one more hit before you fall	du hältst einen Treffer mehr aus, bevor du fällst
+The Left Hand	Die linke Hand
+a gift, or a wasp	eine Gabe oder eine Wespe
+The Right Hand	Die rechte Hand
+a wasp, or a gift	eine Wespe oder eine Gabe
+Tell a Story	Eine Geschichte erzählen
+a story for 25 mon. It pays in buttons.	eine Geschichte für 25 Mon. Bezahlt wird in Knöpfen.
+And then what happened? No. Do not say. I will make it up.	Und was ist dann passiert? Nein. Nicht sagen. Ich denke es mir aus.
+Two Gifts, One Thread	Zwei Gaben, ein Faden
+a paired art, for two wounds	eine Doppelkunst für zwei Wunden
+a gift of double weight, for two wounds	eine Gabe von doppeltem Gewicht für zwei Wunden
+A Handful of Needles	Eine Handvoll Nadeln
+two more needles for this run	zwei Nadeln mehr für diesen Lauf
+Mind the wet end.	Vorsicht am nassen Ende.
+Be Sewn Up	Sich zunähen lassen
+all your wounds close. You fall one hit sooner.	alle Wunden schließen sich. Du fällst einen Treffer früher.
+lie down	hinlegen
+Take the Umbrella	Den Schirm nehmen
+turns one blow in each of the next three rooms	hält in den nächsten drei Räumen je einen Hieb ab
+Do not run with it open. Everyone runs with it open.	Lauf nicht mit offenem Schirm. Alle laufen mit offenem Schirm.
+Take the Ribs	Die Streben nehmen
+your strikes deal 12% more damage	deine Hiebe richten 12% mehr Schaden an
+They were happy as ribs. They will adjust.	Sie waren gern Streben. Sie gewöhnen sich schon um.
+You smell like paper. I will find you.	Du riechst nach Papier. Ich werde dich finden.
+Yes. That is how we would have done it.	Ja. So hätten wir das auch gemacht.
+Not once. He will be quiet for a week. Thank you.	Kein einziges Mal. Er wird eine Woche still sein. Danke.
+Ah. There. He saw it too. Now I must hear about it.	Ah. Da. Er hat es auch gesehen. Jetzt darf ich mir das anhören.
+%s grows.	%s wächst.
+%s is gone.	%s ist fort.
+And there it is. Please do not ask where the other one went.	Und da ist sie. Frag bitte nicht, wo die andere geblieben ist.
+Turned Over	Umgedreht
+Three! My hands are shaking. Yours are not. How rude.	Drei! Meine Hände zittern. Deine nicht. Wie unhöflich.
+Sit in the middle. Do not look at the bottom, there is none.	Setz dich in die Mitte. Sieh nicht auf den Boden, es gibt keinen.
+You are going in circles. It is a good circle.	Du gehst im Kreis. Es ist ein guter Kreis.
+The one in the mirror wears a face.	Wer da im Spiegel steht, trägt ein Gesicht.
+You found it! Nobody finds it. I will have to hide better.	Du hast es gefunden! Nie findet es wer. Ich muss es besser verstecken.
+That was the wasp. His name is Ichi. He is sorry.	Das war die Wespe. Sie heißt Ichi. Es tut ihr leid.
+Hold still. It only hurts where the needle is.	Halt still. Es tut nur da weh, wo die Nadel ist.
+There. A little shorter than before. Everyone is, after.	So. Ein wenig kürzer als vorher. Das sind danach alle.
+Shrine of Arrows	Schrein der Pfeile
+Bamboo Grove	Bambushain
+Silent Graves	Stille Gräber
+Raked Garden	Geharkter Garten
+The Keep	Die Burg
+Moonlit Garden	Mondgarten
+Flooded Lane	Überflutete Gasse
+The Piers	Die Stege
+Sunken Shrine	Versunkener Schrein
+The Bell Hall	Die Glockenhalle
+The Other Side	Die Rückseite
+The Empty House	Das leere Haus
+Behind the Screens	Hinter den Kulissen
+The Fly Loft	Der Schnürboden
+The Last Stage	Die letzte Bühne
+The Stacks	Das Magazin
+The Reading Room	Der Lesesaal
+The Index	Der Zettelkasten
+The Last Shelf	Das letzte Regal
+The Long Drift	Die lange Wehe
+Mute Monastery	Das stumme Kloster
+Mirror Lake	Spiegelsee
+The Blank Summit	Der leere Gipfel
+The First Sheet	Das erste Blatt
+Ruled Lines	Linierte Zeilen
+The War Tent	Das Kriegszelt
+The Desk	Der Schreibtisch
+The Courtyards	Die Höfe
+The Unpainted	Das Ungemalte
+BLADE	KLINGE
+reach, edge and steel	Reichweite, Schneide und Stahl
+dash and shadow	Sprung und Schatten
+SEAL	SIEGEL
+ink and thunder	Tusche und Donner
+BLOOD	BLUT
+wounds that pay	Wunden, die sich lohnen
+HEART	HERZ
+patience and paper	Geduld und Papier
+a captain waits, two gifts	ein Hauptmann wartet, zwei Gaben
+REST	RAST
+heal and breathe	heilen und durchatmen
+THE KEEP	DIE BURG
+the Gatekeeper waits	der Torwächter wartet
+THE HERON	DIE REIHERIN
+she waits on one leg	sie wartet auf einem Bein
+SEAL ART	SIEGELKUNST
+INK SELLER	TUSCHEHÄNDLER
+spend your mon	gib deine Mon aus
+DUEL	DUELL
+one foe, a gift of double weight	ein Gegner, eine Gabe von doppeltem Gewicht
+BLACK SHRINE	SCHWARZER SCHREIN
+power, at a price	Macht, zu ihrem Preis
+THE BELL	DIE GLOCKE
+it tolls under water	sie läutet unter Wasser
+THE VILLAGE	DAS DORF
+the road goes under	der Weg führt hinunter
+THE WHITE PASS	DER WEISSE PASS
+the road goes up	der Weg führt hinauf
+THE SUMMIT	DER GIPFEL
+nothing is painted here	hier ist nichts gemalt
+NEEDLE	NADEL
+threads and pins	Fäden und Stifte
+MASTER	MEISTER
+PAIRED ART	DOPPELKUNST
+REFORGED	UMGESCHMIEDET
+BEHIND THE PAPER	HINTER DEM PAPIER
+THE ROAD	DER WEG
+begin a run	einen Lauf beginnen
+SOMEONE	JEMAND
+waits, and not for a fight	wartet, und nicht auf einen Kampf
+THE OTHER SIDE	DIE RÜCKSEITE
+behind the paper	hinter dem Papier
+THE THEATRE	DAS THEATER
+the road goes inside	der Weg führt hinein
+THE LAST STAGE	DIE LETZTE BÜHNE
+someone holds the strings	jemand hält die Fäden
+THE LIBRARY	DIE BIBLIOTHEK
+the road goes through fire	der Weg führt durchs Feuer
+THE LAST SHELF	DAS LETZTE REGAL
+he keeps everything	er behält alles
+THE UNPAINTED	DAS UNGEMALTE
+the white past the last room	das Weiß hinter dem letzten Raum
+THE STUDIO	DAS ATELIER
+go home, this run is won	geh heim, dieser Lauf ist gewonnen
+THE SHOGUN	DER SHOGUN
+he has understood	er hat verstanden
+THE DESK	DER SCHREIBTISCH
+someone is still painting	jemand malt noch
+They broke their bows here.	Hier zerbrachen sie ihre Bogen.
+Listen before you cut.	Lausche, bevor du schneidest.
+No one lies deep.	Niemand liegt hier tief.
+Leave only red footprints.	Hinterlass nur rote Fußspuren.
+One gate left.	Noch ein Tor.
+Do not move first.	Beweg dich nicht zuerst.
+The river came in and stayed.	Der Fluss kam herein und blieb.
+No boat left in time.	Kein Boot legte rechtzeitig ab.
+They prayed until it reached their lips.	Sie beteten, bis es ihre Lippen erreichte.
+It has not stopped tolling.	Sie hat nie aufgehört zu läuten.
+Watch the shadows, not the snow.	Achte auf die Schatten, nicht den Schnee.
+They swore not to speak. No one is left to break it.	Sie schworen zu schweigen. Keiner ist übrig, der es brechen könnte.
+The one below walks when you walk.	Der da unten geht, wenn du gehst.
+Paper, all the way down.	Papier, bis ganz nach unten.
+The brush is still wet.	Der Pinsel ist noch nass.
+He tried his colours here.	Hier hat er seine Farben probiert.
+Every seat is taken. No one is breathing.	Jeder Platz ist besetzt. Niemand atmet.
+Not every shadow here belongs to someone.	Nicht jeder Schatten hier gehört jemandem.
+Look up before you look ahead.	Sieh erst nach oben, dann nach vorn.
+Somebody is holding all of this.	Jemand hält das alles fest.
+Every shelf leans toward the fire.	Jedes Regal neigt sich zum Feuer.
+Quiet, please. It is listening.	Ruhe, bitte. Es hört zu.
+You are filed under something.	Du bist hier irgendwo einsortiert.
+What he cannot keep, he burns.	Was er nicht halten kann, verbrennt er.
+It is only here because you are.	Das ist nur hier, weil du es bist.
+He measured everything twice and drew it never.	Er hat alles zweimal gemessen und nie gezeichnet.
+One man down here read the picture to the end.	Ein Mann hier unten hat das Bild zu Ende gelesen.
+There is a lamp. There is snow on the window.	Da ist eine Lampe. Da ist Schnee am Fenster.
+Bursting Seal	Berstendes Siegel
+Your seal bursts sooner and harder, and tears at everyone close by.	Dein Siegel birst früher und härter und reißt an allen in der Nähe.
+Binding Seal	Bannendes Siegel
+Your seal holds a foe still before it bursts. Strike freely.	Dein Siegel hält den Gegner fest, bevor es birst. Schlag in Ruhe zu.
+Linked Seal	Verkettetes Siegel
+Your seal leaps on to the next foe. If there is none, it bursts twice.	Dein Siegel springt zum nächsten Gegner. Gibt es keinen, birst es zweimal.
+Heavy Close	Schwerer Schluss
+The last strike of your chain breaks any guard and leaves the foe Torn.	Der letzte Hieb deiner Kette bricht jede Deckung und lässt den Gegner zerrissen zurück.
+Answering Steel	Stahl antwortet
+Deflecting cuts everyone around you. The one you turned away is Torn.	Parieren schneidet alle um dich herum. Wen du abgewehrt hast, der ist zerrissen.
+Parting Cut	Abschiedsschnitt
+Your dash ends in a full turn of the blade. Foes it meets are Torn.	Dein Sprung endet in einer vollen Drehung der Klinge. Wen sie trifft, der ist zerrissen.
+Crossed Out	Durchgestrichen
+A bursting seal cuts a great cross through everyone near it.	Ein berstendes Siegel schneidet ein großes Kreuz durch alle in der Nähe.
+Glancing Steel	Querschläger
+Your needles glance off and fly on to the next foe.	Deine Nadeln prallen ab und fliegen weiter zum nächsten Gegner.
+Long Stroke	Langer Strich
+Your strikes carry you to foes further away and leave them Smudged.	Deine Hiebe tragen dich zu ferneren Gegnern, und die sind danach verwischt.
+Behind You	Hinter dir
+Deflecting puts you behind your foe. Your next strikes hit harder.	Parieren bringt dich hinter den Gegner. Deine nächsten Hiebe treffen härter.
+Left Behind	Zurückgelassen
+Your dash leaves a shadow that strikes a moment later and Smudges.	Dein Sprung lässt einen Schatten da, der kurz darauf zuschlägt und verwischt.
+Loose Wrist	Lockeres Handgelenk
+Planting a seal gives your dash back. You run and strike faster for a while.	Ein gesetztes Siegel gibt dir den Sprung zurück. Du läufst und schlägst eine Weile schneller.
+Return Stroke	Rückstrich
+Needles fly back to your hand and cut again on the way.	Nadeln fliegen in deine Hand zurück und schneiden unterwegs noch einmal.
+Initials	Initialen
+Every third strike on a foe leaves them Marked.	Jeder dritte Hieb auf einen Gegner macht ihn markiert.
+Countersigned	Gegengezeichnet
+Deflecting sets off every mark nearby and leaves a new one.	Parieren löst jede Marke in der Nähe aus und setzt eine neue.
+Wet Signature	Nasse Unterschrift
+Everyone you dash past is Marked.	An wem du vorbeispringst, der ist markiert.
+Carbon Copy	Durchschlag
+Your seal leaps to every Marked foe. Its burst marks those beside it.	Dein Siegel springt zu jedem markierten Gegner. Birst es, markiert es die daneben.
+Postage	Porto
+Every needle plants a small seal.	Jede Nadel setzt ein kleines Siegel.
+Open Vein	Offene Ader
+Each open wound makes you hit harder. Two hits from death, strikes cause Bleeding.	Mit jeder offenen Wunde triffst du härter. Zwei Treffer vor dem Tod lassen deine Hiebe Gegner bluten.
+Clotting	Gerinnung
+Deflecting heals internal damage and leaves the foe Bleeding.	Parieren heilt inneren Schaden, und der Gegner blutet.
+Undercurrent	Unterströmung
+Foes you dash through are Bleeding. Over blood you dash further.	Gegner, durch die du springst, bluten. Über Blut springst du weiter.
+Paid in Red	In Rot bezahlt
+Every 4th seal that bursts closes a wound. Each rank needs one less.	Jedes 4. berstende Siegel schließt eine Wunde. Jeder Rang braucht eins weniger.
+Leech	Blutegel
+Your needles leave foes Bleeding. Each rank opens one more wound.	Deine Nadeln lassen Gegner bluten. Jeder Rang öffnet eine Wunde mehr.
+Layer by Layer	Schicht um Schicht
+Every 20 strikes fold you a paper shield against one blow. Each rank needs fewer.	Alle 20 Hiebe falten dir einen Papierschild gegen einen Hieb. Jeder Rang braucht weniger.
+You have half again as long to deflect. Those you turn away are Folded.	Du hast anderthalbmal so lange Zeit zum Parieren. Wen du abwehrst, der ist gefaltet.
+Turned Page	Umgeblättert
+You stay untouchable a little after every dash. Foes in your way are Folded.	Nach jedem Sprung bleibst du kurz unberührbar. Gegner im Weg sind gefaltet.
+Pressed Flat	Plattgedrückt
+A bursting seal holds its foe still and leaves everyone near it Folded.	Ein berstendes Siegel hält seinen Gegner fest, und alle in der Nähe sind gefaltet.
+Paper Screen	Papierschirm
+Needles pluck arrows from the air and leave foes Folded.	Nadeln pflücken Pfeile aus der Luft, und getroffene Gegner sind gefaltet.
+Loose Threads	Lose Fäden
+Every 5th strike pulls a needle back into your sleeve. Each rank needs one less.	Jeder 5. Hieb zieht eine Nadel in deinen Ärmel zurück. Jeder Rang braucht einen weniger.
+Quick Stitch	Schneller Stich
+Every deflection throws a needle by itself. Each rank adds one.	Jede Parade wirft von selbst eine Nadel. Jeder Rang bringt eine mehr.
+Dropped Pins	Verlorene Stecknadeln
+Your dash scatters caltrops. Whoever steps on them is Pinned.	Dein Sprung streut Krähenfüße. Wer darauf tritt, ist festgesteckt.
+Gathered Hem	Geraffter Saum
+A bursting seal drags everyone close together and Pins them.	Ein berstendes Siegel zieht alle in der Nähe zusammen, und sie sind festgesteckt.
+Splitting Steel	Gespaltener Stahl
+You throw three needles in a fan. Each rank adds one.	Du wirfst drei Nadeln als Fächer. Jeder Rang bringt eine mehr.
+Long Edge	Lange Schneide
+Your blade reaches 15% further.	Deine Klinge reicht 15% weiter.
+Whetstone	Wetzstein
+Your strikes deal 30% more damage.	Deine Hiebe richten 30% mehr Schaden an.
+Quick Hands	Flinke Hände
+You strike 12% faster.	Du schlägst 12% schneller.
+Flying Crescent	Fliegende Sichel
+Your third strike sends a crescent of ink flying ahead.	Dein dritter Hieb schickt eine Sichel aus Tusche voraus.
+Second Step	Zweiter Schritt
+Dash twice before you need to catch your breath.	Spring zweimal, bevor du Luft holen musst.
+Cutting Wind	Schneidender Wind
+Dashing through foes cuts them.	Dein Sprung schneidet, wen er durchquert.
+Stillness	Stille
+After a perfect dodge, your next strike deals triple damage.	Nach perfektem Ausweichen richtet dein nächster Hieb dreifachen Schaden an.
+Deep Inkwell	Tiefes Tuschefass
+Carry one more stroke of ink.	Trag einen Strich Tusche mehr bei dir.
+Long Fuse	Lange Lunte
+Your seal dash reaches further and marks a wider path.	Dein Siegelsprung reicht weiter und zeichnet einen breiteren Pfad.
+Harvest	Ernte
+Foes torn apart by a seal give ink back.	Gegner, die ein Siegel zerreißt, geben Tusche zurück.
+Thunderclap	Donnerschlag
+Bursting seals strike everyone nearby.	Berstende Siegel treffen alle in der Nähe.
+Red Thirst	Roter Durst
+Every 5th kill closes a wound. At rank II, every 3rd.	Jeder 5. Tod schließt eine Wunde. Auf Rang II jeder 3.
+Burst	Zerplatzt
+Slain foes burst and wound those beside them.	Getötete Gegner zerplatzen und verwunden die daneben.
+Soaked Scarf	Getränkter Schal
+With a chain of 6 or more, you deal 40% more damage.	Ab einer Kette von 6 richtest du 40% mehr Schaden an.
+Executioner	Scharfrichter
+Every fourth finisher closes a wound. At rank II, every third.	Jeder vierte Finisher schließt eine Wunde. Auf Rang II jeder dritte.
+Slick Ground	Rutschiger Boden
+Foes wading through blood move a third slower.	Gegner, die durch Blut waten, sind ein Drittel langsamer.
+Iron Heart	Eisernes Herz
+You can take one more hit before you fall, and one wound closes.	Du hältst einen Treffer mehr aus, bevor du fällst, und eine Wunde schließt sich.
+Last Breath	Letzter Atemzug
+Once per run, a killing blow leaves you standing.	Einmal pro Lauf lässt dich ein tödlicher Hieb stehen.
+Deep Gourd	Tiefe Flasche
+Carry one more drink.	Trag einen Schluck mehr bei dir.
+Stone Stance	Steinerner Stand
+Blocking causes a third less internal damage.	Blocken verursacht ein Drittel weniger inneren Schaden.
+Being hit no longer breaks your chain.	Treffer unterbrechen deine Kette nicht mehr.
+Twin Cut	Zwillingsschnitt
+One strike in six cuts twice. At rank II, one in three.	Einer von sechs Hieben schneidet doppelt. Auf Rang II einer von dreien.
+First Blood	Erstes Blut
+Your first strike on an unhurt foe deals 60% more damage.	Dein erster Hieb auf einen unverletzten Gegner richtet 60% mehr Schaden an.
+Striking out of a dash hits half again as hard.	Hiebe aus dem Sprung treffen anderthalbmal so hart.
+Slow Water	Langsames Wasser
+A perfect dodge holds the world still for longer and fills a stroke of ink.	Perfektes Ausweichen hält die Welt länger an und füllt einen Strich Tusche.
+Red Trail	Rote Spur
+On bloody ground you run a quarter faster.	Auf blutigem Boden läufst du ein Viertel schneller.
+A burst seal bursts once more, a third as hard.	Ein geborstenes Siegel birst noch einmal, ein Drittel so stark.
+Morning Ink	Morgentusche
+You enter every room with a full brush.	Du betrittst jeden Raum mit vollem Pinsel.
+Mirror Seal	Spiegelsiegel
+One deflection in four plants a seal for free. At rank II, one in two.	Eine von vier Paraden setzt umsonst ein Siegel. Auf Rang II eine von zweien.
+Red Haze	Roter Schleier
+After a finisher you strike 30% faster for five seconds.	Nach einem Finisher schlägst du fünf Sekunden lang 30% schneller.
+Lucky Coin	Glücksmünze
+Foes drop half again as many mon.	Gegner lassen anderthalbmal so viele Mon fallen.
+Wax Coat	Wachsmantel
+The first wound in every room is only ink.	Die erste Wunde in jedem Raum ist nur Tusche.
+Clear Spring	Klare Quelle
+A drink also fills your brush.	Ein Schluck füllt auch deinen Pinsel.
+Carry two more needles.	Trag zwei Nadeln mehr bei dir.
+Through and Through	Durch und durch
+Needles fly on through every foe in their way.	Nadeln fliegen durch jeden Gegner in ihrem Weg.
+Black Lacquer	Schwarzer Lack
+Needles do twice the internal damage.	Nadeln richten doppelten inneren Schaden an.
+Caught Again	Wieder gefangen
+A finisher returns every needle you have thrown.	Ein Finisher bringt dir jede geworfene Nadel zurück.
+Nailed Shadow	Genagelter Schatten
+A needle in the back holds a foe still for a second.	Eine Nadel in den Rücken hält einen Gegner eine Sekunde fest.
+Signed Steel	Signierter Stahl
+The last strike of your chain plants a seal.	Der letzte Hieb deiner Kette setzt ein Siegel.
+Crimson Gale	Blutroter Sturm
+Dashing over blood sends a crescent ahead of you.	Ein Sprung über Blut schickt dir eine Sichel voraus.
+Thunder Step	Donnerschritt
+Your dash bursts where it began.	Dein Sprung birst dort, wo er begann.
+Butcher's Rhythm	Schlachtertakt
+From a chain of ten, every strike sends a crescent.	Ab einer Kette von zehn schickt jeder Hieb eine Sichel.
+Paper Heart	Papierherz
+When you are hit, everyone close by is sealed.	Wirst du getroffen, sind alle in der Nähe versiegelt.
+Unbroken	Ungebrochen
+A deflection clears all your internal damage.	Eine Parade tilgt deinen ganzen inneren Schaden.
+Clean Exit	Sauberer Abgang
+Dashing out of a strike cuts everyone you leave behind.	Springst du aus einem Hieb, schneidet es alle, die du zurücklässt.
+Hammer and Nail	Hammer und Nagel
+Your next strike on a foe your needle hit deals double damage.	Traf deine Nadel einen Gegner, richtet dein nächster Hieb doppelten Schaden an.
+Paper Crane	Papierkranich
+A perfect dodge folds you a paper shield. It needs ten seconds to fold another.	Perfektes Ausweichen faltet dir einen Papierschild. Der nächste braucht zehn Sekunden.
+Running Stitch	Laufstich
+Your dash throws a needle at the nearest foe, for free.	Dein Sprung wirft eine Nadel auf den nächsten Gegner, umsonst.
+Sealing Wax	Siegelwachs
+Seals leave everyone near Bleeding, and burst half again as hard on those who bleed.	Siegel lassen alle in der Nähe bluten und bersten bei Blutenden anderthalbmal so hart.
+Pin and Stamp	Nadel und Stempel
+A needle sets off a planted seal at once, half again as hard.	Eine Nadel löst ein gesetztes Siegel sofort aus, anderthalbmal so hart.
+Scar Tissue	Narbengewebe
+Finish a foe within six seconds of a wound, and it closes.	Ein Finisher binnen sechs Sekunden nach einer Wunde, und sie schließt sich.
+Red Thread	Roter Faden
+When a Bleeding foe dies, three needles fly from them to the others.	Stirbt ein blutender Gegner, fliegen drei Nadeln aus ihm zu den anderen.
+Bookbinding	Buchbinderei
+Whoever strikes your guard is Pinned for a moment.	Wer auf deine Deckung schlägt, ist kurz festgesteckt.
+Wet Ink	Nasse Tusche
+Your strokes stand twice as long, and more of them at once.	Deine Striche stehen doppelt so lange, und mehr davon auf einmal.
+Your last stroke closes a circle around you.	Dein letzter Strich schließt einen Kreis um dich.
+Pull the Thread	Am Faden ziehen
+Dash through a stroke of yours and it flies ahead of you.	Spring durch einen deiner Striche, und er fliegt dir voraus.
+Red Ink	Rote Tusche
+Whoever touches your strokes starts Bleeding.	Wer deine Striche berührt, beginnt zu bluten.
+Full Stop	Schlusspunkt
+A deflection bursts every stroke still standing.	Eine Parade lässt jeden Strich bersten, der noch steht.
+Where Nothing Falls	Wo nichts fällt
+The first blow that would wound you in every room, does not.	Der erste Hieb, der dich in einem Raum verwunden würde, tut es nicht.
+The Answer	Die Antwort
+Every third deflection tolls: everyone near loses their footing.	Jede dritte Parade läutet: Alle in der Nähe verlieren den Halt.
+A second fox repeats the last strike of your chain, twice.	Ein zweiter Fuchs wiederholt den letzten Hieb deiner Kette, zweimal.
+A finisher throws a long shadow: everyone near freezes for a moment.	Ein Finisher wirft einen langen Schatten: Alle in der Nähe erstarren kurz.
+The Last Warm Page	Die letzte warme Seite
+Fire no longer hurts you, and every finisher sets everyone near alight.	Feuer tut dir nichts mehr, und jeder Finisher steckt alle in der Nähe in Brand.
+At one health you strike half again as hard, and a finisher closes a wound.	Mit einem letzten Leben schlägst du anderthalbmal so hart, und ein Finisher schließt eine Wunde.
+Sheathed Edge	Ruhende Schneide
+Hold back for a second, and your next strike cuts in a line across the field, twice as hard.	Halte dich eine Sekunde zurück, und dein nächster Hieb zieht eine Linie übers Feld, doppelt so hart.
+Mirror Polish	Spiegelpolitur
+After a deflection, your next strike is the last of your chain.	Nach einer Parade ist dein nächster Hieb der letzte deiner Kette.
+Folded Twice	Zweimal gefaltet
+Your chain has a fourth strike and ends in two wide turns.	Deine Kette hat einen vierten Hieb und endet in zwei weiten Drehungen.
+Meeting Steel	Stahl trifft Stahl
+Strike into a blow as it lands, and you deflect it.	Schlag in einen Hieb, während er landet, und du parierst ihn.
+Needle Point	Nadelspitze
+Striking out of a dash becomes a long thrust through everyone ahead.	Ein Hieb aus dem Sprung wird zum langen Stoß durch alle vor dir.
+Thrown Moon	Geworfener Mond
+Your last strike lets the blade fly. It circles out and comes back to your hand.	Dein letzter Hieb lässt die Klinge fliegen. Sie zieht einen Bogen und kehrt in deine Hand zurück.
+Falling Mountain	Stürzender Berg
+Your last strike shakes the ground and breaks the stance of everyone near.	Dein letzter Hieb erschüttert den Boden und bricht die Haltung aller in der Nähe.
+Rooted	Verwurzelt
+While you strike, blows cannot stop you. They only cost internal damage.	Während du schlägst, hält dich kein Hieb auf. Er kostet nur inneren Schaden.
+Millstone	Mühlstein
+After your last strike the blade turns twice more around you.	Nach deinem letzten Hieb dreht sich die Klinge noch zweimal um dich.
+Half the Length	Halbe Länge
+A shorter blade: much faster, a little less reach and weight.	Eine kürzere Klinge: viel schneller, etwas weniger Reichweite und Gewicht.
+Scissors	Schere
+Your last strike opens any foe below half their life for a finisher.	Dein letzter Hieb öffnet jeden Gegner unter halbem Leben für einen Finisher.
+Paper Birds	Papiervögel
+Every cut sends a small blade of ink ahead.	Jeder Schnitt schickt eine kleine Tuscheklinge voraus.
+Unwound	Abgewickelt
+Your chain runs to nine cuts, each one faster than the last.	Deine Kette zählt neun Schnitte, jeder schneller als der letzte.
+Crossed Blades	Gekreuzte Klingen
+Longer to deflect, and every deflection answers with two cuts.	Mehr Zeit zum Parieren, und jede Parade antwortet mit zwei Schnitten.
+Two Shadows	Zwei Schatten
+Cuts in the back deal double damage and give your dash back.	Schnitte in den Rücken: doppelter Schaden, und du hast deinen Sprung zurück.
+Gust	Windstoß
+Your last strike throws a gust ahead that hurls foes against walls and trees.	Dein letzter Hieb schickt einen Windstoß, der Gegner gegen Wände und Bäume schleudert.
+Coming Home	Heimkehr
+The thrown fan strikes everyone again on its way back, harder.	Der geworfene Fächer trifft auf dem Rückweg alle noch einmal, härter.
+Paper Mirror	Papierspiegel
+Whatever you fan back splits in three.	Was du zurückfächelst, teilt sich in drei.
+Dancer	Tänzerin
+After a deflection or a returned shot, your next three strikes hit twice as hard.	Nach einer Parade oder einem zurückgeschickten Schuss treffen deine nächsten drei Hiebe doppelt so hart.
+Falling Leaf	Fallendes Blatt
+Dashing leaves a fan behind you that spins and cuts.	Dein Sprung lässt einen Fächer zurück, der sich dreht und schneidet.
+The Leash	Die Leine
+Every strike drags foes to you, not only the last.	Jeder Hieb zieht Gegner zu dir, nicht nur der letzte.
+The Moon	Der Mond
+While you walk or guard, the weight circles you and strikes whoever comes near.	Während du gehst oder deckst, kreist das Gewicht um dich und trifft, wer zu nahe kommt.
+Hook and Tear	Haken und Reißen
+Foes you drag in are Torn and cannot raise their guard.	Herangezogene Gegner sind zerrissen und können nicht mehr decken.
+Dead Weight	Totes Gewicht
+Hits with the far end of the chain crush a foe's stance.	Treffer mit dem fernen Ende der Kette zermalmen die Haltung des Gegners.
+Short Harvest	Kurze Ernte
+Up close you cut with the sickle: a third faster, half again as hard.	Aus der Nähe schneidest du mit der Sichel: ein Drittel schneller, anderthalbmal so hart.
+A Thousand Cuts	Tausend Schnitte
+Four more cuts follow the last strike of your chain, all by themselves.	Dem letzten Hieb deiner Kette folgen vier weitere Schnitte, ganz von selbst.
+Nowhere	Nirgends
+One more dash, and every dash leaves a cutting shadow.	Ein Sprung mehr, und jeder hinterlässt einen schneidenden Schatten.
+The Last Character	Das letzte Schriftzeichen
+Your seals burst half again as hard and leave one stroke in the brush.	Deine Siegel bersten anderthalbmal so hart und lassen einen Strich im Pinsel.
+Red Sea	Rotes Meer
+Everyone you slay bursts, and every fourth closes a wound.	Jeder, den du tötest, zerplatzt, und jeder vierte schließt eine Wunde.
+Edge of Glass	Gläserne Schneide
+You deal 60% more damage. You fall two hits sooner.	Du richtest 60% mehr Schaden an. Du fällst zwei Treffer früher.
+Dry Season	Dürre
+Every second finisher closes a wound. You can no longer drink.	Jeder zweite Finisher schließt eine Wunde. Du kannst nicht mehr trinken.
+Greedy Ink	Gierige Tusche
+Foes drop three times the mon. They also draw faster.	Gegner lassen dreimal so viele Mon fallen. Sie ziehen auch schneller.
+Narrow Eye	Schmales Auge
+Deflections do double internal damage. Your window is a third shorter.	Paraden richten doppelten inneren Schaden an. Dein Fenster ist ein Drittel kürzer.
+Borrowed Brush	Geborgter Pinsel
+Two gifts at once. Every wound costs one more.	Zwei Gaben auf einmal. Jede Wunde kostet eine mehr.
+Fresh Edge	Frische Schneide
+Your strikes deal 12% more damage.	Deine Hiebe richten 12% mehr Schaden an.
+Paper Charm	Papieramulett
+You can take one more hit before you fall, for the whole run.	Du hältst einen Treffer mehr aus, bevor du fällst, den ganzen Lauf lang.
+The Landslide	Der Erdrutsch
+The Understudy	Die Zweitbesetzung
+The Last Reader	Der letzte Leser
+Still warm.	Noch warm.
+No blades drawn. For once.	Keine Klinge gezogen. Ausnahmsweise.
+Quiet. Drink, and choose.	Still. Trink und wähle.
+Ink, steel and bad advice.	Tusche, Stahl und schlechter Rat.
+Something here is still hungry.	Etwas hier hat noch Hunger.
+A Tear in the Paper	Ein Riss im Papier
+Something lies behind it. Finish this first.	Dahinter liegt etwas. Bring erst das hier zu Ende.
+He hung these where only you would look.	Er hat sie dort aufgehängt, wo nur du nachsiehst.
+His Small Change	Sein Kleingeld
+90 mon. You already carry the rest.	90 Mon. Den Rest trägst du schon.
+A Spare Stroke	Ein Strich übrig
+one gift, and it counts twice	eine Gabe, und sie zählt doppelt
+70 mon, still warm	70 Mon, noch warm
+Unspilled Red	Unvergossenes Rot
+you can take one more hit before you fall	du hältst einen Treffer mehr aus, bevor du fällst
+I said I would find you.	Ich sagte doch, ich finde dich.
+{%s}  shows your gifts and the road	{%s}  zeigt deine Gaben und den Weg
+%s  shows your gifts and the road	%s  zeigt deine Gaben und den Weg
+watching you	beobachtet dich
+Not painted yet, 	Noch nicht gemalt, 
+not yet	noch nicht
+Mon first. Then we are friends.	Erst Mon. Dann sind wir Freunde.
+I sold a brush to the painter once. He never paid.	Ich habe dem Maler mal einen Pinsel verkauft. Bezahlt hat er nie.
+Everything here was found. Mostly.	Alles hier wurde gefunden. Größtenteils.
+You have no face. That is good for business.	Du hast kein Gesicht. Das ist gut fürs Geschäft.
+The Gatekeeper buys nothing. Suspicious man.	Der Torwächter kauft nichts. Verdächtiger Mann.
+Red ink? No. Nobody sells the red.	Rote Tusche? Nein. Das Rot verkauft niemand.
+Come back alive. I give no credit to the dead.	Komm lebend wieder. Tote kriegen bei mir keinen Kredit.
+Below the village it still tolls. Do not answer it.	Unter dem Dorf läutet sie noch. Antworte ihr nicht.
+Rice and Water	Reis und Wasser
+closes two wounds, fills your gourds	schließt zwei Wunden, füllt deine Flaschen
+  (replaces %s)	  (ersetzt %s)
+Slowly. It was expensive to steal.	Langsam. Es war teuer zu stehlen.
+Good eye. Well. Good mask.	Gutes Auge. Na ja. Gute Maske.
+No returns.	Kein Umtausch.
+He would have painted you smarter.	Er hätte dich klüger gemalt.
+A pleasure, faceless one.	War mir ein Vergnügen, Gesichtsloser.
+The Black Shrine	Der Schwarze Schrein
+kneel, and take a curse with its power	knie nieder und nimm einen Fluch samt seiner Macht
+Level %d	Stufe %d
+Practice	Übung
++%d practice. %s	+%d Übung. %s
+A new point for the Copybook.	Ein neuer Punkt fürs Übungsheft.
+Every line counts.	Jede Linie zählt.
+Back where it belongs.  +%d pigment	Wieder da, wo es hingehört.  +%d Pigment
+pick up	aufheben
+%s is missing this. Take it home to the Studio.	%s vermisst das hier. Bring es heim ins Atelier.
+Locked	Verschlossen
+Unlock the %s first.	Schalte erst %s frei.
+The Painter still holds it. Bring him to his knees.	Der Maler hält es noch. Zwing ihn in die Knie.
+One stance	Eine Stellung
+Win a boss duel with it to learn the second.	Gewinne damit ein Meisterduell, um die zweite zu lernen.
+First Stance	Erste Stellung
+The Arms Book	Das Waffenbuch
+%s in your hand, %d of %d weapons free	%s in deiner Hand, %d von %d Waffen frei
+choose a weapon	wähle eine Waffe
+The Grinding Stone	Der Schleifstein
+turn pigment into new possibilities	mach aus Pigment neue Möglichkeiten
+The Oath Scroll	Die Schwurrolle
+make the road harder, and richer	mach den Weg härter, und reicher
+defeat the Gatekeeper to swear an oath	besiege den Torwächter, um einen Schwur zu leisten
+The Clothes Chest	Die Kleidertruhe
+%d of %d pieces, for body, head and neck	%d von %d Stücken, für Körper, Kopf und Hals
+The Wall of Deeds	Die Wand der Taten
+%d of %d done	%d von %d vollbracht
+The Empty Court	Der leere Hof
+choose a foe and practice, nothing counts	wähle einen Gegner und übe, nichts davon zählt
+The Logbook	Das Logbuch
+your last runs, and what you found on the way	deine letzten Läufe und was du unterwegs fandest
+you are carrying something of theirs	du trägst etwas bei dir, das dort fehlt
+has something to say	hat etwas zu sagen
+The Low Door	Die niedrige Tür
+nobody walks with you	niemand geht mit dir
+%s walks with you	%s geht mit dir
+Where You Left Off	Wo du aufgehört hast
+The Cord Box	Das Kordelkästchen
+nothing hangs from your belt	an deinem Gürtel hängt nichts
+%s %s hangs from your belt	%s %s hängt an deinem Gürtel
+The Copybook	Das Übungsheft
+level %d, %d point%s to spend	Stufe %d, %d Punkt%s zu vergeben
+level %d, practice makes the line	Stufe %d, Übung macht den Strich
+The Folding Screen	Der Wandschirm
+%d of %d memories open%s	%d von %d Erinnerungen offen%s
+, %d not played yet	, %d noch nicht gespielt
+six empty panels. Bring somebody a Lost Thing	sechs leere Felder. Bring jemandem etwas Verlorenes
+The Mirror	Der Spiegel
+look under the mask	sieh unter die Maske
+finished, and not grateful	fertig gemalt und nicht dankbar
+Half a Cat	Eine halbe Katze
+the rest was never painted	der Rest wurde nie gemalt
+The Last Stroke	Der letzte Strich
+sign it, and it is finished	signiere es, und es ist vollendet
+Leave It Open	Lass es offen
+put the brush down beside his	leg den Pinsel neben seinen
+Left the scroll open	Ließ die Rolle offen
+Take the Brush	Nimm den Pinsel
+and the chair, and the lamp	und den Stuhl und die Lampe
+%d of 6 tools trust your hand. Listen to them on the road.	%d von 6 Werkzeugen trauen deiner Hand. Hör ihnen unterwegs zu.
+after your second blow, wait a breath, then strike	nach deinem zweiten Hieb einen Atemzug warten, dann schlagen
+right after a deflect, strike	direkt nach einer Parade schlagen
+right after a seal dash, strike	direkt nach einem Siegelsprung schlagen
+A drawn cut that leaves the blade and flies on.	Ein Schnitt, der die Klinge verlässt und weiterfliegt.
+Fell 60 foes	Besiege 60 Gegner
+Turned Blade	Gewendete Klinge
+You vault over them and cut on the way.	Du setzt über sie hinweg und schneidest unterwegs.
+Deflect 80 blows	Pariere 80 Hiebe
+Nine Petals	Neun Blütenblätter
+Three turns on one foot, all around you.	Drei Drehungen auf einem Fuß, rings um dich.
+Clear 4 rooms without a wound	Räume 4 Räume ohne eine Wunde
+Felled Temple	Gefällter Tempel
+The ground splits wide, far ahead of you.	Der Boden reißt weit auf, bis fern vor dir.
+Hit three foes with one swing, 12 times	Triff drei Gegner mit einem Schwung, 12-mal
+Iron Gate	Eisernes Tor
+The pommel first. Everyone in front is stunned.	Erst der Knauf. Alle vor dir sind betäubt.
+Break 20 stances	Brich 20-mal eine Haltung
+Mountain Wheel	Bergrad
+Pulls the whole crowd in, then goes round once.	Zieht die ganze Menge heran und dreht sich dann einmal.
+Bring 2 masters to their last breath	Bring 2 Meister an ihren letzten Atemzug
+Swallow Pair	Schwalbenpaar
+Both blades fly out and cross.	Beide Klingen fliegen und kreuzen sich.
+Perform 25 finishers	Führe 25 Finisher aus
+Between the Ribs	Zwischen die Rippen
+Over their shoulder, three cuts on the way down.	Über die Schulter, drei Schnitte auf dem Weg nach unten.
+Land 40 strikes out of a dash	Lande 40 Hiebe aus dem Sprung
+Rain of Cuts	Regen aus Schnitten
+Six cuts before the first one is felt.	Sechs Schnitte, bevor der erste zu spüren ist.
+Undertow	Sog
+The chain sweeps round and drags everyone to you.	Die Kette schwingt herum und zieht alle zu dir.
+Hit 50 foes from three steps away	Triff 50 Gegner aus drei Schritt Entfernung
+Caught Wrist	Gefangenes Handgelenk
+The weight flies straight and shatters a stance.	Das Gewicht fliegt geradeaus und zerschmettert eine Haltung.
+Deflect 60 blows	Pariere 60 Hiebe
+Black Orbit	Schwarze Umlaufbahn
+Sickle and weight, two wide circles.	Sichel und Gewicht, zwei weite Kreise.
+Great Gust	Große Bö
+A wall of wind. Whoever is light goes down.	Eine Wand aus Wind. Wer leicht ist, geht zu Boden.
+Send 20 arrows back	Schick 20 Pfeile zurück
+Sent Home	Heimgeschickt
+The fan shuts in their face and the air goes still.	Der Fächer klappt vor ihrem Gesicht zu, und die Luft steht still.
+Falling Leaves	Fallende Blätter
+You leap back and let three cuts fly.	Ein Satz zurück, und drei Schnitte fliegen.
+Fell 70 foes	Besiege 70 Gegner
+Full Page	Volle Seite
+One ring of ink, and everyone in it is signed.	Ein Ring aus Tusche, und alle darin sind signiert.
+Correction	Korrektur
+A long thrust that crosses someone out.	Ein langer Stoß, der jemanden durchstreicht.
+Cut 30 foes with a seal dash	Schneide 30 Gegner im Siegelsprung
+Signature	Unterschrift
+The name splits the ground, sealed at the end.	Der Name spaltet den Boden, am Ende gesiegelt.
+New strike: %s.	Neuer Hieb: %s.
+Balanced. The widest window to deflect.	Ausgewogen. Das weiteste Fenster zum Parieren.
+Slow and huge. Cuts through groups and crushes a raised guard.	Langsam und riesig. Schneidet durch Gruppen und zermalmt jede erhobene Deckung.
+Twin Kodachi	Zwei Kodachi
+Five fast cuts, close up. A finisher gives your dash back.	Fünf schnelle Schnitte aus der Nähe. Ein Finisher gibt dir den Sprung zurück.
+Sickle and chain. Strikes from afar, the last blow hooks past a guard and drags foes to you.	Sichel und Kette. Trifft aus der Ferne, der letzte Hieb hakt hinter die Deckung und zieht Gegner zu dir.
+War Fan	Kriegsfächer
+Light and quick. Every stroke fans arrows back, and the last one throws the fan.	Leicht und flink. Jeder Hieb fächelt Pfeile zurück, und der letzte wirft den Fächer.
+Your strokes stay in the air. They cut whoever walks into them and stop what flies.	Deine Striche bleiben in der Luft. Sie schneiden, wer hineinläuft, und halten auf, was fliegt.
+Crimson	Karmesin
+Moonlight	Mondlicht
+Deep Water	Tiefes Wasser
+Ember	Glut
+First Snow	Erster Schnee
+Stage Red	Bühnenrot
+Cinder	Schlacke
+His Red	Sein Rot
+Halted Sun	Angehaltene Sonne
+Ash	Asche
+White Heat	Weißglut
+Oathblood	Schwurblut
+Last Ink	Letzte Tusche
+Sunday Violet	Sonntagsviolett
+A second weapon: slow, huge, crushes a raised guard.	Eine zweite Waffe: langsam, riesig, zermalmt jede erhobene Deckung.
+A third weapon: five fast cuts from close range.	Eine dritte Waffe: fünf schnelle Schnitte aus nächster Nähe.
+A fourth weapon: a sickle on a long chain that drags foes in.	Eine vierte Waffe: eine Sichel an langer Kette, die Gegner heranzieht.
+A fifth weapon: an iron fan that sends arrows home.	Eine fünfte Waffe: ein eiserner Fächer, der Pfeile heimschickt.
+A sixth weapon: what you paint stays standing in the air.	Eine sechste Waffe: Was du malst, bleibt in der Luft stehen.
+Folded Steel	Gefalteter Stahl
+Five more gifts for your throwing needles enter the scroll.	Fünf weitere Gaben für deine Wurfnadeln kommen in die Rolle.
+Paired Arts	Doppelkünste
+Gifts born from two schools at once enter the scroll.	Gaben aus zwei Schulen zugleich kommen in die Rolle.
+Second Glance	Zweiter Blick
+Once per region, redraw the cards you are offered.	Einmal pro Gebiet ziehst du die angebotenen Karten neu.
+The Long Shelf	Das lange Brett
+The Ink Seller lays out two more wares.	Der Tuschehändler legt zwei Waren mehr aus.
+Shrines appear that trade power for a curse.	Schreine erscheinen, die Macht gegen einen Fluch tauschen.
+First Stroke	Erster Strich
+Choose a gift before the first room.	Wähle eine Gabe vor dem ersten Raum.
+A trial without end. How far does the paper reach?	Eine Probe ohne Ende. Wie weit reicht das Papier?
+Foes have a third more life.	Gegner haben ein Drittel mehr Leben.
+Swift Steel	Schneller Stahl
+Foes draw their blades faster.	Gegner ziehen ihre Klingen schneller.
+Dry Gourd	Trockene Flasche
+You carry a single drink.	Du trägst nur einen Schluck bei dir.
+No Mercy	Keine Gnade
+Every blow costs one more wound.	Jeder Hieb kostet eine Wunde mehr.
+Crowded Road	Voller Weg
+One more foe in every fight.	Ein Gegner mehr in jedem Kampf.
+Blind Choice	Blinde Wahl
+Only two cards to choose from.	Nur zwei Karten zur Auswahl.
+Every master you have beaten returns in another guise.	Jeder Meister, den du besiegt hast, kehrt in anderer Gestalt zurück.
+No Rest	Keine Rast
+Clearing a room heals nothing.	Ein geräumter Raum heilt nichts.
+You enter every room without ink.	Du betrittst jeden Raum ohne Tusche.
+Slow Hands	Langsame Hände
+Your window to deflect is a quarter shorter.	Dein Fenster zum Parieren ist ein Viertel kürzer.
+The first foe of every wave only falls to a finisher.	Der erste Gegner jeder Welle fällt nur durch einen Finisher.
+The fallen send out a golden ring. Dash through it.	Gefallene senden einen goldenen Ring aus. Spring hindurch.
+Narrow Road	Schmaler Weg
+One gate fewer to choose from.	Ein Tor weniger zur Auswahl.
+Bad Manners	Schlechte Manieren
+One more foe may strike at the same time.	Ein Gegner mehr darf gleichzeitig zuschlagen.
+Clear a room.	Räume einen Raum.
+Still Water	Stilles Wasser
+Gate Crasher	Mit der Tür ins Haus
+Defeat the Gatekeeper.	Besiege den Torwächter.
+Silence	Ruhe
+Defeat The Drowned Bell.	Besiege die versunkene Glocke.
+Blank Page	Leere Seite
+Defeat The Pale Twin.	Besiege den bleichen Zwilling.
+Cut Strings	Gekappte Fäden
+Overdue	Überfällig
+Defeat The Archivist.	Besiege den Archivar.
+Every Road	Jeder Weg
+Reach the end of all four roads.	Erreiche das Ende aller vier Wege.
+At Ease	Rührt euch
+Defeat The Shogun.	Besiege den Shogun.
+Brush Down	Pinsel nieder
+Bring The Painter to his knees.	Zwing den Maler in die Knie.
+Finish the scroll.	Vollende die Rolle.
+Left Open	Offen gelassen
+Leave the scroll unfinished.	Lass die Rolle unvollendet.
+Whose Hand	Wessen Hand
+Take the brush.	Nimm den Pinsel.
+Three Endings	Drei Enden
+See what becomes of the scroll, every way it can go.	Sieh, was aus der Rolle wird, auf jede Art, die es gibt.
+Ten Bells	Zehn Glocken
+Deflect ten blows without being hit.	Pariere zehn Hiebe, ohne getroffen zu werden.
+Unbroken Line	Ungebrochene Linie
+Reach a chain of 30.	Erreiche eine Kette von 30.
+Clean Paper	Sauberes Papier
+Clear a region's boss without being hit in the duel.	Besiege den Meister eines Gebiets, ohne im Duell getroffen zu werden.
+Red Brush	Roter Pinsel
+Slay a hundred foes in all.	Töte insgesamt hundert Gegner.
+A Thousand Strokes	Tausend Striche
+Slay a thousand foes in all.	Töte insgesamt tausend Gegner.
+Plain Steel	Schlichter Stahl
+Win a boss duel with the Katana.	Gewinne ein Meisterduell mit dem Katana.
+In Your Own Hand	In eigener Handschrift
+Win a boss duel with The Brush.	Gewinne ein Meisterduell mit dem Pinsel.
+Heavy Hand	Schwere Hand
+Win a boss duel with the Nodachi.	Gewinne ein Meisterduell mit dem Nodachi.
+Two Hands	Zwei Hände
+Win a boss duel with the Twin Kodachi.	Gewinne ein Meisterduell mit den zwei Kodachi.
+Long Arm	Langer Arm
+Win a boss duel with the Kusarigama.	Gewinne ein Meisterduell mit dem Kusarigama.
+Fresh Air	Frische Luft
+Win a boss duel with the War Fan.	Gewinne ein Meisterduell mit dem Kriegsfächer.
+Defeat the masters of all three roads.	Besiege die Meister aller drei Wege.
+Both Roads	Beide Wege
+Silence the Bell and the Pale Twin.	Bring Glocke und bleichen Zwilling zum Schweigen.
+Oathkeeper	Wort gehalten
+Defeat the Gatekeeper with three vows.	Besiege den Torwächter mit drei Schwüren.
+Six Oaths	Sechs Eide
+Defeat the Gatekeeper with six vows.	Besiege den Torwächter mit sechs Schwüren.
+Old Faces, New Ink	Alte Gesichter, neue Tusche
+Defeat six masters in their second guise.	Besiege sechs Meister in ihrer zweiten Gestalt.
+A Promise	Ein Versprechen
+Win a run with three vows.	Gewinne einen Lauf mit drei Schwüren.
+A Burden	Eine Bürde
+Win a run with six vows.	Gewinne einen Lauf mit sechs Schwüren.
+A Penance	Eine Buße
+Win a run with ten vows.	Gewinne einen Lauf mit zehn Schwüren.
+Nothing Left to Swear	Nichts mehr zu schwören
+Win a run with all fourteen vows.	Gewinne einen Lauf mit allen 14 Schwüren.
+Heavy Purse	Schwerer Beutel
+Carry 150 mon at once.	Trag 150 Mon auf einmal bei dir.
+Black Ink	Schwarze Tusche
+Beat a boss while cursed.	Besiege einen Meister, während du verflucht bist.
+Return to Sender	Zurück an Absender
+Slay a foe with their own arrow.	Töte einen Gegner mit seinem eigenen Pfeil.
+Three Doors	Drei Türen
+Finish the Trial of Masters.	Schließe die Meisterprobe ab.
+Today's Page	Die Seite von heute
+Finish a Daily Scroll.	Schließe eine Tagesrolle ab.
+Seven Days	Sieben Tage
+Finish a Weekly Scroll.	Schließe eine Wochenrolle ab.
+A Fortnight	Vierzehn Tage
+Finish the Weekly Scroll in two different weeks.	Schließe die Wochenrolle in zwei verschiedenen Wochen ab.
+Three Sundays	Drei Sonntage
+Finish the Weekly Scroll in three different weeks.	Schließe die Wochenrolle in drei verschiedenen Wochen ab.
+Past the Edge	Über den Rand
+Reach room 20 of the Long Scroll.	Erreiche Raum 20 der langen Rolle.
+More Than Killing	Mehr als Töten
+Fulfil four room tasks in one run.	Erfülle vier Raumaufgaben in einem Lauf.
+The Collector	Sammelwut
+Find eight hidden pictures.	Finde acht versteckte Bilder.
+Find a way behind the paper.	Finde einen Weg hinter das Papier.
+Ink on Your Sleeves	Tusche am Ärmel
+Reach level 10 in the Copybook.	Erreiche Stufe 10 im Übungsheft.
+The Copybook Is Full	Das Übungsheft ist voll
+Reach level 30 in the Copybook.	Erreiche Stufe 30 im Übungsheft.
+Lost and Found	Fundbüro
+Bring somebody in the Studio what they are missing.	Bring jemandem im Atelier, was dort fehlt.
+Everything in Its Place	Alles an seinem Platz
+Return all ten lost things.	Bring alles Verlorene zurück, alle zehn.
+What He Kept	Was er aufhob
+Play a memory behind the folding screen.	Spiel eine Erinnerung hinter dem Wandschirm.
+Where He Kept It	Wo er es aufhob
+Play all six memories.	Spiel alle sechs Erinnerungen.
+Good Company	Gute Gesellschaft
+Help somebody on the road.	Hilf jemandem unterwegs.
+Nobody Walks Alone	Niemand geht allein
+Win the friendship of all six companions.	Gewinne die Freundschaft aller sechs Begleiter.
+Read the Back	Lies die Rückseite
+Understand one of his sentences, and do as it says.	Versteh einen seiner Sätze und tu, was er sagt.
+Every Word of It	Wort für Wort
+Solve all five picture riddles.	Löse alle fünf Bilderrätsel.
+Dry Lips	Trockene Lippen
+Defeat the Gatekeeper without a drink.	Besiege den Torwächter, ohne zu trinken.
+Iron Tea	Eisentee
+One more life, for the next run.	Ein Leben mehr, für den nächsten Lauf.
+Copper Tea	Kupfertee
+Sixty mon in your sleeve, for the next run.	Sechzig Mon im Ärmel, für den nächsten Lauf.
+Soot Tea	Rußtee
+One more needle and a full inkwell, for the next run.	Eine Nadel mehr und ein volles Tuschefass, für den nächsten Lauf.
+A Second Cup	Eine zweite Tasse
+One more gourd, for the next run.	Eine Flasche mehr, für den nächsten Lauf.
+Ink	Tusche
+Light	Licht
+Demon	Dämon
+Bird	Vogel
+The Painter's blessing	Der Segen des Malers
+UPDATE NOW	AKTUALISIEREN
+LATER	SPÄTER
+CANCEL	ABBRECHEN
+OPEN THE PAGE	SEITE ÖFFNEN
+SUMI %s IS HERE	SUMI %s IST DA
+STARTING AGAIN	STARTET NEU
+THE UPDATE FAILED	DAS UPDATE IST GESCHEITERT
+You have %s. The download is %d MB, your profile stays as it is.	Du hast %s. Der Download hat %d MB, dein Profil bleibt, wie es ist.
+You still have %s, and it still works.	Du hast weiterhin %s, und das läuft auch noch.
+%d%%. The game starts again by itself when it is done.	%d%%. Das Spiel startet von selbst neu, wenn es fertig ist.
+%s. You can also get it from the page.	%s. Du bekommst es auch auf der Seite.
+THE ARCHIVIST	DER ARCHIVAR
+Nothing leaves this building.	Nichts verlässt dieses Haus.
+The Heron	Die Reiherin
+The Gatekeeper	Der Torwächter
+The Shade	Der Schatten
+The Drowned Bell	Die versunkene Glocke
+The Pale Twin	Der bleiche Zwilling
+The Puppeteer	Der Puppenspieler
+The Shogun	Der Shogun
+The Painter	Der Maler
+The Archivist	Der Archivar
+The Koto	Die Koto
+the themes of the masters you have beaten	die Lieder der Meister, die du besiegt hast
+Paper Lanterns	Papierlaternen
+a string of light around the whole garden	eine Lichterkette um den ganzen Garten
+The Koi Pond	Der Koiteich
+water, lilies, and somebody who lives there	Wasser, Seerosen und jemand, der dort wohnt
+The Cherry Tree	Der Kirschbaum
+the stump has been waiting for it	der Stumpf wartet schon auf ihn
+Court Banners	Hofbanner
+so the Empty Court looks less empty	damit der leere Hof weniger leer aussieht
+The Armory	Die Waffenkammer
+Pick it up. The straw men do not mind.	Nimm ruhig. Die Strohmänner stört es nicht.
+The Hall of Masters	Die Halle der Meister
+Everyone you have beaten, standing still at last.	Alle, die du besiegt hast. Endlich halten sie still.
+The Garden	Der Garten
+He painted it from memory. Most of it is right.	Er hat ihn aus dem Kopf gemalt. Das meiste stimmt.
+The Edge of the Page	Der Rand der Seite
+He stopped here. The sun was already dry.	Hier hat er aufgehört. Die Sonne war schon trocken.
+The Hot Spring	Die heiße Quelle
+%s has not met you yet, or not for long enough.	%s kennt dich noch nicht, oder nicht gut genug.
+%d picture%s still hidden in %s. Break things there.	%d Bild%s noch hier versteckt: %s. Mach dort was kaputt.
+ is	 ist
+s are	er sind
+%s is waiting for what you carry in your sleeve.	%s wartet auf das, was du im Ärmel trägst.
+%s misses something. It lies in %s.	%s vermisst etwas. Es liegt hier: %s.
+The %s is not yours yet. The Arms Book knows the price.	%s: gehört dir noch nicht. Das Waffenbuch kennt den Preis.
+The %s has a second stance. It wants to be earned.	%s: Es gibt eine zweite Stellung. Sie will verdient sein.
+%s would look good here. %d pigment.	Das würde sich hier gut machen: %s. %d Pigment.
+Somebody out there would walk with you, if you let them live.	Da draußen würde jemand mit dir gehen, wenn du ihn leben lässt.
+Nothing is missing. The water is just warm.	Es fehlt nichts. Das Wasser ist einfach warm.
+Painted back in.	Wieder hineingemalt.
+It knows no songs yet. Beat a master, and it learns theirs.	Sie kennt noch keine Lieder. Besieg einen Meister, dann lernt sie seins.
+Only the wind.	Nur der Wind.
+The theme of %s.	Es spielt: %s.
+The Picture Table	Der Bildertisch
+%d of %d pictures found	%d von %d Bildern gefunden
+the water knows what is still missing	das Wasser weiß, was noch fehlt
+The Wish Rack	Das Wunschgestell
+%d wish%s came true, take your reward	erfüllte Wünsche: %d%s, hol dir deinen Lohn
+three wishes hang here, each pays in pigment	drei Wünsche hängen hier, jeder zahlt in Pigment
+The Red Umbrella	Der rote Schirm
+tea for the road	Tee für unterwegs
+%s is waiting for your next run	%s wartet auf deinen nächsten Lauf
+sit down	hinsetzen
+The Seal Cutter	Der Stempelschneider
+your mark under the great circle: %s	dein Zeichen unter dem großen Kreis: %s
+choose a stone	einen Stein wählen
+The Painted Sun	Die gemalte Sonne
+it is %s	es ist %s
+turn the day	den Tag drehen
+beaten %s	%s besiegt
+%d times	%d-mal
+fight again	noch einmal kämpfen
+Empty Plinth	Leerer Sockel
+somebody will stand here once you have beaten them	hier steht jemand, sobald du ihn besiegt hast
+paint it back	wieder hineinmalen
+the theme of %s	das Lied zu: %s
+they remember faces. You have none.	sie merken sich Gesichter. Du hast keins.
+feed them	füttern
+walks with you	geht mit dir
+stay here	bleib hier
+come along	komm mit
+The Cat	Die Katze
+no connection	keine Verbindung
+the download stopped	der Download ist abgebrochen
+no package to install	kein Paket zum Installieren
+the package was damaged, nothing was changed	das Paket war beschädigt, nichts wurde verändert
+this folder cannot be written to	in diesen Ordner darf nicht geschrieben werden
+the disk is full	die Festplatte ist voll
+Sumi.exe is locked, please try again	Sumi.exe ist gesperrt, bitte noch einmal versuchen
+looking ...	sehe nach ...
+up to date	aktuell
+%s is ready	%s ist bereit
+loading %d%%	lädt %d%%
+starting again	startet neu
+Keep the Light	Halt das Licht
+Wet moths are after the lantern. Cut them down.	Nasse Motten wollen an die Laterne. Hol sie herunter.
+Stand the Storm	Steh den Sturm durch
+Nothing to cut here. Gather the strokes and outlast it.	Hier gibt es nichts zu schneiden. Sammle die Striche und halte durch.
+Stop the Thief	Halt den Dieb
+Somebody has your purse. Catch them before they fold away.	Jemand hat deinen Beutel. Fang ihn, bevor er sich wegfaltet.
+Unblemished	Makellos
+Clear the room without being hit.	Räum den Raum, ohne getroffen zu werden.
+The Named One	Der mit dem Namen
+Fell the marked foe before any other.	Fäll den markierten Gegner vor allen anderen.
+Before It Dries	Bevor es trocknet
+Clear the room while the ink is wet.	Räum den Raum, solange die Tusche nass ist.
+Six Bells	Sechs Glocken
+Deflect six blows in a row without being hit.	Pariere sechs Hiebe am Stück, ohne getroffen zu werden.
+By the Book	Nach Vorschrift
+End two foes with a finisher.	Beende zwei Gegner mit einem Finisher.
+Your next gift counts twice.	Deine nächste Gabe zählt doppelt.
++%d mon	+%d Mon
+Done. Your next gift counts twice.	Geschafft. Deine nächste Gabe zählt doppelt.
+Done.	Geschafft.
+Lost. The fight goes on.	Verloren. Der Kampf geht weiter.
+Weed the Garden	Unkraut jäten
+Slay %d foes, over as many runs as it takes.	Erschlag %d Gegner, in so vielen Läufen, wie es eben braucht.
+Answer Them	Gib ihnen Antwort
+Deflect %d blows, over as many runs as it takes.	Pariere %d Hiebe, in so vielen Läufen, wie es eben braucht.
+A Clean End	Ein sauberes Ende
+End %d fights with a finisher, over as many runs as it takes.	Beende %d Kämpfe mit einem Finisher, in so vielen Läufen, wie es eben braucht.
+Do Not Lift the Brush	Den Pinsel nicht absetzen
+Reach a chain of %d in a single run.	Schaff in einem Lauf eine Kette von %d.
+Heavy Sleeves	Schwere Ärmel
+Earn %d mon in a single run.	Verdien %d Mon in einem Lauf.
+Further Than Yesterday	Weiter als gestern
+Reach room %d in a single run.	Erreich Raum %d in einem Lauf.
+Untouched Paper	Unberührtes Papier
+Clear %d rooms without a scratch in a single run.	Räum in einem Lauf %d Räume ohne Kratzer.
+Save Some for Later	Heb was für später auf
+Reach room %d without a single drink.	Erreich Raum %d ohne einen Schluck.
+Full Hands	Volle Hände
+Carry %d gifts at once.	Trag %d Gaben auf einmal.
+The Long Way Round	Der lange Umweg
+Reach room %d with the Nodachi.	Erreich Raum %d mit der Nodachi.
+Two of Everything	Alles doppelt
+Reach room %d with the Twin Kodachi.	Erreich Raum %d mit den zwei Kodachi.
+On a Chain	An der Kette
+Reach room %d with the Kusarigama.	Erreich Raum %d mit der Kusarigama.
+A Light Breeze	Eine leichte Brise
+Reach room %d with the War Fan.	Erreich Raum %d mit dem Kriegsfächer.
+His Own Tool	Sein eigenes Werkzeug
+Reach room %d with The Brush.	Erreich Raum %d mit dem Pinsel.
+Bad Company	Schlechte Gesellschaft
+Reach room %d under a curse.	Erreich Raum %d unter einem Fluch.
+Keep Your Word	Halt dein Wort
+Reach room %d with two vows or more.	Erreich Raum %d mit mindestens zwei Schwüren.
+THE LAST STROKE	DER LETZTE STRICH
+You sign in the corner. It turns out you have a name.	Du signierst in der Ecke. Du hast also doch einen Namen.
+The rain over the village stops in the air. The Heron's foot never touches the water.	Der Regen über dem Dorf bleibt in der Luft stehen. Der Fuß der Reiherin berührt das Wasser nie.
+The Ink Seller is holding out a coin. He will always be holding out a coin.	Der Tuschehändler hält dir eine Münze hin. Er wird dir immer eine Münze hinhalten.
+It is finished. It is beautiful. Nothing in it will ever happen again.	Es ist fertig. Es ist schön. Darin wird nie wieder etwas geschehen.
+People stand in front of it for a long time and do not know why they are crying.	Die Leute stehen lange davor und wissen nicht, warum sie weinen.
+And one evening a child reaches past the rope, and touches the fox.	Und eines Abends greift ein Kind über die Absperrung und berührt den Fuchs.
+LEFT OPEN	OFFEN GELASSEN
+You put the brush down beside his. It is still wet.	Du legst den Pinsel neben seinen. Er ist noch nass.
+The last corner stays white. Anyone could walk out of it. Anyone could walk in.	Die letzte Ecke bleibt weiß. Jeder könnte dort hinausgehen. Jeder könnte hereinkommen.
+The Shogun takes off his helmet. He has waited a long time for nothing to happen.	Der Shogun nimmt den Helm ab. Er hat lange darauf gewartet, dass nichts passiert.
+Over the pass it is snowing. It lands, this time.	Über dem Pass schneit es. Diesmal bleibt der Schnee liegen.
+In the studio seven old tools are arguing about who talked too much.	Im Atelier streiten sieben alte Werkzeuge, wer zu viel geredet hat.
+It is not finished. That is how you can tell that it is alive.	Es ist nicht fertig. Daran merkt man, dass es lebt.
+WHOSE HAND	WESSEN HAND
+The handle is warm. It fits. All the others knew before you did.	Der Griff ist warm. Er passt. Alle anderen wussten es vor dir.
+You look up, out of the picture. There is a table. There is a lamp. There is snow on the window.	Du schaust auf, aus dem Bild hinaus. Da ist ein Tisch. Da ist eine Lampe. Da ist Schnee am Fenster.
+On the table lies an empty sheet.	Auf dem Tisch liegt ein leeres Blatt.
+You do not paint a warrior. You do not paint a gate.	Du malst keinen Krieger. Du malst kein Tor.
+You paint a fox. It takes all winter. You leave the face for last.	Du malst einen Fuchs. Es dauert den ganzen Winter. Das Gesicht hebst du dir für zuletzt auf.
+Somewhere below your hand a road begins, and someone gets up.	Irgendwo unter deiner Hand beginnt ein Weg, und jemand steht auf.
+The Wolf	Der Wolf
+Leaps at your strongest foe three times and holds them down.	Springt deinen stärksten Gegner dreimal an und hält ihn am Boden.
+Bind the wound of a wolf you meet on the road.	Verbinde unterwegs die Wunde eines Wolfs.
+I smelled ink.	Ich habe Tusche gerochen.
+Hold still. Not you.	Halt still. Nicht du.
+You called. I was close.	Du hast gerufen. Ich war in der Nähe.
+The Umbrella Maker	Der Schirmmacher
+Opens an umbrella over you. For six seconds nothing flies through it, and it turns two blows.	Öffnet einen Schirm über dir. Sechs Sekunden fliegt nichts hindurch, und zwei Hiebe wehrt er ab.
+Accept an umbrella from the man who makes them.	Nimm einen Schirm von dem Mann an, der sie macht.
+Stay under. It is new.	Bleib drunter. Er ist neu.
+Twelve ribs. Mind the drip.	Zwölf Rippen. Vorsicht, es tropft.
+The Silent Monk	Der stumme Mönch
+Rings once. Every foe loses their footing, and lesser ones forget what they were doing.	Läutet einmal. Alle Gegner verlieren den Halt, und die kleineren vergessen, was sie vorhatten.
+Win the wager of the monk and his student without a scratch.	Gewinn die Wette des Mönchs und seines Schülers ohne einen Kratzer.
+Listen.	Hör hin.
+The Paper Child	Das Papierkind
+Throws folded needles at everyone and fills your sleeve again.	Wirft gefaltete Nadeln auf alle und füllt dir den Ärmel wieder auf.
+Tell the paper child a story.	Erzähl dem Papierkind eine Geschichte.
+Is this the story? Am I in it?	Ist das die Geschichte? Komme ich darin vor?
+Wasps! I brought wasps!	Wespen! Ich hab Wespen mitgebracht!
+A Puppet Without Strings	Eine Puppe ohne Fäden
+Dances. Everyone turns to watch it, and their backs to you. Then it bursts.	Tanzt. Alle drehen sich zu ihr um und dir den Rücken zu. Dann platzt sie.
+Defeat The Puppeteer.	Besieg den Puppenspieler.
+Look at me. Look at me. Look at me.	Schau mich an. Schau mich an. Schau mich an.
+I do this one by myself now.	Das hier mache ich jetzt allein.
+Fights beside you for a few breaths: six cuts, each through somebody else.	Kämpft ein paar Atemzüge neben dir: sechs Schnitte, jeder durch jemand anderen.
+Defeat The Shade twice.	Besieg den Schatten zweimal.
+Left is mine.	Links gehört mir.
+I know how you move. I was you.	Ich weiß, wie du dich bewegst. Ich war du.
+Do not get used to it.	Gewöhn dich nicht daran.
+  Help again to deepen the bond.	  Hilf noch einmal, das festigt euer Band.
+Not a friend yet. 	Noch kein Freund. 
+Once per room, call and they will come.	Einmal pro Raum: Ruf, und Hilfe kommt.
+Will walk with you. Choose at the low door in the studio.	Geht mit dir. Die Wahl triffst du an der niedrigen Tür im Atelier.
+Your bond is now %s.	Euer Band hat jetzt Stufe %s.
+The Broken Bows	Die zerbrochenen Bögen
+I painted an archery feast. Then I ran out of targets, so I painted them men.	Ich habe ein Schützenfest gemalt. Dann gingen mir die Ziele aus, also malte ich ihnen Menschen.
+the Courtyards	die Höfe
+Her Garden	Ihr Garten
+She asked me for a garden where nothing falls. I forgot, and painted autumn.	Sie wollte einen Garten, in dem nichts fällt. Ich habe es vergessen und Herbst gemalt.
+One Gate	Ein Tor
+I gave the gate a keeper because a gate alone looked lonely.	Ich gab dem Tor einen Wächter, weil ein Tor allein so einsam aussah.
+The First Fox	Der erste Fuchs
+First try. Too sad around the eyes. Put it away, do not throw it away.	Erster Versuch. Zu traurig um die Augen. Weglegen, nicht wegwerfen.
+High Water	Hochwasser
+I knocked over the water bowl. I told everyone it was a flood.	Ich habe die Wasserschale umgestoßen. Allen habe ich gesagt, es sei eine Flut.
+the Drowned Village	das versunkene Dorf
+What Tolls	Was da läutet
+They rang it to warn the others. So I could not bring myself to paint the silence.	Sie läuteten, um die anderen zu warnen. Die Stille danach brachte ich nicht übers Herz.
+The Last Boat	Das letzte Boot
+I left the boat out. I noticed when I had already painted them waiting.	Das Boot habe ich vergessen. Gemerkt habe ich es, als sie schon gemalt dastanden und warteten.
+White on White	Weiß auf Weiß
+No ink left for the mountains. I told myself it was snow.	Keine Tusche mehr für die Berge. Ich redete mir ein, es sei Schnee.
+the White Pass	der weiße Pass
+The Pack	Das Rudel
+Wolves are only people who were cold for too long.	Wölfe sind nur Leute, denen zu lange kalt war.
+The Other Half	Die andere Hälfte
+Two foxes from one brushstroke. I only had ink for one.	Zwei Füchse aus einem Pinselstrich. Die Tusche reichte nur für einen.
+Strings	Fäden
+My hand shook that winter. I drew strings on everyone, so it would look intended.	In dem Winter zitterte mir die Hand. Ich malte allen Fäden an, damit es nach Absicht aussah.
+the Shadow Theatre	das Schattentheater
+An Empty Seat	Ein leerer Platz
+The best place in the house. I kept it for myself and never came.	Der beste Platz im Haus. Ich habe ihn mir freigehalten und bin nie gekommen.
+One Lamp	Eine Lampe
+With one lamp you can make a hundred enemies. Just move your hand.	Mit einer Lampe machst du hundert Feinde. Du musst nur die Hand bewegen.
+He Understood	Er hat verstanden
+He looked up at me today. Out of the picture. He put his hand on his sword.	Heute hat er zu mir hochgeschaut. Aus dem Bild heraus. Er legte die Hand ans Schwert.
+the Unpainted	das Ungemalte
+The Red	Das Rot
+The black was gone. I still had my hands.	Das Schwarz war alle. Ich hatte noch meine Hände.
+For Whoever Comes	Für wen auch immer
+If you can read this you are holding it up yourself. Good. Then you have hands.	Wenn du das lesen kannst, hältst du es selbst hoch. Gut. Dann hast du Hände.
+Everything I Kept	Alles, was ich behielt
+I never threw one away. I only said so, and had them carried down here.	Ich habe nie eins weggeworfen. Ich habe es nur behauptet und sie hier heruntertragen lassen.
+the Burning Library	die brennende Bibliothek
+Reading Hour	Lesestunde
+I gave them lamps to read by. I should have given them water.	Ich gab ihnen Lampen zum Lesen. Wasser wäre besser gewesen.
+The Cold Winter	Der kalte Winter
+That winter I burned the bad ones to keep my hands warm. They were the best I ever made.	In dem Winter verbrannte ich die schlechten, um warme Hände zu haben. Es waren meine besten.
+The Drowned Village	Das versunkene Dorf
+The White Pass	Der weiße Pass
+The Shadow Theatre	Das Schattentheater
+The Burning Library	Die brennende Bibliothek
+the fire	das Feuer
+something thrown	etwas Geworfenes
+an 	ein 
+a Snow Runner	ein Schneeläufer
+an Ash Hound	ein Aschehund
+a Wolf	ein Wolf
+an Avalanche Bearer	ein Lawinenträger
+a draft	ein Entwurf
+a Puppet	eine Puppe
+a Reader	ein Leser
+a Fan Dancer	eine Fächertänzerin
+one of the Drowned	ein Ertrunkener
+a Bell Monk	ein Glockenmönch
+a Spearman	ein Speerträger
+an Archer	ein Bogenschütze
+a Gate Shield	ein Torschild
+an Oni	ein Oni
+a Ronin	ein Ronin
+a Tengu	ein Tengu
+Reached the end of the scroll	Das Ende der Rolle erreicht
+Won	Gewonnen
+Fell to %s	Das war %s
+Fell	Gefallen
+THE LAST RUNS	DIE LETZTEN LÄUFE
+FOUND PICTURES	GEFUNDENE BILDER
+LOST THINGS	VERLORENES
+%d of %d returned	%d von %d zurückgebracht
+%d kept	%d aufgehoben
+other page	andere Seite
+Nothing is written here yet. Go and give it something to write.	Hier steht noch nichts. Geh und gib ihm etwas zu schreiben.
+in %s, room %d	%s, Raum %d
+     by way of %s	     Weg: %s
+with %s	dabei: %s
+%d vow%s	Schwüre: %d%s
+Slain	Erschlagen
+Deflections	Paraden
+Finishers	Finisher
+Best chain	Längste Kette
+Hits taken	Treffer kassiert
+Time	Zeit
+%d GIFTS	%d GABEN
+ONE GIFT	EINE GABE
+NOT FOUND YET	NOCH NICHT GEFUNDEN
+Something you can cut glints now and then. Look in %s.	Was sich zerschneiden lässt, glitzert manchmal. Such hier: %s.
+solved: 	gelöst: 
+on the back, across all pictures of %s	auf der Rückseite, über alle Bilder dieser Gegend: %s
+Something of %s's	%s sucht etwas
+somewhere in %s	irgendwo hier: %s
+in your sleeve. Take it to %s	in deinem Ärmel. Empfänger: %s
+returned to %s	zurück bei: %s
+Not found yet	Noch nicht gefunden
+%s is missing something. When a room in %s falls quiet, look for a golden sign on the ground.	%s vermisst etwas. Ort: %s. Wird dort ein Raum still, such am Boden nach einem goldenen Zeichen.
+THREE DOORS, ONE BLADE	DREI TÜREN, EINE KLINGE
+All masters down in %s.	Alle Meister besiegt in %s.
+THE MASTERS STAND	DIE MEISTER STEHEN NOCH
+Fell at master %d of 3.	Gefallen bei Meister %d von 3.
+AGAIN	NOCHMAL
+Nothing was lost. Nothing here counts.	Nichts ist verloren. Hier zählt nichts.
+THE PAPER ENDS HERE	HIER ENDET DAS PAPIER
+You reached room %d of the Long Scroll.	Du hast Raum %d der langen Rolle erreicht.
+THE STRINGS ARE CUT	DIE FÄDEN SIND DURCH
+Now do it with the road behind you.	Jetzt noch mal mit dem ganzen Weg im Rücken.
+THE SHOW GOES ON	DIE VORSTELLUNG GEHT WEITER
+Finish his puppets while they hang. He stands alone only then.	Beende seine Puppen, solange sie hängen. Nur dann steht er allein.
+THE PAGE IS YOURS	DIE SEITE GEHÖRT DIR
+STILL WHITE	IMMER NOCH WEISS
+Watch the shadow when it hides. It answers with your own gifts.	Achte auf den Schatten, wenn er sich versteckt. Er antwortet mit deinen Gaben.
+THE BELL IS SILENT	DIE GLOCKE SCHWEIGT
+IT STILL TOLLS	SIE LÄUTET NOCH
+Watch the rings on the water. Dash through, not away.	Achte auf die Ringe im Wasser. Spring hindurch, nicht weg.
+THE HERON HAS FALLEN	DIE REIHERIN IST GEFALLEN
+The garden is quiet again.	Der Garten ist wieder still.
+SHE STANDS ALONE	SIE STEHT ALLEIN DA
+Watch her feet. Deflect the feathers.	Achte auf ihre Füße. Pariere die Federn.
+THE GATE IS OPEN	DAS TOR IST OFFEN
+You are ready for the road.	Du bist bereit für den Weg.
+THE GATE HOLDS	DAS TOR HÄLT
+Watch the gold. Deflect the rest.	Achte auf das Gold. Pariere den Rest.
+Finished the scroll	Die Rolle vollendet
+IT IS FINISHED	ES IST VOLLENDET
+Signed in the corner. It took forty years and one stranger.	In der Ecke signiert. Vierzig Jahre hat es gedauert, und einen Fremden.
+Took the brush	Den Pinsel genommen
+A NEW SHEET	EIN NEUES BLATT
+You left the face for last. You know how that goes.	Das Gesicht hebst du dir für zuletzt auf. Du weißt ja, wie das ausgeht.
+IT IS NOT FINISHED	ES IST NICHT FERTIG
+That is how you can tell that it is alive.	Daran merkt man, dass es lebt.
+RETURNED, LATE	SPÄT ZURÜCKGEGEBEN
+The fire goes out by itself once nobody feeds it. One page is still warm. It has your name on it.	Das Feuer geht von selbst aus, wenn es keiner mehr füttert. Eine Seite ist noch warm. Dein Name steht darauf.
+The house is dark. Somewhere in the back row, one pair of hands is clapping.	Das Haus ist dunkel. Irgendwo in der letzten Reihe klatscht ein einziges Paar Hände.
+Nothing was ever painted past this point. Your footprints are the first.	Hinter dieser Stelle wurde nie etwas gemalt. Deine Spuren sind die ersten.
+Past the last room there is only white. You walked into it.	Hinter dem letzten Raum ist nur Weiß. Du bist hineingegangen.
+YOUR INK RAN DRY	DEINE TUSCHE IST LEER
+Fell in %s, room %d of %d.	Gefallen: %s, Raum %d von %d.
+Time in battle	Zeit im Kampf
+NEW BEST	NEUER REKORD
+the studio	ins Atelier
+try again	neuer Versuch
+once more	noch einmal
+straight back in	gleich wieder rein
+A DRAFT	EIN ENTWURF
+Hold Still	Halt still
+She had to sit for him. She was not good at it.	Sie musste ihm Modell sitzen. Sie war nicht gut darin.
+Fetch the comb while he looks at the paper	Hol den Kamm, während er aufs Papier schaut
+The Part That Walks Away	Der Teil, der weggeht
+Black, rude, slept on wet paper.	Schwarz, unverschämt, schlief auf nassem Papier.
+Seven things are standing on seven tables	Sieben Dinge stehen auf sieben Tischen
+Forty Mornings	Vierzig Morgen
+Four o'clock, behind the house. Something white in the water.	Vier Uhr, hinter dem Haus. Etwas Weißes im Wasser.
+Stand still. Strike when a fish is close	Steh still. Schlag zu, wenn ein Fisch nah ist
+Nobody Passes	Hier kommt keiner durch
+A doorway, a stick, and one rule.	Eine Tür, ein Stock und eine Regel.
+Nobody passes	Hier kommt keiner durch
+nobody passes	hier kommt keiner durch
+Somebody Brave	Jemand Mutiges
+He was twenty, and he had never hit anybody.	Er war zwanzig und hatte noch nie jemanden geschlagen.
+Stay standing	Bleib stehen
+Around by the Garden	Außen herum durch den Garten
+The last one is not a thing. It is an evening.	Das Letzte ist kein Ding. Es ist ein Abend.
+Go home	Geh nach Hause
+He said, hold still. This is how it went.	Er sagte: Halt still. Und das kam dabei heraus.
+When he looks at the paper, you may move. When he looks at you, you are a picture.	Schaut er aufs Papier, darfst du dich bewegen. Schaut er dich an, bist du ein Bild.
+There is a comb on the table over there. You will know what to do with it.	Da drüben auf dem Tisch liegt ein Kamm. Du wirst schon wissen, was man damit macht.
+She was black, and rude, and she walked across everything.	Sie war schwarz und unverschämt, und sie lief über alles drüber.
+He is trying to work. You are a cat.	Er versucht zu arbeiten. Du bist eine Katze.
+I do not think I have to explain it.	Ich glaube, das muss ich nicht erklären.
+Four in the morning. The river behind the house.	Vier Uhr morgens. Der Fluss hinter dem Haus.
+He sat on the bank for forty mornings and thought he was watching me.	Vierzig Morgen saß er am Ufer und dachte, er beobachtet mich.
+Stand still. If you move, they know. When one is close enough, be quick.	Steh still. Wenn du dich rührst, wissen sie es. Ist einer nah genug, sei schnell.
+There was a boy before there was a gate.	Vor dem Tor gab es einen Jungen.
+He had a stick, and a doorway, and one rule.	Er hatte einen Stock, eine Tür und eine Regel.
+Stand here. No. Wider. Now nobody passes.	Stell dich hierhin. Nein. Breiter. So kommt keiner durch.
+He was twenty. He had never hit anybody.	Er war zwanzig. Er hatte noch nie jemanden geschlagen.
+He drew what he was afraid of. Then he drew himself in front of it.	Er zeichnete, wovor er Angst hatte. Dann zeichnete er sich selbst davor.
+Badly. Then he did it again.	Schlecht. Dann noch einmal.
+All ten are home. So there is one left, and it is not a thing.	Alle zehn sind zu Hause. Eins fehlt also noch, und es ist kein Ding.
+It is evening. He is tired. There is light in the house.	Es ist Abend. Er ist müde. Im Haus brennt Licht.
+It hit him on the ear.	Er traf ihn am Ohr.
+He drew that too. Later he put the drawing in the stove, because she was laughing in it, and he could not look at it.	Auch das hat er gezeichnet. Später steckte er die Zeichnung in den Ofen, weil sie darauf lachte und er das nicht ansehen konnte.
+He kept the comb.	Den Kamm hat er behalten.
+One evening in autumn she went out through the garden, the way she always did.	An einem Herbstabend ging sie durch den Garten hinaus, wie immer.
+He sat down and drew her before it got dark. He got as far as the hips.	Er setzte sich hin und zeichnete sie, bevor es dunkel wurde. Er kam bis zur Hüfte.
+He could draw everything about her except this.	Alles an ihr konnte er zeichnen, nur das nicht.
+He never saw one miss. He thought we were patient.	Er hat nie einen danebenstoßen sehen. Er hielt uns für geduldig.
+We were hungry. But it is a nice thought, and he drew it very well.	Wir hatten Hunger. Aber es ist ein schöner Gedanke, und er hat ihn sehr gut gezeichnet.
+Good evening. Would you let me through? Please.	Guten Abend. Würdest du mich durchlassen? Bitte.
+Nobody passes.	Hier kommt keiner durch.
+I see. Then I will go around by the garden.	Verstehe. Dann gehe ich außen herum durch den Garten.
+He had the word for it. It was on the back of the order the whole time.	Er hatte das Wort dafür. Es stand die ganze Zeit hinten auf dem Auftrag.
+He did not win. Look at the sheet. He is just still standing.	Gewonnen hat er nicht. Sieh dir das Blatt an. Er steht nur noch.
+First attempt at somebody brave. There was no second one. He thought it had not worked.	Erster Versuch zu jemand Mutigem. Einen zweiten gab es nicht. Er dachte, es sei nichts geworden.
+He did this every evening, for six years. It was forty steps longer. I counted them.	Das machte er jeden Abend, sechs Jahre lang. Es waren vierzig Schritte mehr. Ich habe sie gezählt.
+Then the boy grew up, and nobody stood in the door any more.	Dann wurde der Junge groß, und niemand stand mehr in der Tür.
+He still went around by the garden.	Er ging trotzdem außen herum durch den Garten.
+needs all ten Lost Things	braucht alle zehn verlorenen Dinge
+The folding screen has one more picture. 20 pigment.	Der Wandschirm hat ein Bild mehr. 20 Pigment.
+Hold still.	Halt still.
+You moved.	Du hast dich bewegt.
+No. Back. The same as before.	Nein. Zurück. Genau wie vorher.
+I had your neck. Now I have nothing.	Ich hatte deinen Hals. Jetzt habe ich nichts.
+Get close enough, and throw it at him	Geh nah genug ran und wirf ihn nach ihm
+I can hear you, you know.	Ich kann dich hören, weißt du.
+Ow!	Au!
+Go out	Geh hinaus
+Not that one.	Nicht das da.
+Please.	Bitte.
+I am working.	Ich arbeite.
+That was the good one.	Das war das gute.
+Why?	Warum?
+I saw that.	Das habe ich gesehen.
+... Good night, cat.	... Gute Nacht, Katze.
+Look, a bird.	Schau mal, ein Vogel.
+Is that your mother calling?	Ruft da nicht deine Mutter?
+I only want to see the door.	Ich will nur die Tür sehen.
+Ow. Good evening.	Au. Guten Abend.
+Another time, then.	Dann ein andermal.
+Very strict here.	Sehr streng hier.
+I shall write a letter.	Ich werde einen Brief schreiben.
+My knee.	Mein Knie.
+Understood.	Verstanden.
+Thank you, thank you.	Danke, danke.
+Again	Noch einmal
+He crumples the sheet and takes another.	Er zerknüllt das Blatt und nimmt ein neues.
+The pond is frozen at the edge.	Der Teich ist am Rand zugefroren.
+Somebody left a top on the step.	Jemand hat einen Kreisel auf der Stufe liegen lassen.
+There is a light on. There is always a light on.	Da brennt Licht. Da brennt immer Licht.
+Go around by the garden	Geh außen herum durch den Garten
+Who goes there?	Wer da?
+Only me.	Nur ich.
+I understand. It is a good door.	Verstehe. Es ist eine gute Tür.
+THE HERON IN THE STORM	DIE REIHERIN IM STURM
+She waited for the weather.	Sie hat auf das Wetter gewartet.
+THE GATEKEEPER, MOUNTED	DER TORWÄCHTER, BERITTEN
+The gate came to you.	Das Tor ist zu dir gekommen.
+THE BELL BELOW	DIE GLOCKE IN DER TIEFE
+Nobody pulled it up this time.	Diesmal hat sie keiner heraufgezogen.
+THE TWIN, TWICE	DER ZWILLING, ZWEIMAL
+It looked into the ice. The ice looked back.	Er sah ins Eis. Das Eis sah zurück.
+THE PUPPETEER'S HAND	DIE HAND DES PUPPENSPIELERS
+There was always a longer string.	Es gab immer einen längeren Faden.
+THE SHADE, UNFOLDED	DER SCHATTEN, ENTFALTET
+He sketched you more than once.	Er hat dich mehr als einmal skizziert.
+Old Grudges	Alte Rechnungen
+Crane Stance	Kranichstellung
+Three long thrusts in one line. Narrow, but they reach far and hurt whoever is drawing back.	Drei lange Stöße in einer Linie. Schmal, aber sie reichen weit und treffen jeden, der gerade ausholt.
+Falling Tree	Fallender Baum
+Only overhead blows. Each one splits the ground ahead of you.	Nur Hiebe von oben. Jeder spaltet den Boden vor dir.
+Two Wheels	Zwei Räder
+You spin instead of striking. It cuts all round and knocks arrows out of the air.	Du wirbelst, statt zu schlagen. Das schneidet ringsum und holt Pfeile aus der Luft.
+The Weight	Das Gewicht
+You throw the weight straight and very far. It crushes stances, and is weak up close.	Du wirfst das Gewicht gerade und sehr weit. Es zertrümmert Haltungen und taugt aus der Nähe wenig.
+Storm Fan	Sturmfächer
+Every stroke shoves, the last one hurls. The fan never leaves your hand.	Jeder Hieb schiebt, der letzte schleudert. Der Fächer bleibt immer in deiner Hand.
+Dry Brush	Trockener Pinsel
+Your strokes do not wait for anyone. They fly.	Deine Striche warten auf niemanden. Sie fliegen.
+room %d, %s, %d of %d life, %d gift%s	Raum %d, %s, %d von %d Leben, Gaben: %d%s
+Where were we.	Wo waren wir.
+as played	wie gespielt
+white paper	weißes Papier
+old paper	altes Papier
+look: 	Ansicht: 
+no picture here	hier gibt es kein Bild
+saved to Pictures / Sumi	gespeichert unter Bilder / Sumi
+could not save the picture	das Bild ließ sich nicht speichern
+Drag	Ziehen
+up, down	hoch, runter
+Wheel	Mausrad
+Space	Leertaste
+take picture	Bild machen
+hide this	das hier ausblenden
+A Lacquer Comb	Ein Lackkamm
+One tooth is missing. It was thrown at somebody.	Ein Zahn fehlt. Er wurde nach jemandem geworfen.
+She combed her hair by the window, and he drew the line of her neck.	Sie kämmte sich am Fenster das Haar, und er zeichnete die Linie ihres Halses.
+Half an Ink Stick	Eine halbe Tuschestange
+Pine soot, very old. The other half is the whole scroll.	Kiefernruß, sehr alt. Die andere Hälfte ist die ganze Rolle.
+He was saving this half for the end. Then he could not find it.	Diese Hälfte sparte er fürs Ende auf. Dann fand er sie nicht mehr.
+A Gate Key	Ein Torschlüssel
+It was under the water, on their side of the gate.	Er lag unter Wasser, auf ihrer Seite des Tors.
+There was always a key. Nobody on either side knew.	Es gab immer einen Schlüssel. Auf beiden Seiten wusste es keiner.
+A Small Cracked Bowl	Ein Schälchen mit Sprung
+A paw is painted on it. Something used to eat here.	Eine Pfote ist darauf gemalt. Hier hat mal jemand gefressen.
+He could not draw the part of her that walks away.	Den Teil von ihr, der weggeht, konnte er nicht zeichnen.
+A White Feather	Eine weiße Feder
+Not painted. This one fell off a real bird.	Nicht gemalt. Die hier stammt von einem echten Vogel.
+Forty mornings at the river, to see how a heron waits.	Vierzig Morgen am Fluss, um zu sehen, wie ein Reiher wartet.
+A Spinning Top	Ein Kreisel
+A name is cut into the wood, in small crooked letters.	In das Holz ist ein Name geritzt, in kleinen krummen Buchstaben.
+A boy stood in a doorway with a stick and said: nobody passes.	Ein Junge stand mit einem Stock in der Tür und sagte: Hier kommt keiner durch.
+Half a Mask	Eine halbe Maske
+Torn down the middle. It fits over a face you know.	In der Mitte durchgerissen. Sie passt auf ein Gesicht, das du kennst.
+The first one. Everything else was traced from it.	Die erste. Alles andere wurde von ihr abgepaust.
+A Puppet's Lantern	Die Laterne einer Puppe
+No bigger than a fist. There is a hook for a tiny hand.	Nicht größer als eine Faust. Mit einem Haken für eine winzige Hand.
+There was a very small merchant once, and people laughed in the right places.	Es gab einmal einen sehr kleinen Händler, und die Leute lachten an den richtigen Stellen.
+A Book of Debts	Ein Schuldenbuch
+Rice, owed. Paper, owed. One candle, paid.	Reis, offen. Papier, offen. Eine Kerze, bezahlt.
+Every spring he wrote down: one merchant, cheerful. And crossed it out.	Jedes Frühjahr schrieb er hinein: ein Händler, fröhlich. Und strich es wieder durch.
+A Crumpled Sketch	Eine zerknüllte Skizze
+A young man, badly frightened. Something is written under him.	Ein junger Mann mit großer Angst. Unter ihm steht etwas geschrieben.
+First attempt at somebody brave.	Erster Versuch zu jemand Mutigem.
+DONE	FERTIG
+Yours. You are already wearing it.	Gehört dir. Du trägst es schon.
+LOCKED	GESPERRT
+UNLOCK  %d	FREISCHALTEN  %d
+You have %d pigment.	Du hast %d Pigment.
+You have %d pigment, %d short. Every run brings some.	Du hast %d Pigment, es fehlen %d. Jeder Lauf bringt welches.
+The dye for your scarf, your sash and the edge of your blade.	Die Farbe für Schal, Schärpe und die Schneide deiner Klinge.
+None of this changes a fight.	Im Kampf ändert das alles nichts.
+Calm	Ruhig
+It has seen this before.	Das hat es schon mal gesehen.
+Sharp	Scharf
+It looks for the opening.	Es sucht die Lücke.
+Wide	Weit
+It does not want to miss anything.	Es will nichts verpassen.
+It can wait.	Es kann warten.
+It is already moving.	Es ist schon unterwegs.
+Smiling	Lächelnd
+It knows something the other one does not.	Es weiß etwas, das das andere nicht weiß.
+Level	Gerade
+Nothing surprises it for long.	Die überrascht so schnell nichts.
+Drawn	Streng
+It has made up its mind.	Sie hat sich entschieden.
+Raised	Gehoben
+Really?	Ach ja?
+Short	Kurz
+He would have said: enough.	Er hätte gesagt: reicht.
+Split	Gespalten
+From before you can remember.	Von früher, als du denken kannst.
+Twice as sure.	Doppelt so sicher.
+One Line	Ein Strich
+You can smell the rain now.	Jetzt riechst du den Regen.
+Two Dots	Zwei Punkte
+The least a nose can be.	Weniger Nase geht nicht.
+Broken	Gebrochen
+Somebody won that one.	Das hat jemand gewonnen.
+Closed	Geschlossen
+It will speak when it has to.	Er spricht, wenn er muss.
+Crooked	Schief
+It has thought of something.	Ihm ist etwas eingefallen.
+Open	Offen
+It was about to say a name.	Er wollte gerade einen Namen sagen.
+A Tear	Eine Träne
+His, or yours.	Seine oder deine.
+Three Marks	Drei Striche
+One for each road.	Einer für jeden Weg.
+A Circle	Ein Kreis
+Not quite closed.	Nicht ganz geschlossen.
+The First Eye	Das erste Auge
+The Second Eye	Das zweite Auge
+The First Brow	Die erste Braue
+The Second Brow	Die zweite Braue
+The Nose	Die Nase
+The Mouth	Der Mund
+The Mark	Das Mal
+NOBODY YET	NOCH NIEMAND
+A FACE. YOURS.	EIN GESICHT. DEINS.
+%d OF 7 STROKES	%d VON 7 STRICHEN
+Left mouse	Linke Maus
+put the mask back on	die Maske wieder aufsetzen
+One stroke. It stays.	Ein Strich. Er bleibt.
+THE DROWNED BELL	DIE VERSUNKENE GLOCKE
+Every toll is a name.	Jeder Schlag ist ein Name.
+by itself	automatisch
+{Cross}  take	{Cross}  nehmen
+STEEL	STAHL
+BODY	KÖRPER
+INK	TUSCHE
+Sharp Edge	Scharfe Schneide
+Every cut deals %d%% more damage.	Jeder Schnitt macht %d%% mehr Schaden.
+Heavy Wrist	Schweres Handgelenk
+Your cuts push and stagger %d%% harder.	Deine Schnitte stoßen und erschüttern %d%% stärker.
+Last Stroke	Letzter Strich
+The final cut of a chain deals %d%% more damage.	Der letzte Schnitt einer Kette macht %d%% mehr Schaden.
+Running Cut	Schnitt im Lauf
+A cut out of a dash deals %d%% more damage.	Ein Schnitt aus dem Sprung macht %d%% mehr Schaden.
+Still Falling	Noch im Fallen
+For five seconds after a finisher you cut %d%% faster.	Fünf Sekunden nach einem Finisher schneidest du %d%% schneller.
+Steady Hand	Ruhige Hand
+Your window to deflect is %d%% wider.	Dein Zeitfenster zum Parieren ist %d%% größer.
+Hard Answer	Harte Antwort
+Every deflection breaks %d%% more of their stance.	Jede Parade bricht %d%% mehr von ihrer Haltung.
+Soft Guard	Weiche Deckung
+Blocked blows leave %d%% less inner wound.	Geblockte Hiebe hinterlassen %d%% weniger inneren Schaden.
+The Reply	Die Erwiderung
+Your next cut within two seconds of a perfect deflection deals %d%% more damage.	Dein nächster Schnitt binnen zwei Sekunden nach einer perfekten Parade macht %d%% mehr Schaden.
+Five Bells	Fünf Glocken
+Five perfect deflections without a wound give back %d health, once per room.	Fünf perfekte Paraden ohne Wunde geben %d Leben zurück, einmal pro Raum.
+Thicker Paper	Dickeres Papier
+You set out with %d more health.	Du brichst mit %d Leben mehr auf.
+Old Scars	Alte Narben
+After a wound nothing can touch you for %d%% longer.	Nach einer Wunde bist du %d%% länger unantastbar.
+Second Gourd	Zweite Flasche
+You carry %d more gourd.	Du trägst %d Flasche mehr.
+A Good Night	Eine gute Nacht
+Beating a master gives back %d more health.	Ein besiegter Meister gibt %d Leben mehr zurück.
+Not Yet	Noch nicht
+Once per run you get up again, with %d health.	Einmal pro Lauf stehst du wieder auf, mit %d Leben.
+Wet Brush	Nasser Pinsel
+You enter every room with %d third%s of an ink more.	Du betrittst jeden Raum mit mehr Tusche. Drittelstriche: %d%s.
+Heavy Seal	Schweres Siegel
+Your talismans burst %d%% harder.	Deine Siegel platzen %d%% stärker.
+Needle Case	Nadeletui
+You carry %d more throwing needle%s.	Zusätzliche Wurfnadeln im Ärmel: %d%s.
+Deep Well	Tiefer Brunnen
+You can hold %d more ink.	Du fasst %d Tusche mehr.
+Nothing Wasted	Nichts verschwendet
+A foe slain by a talisman gives back %d ink.	Ein Gegner, den ein Siegel tötet, gibt %d Tusche zurück.
+Light Feet	Leichte Füße
+You move %d%% faster.	Du bewegst dich %d%% schneller.
+Long Breath	Langer Atem
+You are ready to dash again %d%% sooner.	Du kannst %d%% früher wieder springen.
+Thin as Paper	Dünn wie Papier
+Nothing can touch you for %d%% longer while you dash.	Beim Springen bist du %d%% länger unantastbar.
+Deep Sleeve	Tiefer Ärmel
+Foes drop %d%% more mon.	Gegner lassen %d%% mehr Mon fallen.
+Step on Air	Schritt auf Luft
+You can dash %d more time before you need the ground.	Du kannst %d-mal mehr springen, bevor du den Boden brauchst.
+THE LAST READER	DER LETZTE LESER
+THE PAINTER	DER MALER
+He has been waiting for someone to look back.	Er wartet schon lange darauf, dass jemand zurückschaut.
+SETTINGS	EINSTELLUNGEN
+CONTROLS	STEUERUNG
+ASSISTS	HILFEN
+PROFILE AND UPDATES	PROFIL UND UPDATES
+THE GRINDING STONE	DER SCHLEIFSTEIN
+THE OATH SCROLL	DIE SCHWURROLLE
+THE CORD BOX	DAS KORDELKÄSTCHEN
+THE LOW DOOR	DIE NIEDRIGE TÜR
+THE WALL OF DEEDS	DIE WAND DER TATEN
+TRIALS	PROBEN
+THE FOLDING SCREEN	DER WANDSCHIRM
+THE EMPTY COURT	DER LEERE HOF
+THE WISH RACK	DAS WUNSCHGESTELL
+THE RED UMBRELLA	DER ROTE SCHIRM
+THE SEAL CUTTER	DER STEMPELSCHNEIDER
+PRACTICE  -  	ÜBUNG  -  
+THE GATEKEEPER	DER TORWÄCHTER
+THE PALE TWIN	DER BLEICHE ZWILLING
+THE PUPPETEER	DER PUPPENSPIELER
+%d pigment. Every run brings some, every deed eight.	%d Pigment. Jeder Lauf bringt welches, jede Tat acht.
+%d pigment. Wishes count on every run down the road.	%d Pigment. Wünsche zählen in jedem Lauf.
+%d pigment. One cup per run, drunk before the first room.	%d Pigment. Eine Tasse pro Lauf, getrunken vor dem ersten Raum.
+Stamped under the circle on the studio floor.	Gestempelt unter den Kreis auf dem Atelierboden.
+%d sworn     pigment x %.1f%s	%d geschworen     Pigment x %.1f%s
+     most in a victory: %d	     Rekord bei einem Sieg: %d
+One companion per run. Call once in every room.	Ein Begleiter pro Lauf. Ruf ihn einmal in jedem Raum.
+One charm per run. It grows while you wear it.	Ein Netsuke pro Lauf. Es wächst, während du es trägst.
+%d slain     best chain %d     runs %d, won %d	%d erschlagen     längste Kette %d     Läufe %d, gewonnen %d
+Left / right  change          	Links / rechts  ändern          
+Enter  choose          Esc  back	Enter  wählen          Esc  zurück
+{D-pad side}  change          	{D-pad side}  ändern          
+{%s}  choose          {%s}  back	{%s}  wählen          {%s}  zurück
+Press it now.  Esc keeps the old one.	Jetzt drücken.  Esc behält die alte.
+GIFTS	GABEN
+None yet. Clear the room to earn one.	Noch keine. Räum den Raum, dann gibt es eine.
+%d of %d done     eight pigment each	%d von %d geschafft     je acht Pigment
+Whetstone Chip	Wetzsteinsplitter
+Horsehair Knot	Rosshaarknoten
+Thumb Seal	Daumensiegel
+Red Bead	Rote Perle
+Folded Crane	Gefalteter Kranich
+Bent Needle	Krumme Nadel
+Grain of Ink	Tuschekorn
+You enter every room with %d more ink.	Du betrittst jeden Raum mit %d Tusche mehr.
+Worn Coin	Abgegriffene Münze
+You set out with %d mon.	Du brichst mit %d Mon auf.
+Grey Feather	Graue Feder
+Gate Nail	Tornagel
+Torn Mask	Zerrissene Maske
+At two health or less you deal %d%% more damage.	Mit zwei Leben oder weniger machst du %d%% mehr Schaden.
+Cat Whisker	Schnurrhaar
+You may redraw your cards %d more times per run.	Du darfst deine Karten pro Lauf %d-mal öfter neu ziehen.
+The first gates offer %s gifts.	Die ersten Tore bieten Gaben dieser Art: %s.
+The first three choices of gates offer %s gifts.	Die ersten drei Torwahlen bieten Gaben dieser Art: %s.
+The first three choices offer %s gifts. Its first gift counts twice.	Die ersten drei Wahlen bieten Gaben dieser Art: %s. Die erste davon zählt doppelt.
+Defeat The Heron.	Besieg die Reiherin.
+Defeat The Gatekeeper.	Besieg den Torwächter.
+Defeat The Shade.	Besieg den Schatten.
+Pet the half cat.	Streichle die halbe Katze.
+Talk to The Ink Seller.	Sprich mit dem Tuschehändler.
+Meet %s on the road.	Triff unterwegs: %s.
+1 more times	noch einmal
+Not yours yet. 	Gehört dir noch nicht. 
+  Rank %s in %d rooms.	  Rang %s in %d Räumen.
+Six weapons, and straw men who do not mind.	Sechs Waffen und Strohmänner, die es nicht stört.
+Something to wear, and something to follow you.	Etwas zum Anziehen und etwas, das dir folgt.
+The Raked Garden	Der geharkte Garten
+One more place on the road to the keep.	Ein Ort mehr auf dem Weg zur Burg.
+A small carving for your belt.	Eine kleine Schnitzerei für deinen Gürtel.
+Strangers	Fremde
+Not everyone on the road draws a blade.	Nicht jeder unterwegs zieht eine Klinge.
+A second road leads on from the keep.	Ein zweiter Weg führt von der Burg weiter.
+Duels	Duelle
+A single blade may wait behind a gate.	Hinter einem Tor kann eine einzelne Klinge warten.
+Tasks on the Road	Aufgaben unterwegs
+Some rooms now ask for more than a fight.	Manche Räume wollen jetzt mehr als einen Kampf.
+Tea, a tailor and a warm spring. Behind them, nothing.	Tee, ein Schneider und eine warme Quelle. Dahinter nichts.
+A third road leads on from the keep.	Ein dritter Weg führt von der Burg weiter.
+A fourth road leads on from the keep.	Ein vierter Weg führt von der Burg weiter.
+the Gatekeeper	der Torwächter
+opens at level %d in the Copybook	öffnet ab Stufe %d im Übungsheft
+, or when %s falls	, oder wenn %s fällt
+, or when the master at the end of any road falls	, oder wenn der Meister am Ende irgendeines Weges fällt
+STRIKE	HIEB
+DEFLECT	PARADE
+DASH	SPRUNG
+Torn	Zerrissen
+guards fail, and they take 15% more from your blade	die Deckung versagt, und deine Klinge trifft 15% härter
+Smudged	Verwischt
+walks and draws slower	läuft und zieht langsamer
+Mark	Markiert
+a mark goes off when a seal bursts nearby	geht hoch, wenn in der Nähe ein Siegel platzt
+Bleeding	Blutend
+loses life with every attack they begin	verliert Leben mit jedem Angriff, den er beginnt
+Folded	Gefaltet
+their next blow only costs internal damage	der nächste Hieb macht nur inneren Schaden
+Pin	Festgesteckt
+cannot move for a moment	kann sich kurz nicht bewegen
+PUPPET	PUPPE
+Cut the strings, or nothing stays down.	Schneid die Fäden durch, sonst bleibt nichts liegen.
+Nothing falls in her garden	In ihrem Garten fällt nichts,
+while nobody moves.	solange sich keiner rührt.
+Stand there when it is quiet,	Steh dort, wenn es still ist,
+until the leaves forget you.	bis die Blätter dich vergessen.
+It tolled three times	Dreimal hat sie geläutet,
+and nobody answered.	und niemand gab Antwort.
+Raise your blade once for each.	Heb für jedes Mal einmal die Klinge.
+The Bell Tower	Der Glockenturm
+The second fox ran north.	Der zweite Fuchs lief nach Norden.
+There is no one there to hit.	Da ist niemand, den du treffen könntest.
+Throw a needle after it anyway.	Wirf ihm trotzdem eine Nadel nach.
+The Den	Der Bau
+One lamp, one hand, a hundred shadows.	Eine Lampe, eine Hand, hundert Schatten.
+Out, and back, and out again,	Hinaus, zurück und wieder hinaus,
+three quick steps before the light can follow.	drei schnelle Schritte, ehe das Licht folgt.
+The Lamp Room	Die Lampenkammer
+The black ran out before he did.	Das Schwarz war vor ihm am Ende.
+You carry some. You are not even hurt.	Du trägst welches. Du bist nicht mal verletzt.
+Give him a drink.	Gib ihm einen Schluck.
+The Dry Well	Der trockene Brunnen
+Everything is kept here.	Hier wird alles aufgehoben.
+Somebody left the lamps burning.	Jemand hat die Lampen brennen lassen.
+Put one out before you go.	Mach eine aus, bevor du gehst.
+The Cold Stove	Der kalte Ofen
+The Paper Tears	Das Papier reißt
+The sentence was meant for you. Go and look.	Der Satz war für dich. Geh und sieh nach.
+She only strikes what moves.	Sie schlägt nur, was sich bewegt.
+Blade	Klinge
+Blood	Blut
+Heart	Herz
+Needle	Nadel
+Rest	Rast
+The Gate	Das Tor
+Ink Seller	Tuschehändler
+Duel	Duell
+Shrine	Schrein
+The Bell	Die Glocke
+Village	Dorf
+White Pass	Weißer Pass
+The Twin	Der Zwilling
+Theatre	Theater
+Puppeteer	Puppenspieler
+Library	Bibliothek
+Archivist	Archivar
+Unpainted	Ungemaltes
+Someone	Jemand
+Four Roads	Vier Wege
+TRIAL OF MASTERS	MEISTERPROBE
+THE LONG SCROLL	DIE LANGE ROLLE
+YOU ARE HERE	DU BIST HIER
+YOUR GIFTS	DEINE GABEN
+%s%s     health %d of %d     %d mon%s	%s%s     Leben %d von %d     %d Mon%s
+     page %d of %d	     Seite %d von %d
+Empty. Each master has one gift for it.	Leer. Jeder Meister hat eine Gabe dafür.
+turn the page	umblättern
+ONI CAPTAIN	ONI-HAUPTMANN
+Thick Ink	Dicke Tusche
+Named Men	Männer mit Namen
+%s has nothing left to lose.	%s hat nichts mehr zu verlieren.
+THE SHADE	DER SCHATTEN
+A sketch he threw away.	Eine Skizze, die er weggeworfen hat.
+WALK	GEHEN
+The whole floor is yours.	Der ganze Boden gehört dir.
+Three strikes make a chain. The last one hits hardest.	Drei Hiebe sind eine Kette. Der letzte trifft am härtesten.
+Fast, and nothing can touch you halfway through.	Schnell, und mittendrin kann dich nichts berühren.
+Press as his blade comes down, when the light reaches the tip.	Drück, wenn seine Klinge fällt und das Licht die Spitze erreicht.
+Golden attacks go through any guard. Do not block. Dash.	Goldene Angriffe gehen durch jede Deckung. Nicht blocken. Springen.
+plant a seal	ein Siegel setzen
+You dash through him and leave a seal. It bursts and wounds him from inside.	Du springst durch ihn hindurch und lässt ein Siegel da. Es platzt und verwundet ihn von innen.
+FINISH	BEENDEN
+finish him	bring es zu Ende
+A broken enemy kneels. Step up and end it.	Ein gebrochener Gegner kniet. Geh hin und beende es.
+DRINK	TRINKEN
+The gourd closes two wounds. Find a quiet moment for it.	Die Flasche schließt zwei Wunden. Such dir dafür einen ruhigen Moment.
+Ah. It stands. Good.	Ah. Es steht. Gut.
+I am the Inkstone. I drew you just now, so let us see whether the arm works.	Ich bin der Tuschstein. Ich habe dich eben gezeichnet, also sehen wir mal, ob der Arm geht.
+I have put someone in front of you. He is only a sketch. Do not be polite.	Ich habe dir jemanden hingestellt. Er ist nur eine Skizze. Sei nicht höflich.
+That will do. The arm works. The rest is the road.	Das reicht. Der Arm geht. Der Rest ist der Weg.
+Come to the studio first. Everyone is waiting to have an opinion about you.	Komm erst ins Atelier. Alle warten darauf, eine Meinung über dich zu haben.
+%d OF %d	%d VON %d
+skip practice	Übung überspringen
+When he says halt, stand still.	Wenn er Halt sagt, bleib stehen.
+Stand still until it passes. Guarding counts as standing.	Steh still, bis es vorbei ist. Decken zählt als Stehen.
+%d runs, %d deeds, %d pigment	%d Läufe, %d Taten, %d Pigment
+Progress restored	Fortschritt wiederhergestellt
+The save file was damaged. The last copy is back.	Der Spielstand war beschädigt. Die letzte Kopie ist wieder da.
+The Inkstone	Der Tuschstein
+The Ink Seller	Der Tuschehändler
+The Paper Knife	Das Papiermesser
+The Brush	Der Pinsel
+The Seal	Der Stempel
+The Cinnabar	Das Zinnober
+The Paper	Das Papier
+The Binding Needle	Die Bindenadel
+STRAW MAN	STROHMANN
+THE UNDERSTUDY	DIE ZWEITBESETZUNG
+Strike	Schlagen
+Guard and deflect	Decken und parieren
+Dash	Springen
+Drink	Trinken
+Call companion	Begleiter rufen
+Map and gifts	Karte und Gaben
+Up	Hoch
+Down	Runter
+Left	Links
+Right	Rechts
+Right mouse	Rechte Maus
+Middle mouse	Mittlere Maus
+Mouse 4	Maus 4
+Mouse 5	Maus 5
+Mouse %d	Maus %d
+The studio, then the road	Erst das Atelier, dann der Weg
+Straight In	Direkt los
+Skip the studio, take the road	Am Atelier vorbei auf den Weg
+Trials	Proben
+Daily scroll, masters, practice	Tagesrolle, Meister, Übung
+Sound, screen and motion	Ton, Bild und Bewegung
+Leave the road	Den Weg verlassen
+Continue	Weiter
+Update to %s	Update auf %s
+Update failed: 	Update gescheitert: 
+A ninja, a brush of blood, fourteen gates	Ein Ninja, ein Pinsel voll Blut, vierzehn Tore
+Runs %d     Won %d     Furthest room %d     Most slain %d     Deeds %d of %d	Läufe %d     Gewonnen %d     Weitester Raum %d     Meiste Gegner %d     Taten %d von %d
+GARMENT	GEWAND
+HEADGEAR	KOPFPUTZ
+SCARF	SCHAL
+CLOTH	STOFF
+COLOUR	FARBE
+SPIRIT	GEIST
+Road Clothes	Wegkleidung
+Short, dark, mended twice. What you woke up in.	Kurz, dunkel, zweimal geflickt. Darin bist du aufgewacht.
+Long Coat	Langer Mantel
+It opens when you run and closes when you stop.	Er geht auf, wenn du rennst, und zu, wenn du stehst.
+Temple Robe	Tempelrobe
+The beads are heavier than they look.	Die Perlen sind schwerer, als sie aussehen.
+Half Armour	Halbe Rüstung
+The Gatekeeper left it lying. Most of it still fits.	Der Torwächter hat sie liegen lassen. Das meiste passt noch.
+Crow Feathers	Krähenfedern
+Nobody in the white country asked for them back.	Im weißen Land wollte sie keiner zurück.
+Straw Raincoat	Strohmantel
+It smells of a harvest nobody drew.	Er riecht nach einer Ernte, die keiner gezeichnet hat.
+Festival Coat	Festmantel
+Loud sleeves. Somewhere there is a drum that goes with it.	Laute Ärmel. Irgendwo gibt es die Trommel dazu.
+Robe of Letters	Robe aus Briefen
+He wrote to all of them. He never sent one.	Er hat allen geschrieben. Abgeschickt hat er keinen.
+His Work Coat	Sein Arbeitskittel
+Forty years of ink on it. It still fits somebody.	Vierzig Jahre Tusche darauf. Irgendwem passt er noch.
+Full Plate	Volle Rüstung
+Thirty levels heavy. You have stopped noticing.	Dreißig Stufen schwer. Du merkst es nicht mehr.
+Torn Straw Hat	Zerrissener Strohhut
+The tear is at the front. You can see out of it.	Der Riss ist vorn. Man kann hinausschauen.
+Deep Hood	Tiefe Kapuze
+Two lights in the dark, nothing else.	Zwei Lichter im Dunkeln, sonst nichts.
+Basket Hat	Korbhut
+For people who do not want to be thanked.	Für Leute, die keinen Dank wollen.
+Fox Ears	Fuchsohren
+A friend on the road said they would suit you.	Ein Freund unterwegs meinte, sie stehen dir.
+Two Horns	Zwei Hörner
+You won them. Nobody said you have to be polite about it.	Du hast sie gewonnen. Bescheiden sein musst du deswegen nicht.
+Flower Crown	Blumenkranz
+It does not wilt. It was painted in May.	Er welkt nicht. Er wurde im Mai gemalt.
+Lantern Head	Laternenkopf
+Somebody left the light on.	Jemand hat das Licht angelassen.
+Heron Crest	Reiherschopf
+Five feathers. She counted them.	Fünf Federn. Sie hat nachgezählt.
+Paper Crown	Papierkrone
+King for a week. It says so on the back.	König für eine Woche. So steht es hinten drauf.
+Moon Helmet	Mondhelm
+The moon is on the front, so you always walk towards it.	Der Mond ist vorn, also gehst du immer auf ihn zu.
+Two Long Tails	Zwei lange Enden
+They drink the blood of a long chain.	Sie trinken das Blut einer langen Kette.
+Torn Short	Kurz gerissen
+Something bit it off.	Da hat etwas abgebissen.
+None	Keiner
+Only the knot around your neck.	Nur der Knoten um deinen Hals.
+Braided Cord	Geflochtene Kordel
+Two cords with a tassel. They crack when you turn.	Zwei Schnüre mit Quaste. Sie knallen, wenn du dich drehst.
+Cape	Umhang
+One wide piece of cloth, and a good deal of wind.	Ein breites Stück Stoff und eine Menge Wind.
+Paper Charms	Papierzauber
+Somebody wrote on them. It seems to be working.	Jemand hat etwas draufgeschrieben. Es scheint zu wirken.
+Carp Streamer	Karpfenfahne
+It swims as long as you keep running.	Sie schwimmt, solange du weiterläufst.
+Three Strokes	Drei Striche
+Three strokes of a wide brush that never quite land.	Drei breite Pinselstriche, die nie ganz aufsetzen.
+War Banner	Kriegsbanner
+As long as your best chain deserves.	So lang, wie deine beste Kette es verdient.
+Plain	Schlicht
+Cloth that behaves like cloth.	Stoff, der sich wie Stoff benimmt.
+Running Ink	Laufende Tusche
+It never dried. It runs down you all day long.	Sie ist nie getrocknet. Sie läuft den ganzen Tag an dir herunter.
+Night Sky	Nachthimmel
+Cut from the corner he painted last.	Aus der Ecke geschnitten, die er zuletzt gemalt hat.
+Live Coals	Glühende Kohlen
+The hem has been burning since the oath.	Der Saum brennt seit dem Schwur.
+Nine Waves	Neun Wellen
+They roll in time with a bell you silenced.	Sie rollen im Takt einer Glocke, die du zum Schweigen gebracht hast.
+Falling Petals	Fallende Blüten
+From the last act. They fall, and never land.	Aus dem letzten Akt. Sie fallen und landen nie.
+Gold Seams	Goldnähte
+Broken, and mended where everyone can see it.	Zerbrochen und dort geflickt, wo es jeder sieht.
+Northern Lights	Nordlicht
+He saw them once, and never found the right green.	Er sah es einmal und fand nie das richtige Grün.
+Carp Scales	Karpfenschuppen
+They catch a light that is not in the room.	Sie fangen ein Licht, das nicht im Raum ist.
+Running Script	Laufende Schrift
+A very long letter. It keeps going.	Ein sehr langer Brief. Er hört nicht auf.
+Distant Storm	Fernes Gewitter
+Count the seconds. It is still far away.	Zähl die Sekunden. Es ist noch weit weg.
+You walk alone.	Du gehst allein.
+Loose Petals	Lose Blüten
+They rise when you run, and settle when you wait.	Sie steigen auf, wenn du rennst, und legen sich, wenn du wartest.
+Three Moths	Drei Motten
+They think you are a lamp.	Sie halten dich für eine Lampe.
+Two Wisps	Zwei Irrlichter
+They know the way. They will not say where.	Sie kennen den Weg. Wohin, sagen sie nicht.
+Circling Charms	Kreisende Zauber
+Five of them, and every one says: keep going.	Fünf Stück, und auf jedem steht: weiter.
+A Sparrow	Ein Spatz
+It sits on your head. It leaves when you dash, and comes back.	Er sitzt auf deinem Kopf. Springst du, fliegt er weg und kommt zurück.
+Folded Cranes	Gefaltete Kraniche
+Three of a thousand. The other ones are still looking for you.	Drei von tausend. Die anderen suchen dich noch.
+The Ink Koi	Der Tuschekoi
+It followed you out of the water.	Er ist dir aus dem Wasser gefolgt.
+THE LANDSLIDE	DER ERDRUTSCH
+Spearman	Speerträger
+Archer	Bogenschütze
+Gate Shield	Torschild
+Drowned	Ertrunkener
+Bell Monk	Glockenmönch
+Snow Runner	Schneeläufer
+Avalanche Bearer	Lawinenträger
+Puppet	Puppe
+Fan Dancer	Fächertänzerin
+Reader	Leser
+Ash Hound	Aschehund
+Oni Captain	Oni-Hauptmann
+Draft	Entwurf
+side cut	Seitenhieb
+slow before each blow	langsam vor jedem Hieb
+cost nothing	kosten nichts
+Who stands across from you. Masters appear once you have met them.	Wer dir gegenübersteht. Meister erscheinen, sobald du ihnen begegnet bist.
+Six masters come back changed once you have beaten them often enough.	Sechs Meister kehren verändert zurück, wenn du sie oft genug besiegt hast.
+How many at once.	Wie viele auf einmal.
+Samurai can be told to use a single blow, over and over.	Samurai können auf Wunsch immer nur einen einzigen Hieb schlagen.
+Any weapon, even one you have not unlocked yet.	Jede Waffe, auch eine, die du noch nicht freigeschaltet hast.
+Every weapon has a second stance. Win a boss duel with it to use it on the road.	Jede Waffe hat eine zweite Stellung. Gewinn mit ihr ein Meisterduell, dann gilt sie auch unterwegs.
+How the Inkstone reforged it.	Wie der Tuschstein sie umgeschmiedet hat.
+Which seal you carry.	Welches Siegel du trägst.
+Slow the whole fight, or only the moment before steel arrives.	Verlangsamt den ganzen Kampf oder nur den Moment, bevor der Stahl ankommt.
+Whether their blows can bring you down.	Ob ihre Hiebe dich zu Fall bringen können.
+The gift on your %s.	Die Gabe für: %s.
+Nothing here counts. Try everything.	Hier zählt nichts. Probier alles aus.
+no guard	keine Deckung
+just in time	gerade noch
+too early  by %.2f s	zu früh  um %.2f s
+pressed too often	zu oft gedrückt
+gold: dash, do not guard	Gold: springen, nicht decken
+too late  by %.2f s	zu spät  um %.2f s
+, opens 	, öffnet 
+ and more	 und mehr
+THE COPYBOOK	DAS ÜBUNGSHEFT
+LEVEL %d	STUFE %d
+%d point%s to spend	freie Punkte: %d%s
+the last page	die letzte Seite
+%d to go	noch %d
+sure? press again	sicher? noch mal drücken
+take all points back	alle Punkte zurücknehmen
+Spend %d more point%s in %s to open this.	Nötige Punkte: %d%s in %s, dann öffnet sich das.
+Learned in full.	Ganz gelernt.
+Next: 	Als Nächstes: 
+Not learned yet.	Noch nicht gelernt.
+LEARN	LERNEN
+FULL	VOLL
+NO POINTS	KEINE PUNKTE
+take back	zurücknehmen
+Hold it still. I am a stone, after all.	Halt sie ruhig. Ich bin schließlich ein Stein.
+Steel remembers. Let us make it forget.	Stahl hat ein Gedächtnis. Bringen wir ihn zum Vergessen.
+Every edge was once a mistake.	Jede Schneide war einmal ein Fehler.
+This will spark. Try to look brave.	Das wird Funken geben. Versuch, tapfer auszusehen.
+A new edge for an old hand.	Eine neue Schneide für eine alte Hand.
+No one leaves the yard unwritten.	Niemand verlässt den Hof ungeschrieben.
+Damage	Schaden
+Reach	Reichweite
+Breaks stances	Bricht Haltungen
+Start here. It forgives, and it teaches the parry.	Fang hier an. Sie verzeiht, und sie lehrt dich parieren.
+For crowds and shields. Commit, or do not swing.	Für Gruppen und Schilde. Zieh durch oder lass es.
+Stay close, dash often, finish often.	Bleib nah dran, spring oft, beende oft.
+Keep them at arm's length, then pull one in.	Halt sie auf Abstand, dann zieh dir einen heran.
+Archers hate it. So does anyone who throws things.	Bogenschützen hassen ihn. Alle anderen, die werfen, auch.
+Draw first, then let them come to you.	Erst zeichnen, dann kommen lassen.
+Yours now.	Gehört jetzt dir.
+SEALED	VERSIEGELT
+Win a boss duel with it to learn this stance.	Gewinn ein Meisterduell damit, um diese Stellung zu lernen.
+KEEP IT	BEHALTEN
+This is what you carry.	Die trägst du gerade.
+TAKE IT	NEHMEN
+CHANGE STANCE	STELLUNG WECHSELN
+UNLOCK IT TO CARRY IT	ERST FREISCHALTEN, DANN TRAGEN
+AFTER A PAUSE	NACH EINER PAUSE
+AFTER A DEFLECT	NACH EINER PARADE
+AFTER A SEAL DASH	NACH EINEM SIEGELSPRUNG
+%d-blow chain	Kette aus %d Hieben
+FIRST STANCE	ERSTE STELLUNG
+ Win a boss duel with it.	 Gewinn damit ein Meisterduell.
+REFORGED ON THE ROAD	UNTERWEGS UMGESCHMIEDET
+CHOOSE YOUR SEAL	WÄHL DEIN SIEGEL
+CHOOSE YOUR CURSE	WÄHL DEINEN FLUCH
+TAKE THE MASTER'S ART	NIMM DIE KUNST DES MEISTERS
+CHOOSE A GIFT	WÄHL EINE GABE
+REFORGE YOUR BLADE	SCHMIEDE DEINE KLINGE UM
+TAKES THE PLACE OF	ERSETZT
+%s, and keeps its rank	%s, der Rang bleibt
+MARKED	MARKIERT
+PINNED	FESTGESTECKT
+%s and %s together	%s und %s zusammen
+{Stick} {D-pad side}  choose     {%s}  take	{Stick} {D-pad side}  wählen     {%s}  nehmen
+Click a card, or press 1, 2 or 3	Klick eine Karte an oder drück 1, 2 oder 3
+     %s  second glance	     %s  zweiter Blick
+Glass Week	Glaswoche
+You carry three lives. Your blade cuts twice as deep.	Du trägst drei Leben. Deine Klinge schneidet doppelt so tief.
+Your ink never runs dry. Bare steel cuts a third less.	Deine Tusche versiegt nie. Blanker Stahl schneidet ein Drittel schwächer.
+Dry Well	Trockener Brunnen
+No gourds. Every finisher closes a wound.	Keine Flaschen. Jeder Finisher schließt eine Wunde.
+Short Days	Kurze Tage
+Everything is a fifth faster, you too. Foes pay double.	Alles ist ein Fünftel schneller, du auch. Gegner zahlen doppelt.
+Paper Armour	Papierrüstung
+They have half the life. Every blow costs you one more wound.	Sie haben nur das halbe Leben. Jeder Hieb kostet dich eine Wunde mehr.
+Market Day	Markttag
+One more foe in every fight. Every cleared room closes two more wounds.	Ein Gegner mehr in jedem Kampf. Jeder geräumte Raum schließt zwei Wunden mehr.
+Roll Call	Namensappell
+The first foe of every wave only falls to a finisher. Every finisher pays ten mon.	Der erste Gegner jeder Welle fällt nur durch einen Finisher. Jeder Finisher bringt zehn Mon.
+Bell Week	Glockenwoche
+The fallen send out a golden ring. You have one more dash.	Die Gefallenen senden einen goldenen Ring aus. Du hast einen Sprung mehr.
+One Lane	Eine Spur
+One gate fewer to choose from. The Ink Seller halves his prices.	Ein Tor weniger zur Wahl. Der Tuschehändler halbiert seine Preise.
+Your window to deflect is shorter. Each deflect fills your ink.	Dein Zeitfenster zum Parieren ist kürzer. Jede Parade füllt deine Tusche.
+The Weekly Scroll	Die Wochenrolle
+Past room 8 for the first time this week: 25 pigment.	Diese Woche zum ersten Mal über Raum 8 hinaus: 25 Pigment.
+%s and %s	%s und %s
+It kept your last gifts:  %s.	Er hat deine letzten Gaben behalten:  %s.
+%s %s %d day left. Finishing it fills the Clothes Chest.	%s %s Noch %d Tag. Wer sie schafft, füllt die Kleidertruhe.
+%s %s %d days left. Finishing it fills the Clothes Chest.	%s %s Noch %d Tage. Wer sie schafft, füllt die Kleidertruhe.
+%d picture still hidden in %s. Break things there.	%d Bild steckt noch hier: %s. Schlag dort Dinge kaputt.
+%d pictures still hidden in %s. Break things there.	%d Bilder stecken noch hier: %s. Schlag dort Dinge kaputt.
+%d wish came true, take your reward	%d Wunsch ist erfüllt, hol dir deinen Lohn
+%d wishes came true, take your reward	%d Wünsche sind erfüllt, hol dir deinen Lohn
+%d vow	%d Schwur
+%d vows	%d Schwüre
+room %d, %s, %d of %d life, %d gift	Raum %d, %s, %d von %d Leben, %d Gabe
+room %d, %s, %d of %d life, %d gifts	Raum %d, %s, %d von %d Leben, %d Gaben
+You enter every room with %d third of an ink more.	Du betrittst jeden Raum mit %d Drittel Strich Tusche mehr.
+You enter every room with %d thirds of an ink more.	Du betrittst jeden Raum mit %d Dritteln Strich Tusche mehr.
+You carry %d more throwing needle.	Du trägst %d Wurfnadel mehr.
+You carry %d more throwing needles.	Du trägst %d Wurfnadeln mehr.
+level %d, %d point to spend	Stufe %d, %d Punkt zu vergeben
+level %d, %d points to spend	Stufe %d, %d Punkte zu vergeben
+%d point to spend	%d Punkt zu vergeben
+%d points to spend	%d Punkte zu vergeben
+Spend %d more point in %s to open this.	Noch %d Punkt in %s, dann ist das offen.
+Spend %d more points in %s to open this.	Noch %d Punkte in %s, dann ist das offen.

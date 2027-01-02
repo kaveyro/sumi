@@ -58,10 +58,10 @@ func _tinte() -> void:
 	if seite_ != "pause": return
 	var k := 0; if not sp.lauf.gaben.is_empty(): Bilder.kasten(tinte, Rect2(694. + 1300. * _ein(.14), 906, size.x - 728., 162), HELL, 3., SCHWARZ, .16)
 	for id: String in sp.lauf.gaben: _glyph(Lauf.bild(id), _gaben_ort(k) + Vector2(18, 0), 42. if sp.lauf.gaben.size() < 10 else 30., SCHWARZ); k += 1
-func _kasten_text(o: Vector2, s: String, g: int, f: Font, grund: Color, farbe: Color) -> float: var b := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; Bilder.kasten(text, Rect2(o + Vector2(-16, -g * 1.08), Vector2(b + 32, g * 1.45)), grund, 4., HELL if grund == SCHWARZ else SCHWARZ); text.draw_string(f, o, s, HORIZONTAL_ALIGNMENT_LEFT, -1, g, farbe); return b + 32.
+func _kasten_text(o: Vector2, s: String, g: int, f: Font, grund: Color, farbe: Color) -> float: var b := f.get_string_size(Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; Bilder.kasten(text, Rect2(o + Vector2(-16, -g * 1.08), Vector2(b + 32, g * 1.45)), grund, 4., HELL if grund == SCHWARZ else SCHWARZ); text.draw_string(f, o, Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, g, farbe); return b + 32.
 # Wo der Wert hinter dem Namen beginnt und wie gross er ist
 func wertplatz(name_: String, g: int, w: String) -> Vector2:
-	var ab := 48. + laut.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x + 26.; var vg := 28 if ZEILE > 40. else 25; while vg > 17 and ab + Knopf.satzbreite(wort, w, vg) > 708.: vg -= 1
+	var ab := 48. + laut.get_string_size(Deutsch.t(name_), HORIZONTAL_ALIGNMENT_LEFT, -1, g).x + 26.; var vg := 28 if ZEILE > 40. else 25; while vg > 17 and ab + Knopf.satzbreite(wort, w, vg) > 708.: vg -= 1
 	return Vector2(maxf(ab, 680. - Knopf.satzbreite(wort, w, vg)), vg)
 func _male() -> void:
 	var L := sp.lauf; var hoch := -500. * _ein(.05); var kopf: String = KOPF[seite_] if seite_ != "pause" else ("PRACTICE  -  " + str({Lauf.MITTE: "THE HERON", Lauf.TOR1: "THE GATEKEEPER"}.get(sp.uebungRaum, ["THE DROWNED BELL", "THE PALE TWIN", "THE PUPPETEER", "THE ARCHIVIST"][sp.uebungWeg])) if sp.uebung and L.modus != "ring" else "THE EMPTY COURT" if L.modus == "ring" else ("ROOM %d" % maxi(L.stufe, 1) if L.modus != "werk" else "BETWEEN RUNS") + "  -  " + (Lauf.RAEUME[L.raum][1] as String).to_upper()); _kasten_text(Vector2(790, 268 + hoch), kopf, 27, laut, SCHWARZ, HELL)
@@ -79,7 +79,7 @@ func _male() -> void:
 		if a > 0.:
 			Bilder.kasten(text, Rect2(o + Vector2(4, 4), Vector2(720. * (1. - pow(1. - a, 3.)), ZEILE - 8.)), SCHWARZ, 5., HELL, .3)
 			if a > .1: for k in 4: var y := o.y + 14. + k * 11.; text.draw_colored_polygon(PackedVector2Array([Vector2(o.x + 742. * a - k * 4., y), Vector2(o.x + (800. + 46. * [1., 2.2, .6, 1.5][k]) * a, y + 2.), Vector2(o.x + 741. * a - k * 4., y + 5.)]), Color(SCHWARZ, a))
-		text.draw_string(laut, o + Vector2(34. + 14. * a, mi), s, HORIZONTAL_ALIGNMENT_LEFT, -1, g, HELL if a > .5 else SCHWARZ)
+		text.draw_string(laut, o + Vector2(34. + 14. * a, mi), Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, g, HELL if a > .5 else SCHWARZ)
 		if eintraege[i].size() > 2 and (eintraege[i][2] as Callable).is_valid():
 			var w: Variant = (eintraege[i][2] as Callable).call(); var f := HELL if a > .5 else SCHWARZ
 			if w is int:
@@ -93,15 +93,15 @@ func _male() -> void:
 		# Erklaerung und Tasten auf hellem Grund, auf dem Punktraster waeren sie kaum zu lesen
 		var was := ""; for i in knopf.size(): if knopf[i].has_focus() and seite_ != "taten": was = eintraege[i][4] if eintraege[i][4] is String else str((eintraege[i][4] as Callable).call())
 		if hoert != "": was = "Press it now.  Esc keeps the old one."
-		var gr := Bilder.g(34.); while gr > 24 and wort.get_string_size(was, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > size.x - 830.: gr -= 1
-		if was != "": Bilder.kasten(text, Rect2(Vector2(746, 936. - gr * 1.24 + tief), Vector2(wort.get_string_size(was, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x + 52., gr * 1.76)), HELL, 4., SCHWARZ); text.draw_string(wort, Vector2(772, 936 + tief), was, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, SCHWARZ)
+		var gr := Bilder.g(34.); while gr > 24 and wort.get_string_size(Deutsch.t(was), HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > size.x - 830.: gr -= 1
+		if was != "": Bilder.kasten(text, Rect2(Vector2(746, 936. - gr * 1.24 + tief), Vector2(wort.get_string_size(Deutsch.t(was), HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x + 52., gr * 1.76)), HELL, 4., SCHWARZ); text.draw_string(wort, Vector2(772, 936 + tief), Deutsch.t(was), HORIZONTAL_ALIGNMENT_LEFT, -1, gr, SCHWARZ)
 		Bilder.kasten(text, Rect2(Vector2(736, 976 + tief), Vector2(Knopf.satzbreite(wort, hilfe, 27) + 48., 52)), HELL, 3., SCHWARZ); Knopf.satz(text, wort, Vector2(760, 1012 + tief), hilfe, 27, SCHWARZ); return
 	_kasten_text(Vector2(776, 896 + tief), "GIFTS", 25, laut, SCHWARZ, HELL)
-	if L.gaben.is_empty(): text.draw_string(wort, Vector2(752, 962 + tief), "None yet. Clear the room to earn one.", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(.2, .2, .2))
+	if L.gaben.is_empty(): text.draw_string(wort, Vector2(752, 962 + tief), Deutsch.t("None yet. Clear the room to earn one."), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(.2, .2, .2))
 	var k := 0
 	for id: String in L.gaben:
-		var o := _gaben_ort(k) + Vector2(46, 9. + tief); var n: String = Lauf.GABEN[id][1]; if L.gaben.size() > 9: text.draw_string(wort, o + Vector2(-8, -3), n + ("" if int(Lauf.GABEN[id][2]) < 2 else " " + Lauf.roem(L.hat(id))), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, SCHWARZ); k += 1; continue
-		text.draw_string(wort, o, n, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, SCHWARZ); var b := wort.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
+		var o := _gaben_ort(k) + Vector2(46, 9. + tief); var n: String = Lauf.GABEN[id][1]; if L.gaben.size() > 9: text.draw_string(wort, o + Vector2(-8, -3), Deutsch.t(n + ("" if int(Lauf.GABEN[id][2]) < 2 else " " + Lauf.roem(L.hat(id)))), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, SCHWARZ); k += 1; continue
+		text.draw_string(wort, o, Deutsch.t(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, SCHWARZ); var b := wort.get_string_size(Deutsch.t(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
 		for j in int(Lauf.GABEN[id][2]): if int(Lauf.GABEN[id][2]) > 1: Bilder.raute(text, o + Vector2(b + 20. + j * 20., -8), 8., j < L.hat(id))
 		k += 1
 # Alle Taten in zwei Spalten, geschaffte mit gefuellter Raute
@@ -110,4 +110,4 @@ func blaetter() -> int: return ceili(Werk.TATEN.size() / 24.)
 func _taten(hoch: float) -> void:
 	_kasten_text(Vector2(784, 314 + hoch), "%d of %d done     eight pigment each" % [Werk.taten.size(), Werk.TATEN.size()], 21, wort, HELL, SCHWARZ); var i := 0; text.draw_colored_polygon(PackedVector2Array([Vector2(760. + 900. * _ein(.1), OBEN - 8.), Vector2(size.x, OBEN - 8.), Vector2(size.x, OBEN + 536.), Vector2(690. + 900. * _ein(.1), OBEN + 536.)]), HELL)
 	for x: String in Werk.TATEN.keys().slice(blatt * 24, blatt * 24 + 24):
-		var z := i % 12; var y := OBEN + 12. + z * 44.5; var o := Vector2(782. - .16 * (y - 540.) + (i / 12) * 560. + 900. * _ein(.1 + z * .015), y); var da := Werk.taten.has(x); Bilder.raute(text, o, 11., da, SCHWARZ, HELL); text.draw_string(laut, o + Vector2(24, 4), (Werk.TATEN[x][0] as String).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, SCHWARZ if da else Color(.2, .2, .2)); text.draw_string(wort, o + Vector2(24, 24), Werk.TATEN[x][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 21, SCHWARZ if da else Color(.2, .2, .2)); i += 1
+		var z := i % 12; var y := OBEN + 12. + z * 44.5; var o := Vector2(782. - .16 * (y - 540.) + (i / 12) * 560. + 900. * _ein(.1 + z * .015), y); var da := Werk.taten.has(x); Bilder.raute(text, o, 11., da, SCHWARZ, HELL); text.draw_string(laut, o + Vector2(24, 4), Deutsch.t((Werk.TATEN[x][0] as String).to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, SCHWARZ if da else Color(.2, .2, .2)); text.draw_string(wort, o + Vector2(24, 24), Deutsch.t(Werk.TATEN[x][1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, SCHWARZ if da else Color(.2, .2, .2)); i += 1

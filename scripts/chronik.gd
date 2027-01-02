@@ -91,7 +91,7 @@ func _zeigt(p: Vector2) -> void:
 func _process(dt: float) -> void: if offen: t += minf(dt / maxf(Engine.time_scale, .001), .05); queue_redraw()
 
 func _glyph(nr: int, o: Vector2, g: float, f: Color) -> void: draw_circle(o, g * .6, SCHWARZ); draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(o - Vector2(g, g) * .5, Vector2(g, g)), Rect2((nr % 4) * 256, (nr / 4) * 256, 256, 256), f)
-func _s(f: Font, o: Vector2, s: String, g: int, c: Color, lage := HORIZONTAL_ALIGNMENT_LEFT, b := -1.) -> void: draw_string(f, o, s, lage, b, g, c)
+func _s(f: Font, o: Vector2, s: String, g: int, c: Color, lage := HORIZONTAL_ALIGNMENT_LEFT, b := -1.) -> void: draw_string(f, o, Deutsch.t(s), lage, b, g, c)
 func _draw() -> void:
 	scheibe.visible = false
 	if not offen: return
@@ -113,7 +113,7 @@ func _laeufe(a: float) -> void:
 	# Der gewaehlte Lauf auf einem eigenen Blatt
 	var x := C[wahl]; var P := Rect2(size.x * .42 + 150. + (1. - a) * 900., 150., size.x * .58 - 230., size.y - 260.); Bilder.kasten(self, P, HELL, 6., ROT, .05); var o := P.position + Vector2(48., 66.); var W: Dictionary = Werk.WAFFEN[x["waffe"]]; var br := P.size.x - 96.
 	_s(laut, o, ende(x).to_upper(), 42 if ende(x).length() < 30 else 34, SCHWARZ); var wo := "in %s, room %d" % [Lauf.RAEUME[x["raum"]][1] if Lauf.RAEUME.has(x["raum"]) else "?", x["stufe"]] + ("" if int(x["weg"]) < 0 else "     by way of %s" % WEGE[x["weg"]]); _s(wort, o + Vector2(0., 38.), wo, 25, GRAU)
-	_glyph(int(W["zeichen"]), o + Vector2(24., 88.), 48., HELL); _s(laut, o + Vector2(66., 99.), str(W["name"]).to_upper(), 30, SCHWARZ); var nb := laut.get_string_size(str(W["name"]).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+	_glyph(int(W["zeichen"]), o + Vector2(24., 88.), 48., HELL); _s(laut, o + Vector2(66., 99.), str(W["name"]).to_upper(), 30, SCHWARZ); var nb := laut.get_string_size(Deutsch.t(str(W["name"]).to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
 	if str(x["netsuke"]) != "" and Netsuke.WERT.has(x["netsuke"]): _s(wort, o + Vector2(90. + nb, 98.), "with %s" % Netsuke.WERT[x["netsuke"]][0], 24, GRAU)
 	if int(x["schwur"]) > 0: _s(wort, o + Vector2(0., 98.), "%d vow%s" % [x["schwur"], "" if int(x["schwur"]) == 1 else "s"], 24, ROT, HORIZONTAL_ALIGNMENT_RIGHT, br)
 	var Z := [["Slain", str(x["tote"])], ["Deflections", str(x["paraden"])], ["Finishers", str(x["finisher"])], ["Best chain", str(x["kette"])], ["Hits taken", str(x["erlitten"])], ["Time", Endseite.uhr(x["zeit"])]]
@@ -123,7 +123,7 @@ func _laeufe(a: float) -> void:
 	var sp_ := 2 if G.size() <= 16 else 3; var re := ceili(float(G.size()) / sp_); var hoch := minf(46., (P.end.y - oy - 64.) / re); var i := 0
 	for id: String in G:
 		if not Lauf.GABEN.has(id): continue
-		var g: Array = Lauf.GABEN[id]; var q := Vector2(o.x + (i / re) * br / sp_, oy + 56. + (i % re) * hoch); i += 1; _glyph(Lauf.bild(id), q + Vector2(15., -2.), hoch * .62, Rolle.ton(g[0]).lightened(.25)); var s := str(g[1]) + ("" if int(g[2]) < 2 else " " + Lauf.roem(int(G[id]))); var gr := 23 if sp_ == 2 else 20; while gr > 14 and wort.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > br / sp_ - 48.: gr -= 1
+		var g: Array = Lauf.GABEN[id]; var q := Vector2(o.x + (i / re) * br / sp_, oy + 56. + (i % re) * hoch); i += 1; _glyph(Lauf.bild(id), q + Vector2(15., -2.), hoch * .62, Rolle.ton(g[0]).lightened(.25)); var s := str(g[1]) + ("" if int(g[2]) < 2 else " " + Lauf.roem(int(G[id]))); var gr := 23 if sp_ == 2 else 20; while gr > 14 and wort.get_string_size(Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > br / sp_ - 48.: gr -= 1
 		_s(wort, q + Vector2(38., 6.), s, gr, SCHWARZ)
 func _bilder(a: float) -> void:
 	for i in Bildrolle.ALLE.size():
@@ -131,11 +131,11 @@ func _bilder(a: float) -> void:
 		if da: draw_texture_rect(Bildrolle.textur(i), r, false)
 		else: _glyph(41, r.get_center(), 54., Color(.26, .26, .26))
 	var da := Werk.bilder.has(Bildrolle.ALLE[bild][0]); var B: Array = Bildrolle.ALLE[bild]; var P := Rect2(size.x * .5 + 30. + (1. - a) * 900., 150., size.x * .5 - 110., size.y - 260.); Bilder.kasten(self, P, HELL, 6., ROT, .05); var br := P.size.x - 90.; var o := P.position + Vector2(45., 45.)
-	if not da: _glyph(41, P.get_center() - Vector2(0., 60.), 190., Color(.5, .49, .47)); _s(laut, Vector2(o.x, P.get_center().y + 90.), "NOT FOUND YET", 40, SCHWARZ, HORIZONTAL_ALIGNMENT_CENTER, br); draw_multiline_string(wort, Vector2(o.x, P.get_center().y + 132.), "Something you can cut glints now and then. Look in %s." % B[3], HORIZONTAL_ALIGNMENT_CENTER, br, 26, 3, GRAU); return
-	var h := br * 9. / 16.; draw_rect(Rect2(o - Vector2(6., 6.), Vector2(br + 12., h + 12.)), SCHWARZ); draw_texture_rect(Bildrolle.textur(bild), Rect2(o, Vector2(br, h)), false); _s(laut, o + Vector2(0., h + 62.), str(B[1]).to_upper(), 40, SCHWARZ); draw_multiline_string(wort, o + Vector2(0., h + 106.), B[2], HORIZONTAL_ALIGNMENT_LEFT, br, 27, 3, Color(.16, .16, .16))
+	if not da: _glyph(41, P.get_center() - Vector2(0., 60.), 190., Color(.5, .49, .47)); _s(laut, Vector2(o.x, P.get_center().y + 90.), "NOT FOUND YET", 40, SCHWARZ, HORIZONTAL_ALIGNMENT_CENTER, br); draw_multiline_string(wort, Vector2(o.x, P.get_center().y + 132.), Deutsch.t("Something you can cut glints now and then. Look in %s." % B[3]), HORIZONTAL_ALIGNMENT_CENTER, br, 26, 3, GRAU); return
+	var h := br * 9. / 16.; draw_rect(Rect2(o - Vector2(6., 6.), Vector2(br + 12., h + 12.)), SCHWARZ); draw_texture_rect(Bildrolle.textur(bild), Rect2(o, Vector2(br, h)), false); _s(laut, o + Vector2(0., h + 62.), str(B[1]).to_upper(), 40, SCHWARZ); draw_multiline_string(wort, o + Vector2(0., h + 106.), Deutsch.t(B[2]), HORIZONTAL_ALIGNMENT_LEFT, br, 27, 3, Color(.16, .16, .16))
 	# Unten der Satz, den alle Bilder dieses Gebiets zusammen ergeben
 	var ge := Raetsel.gebiet(bild); var voll := Raetsel.ganz(ge); var u := P.end.y - 172.; draw_rect(Rect2(Vector2(o.x, u), Vector2(br, 3.)), SCHWARZ); _s(wort, Vector2(o.x, u + 32.), ("solved: " + str(Lauf.GABEN[Raetsel.ALLE[ge][1]][1]) if Werk.geloest.has(ge) else "on the back, across all pictures of %s" % B[3]), 21, ROT if voll else GRAU)
-	draw_multiline_string(wort, Vector2(o.x, u + 68.), Raetsel.satz(ge), HORIZONTAL_ALIGNMENT_LEFT, br, 26, 3, SCHWARZ)
+	draw_multiline_string(wort, Vector2(o.x, u + 68.), Deutsch.t(Raetsel.satz(ge)), HORIZONTAL_ALIGNMENT_LEFT, br, 26, 3, SCHWARZ)
 func _fzeile(i: int) -> Rect2: return Rect2(96., 172. + i * 78., size.x * .42, 70.)
 # Das Ding selbst, langsam gedreht, in einer eigenen kleinen Welt
 var vitrine: SubViewport; var stueck: MeshInstance3D; var gelenk := Node3D.new(); var scheibe := Control.new(); var steht := ""
@@ -156,4 +156,4 @@ func _funde(a: float) -> void:
 	if s > 0: _stell_aus(k, P.get_center() - Vector2(0., 165.), 330.)
 	else: draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(P.get_center() - Vector2(110., 270.), Vector2(220., 220.)), Rect2((int(L[5]) % 4) * 256, (int(L[5]) / 4) * 256, 256, 256), Color(.72, .71, .69))
 	_s(laut, Vector2(o.x, P.get_center().y + 50.), (str(F[0]) if s > 0 else "Not found yet").to_upper(), 42, SCHWARZ, HORIZONTAL_ALIGNMENT_CENTER, br)
-	draw_multiline_string(wort, Vector2(o.x, P.get_center().y + 104.), F[3] if s > 0 else "%s is missing something. When a room in %s falls quiet, look for a golden sign on the ground." % [L[0], Fund.ORTE[F[2]]], HORIZONTAL_ALIGNMENT_CENTER, br, 27, 3, Color(.16, .16, .16)); if s == 2: draw_rect(Rect2(P.get_center().x - 60., P.get_center().y + 190., 120., 3.), ROT); draw_multiline_string(wort, Vector2(o.x, P.get_center().y + 238.), F[6], HORIZONTAL_ALIGNMENT_CENTER, br, 27, 3, SCHWARZ)
+	draw_multiline_string(wort, Vector2(o.x, P.get_center().y + 104.), Deutsch.t(F[3] if s > 0 else "%s is missing something. When a room in %s falls quiet, look for a golden sign on the ground." % [L[0], Fund.ORTE[F[2]]]), HORIZONTAL_ALIGNMENT_CENTER, br, 27, 3, Color(.16, .16, .16)); if s == 2: draw_rect(Rect2(P.get_center().x - 60., P.get_center().y + 190., 120., 3.), ROT); draw_multiline_string(wort, Vector2(o.x, P.get_center().y + 238.), Deutsch.t(F[6]), HORIZONTAL_ALIGNMENT_CENTER, br, 27, 3, SCHWARZ)

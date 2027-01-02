@@ -76,6 +76,15 @@ Werte: `LEBEN_`, `REIHEN` (Ketten je Phase), `NAH_` (Abstand, ab dem er angreift
 - **The Puppeteer** (`puppenspieler.gd`), Raum 14: Seine Puppen fangen die Hiebe für ihn ab. In der zweiten Phase führt er die Hülle von The Heron.
 - **War Fan:** schickt Wind voraus und Geschosse zurück, fünf Umbauten. Abgewehrte Geschosse treffen jetzt den, der sie warf (in 2.3 flogen sie vorbei).
 
+## The Burning Library (4.0)
+- **Weg:** `weg` 3 in `lauf.gd`, Räume `regale`, `lesesaal`, `zettelkasten`, `archiv`, gebaut von `werkzeug/bibliothek.py`. Nach dem Torwächter stehen je Lauf drei der vier Wege offen (`_drei()`).
+- **Feuer** (`brand.gd`, `glut.gdshader`): breitet sich über Papier aus, brennt Gegner wie Ninja, ein Siegel bläst es aus.
+- **Leser** (`leser.gd`) werfen Seiten, **Aschehunde** (`aschehund.gd`) tragen das Feuer weiter. **The Archivist** (`archivar.gd`), Raum 14, drei Phasen: kippende Regale, Feuerring.
+
+## Sprache und Bild (4.0)
+- **Deutsch** (`deutsch.gd`): Übersetzt wird erst beim Zeichnen, jeder Zeichenaufruf fragt `Deutsch.t()`. Das Spiel selbst rechnet mit den englischen Sätzen, also dürfen sie weiter Schlüssel sein. `texte/de_worte.txt` hat je Zeile Englisch, Tabulator, Deutsch; Zeilen mit `%s` und `%d` gelten auch für fertig eingesetzte Sätze. `de_stimmen.txt` und `de_alltag.txt` liegen Zeile für Zeile neben dem Original. Ohne Auswahl gilt die Sprache des Rechners. Test: `teil=sprache`.
+- **Grafikstufen** (`guete.gd`): fein, mittel, grob oder von selbst nach gemessener Zeit der Grafikkarte.
+
 ## The Unpainted (3.0)
 - **Sieben Striche:** Jeder Sieg verdient einen, ein zum ersten Mal besiegter Endmeister zwei (`verdient()` in `stimmen.gd`), gemalt wird in `gesicht.gd`. Mit ganzem Gesicht stehen hinter Raum 14 zwei Tore: The Unpainted oder heim. Der Lauf zählt dann schon als Sieg.
 - **Leeres Papier:** `gemalt.gd` führt eine Maske mit 96×96 Feldern, `tusche.gdshader` zeigt davon Farbe oder Bleistift. Räume `skizze`, `linien`, `zelt`, `pult` aus `werkzeug/ungemalt.py`, Gegner **Entwurf** (`entwurf.gd`) wechselt bei halbem Leben Gestalt und Waffe.

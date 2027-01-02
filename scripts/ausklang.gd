@@ -15,7 +15,7 @@ func zu() -> void:
 func _zeilen() -> Array: return TEXT[wie][1]
 func weiter() -> void:
 	if t < .8: return
-	if i < _zeilen().size() and zT * TEMPO < (_zeilen()[i] as String).length(): zT = 99.; return
+	if i < _zeilen().size() and zT * TEMPO < Deutsch.t(_zeilen()[i]).length(): zT = 99.; return
 	if i >= _zeilen().size():
 		if zT > .8: zu()
 		return
@@ -44,9 +44,9 @@ func _draw() -> void:
 		for k in Stimmen.striche.size(): Gesicht.strich(self, k, Stimmen.striche[k], o, r * .82, clampf(s * 7. - k, 0., 1.), Gesicht.farbe(k))      # das eigene Gesicht, Strich um Strich
 	if wie == "vollendet" and i >= 3: var g := o + Vector2(r * .95, r * .86); draw_rect(Rect2(g, Vector2(74, 74)), ROT); draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(g + Vector2(5, 5), Vector2(64, 64)), Rect2(2 * 256, 15 * 256, 256, 256), HELL)
 	if not fertig_ and zT > 0.:
-		var z: String = Z[i]; var g := int(Bilder.g(38.)); var P := TextParagraph.new(); P.add_string(z, wort, g); P.width = size.x * .76; var rest := int(zT * TEMPO); var y := size.y * .78
+		var z: String = Deutsch.t(Z[i]); var g := int(Bilder.g(38.)); var P := TextParagraph.new(); P.add_string(z, wort, g); P.width = size.x * .76; var rest := int(zT * TEMPO); var y := size.y * .78
 		for k in P.get_line_count(): var b := P.get_line_range(k); var st := z.substr(b.x, b.y - b.x); var br := wort.get_string_size(st, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; draw_string(wort, Vector2(size.x * .5 - br * .5, y), st.substr(0, clampi(rest - b.x, 0, st.length())), HORIZONTAL_ALIGNMENT_LEFT, -1, g, SCHWARZ); y += g * 1.35
-	if fertig_: var f := 1. - pow(1. - clampf(zT / .5, 0., 1.), 3.); var b := laut.get_string_size(TEXT[wie][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 110).x; var x := size.x * .5 - b * .5 + (1. - f) * 900.; Bilder.kasten(self, Rect2(x - 44., size.y * .8 - 104., b + 88., 132.), SCHWARZ, 6., HELL, .2); draw_string(laut, Vector2(x, size.y * .8), TEXT[wie][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 110, HELL)
+	if fertig_: var f := 1. - pow(1. - clampf(zT / .5, 0., 1.), 3.); var b := laut.get_string_size(Deutsch.t(TEXT[wie][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 110).x; var x := size.x * .5 - b * .5 + (1. - f) * 900.; Bilder.kasten(self, Rect2(x - 44., size.y * .8 - 104., b + 88., 132.), SCHWARZ, 6., HELL, .2); draw_string(laut, Vector2(x, size.y * .8), Deutsch.t(TEXT[wie][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 110, HELL)
 	sp.anzeige.tasten(self, [sp.anzeige._t("hieb", "next")], Vector2(size.x * .5, size.y - 46.), smoothstep(1.2, 1.8, t))
 # Ein Fuchs aus sechs Zuegen, das Gesicht bleibt leer
 func _fuchs(o: Vector2, g: float, s: float) -> void:

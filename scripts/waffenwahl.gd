@@ -94,8 +94,8 @@ func _knopf() -> Rect2: return Rect2(_rechts(), size.y - 172., 360., 66.)
 func _process(dt: float) -> void:
 	if not offen: return
 	var e := minf(dt / maxf(Engine.time_scale, .001), .05); t += e; wt += e; dreh += e * .8; _stelle(wahl); queue_redraw(); for c: Control in [zeichen, vorn, oben]: c.queue_redraw()
-func _s(f: Font, o: Vector2, s: String, g: int, c: Color, lage_ := HORIZONTAL_ALIGNMENT_LEFT, b := -1.) -> void: draw_string(f, o, s, lage_, b, g, c)
-func _absatz(o: Vector2, s: String, g: int, c: Color, b: float, n := 3) -> float: draw_multiline_string(wort, o, s, HORIZONTAL_ALIGNMENT_LEFT, b, g, n, c); return wort.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, b, g, n).y
+func _s(f: Font, o: Vector2, s: String, g: int, c: Color, lage_ := HORIZONTAL_ALIGNMENT_LEFT, b := -1.) -> void: draw_string(f, o, Deutsch.t(s), lage_, b, g, c)
+func _absatz(o: Vector2, s: String, g: int, c: Color, b: float, n := 3) -> float: draw_multiline_string(wort, o, Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, b, g, n, c); return wort.get_multiline_string_size(Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, b, g, n).y
 func _bild(i: int, r: Rect2, grau: bool) -> void: vorn.draw_texture_rect(bilder[i].get_texture(), r, false, Color(.3, .3, .3) if grau else Color.WHITE)
 func _blatt(a: float) -> Rect2: return Rect2(70. - (1. - a) * 900., 120., size.x * .46 - 142., size.y - 400.)
 func _zug() -> float: return 1. - pow(1. - clampf(t / .22, 0., 1.), 3.)
@@ -109,21 +109,21 @@ func _waffen() -> void:
 func _oben() -> void:
 	if not offen: return
 	var a := _zug(); var P := _blatt(a); var da := Werk.darf(waffe())
-	if not da: var s0 := "UNLOCK IT TO CARRY IT"; var b0 := laut.get_string_size(s0, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x; Bilder.kasten(oben, Rect2(P.end.x - b0 - 66., P.position.y + 20., b0 + 40., 42.), ROT, 3., SCHWARZ, .2); _o(laut, Vector2(P.end.x - b0 - 46., P.position.y + 50.), s0, 26, HELL)
+	if not da: var s0 := "UNLOCK IT TO CARRY IT"; var b0 := laut.get_string_size(Deutsch.t(s0), HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x; Bilder.kasten(oben, Rect2(P.end.x - b0 - 66., P.position.y + 20., b0 + 40., 42.), ROT, 3., SCHWARZ, .2); _o(laut, Vector2(P.end.x - b0 - 46., P.position.y + 50.), s0, 26, HELL)
 	# Drei Aufgaben, drei Schlaege
 	for i in 3:
 		var A: Array = Waffenprobe.ALLE[waffe()][i]; var fr := Waffenprobe.frei(waffe(), i); var r := Rect2(P.position.x + 18., P.end.y - 204. + i * 62., P.size.x - 36., 56.); Bilder.kasten(oben, r, SCHWARZ, 0., SCHWARZ, .04); Bilder.raute(oben, r.position + Vector2(24., 28.), 10., fr, Spiel_gold(), HELL)
 		_o(laut, r.position + Vector2(48., 25.), str(A[0]).to_upper(), 23, HELL if fr else Color(.8, .79, .77)); var l2: String = str(A[1]) if fr else str(A[5]); _o(wort, r.position + Vector2(48., 47.), l2, _gr(l2, 20, r.size.x - 62.), Color(.86, .855, .84))
-		var re: String = {"pause": "AFTER A PAUSE", "antwort": "AFTER A DEFLECT", "siegel": "AFTER A SEAL DASH"}[A[2]] if fr else "%d / %d" % [Waffenprobe.zahl(waffe(), i), A[4]]; var rb := laut.get_string_size(re, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x; _o(laut, r.position + Vector2(r.size.x - rb - 16., 25.), re, 20, Color(.1, .85, .6) if fr else Color(.95, .72, .2))
+		var re: String = {"pause": "AFTER A PAUSE", "antwort": "AFTER A DEFLECT", "siegel": "AFTER A SEAL DASH"}[A[2]] if fr else "%d / %d" % [Waffenprobe.zahl(waffe(), i), A[4]]; var rb := laut.get_string_size(Deutsch.t(re), HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x; _o(laut, r.position + Vector2(r.size.x - rb - 16., 25.), re, 20, Color(.1, .85, .6) if fr else Color(.95, .72, .2))
 	for i in W.size():
 		var r := _feld(i); r.position.y += (1. - a) * 300.; var frei := Werk.darf(W[i])
 		if sp.ninja.waffe == W[i]: Bilder.raute(oben, r.position + Vector2(r.size.x - 10., 12.), 11., true, JADE)
-		if not frei: var ps := str(Werk.WERKE[W[i]][2]) if Werk.offen(W[i]) else "-"; var pb := laut.get_string_size(ps, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x; Bilder.kasten(oben, Rect2(r.end.x - pb - 24., r.end.y - 32., pb + 18., 28.), Color(.95, .72, .2), 0., HELL, .15); _o(laut, Vector2(r.end.x - pb - 15., r.end.y - 10.), ps, 23, SCHWARZ)
+		if not frei: var ps := str(Werk.WERKE[W[i]][2]) if Werk.offen(W[i]) else "-"; var pb := laut.get_string_size(Deutsch.t(ps), HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x; Bilder.kasten(oben, Rect2(r.end.x - pb - 24., r.end.y - 32., pb + 18., 28.), Color(.95, .72, .2), 0., HELL, .15); _o(laut, Vector2(r.end.x - pb - 15., r.end.y - 10.), ps, 23, SCHWARZ)
 func Spiel_gold() -> Color: return Color(.95, .72, .2)
 func _gr(s: String, g: int, b: float) -> int:
-	while g > 14 and wort.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x > b: g -= 1
+	while g > 14 and wort.get_string_size(Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, g).x > b: g -= 1
 	return g
-func _o(f: Font, o: Vector2, s: String, g: int, c: Color) -> void: oben.draw_string(f, o, s, HORIZONTAL_ALIGNMENT_LEFT, -1, g, c)
+func _o(f: Font, o: Vector2, s: String, g: int, c: Color) -> void: oben.draw_string(f, o, Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, g, c)
 func _draw() -> void:
 	if not offen: return
 	var a := 1. - pow(1. - clampf(t / .22, 0., 1.), 3.); var c := 1. - pow(1. - clampf(wt / .2, 0., 1.), 3.); var w := waffe(); var D: Dictionary = Werk.WAFFEN[w]; draw_rect(Rect2(Vector2.ZERO, size), Color(SCHWARZ, .95))
@@ -134,7 +134,7 @@ func _draw() -> void:
 	for i in W.size():
 		var r := _feld(i); r.position.y += (1. - a) * 300.; var an := i == wahl; var frei := Werk.darf(W[i]); Bilder.kasten(self, r, HELL if an else Color(.74, .735, .72) if frei else Color(.3, .3, .3), 5. if an else 0., ROT, .08)
 	# Was sie kann
-	var x := _rechts() + (1. - a) * 900.; var br := size.x - _rechts() - 90.; _s(laut, Vector2(x, 176.), str(D["name"]).to_upper(), 76, HELL); var nb := laut.get_string_size(str(D["name"]).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 76).x
+	var x := _rechts() + (1. - a) * 900.; var br := size.x - _rechts() - 90.; _s(laut, Vector2(x, 176.), str(D["name"]).to_upper(), 76, HELL); var nb := laut.get_string_size(Deutsch.t(str(D["name"]).to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, 76).x
 	var n := (Formen.HALTUNG[w]["folge"] as Array).size() if form == 1 else (D["folge"] as Array).size(); _s(wort, Vector2(x + nb + 26., 172.), "%d-blow chain" % n, 26, Color(.72, .71, .69)); _absatz(Vector2(x, 216.), str(D["zeile"]), 28, HELL, br, 2)
 	for i in WERTE.size():
 		var y := 292. + i * 32.; var f := clampf((wert(WERTE[i][1], form) - float(WERTE[i][2])) / (float(WERTE[i][3]) - float(WERTE[i][2])), .04, 1.); var f0 := clampf((wert(WERTE[i][1], 0) - float(WERTE[i][2])) / (float(WERTE[i][3]) - float(WERTE[i][2])), .04, 1.); _s(wort, Vector2(x, y), WERTE[i][0], 24, Color(.86, .855, .84)); var R := Rect2(x + 230., y - 17., br - 250., 15.); Bilder.kasten(self, R, Color(.24, .24, .24), 0., HELL, .6); Bilder.kasten(self, Rect2(R.position, Vector2(R.size.x * f * c, R.size.y)), HELL if absf(f - f0) < .01 else (Color(.1, .8, .58) if f > f0 else Color(.9, .25, .2)), 0., HELL, .6)
@@ -147,7 +147,7 @@ func _draw() -> void:
 	_s(laut, Vector2(x, 690.), "REFORGED ON THE ROAD", 24, Color(.95, .72, .2)); var y := 726.
 	for id: String in Lauf.GABEN:
 		var G: Array = Lauf.GABEN[id]; if G[0] != Lauf.UMBAU or G.size() < 6 or G[5] != w: continue
-		Bilder.raute(self, Vector2(x + 10., y - 8.), 8., false, HELL, SCHWARZ); _s(laut, Vector2(x + 30., y), str(G[1]).to_upper(), 24, HELL); var gb := laut.get_string_size(str(G[1]).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x; var gr := 23; while gr > 17 and wort.get_string_size(G[3], HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > br - gb - 52.: gr -= 1
+		Bilder.raute(self, Vector2(x + 10., y - 8.), 8., false, HELL, SCHWARZ); _s(laut, Vector2(x + 30., y), str(G[1]).to_upper(), 24, HELL); var gb := laut.get_string_size(Deutsch.t(str(G[1]).to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x; var gr := 23; while gr > 17 and wort.get_string_size(Deutsch.t(G[3]), HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > br - gb - 52.: gr -= 1
 		_s(wort, Vector2(x + 48. + gb, y), G[3], gr, Color(.8, .795, .78)); y += 38.
 	var La := lage(); var K := _knopf(); K.position.x += (1. - a) * 900.; Bilder.kasten(self, K, (HELL if La[1] else Color(.34, .34, .34)), 5., ROT if La[1] else Color(.5, .5, .5), .2); _s(laut, K.position + Vector2(0., 46.), La[0], 36, SCHWARZ, HORIZONTAL_ALIGNMENT_CENTER, K.size.x); _s(wort, K.position + Vector2(K.size.x + 34., 43.), La[2], 25, HELL)
 	sp.anzeige.tasten(self, [["D-pad" if sp.stick else "A  D", "weapon"], [sp.anzeige.pad("Y") if sp.stick else "Tab", "stance"], [sp.anzeige.pad("A") if sp.stick else "E", "choose"], [sp.anzeige.pad("B") if sp.stick else "Esc", "close"]], Vector2(size.x * .5, size.y - 46.), a)

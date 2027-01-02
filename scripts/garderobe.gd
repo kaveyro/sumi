@@ -80,7 +80,7 @@ func _process(dt: float) -> void:
 	var e := minf(dt / maxf(Engine.time_scale, .001), .05); t += e; wt += e; dreh += e * .55; queue_redraw(); vorn.queue_redraw()
 	var q: PackedFloat32Array = (Posen.ninja["ruhe"] as PackedFloat32Array).duplicate(); q[Posen.KN] += .03 * sin(t * 1.6); q[Posen.KW] += .1 * sin(t * .7); puppe.rotation.y = PI + dreh; puppe.stelle(q); geist.zeige(schau["geist"], schau["farbe"]); geist.folge(Vector3.ZERO, puppe.rotation.y, Vector3.ZERO, e, (puppe.skel.global_transform * puppe.D[Koerper.KOPF]).origin)
 	var hk := puppe.skel.global_transform * puppe.D[Koerper.KOPF]; schal.folge(hk * Transform3D(Basis(), Vector3(0, -.01, 0)), .0, e); haar.folge(hk * Transform3D(Basis(), Vector3(0, .1, 0)), 0., e)
-func _s(f: Font, o: Vector2, s: String, g: int, c: Color, lage_ := HORIZONTAL_ALIGNMENT_LEFT, b := -1.) -> void: draw_string(f, o, s, lage_, b, g, c)
+func _s(f: Font, o: Vector2, s: String, g: int, c: Color, lage_ := HORIZONTAL_ALIGNMENT_LEFT, b := -1.) -> void: draw_string(f, o, Deutsch.t(s), lage_, b, g, c)
 func _zug() -> float: return 1. - pow(1. - clampf(t / .22, 0., 1.), 3.)
 func _blatt() -> Rect2: return Rect2(70. - (1. - _zug()) * 900., 120., size.x * .46 - 142., size.y - 250.)
 func _figur() -> void:
@@ -94,7 +94,7 @@ func _draw() -> void:
 	_s(wort, Vector2(x, 222.), Tracht.STUECKE[g][k][3] if g != "farbe" else "The dye for your scarf, your sash and the edge of your blade.", 27, Color(.86, .855, .84)); _s(wort, Vector2(x, 260.), "None of this changes a fight.", 23, Color(.62, .61, .59))
 	for r in Tracht.TEILE.size():
 		var z := _zeile(r); z.position.x += (1. - a) * 900.; var an := r == reihe; var gt: String = Tracht.TEILE[r]; var L := Tracht.liste(gt); Bilder.kasten(self, z, HELL if an else Color(.15, .15, .15), 5. if an else 2., ROT if an else Color(.4, .4, .4), .03); var v := SCHWARZ if an else Color(.86, .855, .84)
-		_s(laut, z.position + Vector2(24., 32.), Tracht.WORT[gt], 22, ROT if an else Color(.62, .61, .59)); var nb := z.size.x - 70. - L.size() * 46.; var gr := 32; while gr > 20 and laut.get_string_size(Tracht.name_(gt, schau[gt]).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > nb: gr -= 1
+		_s(laut, z.position + Vector2(24., 32.), Tracht.WORT[gt], 22, ROT if an else Color(.62, .61, .59)); var nb := z.size.x - 70. - L.size() * 46.; var gr := 32; while gr > 20 and laut.get_string_size(Deutsch.t(Tracht.name_(gt, schau[gt]).to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > nb: gr -= 1
 		_s(laut, z.position + Vector2(24., 69.), Tracht.name_(gt, schau[gt]).to_upper(), gr, v)
 		for i in L.size():
 			var c := _feld(r, i); c.position.x += (1. - a) * 900.; var da := Tracht.frei(gt, L[i]); var hier: bool = schau[gt] == L[i]; var ton := Color(.3, .3, .3) if da else Color(.55, .55, .55)
@@ -104,6 +104,6 @@ func _draw() -> void:
 			if not da: draw_line(c.position + Vector2(8., 32.), c.position + Vector2(32., 8.), SCHWARZ, 4.)
 			if Tracht.traegt(gt) == L[i]: Bilder.raute(self, c.get_center(), 9., true, HELL, SCHWARZ)
 	var La := lage(); var K := _knopf(); K.position.x += (1. - a) * 900.; Bilder.kasten(self, K, HELL if La[1] else Color(.34, .34, .34), 5., ROT if La[1] else Color(.5, .5, .5), .2); _s(laut, K.position + Vector2(0., 46.), La[0], 36, SCHWARZ, HORIZONTAL_ALIGNMENT_CENTER, K.size.x)
-	var hb := br - K.size.x - 34.; var hg := 25; while hg > 19 and wort.get_string_size(La[2], HORIZONTAL_ALIGNMENT_LEFT, -1, hg).x > hb: hg -= 1
+	var hb := br - K.size.x - 34.; var hg := 25; while hg > 19 and wort.get_string_size(Deutsch.t(La[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, hg).x > hb: hg -= 1
 	_s(wort, K.position + Vector2(K.size.x + 34., 43.), La[2], hg, HELL)
 	sp.anzeige.tasten(self, [["D-pad" if sp.stick else "W  S", "row"], ["D-pad" if sp.stick else "A  D", "change"], [sp.anzeige.pad("A") if sp.stick else "E", "done" if La[0] == "DONE" else "unlock"], [sp.anzeige.pad("B") if sp.stick else "Esc", "close"]], Vector2(size.x * .5, size.y - 46.), a)

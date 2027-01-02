@@ -21,9 +21,9 @@ A ninja, a brush of blood, fourteen gates, and a blank page behind the last one.
 - **Blue means deflect, gold means get away.** Attackers light up themselves, there are no cones on the ground.
 - **Seals.** Dash through an enemy, leave a talisman on their back, watch it burst. After the first room you choose how yours works: bursting, binding or linked.
 - **Six weapons, two stances each.** The balanced katana, the huge Nodachi, the Twin Kodachi for fast cuts up close, the Kusarigama, a sickle on a chain that drags foes to you, the War Fan, which sends wind and arrows back, and the Brush, whose strokes stay in the air and cut whoever walks into them. Win a boss duel with a weapon and it teaches you a second stance with a chain of its own. Throwing needles break a bowman's draw.
-- **Four regions, five masters.** The Heron in the moonlit garden, the Gatekeeper in his keep. Behind his gate the road forks three ways: down into a flooded village to The Drowned Bell, up over The White Pass to The Pale Twin, who wears the gifts of your last run, or into The Shadow Theatre, where the dead stand up again until you cut their strings. On the way: The Shade, who fights like you do, and The Landslide.
-- **The Unpainted.** Paint all seven strokes of your face and a fifth region opens behind room fourteen: blank paper that only takes colour where you walk. The Shogun waits there, then The Painter, and three ways to end it.
-- **Fourteen kinds of enemies, 97 gifts and 30 reforgings**. Strike, deflect, dash, seal and needle each hold one gift from one of six masters, every master leaves their own mark on your foes, and each pair of masters shares an art of its own. Twice per run the Inkstone reforges your weapon: thirty ways, five for each. Twenty-two finishers, four of them for a single weapon, that cut exactly where the blade passes.
+- **Five regions, six masters.** The Heron in the moonlit garden, the Gatekeeper in his keep. Behind his gate the road forks, and every run offers three of four ways: down into a flooded village to The Drowned Bell, up over The White Pass to The Pale Twin, who wears the gifts of your last run, into The Shadow Theatre, where the dead stand up again until you cut their strings, or into The Burning Library, where every spark finds paper and The Archivist wants you back on your shelf. On the way: The Shade, who fights like you do, and The Landslide.
+- **The Unpainted.** Paint all seven strokes of your face and a sixth region opens behind room fourteen: blank paper that only takes colour where you walk. The Shogun waits there, then The Painter, and three ways to end it.
+- **Sixteen kinds of enemies, 97 gifts and 30 reforgings**. Strike, deflect, dash, seal and needle each hold one gift from one of six masters, every master leaves their own mark on your foes, and each pair of masters shares an art of its own. Twice per run the Inkstone reforges your weapon: thirty ways, five for each. Twenty-two finishers, four of them for a single weapon, that cut exactly where the blade passes.
 - **The place fights along.** Lanterns burn, bells stun, jars spill, pines fall, and nearly everything breaks.
 - **Netsuke.** Twelve small charms, one on your belt per run, each growing stronger the longer you carry it.
 - **The Ink Seller, duels and black shrines** wait behind the gates. A shrine gives power and takes something for it.
@@ -40,6 +40,8 @@ A ninja, a brush of blood, fourteen gates, and a blank page behind the last one.
 - **Your profile is safe.** The game keeps copies of its own, and you can save your profile to a file and load it elsewhere. The Windows version offers new releases by itself: one button loads the package from GitHub, checks it and starts again.
 - **Things on the road.** Strangers with a choice to make, rooms with a task, a thief, nineteen paintings hidden behind things you can break, and the back of the paper.
 - **Practice and logbook.** Spar with any foe you have met, as slow as you like, and read up on your last twenty runs.
+- **English and German.** Everything in the game can be read in both, switch in the settings at any time.
+- **Runs on smaller machines too.** The picture adjusts itself to your graphics card, or you pick one of three levels.
 - **Trials.** A daily scroll that is the same for everyone, three masters in a row, and a road without end.
 
 Fourteen rooms make a run, nineteen once the last region is open, and death brings you back to the Studio. The first start begins with a short, skippable lesson. What you unlocked in the Studio stays. Everything you see and hear is generated: models, textures, faces, music and sound come from the scripts in `werkzeug/`.
@@ -76,7 +78,7 @@ Godot 4.8 opens the folder directly. After cloning, let it import once: `godot -
 | `bash tests/alle.sh` | input tests and complete runs played by a bot |
 | `blender -b --factory-startup -P werkzeug/arena.py` | rebuilds the rooms; the other scripts there make figures, textures and sound |
 
-The builds need Godot's export templates in `web/vorlagen`. Code, comments and the detailed notes are in German: [README.de.md](README.de.md) explains the structure, [PLAN.md](PLAN.md) where the game is heading.
+The builds need Godot's export templates in `web/vorlagen`. The game speaks English and German; code, comments and the detailed notes are in German: [README.de.md](README.de.md) explains the structure, [PLAN.md](PLAN.md) where the game is heading.
 
 ## Credits and licence
 Code and generated art: [MIT](LICENSE). Some movements are based on the Universal Animation Library by [Quaternius](https://quaternius.com) (CC0). Typefaces: Archivo Black and Inter (SIL OFL). Made with [Godot](https://godotengine.org) and [Blender](https://www.blender.org).

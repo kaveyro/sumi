@@ -20,17 +20,17 @@ var bT := 99.; var bName := ""; var bZeile := ""; var bTon := Color.WHITE; var b
 func balkenbreite() -> float: return minf(94. * sp.ninja.maxLeben, maxf(schilder.size.x * .5 - 330. - 142., 200.))
 func boss(name: String, zeile: String) -> void: bT = 0.; bName = name if sp.fassung == "" else str(Fassung.WER[sp.fassung]["titel"]); bZeile = zeile if sp.fassung == "" else str(Fassung.WER[sp.fassung]["zeile"]); bTon = Color(1., .68, .16); bG = 118; bVor = ""
 func _banner(gr: Vector2) -> void:
-	var dauer := 2.1 if bG > 100 else 2.4; var ein := 1. - (1. - clampf((bT - .12) / .16, 0., 1.)) ** 3; var aus := smoothstep(dauer, dauer + .25, bT); var f := Bilder.schrift("laut"); var b := f.get_string_size(bName, HORIZONTAL_ALIGNMENT_LEFT, -1, bG).x; var x := lerpf(-b - 300., 150., ein) + bT * 26. - aus * (b + 700.); var m := bG / 118.; var y := gr.y * (.7 if bG > 100 else .73); var schwarz := Color(.03, .03, .03); var hell := Color(.96, .955, .945)
-	Bilder.kasten(schilder, Rect2(x - 260., y + 22. * m, b + 420. * m + 60., 26. * m), bTon, 0., bTon, .5); Bilder.kasten(schilder, Rect2(x - 200., y - 108. * m, b + 170. + 120. * m, 134. * m), schwarz, 7., hell, .5); schilder.draw_string(f, Vector2(x, y), bName, HORIZONTAL_ALIGNMENT_LEFT, -1, bG, hell); var g := Bilder.schrift("wort"); var w := g.get_string_size(bZeile, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x; Bilder.kasten(schilder, Rect2(x + 30., y + 38. * m, w + 50., 46), hell, 4., schwarz); schilder.draw_string(g, Vector2(x + 54., y + 38. * m + 33.), bZeile, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, schwarz)
-	if bVor != "": var v := f.get_string_size(bVor, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x; Bilder.kasten(schilder, Rect2(x + 8., y - 108. * m - 32., v + 36., 40.), Color(.8, .02, .04), 4., hell, .5); schilder.draw_string(f, Vector2(x + 26., y - 108. * m - 2.), bVor, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, hell)
+	var dauer := 2.1 if bG > 100 else 2.4; var ein := 1. - (1. - clampf((bT - .12) / .16, 0., 1.)) ** 3; var aus := smoothstep(dauer, dauer + .25, bT); var f := Bilder.schrift("laut"); var b := f.get_string_size(Deutsch.t(bName), HORIZONTAL_ALIGNMENT_LEFT, -1, bG).x; var x := lerpf(-b - 300., 150., ein) + bT * 26. - aus * (b + 700.); var m := bG / 118.; var y := gr.y * (.7 if bG > 100 else .73); var schwarz := Color(.03, .03, .03); var hell := Color(.96, .955, .945)
+	Bilder.kasten(schilder, Rect2(x - 260., y + 22. * m, b + 420. * m + 60., 26. * m), bTon, 0., bTon, .5); Bilder.kasten(schilder, Rect2(x - 200., y - 108. * m, b + 170. + 120. * m, 134. * m), schwarz, 7., hell, .5); schilder.draw_string(f, Vector2(x, y), Deutsch.t(bName), HORIZONTAL_ALIGNMENT_LEFT, -1, bG, hell); var g := Bilder.schrift("wort"); var w := g.get_string_size(Deutsch.t(bZeile), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x; Bilder.kasten(schilder, Rect2(x + 30., y + 38. * m, w + 50., 46), hell, 4., schwarz); schilder.draw_string(g, Vector2(x + 54., y + 38. * m + 33.), Deutsch.t(bZeile), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, schwarz)
+	if bVor != "": var v := f.get_string_size(Deutsch.t(bVor), HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x; Bilder.kasten(schilder, Rect2(x + 8., y - 108. * m - 32., v + 36., 40.), Color(.8, .02, .04), 4., hell, .5); schilder.draw_string(f, Vector2(x + 26., y - 108. * m - 2.), Deutsch.t(bVor), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, hell)
 func neu() -> void: rede.leere(); gesicht.leere(); ausklang.leere(); bT = 99.; wahl.zu(); einbl.leere(); eT = -1; kT = 9; hinweis = 1.; nach = 1.
 # Name eines besonderen Schlags, kurz unter dem Zaehler
 var tkS := ""; var tkT := 9.
 func technik(s: String) -> void: tkS = s.to_upper(); tkT = 0.
 func _technik() -> void:
 	if tkT > 1.3 or tkS == "": return
-	var f := Bilder.schrift("laut"); var b := f.get_string_size(tkS, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x; var u := (1. - pow(1. - clampf(tkT / .12, 0., 1.), 3.)) * (1. - smoothstep(1.05, 1.3, tkT)); var r := Rect2(40. - (1. - u) * (b + 120.), 336., b + 44., 42.)
-	Bilder.kasten(schilder, r, Color(.03, .03, .03), 4., Color(.95, .72, .2), .2); schilder.draw_string(f, r.position + Vector2(22., 31.), tkS, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(.96, .955, .945))
+	var f := Bilder.schrift("laut"); var b := f.get_string_size(Deutsch.t(tkS), HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x; var u := (1. - pow(1. - clampf(tkT / .12, 0., 1.), 3.)) * (1. - smoothstep(1.05, 1.3, tkT)); var r := Rect2(40. - (1. - u) * (b + 120.), 336., b + 44., 42.)
+	Bilder.kasten(schilder, r, Color(.03, .03, .03), 4., Color(.95, .72, .2), .2); schilder.draw_string(f, r.position + Vector2(22., 31.), Deutsch.t(tkS), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(.96, .955, .945))
 func kombo_an() -> void: kT = 0; dreh = randf_range(-.05, .05)
 func raum(n: int, name: String, zeile := "", ton := Color.WHITE) -> void: bT = 0.; bName = name.to_upper(); bZeile = zeile; bTon = ton; bG = 84; bVor = {"werk": "BETWEEN RUNS", "rolle": "ROOM %d" % n, "ring": "PRACTICE", "bosse": "MASTER %d OF 3" % n}.get(sp.lauf.modus, "ROOM %d OF %d" % [n, maxi(sp.lauf.ziel(), 1)])
 # Ein einzelner ruhiger Satz unten in der Mitte
@@ -38,35 +38,35 @@ var satz_ := ""; var satzT := 9.
 func zeile(s: String) -> void: satz_ = s; satzT = 0.
 func _satz() -> void:
 	satzT += get_process_delta_time(); if satz_ == "" or satzT > 4.6: return
-	var g := Bilder.schrift("wort"); var b := g.get_string_size(satz_, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x; var a := smoothstep(0., .5, satzT) * (1. - smoothstep(4., 4.6, satzT)); Bilder.kasten(schilder, Rect2(schilder.size.x * .5 - b * .5 - 28., schilder.size.y - 158., b + 56., 48.), Color(.03, .03, .03, .9 * a), 0., Color(0, 0, 0, 0), 0.); schilder.draw_string(g, Vector2(schilder.size.x * .5 - b * .5, schilder.size.y - 125.), satz_, HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color(.96, .955, .945, a))
+	var g := Bilder.schrift("wort"); var b := g.get_string_size(Deutsch.t(satz_), HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x; var a := smoothstep(0., .5, satzT) * (1. - smoothstep(4., 4.6, satzT)); Bilder.kasten(schilder, Rect2(schilder.size.x * .5 - b * .5 - 28., schilder.size.y - 158., b + 56., 48.), Color(.03, .03, .03, .9 * a), 0., Color(0, 0, 0, 0), 0.); schilder.draw_string(g, Vector2(schilder.size.x * .5 - b * .5, schilder.size.y - 125.), Deutsch.t(satz_), HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color(.96, .955, .945, a))
 # Kurze Nachricht rechts oben: Taten und Hinweise
 var post: Array[Dictionary] = []
 func meldung(titel: String, text: String, tat := false) -> void: if post.size() < 6 and not post.any(func(x: Dictionary) -> bool: return x["titel"] == titel): post.append({"titel": titel.to_upper(), "text": text, "tat": tat, "t": 0.})
 func _post(gr: Vector2) -> void:
 	if post.is_empty(): return
-	var x := post[0]; var t: float = x["t"]; var u := (1. - pow(1. - clampf(t / .25, 0., 1.), 3.)) * (1. - smoothstep(3.1, 3.4, t)); var f := Bilder.schrift("laut"); var g := Bilder.schrift("wort"); var b := maxf(f.get_string_size(x["titel"], HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x, Knopf.satzbreite(g, x["text"], 23)) + (96. if x["tat"] else 44.)
+	var x := post[0]; var t: float = x["t"]; var u := (1. - pow(1. - clampf(t / .25, 0., 1.), 3.)) * (1. - smoothstep(3.1, 3.4, t)); var f := Bilder.schrift("laut"); var g := Bilder.schrift("wort"); var b := maxf(f.get_string_size(Deutsch.t(x["titel"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x, Knopf.satzbreite(g, x["text"], 23)) + (96. if x["tat"] else 44.)
 	var o := Vector2(gr.x - 40. - b + (1. - u) * (b + 80.), 128.); var schwarz := Color(.03, .03, .03); var hell := Color(.96, .955, .945); Bilder.kasten(schilder, Rect2(o, Vector2(b, 84.)), schwarz, 5., hell, .2); var tx := o.x + 22.
 	if x["tat"]: Bilder.raute(schilder, o + Vector2(42, 42), 25., true, Color(1., .68, .16), hell); schilder.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(o + Vector2(24, 24), Vector2(36, 36)), Rect2(0, 6 * 256, 256, 256), schwarz); tx += 54.
-	schilder.draw_string(f, Vector2(tx, o.y + 38.), x["titel"], HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1., .72, .25) if x["tat"] else hell); Knopf.satz(schilder, g, Vector2(tx, o.y + 67.), x["text"], 23, hell)
+	schilder.draw_string(f, Vector2(tx, o.y + 38.), Deutsch.t(x["titel"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1., .72, .25) if x["tat"] else hell); Knopf.satz(schilder, g, Vector2(tx, o.y + 67.), x["text"], 23, hell)
 # Gefundenes Bild: haengt kurz rechts im Blatt, nachlesen kann man es im Logbuch
 var bildI := -1; var bildT := 9.
 func bildfund(i: int) -> void: bildI = i; bildT = 0.
 func _bildfund(gr: Vector2) -> void:
 	if bildI < 0 or bildT > 5.2: return
-	var u := (1. - pow(1. - clampf(bildT / .3, 0., 1.), 3.)) * (1. - smoothstep(4.8, 5.1, bildT)); var f := Bilder.schrift("laut"); var g := Bilder.schrift("wort"); var hell := Color(.96, .955, .945); var schwarz := Color(.03, .03, .03); var b := 430.; var o := Vector2(gr.x - (b + 40.) * u, 236.); var A: Array = Bildrolle.ALLE[bildI]; var zg := Bilder.g(21.); var hoch := g.get_multiline_string_size(A[2], HORIZONTAL_ALIGNMENT_LEFT, b - 48., zg).y
+	var u := (1. - pow(1. - clampf(bildT / .3, 0., 1.), 3.)) * (1. - smoothstep(4.8, 5.1, bildT)); var f := Bilder.schrift("laut"); var g := Bilder.schrift("wort"); var hell := Color(.96, .955, .945); var schwarz := Color(.03, .03, .03); var b := 430.; var o := Vector2(gr.x - (b + 40.) * u, 236.); var A: Array = Bildrolle.ALLE[bildI]; var zg := Bilder.g(21.); var hoch := g.get_multiline_string_size(Deutsch.t(A[2]), HORIZONTAL_ALIGNMENT_LEFT, b - 48., zg).y
 	Bilder.kasten(schilder, Rect2(o, Vector2(b, 346. + hoch)), hell, 5., schwarz, 0.); schilder.draw_texture_rect(Bildrolle.textur(bildI), Rect2(o + Vector2(20., 20.), Vector2(b - 40., 244.)), false); schilder.draw_rect(Rect2(o + Vector2(20., 20.), Vector2(b - 40., 244.)), schwarz, false, 4.)
-	schilder.draw_string(f, o + Vector2(24., 306.), str(A[1]).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, b - 48., 30, schwarz); schilder.draw_multiline_string(g, o + Vector2(24., 318. + zg), A[2], HORIZONTAL_ALIGNMENT_LEFT, b - 48., zg, -1, Color(.15, .15, .15))
+	schilder.draw_string(f, o + Vector2(24., 306.), Deutsch.t(str(A[1]).to_upper()), HORIZONTAL_ALIGNMENT_LEFT, b - 48., 30, schwarz); schilder.draw_multiline_string(g, o + Vector2(24., 318. + zg), Deutsch.t(A[2]), HORIZONTAL_ALIGNMENT_LEFT, b - 48., zg, -1, Color(.15, .15, .15))
 # Reihe aus Tastenkappen mit Erklaerung auf dunklem Grund, mittig um o
 func tasten(c: Control, L: Array, o: Vector2, a := 1.) -> void:
 	if a <= .01 or L.is_empty(): return
-	var f := Bilder.schrift("wort"); var q := Bilder.gross; var lang := 0.; for x: Array in L: lang += f.get_string_size(x[0] + x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x + 70.
+	var f := Bilder.schrift("wort"); var q := Bilder.gross; var lang := 0.; for x: Array in L: lang += f.get_string_size(Deutsch.t(x[0]) + Deutsch.t(x[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x + 70.
 	q = clampf(minf(q, (c.size.x - 80.) / lang), 1., 2.); var g := roundi(25. * q); var kr := 21. * q; var br := 0.; var W: Array[float] = []; var V: Array[float] = []; var schwarz := Color(.03, .03, .03, a); var hell := Color(.96, .955, .945, a)
-	for x: Array in L: var w := Knopf.breite(x[0], kr) if Knopf.kennt(x[0]) and sp.stick else maxf(38., f.get_string_size(x[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x + 24.); var v := f.get_string_size(x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; W.append(w); V.append(v); br += w + v + 50.
+	for x: Array in L: var w := Knopf.breite(x[0], kr) if Knopf.kennt(x[0]) and sp.stick else maxf(38., f.get_string_size(Deutsch.t(x[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, g).x + 24.); var v := f.get_string_size(Deutsch.t(x[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; W.append(w); V.append(v); br += w + v + 50.
 	br -= 38.; var x0 := o.x - br * .5; Bilder.kasten(c, Rect2(x0 - 30., o.y - 31. * q, br + 60., 62. * q), Color(schwarz, .9 * a), 3., hell, .3)
 	for i in L.size():
 		var s: String = L[i][0]; var r_ := Rect2(x0, o.y - 19. * q, W[i], 38. * q); var ton := hell
-		if sp.stick and Knopf.kennt(s): Knopf.male(c, s, Vector2(x0 + W[i] * .5, o.y), kr, a); c.draw_string(f, Vector2(x0 + W[i] + 12., o.y + 9. * q), L[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, g, hell); x0 += W[i] + V[i] + 50.; continue
-		Bilder.kasten(c, r_, ton, 0., ton, .12); Bilder.kasten(c, Rect2(r_.position + Vector2(0, 33. * q), Vector2(W[i], 5. * q)), Color(ton.darkened(.35), a), 0., ton, .12); c.draw_string(f, Vector2(x0, o.y + 8. * q), s, HORIZONTAL_ALIGNMENT_CENTER, W[i], g, schwarz); c.draw_string(f, Vector2(x0 + W[i] + 12., o.y + 9. * q), L[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, g, hell); x0 += W[i] + V[i] + 50.
+		if sp.stick and Knopf.kennt(s): Knopf.male(c, s, Vector2(x0 + W[i] * .5, o.y), kr, a); c.draw_string(f, Vector2(x0 + W[i] + 12., o.y + 9. * q), Deutsch.t(L[i][1]), HORIZONTAL_ALIGNMENT_LEFT, -1, g, hell); x0 += W[i] + V[i] + 50.; continue
+		Bilder.kasten(c, r_, ton, 0., ton, .12); Bilder.kasten(c, Rect2(r_.position + Vector2(0, 33. * q), Vector2(W[i], 5. * q)), Color(ton.darkened(.35), a), 0., ton, .12); c.draw_string(f, Vector2(x0, o.y + 8. * q), Deutsch.t(s), HORIZONTAL_ALIGNMENT_CENTER, W[i], g, schwarz); c.draw_string(f, Vector2(x0 + W[i] + 12., o.y + 9. * q), Deutsch.t(L[i][1]), HORIZONTAL_ALIGNMENT_LEFT, -1, g, hell); x0 += W[i] + V[i] + 50.
 const PSN := {"A": "Cross", "B": "Circle", "X": "Square", "Y": "Triangle", "LB": "L1", "RB": "R1", "LT": "L2", "RT": "R2", "LS": "L3", "RS": "R3", "Start": "Options", "View": "Create"}
 func pad(s: String) -> String: return PSN.get(s, s) if (sp.ps if int(Einst.w["knoepfe"]) == 0 else int(Einst.w["knoepfe"]) == 1) else s
 # Tusche laeuft uebers Blatt, dahinter wechselt der Raum
@@ -89,10 +89,10 @@ func _schilder() -> void:
 	if bT < 2.8: _belegt.append(Rect2(0, schilder.size.y * .6, 1000., 260.))
 	for t in sp.lauf.tore:
 		var p := sp.kam.unproject_position((t["o"] as Vector3) + Vector3(0, -.05, .55)); var S: Array = Lauf.SCHILD.get(t["art"], ["", ""]); var f := Bilder.schrift("laut"); var u := clampf(float(t["t"]) * 2.5 - .8, 0., 1.); if u <= 0. or p.y < 120. and sp.lauf.unten(): continue
-		var nah := 1. - smoothstep(1.5, 4., sp.ninja.global_position.distance_to(t["o"])); var g := int(42 + 6 * nah); var b := f.get_string_size(S[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; var b2 := schrift.get_string_size(S[1], HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(28.)).x; p.x = clampf(p.x, 230., schilder.size.x - 230.); p.y = maxf(p.y, 190.); if p.y < 245.: p.x = maxf(p.x, 590. + maxf(b, b2) * .5)
+		var nah := 1. - smoothstep(1.5, 4., sp.ninja.global_position.distance_to(t["o"])); var g := int(42 + 6 * nah); var b := f.get_string_size(Deutsch.t(S[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, g).x; var b2 := schrift.get_string_size(Deutsch.t(S[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(28.)).x; p.x = clampf(p.x, 230., schilder.size.x - 230.); p.y = maxf(p.y, 190.); if p.y < 245.: p.x = maxf(p.x, 590. + maxf(b, b2) * .5)
 		var heikel: bool = t["art"] in [Lauf.ONI, Lauf.KOENIG, Lauf.KRANICH, Lauf.GLOCKE, Lauf.WEISS, Lauf.DUELL, Lauf.FLUCH]
 		Bilder.kasten(schilder, Rect2(p.x - (b * .5 + 22.) * u, p.y - 30., (b + 44.) * u, 54.), Color(.8, .02, .04) if heikel else Color(.03, .03, .03), 4., Color(.96, .955, .945)); _belegt.append(Rect2(p.x - maxf(b, b2) * .5 - 24., p.y - 34., maxf(b, b2) + 48., 64. + Bilder.g(28.) + 14.)); if u < 1.: continue
-		schilder.draw_string(f, Vector2(p.x - b * .5, p.y + g * .36 - 3.), S[0], HORIZONTAL_ALIGNMENT_LEFT, -1, g, Color(.96, .955, .945)); Bilder.kasten(schilder, Rect2(p.x - b2 * .5 - 16., p.y + 30., b2 + 32., 12. + Bilder.g(28.)), Color(.96, .955, .945), 3., Color(.03, .03, .03)); schilder.draw_string(schrift, Vector2(p.x - b2 * .5, p.y + 32. + Bilder.g(28.)), S[1], HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(28.), Color(.05, .05, .05))
+		schilder.draw_string(f, Vector2(p.x - b * .5, p.y + g * .36 - 3.), Deutsch.t(S[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, g, Color(.96, .955, .945)); Bilder.kasten(schilder, Rect2(p.x - b2 * .5 - 16., p.y + 30., b2 + 32., 12. + Bilder.g(28.)), Color(.96, .955, .945), 3., Color(.03, .03, .03)); schilder.draw_string(schrift, Vector2(p.x - b2 * .5, p.y + 32. + Bilder.g(28.)), Deutsch.t(S[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(28.), Color(.05, .05, .05))
 	_orte(); _rede()
 # Kleine Siegel ueber den Gegnern: was haftet an ihnen?
 func _leiden() -> void:
@@ -113,15 +113,15 @@ func _plaetze() -> void:
 	if voll: for i in 5:
 		var id := sp.platz.auf(i); var o := Vector2(66. + i * 74., y); schilder.draw_circle(o, 25., hell); schilder.draw_circle(o, 22., schwarz if id != "" else Color(.8, .79, .77))
 		if id != "": _schild(int(Lauf.GABEN[id][0]), o, 31., Rolle.ton(Lauf.GABEN[id][0]).lightened(.3)); for k in sp.lauf.hat(id): Bilder.raute(schilder, o + Vector2((k - (sp.lauf.hat(id) - 1) * .5) * 13., -27.), 6., true, schwarz, hell)
-		var s: String = Platz.NAMEN[i]; var b := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x; schilder.draw_string_outline(f, o + Vector2(-b * .5, 42.), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 7, hell); schilder.draw_string(f, o + Vector2(-b * .5, 42.), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, schwarz)
+		var s: String = Platz.NAMEN[i]; var b := f.get_string_size(Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x; schilder.draw_string_outline(f, o + Vector2(-b * .5, 42.), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 7, hell); schilder.draw_string(f, o + Vector2(-b * .5, 42.), Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, schwarz)
 	if sp.ninja.wachs: var p := sp.kam.unproject_position(sp.ninja.global_position + Vector3(0, 2.2, 0)); schilder.draw_circle(p, 20., schwarz); schilder.draw_circle(p, 18., Color(.95, .8, .5)); schilder.draw_circle(p, 14., schwarz); _schild(Lauf.HERZ, p, 21., hell)
 # Sprechblasen
 func _rede() -> void:
 	for x in sp.lauf.extra:
 		if not x is Statist or (x as Statist).redeT <= 0. or rede.offen or gesicht.offen: continue
-		var s := x as Statist; var g := Bilder.schrift("wort"); var rg := Bilder.g(23. if sp.lauf.modus == "werk" else 30.); var p := sp.kam.unproject_position(s.global_position + Vector3(0, s.hoehe, 0)); var u := clampf((5.5 - s.redeT) * 5., 0., 1.) * clampf(s.redeT * 4., 0., 1.); var b := (g.get_string_size(s.rede, HORIZONTAL_ALIGNMENT_LEFT, -1, rg).x + 44.) * u; if u < .05: continue
+		var s := x as Statist; var g := Bilder.schrift("wort"); var rg := Bilder.g(23. if sp.lauf.modus == "werk" else 30.); var p := sp.kam.unproject_position(s.global_position + Vector3(0, s.hoehe, 0)); var u := clampf((5.5 - s.redeT) * 5., 0., 1.) * clampf(s.redeT * 4., 0., 1.); var b := (g.get_string_size(Deutsch.t(s.rede), HORIZONTAL_ALIGNMENT_LEFT, -1, rg).x + 44.) * u; if u < .05: continue
 		if p.x < -40. or p.x > schilder.size.x + 40. or p.y < -60. or p.y > schilder.size.y + 120.: continue      # wer nicht im Bild ist, spricht nicht hinein
-		p.x = clampf(p.x, b * .5 + 30., schilder.size.x - b * .5 - 30.); p.y = maxf(p.y, 235.); Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y - 23. - rg, b, 19. + rg), Color(.96, .955, .945), 4., Color(.03, .03, .03)); if u > .95: schilder.draw_string(g, Vector2(p.x - b * .5 + 22., p.y - 18.), s.rede, HORIZONTAL_ALIGNMENT_LEFT, -1, rg, Color(.04, .04, .04))
+		p.x = clampf(p.x, b * .5 + 30., schilder.size.x - b * .5 - 30.); p.y = maxf(p.y, 235.); Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y - 23. - rg, b, 19. + rg), Color(.96, .955, .945), 4., Color(.03, .03, .03)); if u > .95: schilder.draw_string(g, Vector2(p.x - b * .5 + 22., p.y - 18.), Deutsch.t(s.rede), HORIZONTAL_ALIGNMENT_LEFT, -1, rg, Color(.04, .04, .04))
 # ---- The Studio: nichts springt auf. Ueber jeder Stelle steht ein kleines rotes Siegel, was es ist, sagt eine ruhige Zeile am unteren Bildrand
 const SIEGELROT := Color(.76, .055, .06); var zeigt := {}; var zeigtA := 0.; var gegendA := 0.
 func _stempel(nr: int, o: Vector2, g: float, f: Color, schief: float, zart := 1.) -> void:
@@ -150,25 +150,25 @@ func _siegel() -> void:
 	if not jetzt.is_empty() and (zeigtA <= 0. or zeigt.is_empty() or jetzt["titel"] == zeigt["titel"]): zeigt = jetzt; zeigtA = move_toward(zeigtA, 1., e * 5.)
 	if zeigtA <= 0.: zeigt = {}; return
 	var a := smoothstep(0., 1., zeigtA); var gr := schilder.size; _saum(gr.y - 190., gr.y, a); var g := Bilder.schrift("wort"); var hell := Color(.97, .96, .94, a); var s: String = zeigt["titel"]; var z: String = zeigt["zeile"]; var gz := Bilder.g(23.); var pr: int = zeigt["preis"]; var arm := (Werk.pigment if zeigt["pigment"] else L.mon) < pr
-	var b := g.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x; schilder.draw_string(g, Vector2(gr.x * .5 - b * .5, gr.y - 108.), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, hell); b = g.get_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, -1, gz).x; schilder.draw_string(g, Vector2(gr.x * .5 - b * .5, gr.y - 74.), z, HORIZONTAL_ALIGNMENT_LEFT, -1, gz, Color(.84, .82, .79, a))
+	var b := g.get_string_size(Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x; schilder.draw_string(g, Vector2(gr.x * .5 - b * .5, gr.y - 108.), Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, hell); b = g.get_string_size(Deutsch.t(z), HORIZONTAL_ALIGNMENT_LEFT, -1, gz).x; schilder.draw_string(g, Vector2(gr.x * .5 - b * .5, gr.y - 74.), Deutsch.t(z), HORIZONTAL_ALIGNMENT_LEFT, -1, gz, Color(.84, .82, .79, a))
 	if zeigt["taste"] == "": return
 	var tu := str(zeigt["taste"]) + ("" if pr == 0 else "   %d pigment" % pr) if not arm else "%d pigment, you have %d" % [pr, Werk.pigment]; var ta: String = _t("iai", "")[0]; if sp.stick: tu = "{%s}  %s" % [ta, tu]
-	b = Knopf.satzbreite(g, tu, 23); var kb := 0. if sp.stick else g.get_string_size(ta, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 20.; var x0 := gr.x * .5 - (b + kb + (12. if kb > 0. else 0.)) * .5
-	if kb > 0.: schilder.draw_rect(Rect2(x0, gr.y - 54., kb, 30.), Color(.97, .96, .94, a)); schilder.draw_string(g, Vector2(x0 + 10., gr.y - 32.), ta, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(.05, .05, .05, a)); x0 += kb + 12.
+	b = Knopf.satzbreite(g, tu, 23); var kb := 0. if sp.stick else g.get_string_size(Deutsch.t(ta), HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 20.; var x0 := gr.x * .5 - (b + kb + (12. if kb > 0. else 0.)) * .5
+	if kb > 0.: schilder.draw_rect(Rect2(x0, gr.y - 54., kb, 30.), Color(.97, .96, .94, a)); schilder.draw_string(g, Vector2(x0 + 10., gr.y - 32.), Deutsch.t(ta), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(.05, .05, .05, a)); x0 += kb + 12.
 	Knopf.satz(schilder, g, Vector2(x0, gr.y - 32.), tu, 23, hell if not arm else Color(1., .62, .5, a))
 # Wo man gerade ist: blendet oben still ein und wieder aus
 func _gegend() -> void:
 	var u := smoothstep(.2, 1., bT) * (1. - smoothstep(3.4, 4.4, bT)); if u <= 0. or bName == "" or rede.offen or gesicht.offen: return
-	var g := Bilder.schrift("wort"); var gr := schilder.size; var s := bName.capitalize(); var b := g.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x; var b2 := g.get_string_size(bZeile, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(22.)).x; var br := maxf(b, b2) + 70.; var o := Vector2(gr.x * .5, 46.)
+	var g := Bilder.schrift("wort"); var gr := schilder.size; var s := bName.capitalize(); var b := g.get_string_size(Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x; var b2 := g.get_string_size(Deutsch.t(bZeile), HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(22.)).x; var br := maxf(b, b2) + 70.; var o := Vector2(gr.x * .5, 46.)
 	Bilder.kasten(schilder, Rect2(o.x - br * .5, o.y - 16., br, 92. if bZeile != "" else 58.), Color(.03, .025, .03, .78 * u), 0., Color.WHITE, 0.); schilder.draw_rect(Rect2(o.x - br * .5, o.y - 16., 4., 92. if bZeile != "" else 58.), Color(SIEGELROT, u))
-	schilder.draw_string(g, Vector2(o.x - b * .5, o.y + 24.), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(.97, .96, .94, u)); schilder.draw_string(g, Vector2(o.x - b2 * .5, o.y + 58.), bZeile, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(22.), Color(.84, .82, .79, u))
+	schilder.draw_string(g, Vector2(o.x - b * .5, o.y + 24.), Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(.97, .96, .94, u)); schilder.draw_string(g, Vector2(o.x - b2 * .5, o.y + 58.), Deutsch.t(bZeile), HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(22.), Color(.84, .82, .79, u))
 # Was eine Uebungspuppe abbekommen hat
 func _puppen() -> void:
 	var L := sp.lauf; var f := Bilder.schrift("laut"); if not is_instance_valid(L.atelier): return
 	for p in L.atelier.puppen:
 		if p.ruhe_ > 3.5: continue
-		var q := sp.kam.unproject_position(p.global_position + Vector3(0, 2.5, 0)); var w := "%.1f" % p.letzter; var za := "%.0f total    %.1f a second" % [p.summe, p.je_sekunde()]; var fa := 1. - smoothstep(2.8, 3.5, p.ruhe_); var gw := 32; var b1 := f.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, gw).x; var b2 := Bilder.schrift("wort").get_string_size(za, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
-		Bilder.kasten(schilder, Rect2(q.x - b2 * .5 - 16., q.y - 42., b2 + 32., 74.), Color(.03, .025, .03, .82 * fa), 0., Color.WHITE, 0.); schilder.draw_string(f, Vector2(q.x - b1 * .5, q.y - 8.), w, HORIZONTAL_ALIGNMENT_LEFT, -1, gw, Color(1., .78, .3, fa)); schilder.draw_string(Bilder.schrift("wort"), Vector2(q.x - b2 * .5, q.y + 20.), za, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color(.95, .94, .92, fa))
+		var q := sp.kam.unproject_position(p.global_position + Vector3(0, 2.5, 0)); var w := "%.1f" % p.letzter; var za := "%.0f total    %.1f a second" % [p.summe, p.je_sekunde()]; var fa := 1. - smoothstep(2.8, 3.5, p.ruhe_); var gw := 32; var b1 := f.get_string_size(Deutsch.t(w), HORIZONTAL_ALIGNMENT_LEFT, -1, gw).x; var b2 := Bilder.schrift("wort").get_string_size(Deutsch.t(za), HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
+		Bilder.kasten(schilder, Rect2(q.x - b2 * .5 - 16., q.y - 42., b2 + 32., 74.), Color(.03, .025, .03, .82 * fa), 0., Color.WHITE, 0.); schilder.draw_string(f, Vector2(q.x - b1 * .5, q.y - 8.), Deutsch.t(w), HORIZONTAL_ALIGNMENT_LEFT, -1, gw, Color(1., .78, .3, fa)); schilder.draw_string(Bilder.schrift("wort"), Vector2(q.x - b2 * .5, q.y + 20.), Deutsch.t(za), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color(.95, .94, .92, fa))
 # Name und Preis jeder Stelle, die naechsten zuerst. Was sich ueberdecken wuerde, rueckt nach unten oder wartet, bis man naeher kommt
 var _belegt: Array[Rect2] = []
 func _namen() -> void:
@@ -176,23 +176,23 @@ func _namen() -> void:
 	if not L.nah.is_empty(): var q := sp.kam.unproject_position((L.nah["o"] as Vector3) + Vector3(0, 1.9, 0)); _belegt.append(Rect2(q.x - 260., q.y - 130., 520., 220.))
 	for x: Dictionary in O:
 		var d := n.distance_to(x["o"]); var a := 1. - smoothstep(9.6, 10., d); if a <= .02: continue
-		var p := sp.kam.unproject_position((x["o"] as Vector3) + Vector3(0, .1, 0)); var gr := Bilder.g(25. if d > 4. else 29.); var s := str(x["titel"]).to_upper(); var b := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x; var pr: int = x["schild"]; var ps := str(pr) if pr > 0 else ""; var pb := f.get_string_size(ps, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x + 26. if pr > 0 else 0.
+		var p := sp.kam.unproject_position((x["o"] as Vector3) + Vector3(0, .1, 0)); var gr := Bilder.g(25. if d > 4. else 29.); var s := str(x["titel"]).to_upper(); var b := f.get_string_size(Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x; var pr: int = x["schild"]; var ps := str(pr) if pr > 0 else ""; var pb := f.get_string_size(Deutsch.t(ps), HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x + 26. if pr > 0 else 0.
 		var r := Rect2(p.x - (b + pb + 32.) * .5, p.y + 4., b + pb + 32., gr + 16.); if r.end.x < 0. or r.position.x > schilder.size.x or r.position.y > schilder.size.y or r.end.y < 0.: continue
 		r.position.x = clampf(r.position.x, 24., schilder.size.x - r.size.x - 24.); var frei := false
 		for i in 3:
 			if not _belegt.any(func(y: Rect2) -> bool: return y.grow(5.).intersects(r)): frei = true; break
 			r.position.y += r.size.y + 9.
 		if not frei: continue
-		_belegt.append(r); var arm: bool = pr > 0 and (Werk.pigment if x["pigment"] else L.mon) < pr; Bilder.kasten(schilder, r, Color(.03, .03, .03, .94 * a), 3.5, Color(.96, .955, .945, a), .2); schilder.draw_string(f, Vector2(r.position.x + 16., r.end.y - 11.), s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(.97, .965, .955, a))
-		if pr > 0: Bilder.kasten(schilder, Rect2(r.end.x - pb - 2., r.position.y + 4., pb - 4., r.size.y - 8.), Color(.45, .45, .45, a) if arm else Color(.95, .72, .2, a), 0., Color.WHITE, .2); schilder.draw_string(f, Vector2(r.end.x - pb + 9., r.end.y - 11.), ps, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(.03, .03, .03, a))
+		_belegt.append(r); var arm: bool = pr > 0 and (Werk.pigment if x["pigment"] else L.mon) < pr; Bilder.kasten(schilder, r, Color(.03, .03, .03, .94 * a), 3.5, Color(.96, .955, .945, a), .2); schilder.draw_string(f, Vector2(r.position.x + 16., r.end.y - 11.), Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(.97, .965, .955, a))
+		if pr > 0: Bilder.kasten(schilder, Rect2(r.end.x - pb - 2., r.position.y + 4., pb - 4., r.size.y - 8.), Color(.45, .45, .45, a) if arm else Color(.95, .72, .2, a), 0., Color.WHITE, .2); schilder.draw_string(f, Vector2(r.end.x - pb + 9., r.end.y - 11.), Deutsch.t(ps), HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(.03, .03, .03, a))
 # Preisschilder und die Tafel zur Stelle, an der man gerade steht
 func _orte() -> void:
 	var L := sp.lauf; var f := Bilder.schrift("laut"); var g := Bilder.schrift("wort"); var schwarz := Color(.03, .03, .03); var hell := Color(.96, .955, .945)
 	if bT >= 1.2 and not rede.offen and not gesicht.offen: _namen()
 	if L.nah.is_empty() or bT < 1.6 or rede.offen or gesicht.offen: return
-	var n := L.nah; var pr: int = n["preis"]; var arm := (Werk.pigment if n["pigment"] else L.mon) < pr; var kopf := str(n["titel"]).to_upper(); var z: String = n["zeile"]; var b := maxf(f.get_string_size(kopf, HORIZONTAL_ALIGNMENT_LEFT, -1, 42).x, g.get_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(30.)).x) + 56.; var mehr := Bilder.g(30.) - 25.; var p := sp.kam.unproject_position((n["o"] as Vector3) + Vector3(0, 1.9, 0))
+	var n := L.nah; var pr: int = n["preis"]; var arm := (Werk.pigment if n["pigment"] else L.mon) < pr; var kopf := str(n["titel"]).to_upper(); var z: String = n["zeile"]; var b := maxf(f.get_string_size(Deutsch.t(kopf), HORIZONTAL_ALIGNMENT_LEFT, -1, 42).x, g.get_string_size(Deutsch.t(z), HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(30.)).x) + 56.; var mehr := Bilder.g(30.) - 25.; var p := sp.kam.unproject_position((n["o"] as Vector3) + Vector3(0, 1.9, 0))
 	p.x = clampf(p.x, b * .5 + 30., schilder.size.x - b * .5 - 30.); p.y = maxf(p.y, 270.); if L.unten(): p.y = minf(sp.kam.unproject_position((n["o"] as Vector3) + Vector3(0, 0, .7)).y + 190. + mehr, schilder.size.y - 90.)
-	Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y - 116. - mehr, b, 108. + mehr), schwarz, 5., hell); schilder.draw_string(f, Vector2(p.x - b * .5 + 28., p.y - 68. - mehr), kopf, HORIZONTAL_ALIGNMENT_LEFT, -1, 42, hell); schilder.draw_string(g, Vector2(p.x - b * .5 + 28., p.y - 30.), z, HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(30.), Color(.96, .955, .945))
+	Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y - 116. - mehr, b, 108. + mehr), schwarz, 5., hell); schilder.draw_string(f, Vector2(p.x - b * .5 + 28., p.y - 68. - mehr), Deutsch.t(kopf), HORIZONTAL_ALIGNMENT_LEFT, -1, 42, hell); schilder.draw_string(g, Vector2(p.x - b * .5 + 28., p.y - 30.), Deutsch.t(z), HORIZONTAL_ALIGNMENT_LEFT, -1, Bilder.g(30.), Color(.96, .955, .945))
 	var tu: String = n["taste"]; if pr > 0: tu += "   %d %s" % [pr, "pigment" if n["pigment"] else "mon"]
 	tasten(schilder, [[_t("iai", "")[0], tu if not arm else "not enough:  %d %s" % [pr, "pigment" if n["pigment"] else "mon"]]], Vector2(p.x, p.y + 28.))
 # Der Weg durch den Lauf, oben rechts
@@ -211,7 +211,7 @@ func _weg(gr: Vector2, schwarz: Color, hell: Color) -> void:
 			for d in 8: _glyph(kommt[i], o + Vector2.from_angle(d * TAU / 8.) * 3., 40. * gg, hell)
 			_glyph(kommt[i], o, 40. * gg, Color(.45, .45, .45))
 		else: blatt.draw_circle(o, 11. * gg, hell); blatt.draw_circle(o, 7. * gg, Color(.3, .3, .3))
-	if L.modus == "rolle": var f := Bilder.schrift("laut"); blatt.draw_string_outline(f, Vector2(gr.x - 700., 78.), "ROOM %d" % L.stufe, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, 10, hell); blatt.draw_string(f, Vector2(gr.x - 700., 78.), "ROOM %d" % L.stufe, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, schwarz)
+	if L.modus == "rolle": var f := Bilder.schrift("laut"); blatt.draw_string_outline(f, Vector2(gr.x - 700., 78.), "ROOM %d" % L.stufe, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, 10, hell); blatt.draw_string(f, Vector2(gr.x - 700., 78.), Deutsch.t("ROOM %d" % L.stufe), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, schwarz)
 var kann := {}      # was der Spieler in dieser Sitzung schon gemacht hat
 func gelernt(w: String) -> void: kann[w] = int(kann.get(w, 0)) + 1
 var zeilen: Array = []; var zeilA := 0.; 
@@ -255,7 +255,7 @@ func ladung() -> void: blink = 1.
 # Kuerbisflaschen unter dem Tuschebalken, leere sind hohl
 func _flaschen(schwarz: Color, hell: Color) -> void:
 	if 94. * sp.ninja.maxLeben > bl.size.x + 1.:      # der Balken ist am Anschlag, dann steht die Zahl dabei
-		var ls := "%d/%d" % [sp.ninja.leben, sp.ninja.maxLeben]; var lf := Bilder.schrift("laut"); var lb := lf.get_string_size(ls, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x; var lo := Vector2(74. + bl.size.x - lb - 24., 22.); Bilder.kasten(schilder, Rect2(lo, Vector2(lb + 24., 31.)), hell, 3., schwarz, .2); schilder.draw_string(lf, lo + Vector2(12., 24.), ls, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, schwarz)
+		var ls := "%d/%d" % [sp.ninja.leben, sp.ninja.maxLeben]; var lf := Bilder.schrift("laut"); var lb := lf.get_string_size(Deutsch.t(ls), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x; var lo := Vector2(74. + bl.size.x - lb - 24., 22.); Bilder.kasten(schilder, Rect2(lo, Vector2(lb + 24., 31.)), hell, 3., schwarz, .2); schilder.draw_string(lf, lo + Vector2(12., 24.), Deutsch.t(ls), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, schwarz)
 	for i in sp.ninja.maxFlaschen:
 		var o := Vector2(82 + i * 40, 168); var voll := i < sp.ninja.flaschen
 		for x: Array in [[4., hell], [0., schwarz], [-3.5, hell]]:
@@ -268,14 +268,14 @@ func _flaschen(schwarz: Color, hell: Color) -> void:
 	if sp.begleiter.gilt():      # wer gerufen werden kann: voll = bereit
 		x0 += sp.ninja.maxNadeln * 21. + 16.; var B := sp.begleiter; var c := Vector2(x0, 166.); schilder.draw_circle(c, 23., hell); schilder.draw_circle(c, 19., schwarz if B.bereit else Color(.62, .62, .6)); schilder.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(c - Vector2(15, 15), Vector2(30, 30)), Rect2((int(Begleiter.WER[Werk.begleiter][2]) % 4) * 256, (int(Begleiter.WER[Werk.begleiter][2]) / 4) * 256, 256, 256), Color(.4, 1., .78) if B.bereit else hell); x0 += 34. - sp.ninja.maxNadeln * 21. - 22. + 4.
 	x0 += sp.ninja.maxNadeln * 21. + 22.; var werk := sp.lauf.modus == "werk"; var soll := float(Werk.pigment if werk else sp.lauf.mon); monZ = move_toward(monZ, soll, maxf(absf(soll - monZ) * .12, .5)); var s := str(roundi(monZ)); var f := Bilder.schrift("laut"); var p := Vector2(x0, 168.); if soll < 1. and not werk and monZ < 1.: return
-	schilder.draw_circle(p + Vector2(12, 0), 20., hell); schilder.draw_circle(p + Vector2(12, 0), 16., Color(.86, .56, .1) if not werk else Color(.8, .02, .04)); schilder.draw_rect(Rect2(p + Vector2(7, -5), Vector2(10, 10)), hell); schilder.draw_string_outline(f, p + Vector2(42, 12), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 33, 12, hell); schilder.draw_string(f, p + Vector2(42, 12), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 33, schwarz)
+	schilder.draw_circle(p + Vector2(12, 0), 20., hell); schilder.draw_circle(p + Vector2(12, 0), 16., Color(.86, .56, .1) if not werk else Color(.8, .02, .04)); schilder.draw_rect(Rect2(p + Vector2(7, -5), Vector2(10, 10)), hell); schilder.draw_string_outline(f, p + Vector2(42, 12), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 33, 12, hell); schilder.draw_string(f, p + Vector2(42, 12), Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 33, schwarz)
 var monZ := 0.
 # Leiste fuer Gegner mit Rang: Name, Leben, Haltung und offene Vollstreckungen
 func _gross(gr: Vector2) -> void:
 	for g in sp.gegner:
 		if not is_instance_valid(g) or g.rang == 0 or not (g.lebt() or g.zustand == Samurai.FINAL or (g.zustand == Samurai.EIGEN and g.zeigt)): continue
-		var f := Bilder.schrift("laut"); var s := g.titel; var o := Vector2(gr.x * .5 - 330., 74. if g.boss else gr.y - 150.); var schwarz := Color(.03, .03, .03); var hell := Color(.96, .955, .945); var b := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x
-		Bilder.kasten(schilder, Rect2(o + Vector2(-10, -44), Vector2(b + 34, 36)), schwarz, 4., hell); schilder.draw_string(f, o + Vector2(8, -16), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 27, hell)
+		var f := Bilder.schrift("laut"); var s := g.titel; var o := Vector2(gr.x * .5 - 330., 74. if g.boss else gr.y - 150.); var schwarz := Color(.03, .03, .03); var hell := Color(.96, .955, .945); var b := f.get_string_size(Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x
+		Bilder.kasten(schilder, Rect2(o + Vector2(-10, -44), Vector2(b + 34, 36)), schwarz, 4., hell); schilder.draw_string(f, o + Vector2(8, -16), Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 27, hell)
 		for i in g.punkteMax: Bilder.raute(schilder, o + Vector2(b + 52 + i * 34, -26), 14., i < g.punkte, schwarz, hell)
 		Bilder.kasten(schilder, Rect2(o, Vector2(660, 20)), schwarz, 4., hell); Bilder.kasten(schilder, Rect2(o + Vector2(4, 4), Vector2(maxf(1., 652. * g.leben / g.lebenMax), 12)), hell); var iw := 652. * g.innen / g.lebenMax; if iw > 1.: Bilder.kasten(schilder, Rect2(o + Vector2(4. + 652. * g.leben / g.lebenMax - iw, 4), Vector2(iw, 12)), Color(.05, .72, .5))
 		return
@@ -348,7 +348,7 @@ func _menue_bau() -> void:
 		"einst": [["Music", rund.call("musik"), zahl_.call("musik"), regler.call("musik"), "Drums, flute and strings."], ["Effects", rund.call("effekte"), zahl_.call("effekte"), regler.call("effekte"), "Steel, steps and everything wet."], ["Screen shake", rund.call("wackeln"), zahl_.call("wackeln"), regler.call("wackeln"), "How hard the page shakes when a blow lands."],
 			["Flashes", schalter.call("blitze"), wort.call("blitze", "on", "off"), schalter.call("blitze"), "Inverted frames on heavy blows. Turn off if flicker bothers you."], ["Controls", func() -> void: m.zeige("tasten"), func() -> String: return "%s, %s ..." % [Tasten.name("hieb", 0), Tasten.name("wache", 0)], Callable(), "Every key and button, yours to change."], ["Assists", func() -> void: m.zeige("hilfen"), func() -> String: return "on" if Einst.w["hilf_haut"] or Einst.w["halten"] or int(Einst.w["hilf_tempo"]) + int(Einst.w["hilf_fenster"]) > 0 else "off", Callable(), "More time, a wider guard, a softer road. Nothing is taken away for it."],
 			["Profile", func() -> void: sicher = ""; profilWort = ""; _profil_bau(); m.zeige("profil"), func() -> String: return "copies, updates", Callable(), "Automatic copies of your progress, a file to take along, and new versions."],
-			["Text size", stufe.call("schrift", 3), func() -> String: return ["normal", "large", "largest"][int(Einst.w["schrift"])], stufe.call("schrift", 3), "How big sentences are written: hints, cards and everyone who talks."], ["Motion", schalter.call("bewegung"), wort.call("bewegung", "captured", "hand-made"), schalter.call("bewegung"), "Motion capture, or the poses drawn by hand."], ["Paper", schalter.call("pergament"), wort.call("pergament", "parchment", "white"), schalter.call("pergament"), "The sheet everything is drawn on."], ["Picture", stufe.call("bild", 4), func() -> String: return Guete.NAMEN[int(Einst.w["bild"])], stufe.call("bild", 4), "How finely the page is drawn. By itself, it follows what your graphics card can manage."], ["Fullscreen", schalter.call("voll"), wort.call("voll", "on", "off"), schalter.call("voll"), "Fill the screen or play in a window."], ["Back", _zurueck, Callable(), Callable(), "Back to where you were."]]}
+			["Text size", stufe.call("schrift", 3), func() -> String: return ["normal", "large", "largest"][int(Einst.w["schrift"])], stufe.call("schrift", 3), "How big sentences are written: hints, cards and everyone who talks."], ["Motion", schalter.call("bewegung"), wort.call("bewegung", "captured", "hand-made"), schalter.call("bewegung"), "Motion capture, or the poses drawn by hand."], ["Paper", schalter.call("pergament"), wort.call("pergament", "parchment", "white"), schalter.call("pergament"), "The sheet everything is drawn on."], ["Picture", stufe.call("bild", 4), func() -> String: return Guete.NAMEN[int(Einst.w["bild"])], stufe.call("bild", 4), "How finely the page is drawn. By itself, it follows what your graphics card can manage."], ["Language", func(_d := 0) -> void: Einst.setze(sp, "sprache", "en" if Deutsch.an else "de"), func() -> String: return "Deutsch" if Deutsch.an else "English", func(_d := 0) -> void: Einst.setze(sp, "sprache", "en" if Deutsch.an else "de"), "English or German, for everything that is written."], ["Fullscreen", schalter.call("voll"), wort.call("voll", "on", "off"), schalter.call("voll"), "Fill the screen or play in a window."], ["Back", _zurueck, Callable(), Callable(), "Back to where you were."]]}
 	var zu := ["Back", func() -> void: menue(false), Callable(), Callable(), "Back to where you were."]
 	# Werkstatt: Freischaltungen, Schwuere, Schals. Prueffungen auf dem Titelbild
 	var L: Array = []

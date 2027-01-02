@@ -1,0 +1,1047 @@
+# Alle Gespraeche. Gelesen von scripts/stimmen.gd, geprueft von tests (teil=stimmen).
+# = kennung | wer | anlass | vorrang | bedingungen        ein Gespraech, kommt genau einmal
+# + wer | anlass                                          kurze Saetze, duerfen wiederkommen; [bedingung] davor moeglich
+# Anlass: gabe (vor den Karten), studio (ansprechen), ankunft (nach Tod oder Sieg), vor und nach (Duell), begegnung (The Shade unterwegs), strich, gemalt
+# Bedingungen mit Komma: tode laeufe enden raum leben waffe mit striche schwur treffen_<wer> t_<meister> s_<meister> letzter kennt:<kennung>
+
+# ================= THE INKSTONE: zeichnet dich neu =================
+= ink_1 | inkstone | ankunft | 90 | tode>=1
+Da bist du ja. Halt still, der Hut ist noch nicht trocken.
+Du bist gestorben. Kommt vor. Du bist Tusche, und Tusche verläuft.
+Ich bin der Tuschstein. Ich fange auf, was von der Rolle läuft, und zeichne es neu.
+Hinter mir ist eine Tür. Du wirst hindurchwollen. Das willst du immer.
+= ink_2 | inkstone | ankunft | 80 | tode>=2,kennt:ink_1
+Schon zum zweiten Mal. Du neigst dich nach links, wenn du Angst hast. Ich habe es mitgezeichnet. Steht dir.
+Du hast nicht nach der Maske gefragt. Gut. Ich hätte auch nicht geantwortet.
+= ink_3 | inkstone | ankunft | 78 | tode>=3,kennt:ink_2
+Das alles hat er gemacht, weißt du. Die Höfe, das Dorf, den Regen.
+Eine Rolle, vierzig Jahre. Angefangen hat er mit einem Reiher, aufgehört mit dir.
+Mit dir angefangen, sollte ich sagen.
+= ink_4 | inkstone | ankunft | 76 | tode>=5,kennt:ink_3
+Du hast gestern Nacht unter die Maske gefasst. Ich hab es gesehen.
+Da ist keine Wunde. Da ist gar nichts. Weißes Papier und ein wenig Leim.
+Er ist gestorben, bevor er zu deinem Gesicht kam. Es tut mir leid. Ich fand, jemand sollte es aussprechen.
+= ink_5 | inkstone | ankunft | 74 | tode>=7,kennt:ink_4
+Die anderen im Kasten meinen, die Rolle muss fertig werden. Oder darf es nicht. Jeder wird dir sagen, warum.
+Nimm ihre Gaben. Mit ihren Gründen lass dir mehr Zeit.
+= ink_6 | inkstone | ankunft | 72 | tode>=10,kennt:ink_5
+Zehnmal habe ich dich gezeichnet. Deine Hände sind jetzt besser als seine.
+Sag dem Pinsel nicht, dass ich das gesagt habe.
+= ink_heron | inkstone | ankunft | 60 | letzter=reiher,t_reiher>=1
+Die Reiherin. Sie war das Erste, was er je gemalt hat, das zurückschaute.
+Sie hasst dich nicht. Sie kann nur sehr gut da stehen, wo man sie hingestellt hat.
+= ink_heron3 | inkstone | ankunft | 61 | letzter=reiher,t_reiher>=3
+Dreimal die Reiherin. Du achtest auf ihr Schwert. Das tun alle.
+Achte auf ihren Fuß. Der kommt vor ihr herunter.
+= ink_gate | inkstone | ankunft | 60 | letzter=tor,t_tor>=1
+Hat er den Hof schon wieder in zwei Hälften gehauen? Das muss ich alles zeichnen, weißt du. Jeden Stein.
+= ink_gate3 | inkstone | ankunft | 61 | letzter=tor,t_tor>=3
+Der Torwächter hat einen einzigen Befehl. Niemand kommt durch. Was hinter dem Tor ist, hat ihm nie jemand gesagt.
+Ich glaube, er würde dich gern fragen. Ich glaube, er weiß nicht, wie.
+= ink_bell | inkstone | ankunft | 60 | letzter=glocke,t_glocke>=1
+Du bist nass zurückgekommen. Dann läutet es da unten also noch.
+Das Dorf hat er in einer Nacht gemalt, im letzten Winter. Es ging ihm nicht gut. Man sieht es.
+= ink_bell3 | inkstone | ankunft | 61 | letzter=glocke,t_glocke>=3
+Wenn der Ring kommt, läufst du davon. Natürlich tust du das. Er ist schneller.
+Geh hindurch. Das meiste ist dünner, als es aussieht.
+= ink_shade | inkstone | ankunft | 65 | letzter=schatten,t_schatten>=1
+Du bist dem anderen begegnet.
+Ich hatte gehofft, die Feuchtigkeit hätte die Zeichnung geholt. Jeden Frühling.
+= ink_room1 | inkstone | ankunft | 50 | raum<=1,tode>=4
+Der erste Hof. Wir müssen nicht darüber reden.
+= ink_far | inkstone | ankunft | 55 | raum>=9,tode>=2
+Du bist an der Burg vorbei. Du hast Fluss in den Ärmeln.
+Den Fluss habe ich nicht mehr gerochen, seit er das Fenster aufgemacht hat, um ihn zu malen.
+= ink_nodachi | inkstone | ankunft | 40 | mit=nodachi
+Du hast das lange genommen. Das hat er für einen Riesen gemalt, und dann war für den Riesen kein Platz mehr.
+= ink_pinsel | inkstone | ankunft | 44 | mit=pinsel
+Das ist seiner. Das ist SEINER. Hast du eine Ahnung, wie lange er den gehalten hat?
+Tauch ihn richtig ein. Ganz tief. Ich warte schon so lange darauf, dass ihn mal wieder jemand richtig eintaucht.
+= ink_kodachi | inkstone | ankunft | 40 | mit=kodachi
+Zwei Klingen. Er konnte sich auch nie entscheiden, welche Hand die gute war.
+= ink_schwur | inkstone | ankunft | 42 | schwur>=3
+Drei Schwüre. Niemand hat drei Schwüre von dir verlangt.
+So war er auch. Wenn etwas leicht ging, hat er den Stift am falschen Ende gespitzt.
+= ink_end1 | inkstone | ankunft | 95 | enden>=1,striche=0
+Du hast das Ende erreicht.
+Und hinter dem letzten Raum war es weiß. Und du bist hineingegangen und hast dich aufgelöst.
+Natürlich. Ohne Gesicht kann man nicht auf blankem Papier stehen. Das Papier weiß nicht, wer da steht.
+Setz dich. Da ist etwas, das ich niemals tun sollte.
+= ink_end2 | inkstone | ankunft | 95 | enden>=2,striche=1
+Wieder bis ins Weiße. Wie weit diesmal?
+Drei Schritte. Zwei mehr als letztes Mal. Das eine Auge hilft.
+Setz dich. Machen wir das andere.
+= ink_end3 | inkstone | ankunft | 70 | enden>=3,striche>=2
+Jetzt siehst du es, nicht wahr? Das Weiße hinter der Glockenhalle. Es geht weiter.
+Darunter liegt noch mehr Weg. Ich spüre die Linien durchs Papier. Heraufholen kann ich sie noch nicht.
+Geh immer wieder bis an den Rand. Ränder werden müde.
+= ink_end4 | inkstone | ankunft | 45 | enden>=5
+Ich habe aufgehört zu zählen. Das ist gelogen. Tuschsteine zählen sehr gut.
+= ink_strich1 | inkstone | strich | 90 | striche=0
+Er hat den Pinsel nass liegen lassen. Das war kein Versehen, habe ich beschlossen.
+Ein Strich. Deine Hand, nicht meine. Ich halte das Papier.
+= ink_strich2 | inkstone | strich | 90 | striche=1
+Das andere Auge. Muss nicht passen. Tut es bei keinem.
+= ink_gemalt1 | inkstone | gemalt | 90 | striche=1
+Oh.
+Nein, nein. Es ist gut. Ich hatte vergessen, wie das ist, wenn einer von euch zurückschaut.
+Sieben Striche sind ein Gesicht. Das hat er mir gesagt. Sechs hast du noch vor dir.
+= ink_gemalt2 | inkstone | gemalt | 90 | striche=2
+Zwei. Ab jetzt wirst du Dinge sehen. Ich entschuldige mich im Voraus.
+Sieh dir das Rot an deinem Ärmel an. Sieh richtig hin. Das ist keine Tusche, Kleines.
+Im letzten Winter ging ihm die Tusche aus. Was er noch malen wollte, ging ihm nicht aus.
+= ink_s1 | inkstone | studio | 60 | tode>=1
+Das war sein Zimmer. Der Kasten, die Rolle, der schlechte Stuhl.
+Ich kam mit dem Kasten. Die anderen auch. Wir waren Werkzeug. Dann starb er, und es war sehr still, und einer von uns sagte etwas.
+Es war der Pinsel. Es ist immer der Pinsel.
+= ink_s2 | inkstone | studio | 55 | tode>=3,kennt:ink_s1
+Du darfst alles anfassen. Ihn hat das nie gestört. Ihn störten Leute, die nichts anfassen.
+= ink_s3 | inkstone | studio | 54 | tode>=5,kennt:ink_4
+Ja, ich hätte dir ein Gesicht zeichnen können. Die Hand dafür habe ich.
+Aber dann wäre es meins. Ich habe gesehen, was aus Zeichnungen wird, die jemand anderem gehören.
+= ink_s4 | inkstone | studio | 53 | tode>=8
+Der Shogun in der Rolle hat sie geschickt. Die Schwerter, die Bögen, alle.
+Er sagt, wenn das Bild fertig ist, trocknet die Tusche, und alles darin bleibt stehen. Für immer.
+Ich habe schon lange mit Tusche zu tun. Ich weiß nicht, ob er unrecht hat.
+= ink_s5 | inkstone | studio | 70 | striche>=1
+Wie sieht es von da drinnen aus?
+Er hat immer ein Auge zugekniffen, um Maß zu nehmen. Das machst du jetzt auch. Ich tue mal so, als müsste ich etwas abwaschen.
+= ink_s6 | inkstone | studio | 69 | striche>=2,kennt:ink_gemalt2
+Du willst wissen, wie er gestorben ist.
+Ich war dabei. Ich lag unter seiner Hand. Ich werde es dir erzählen, und heute wird das nicht sein.
+= ink_s7 | inkstone | studio | 50 | treffen_heron>=1
+Die Reiherin am Fenster. Ich habe sie nicht eingeladen. Ich habe aber auch nicht weniger Tassen hingestellt.
+= ink_s8 | inkstone | studio | 48 | tode>=4
+Die Katze sollte in die Ecke vom letzten Bild. Er ist bis zur Hüfte gekommen.
+Sie scheint es nicht bemerkt zu haben.
++ inkstone | ankunft
+Wieder da. Vorsicht mit dem Hut.
+So. Wie neu. Neuer.
+An den Rändern etwas verlaufen. Ich habe es gerichtet.
+Sitzen, atmen, gehen. In der Reihenfolge.
+[raum>=12] So nah, dass ich die Glocke durchs Papier gehört habe.
+[raum<=3] Das ging schnell. Macht nichts. Die Tusche stand ohnehin noch da.
+[letzter=reiher] Ein Bein, und sie gewinnt trotzdem. Ärgerlich, nicht?
+[letzter=tor] Das Tor hat gehalten. So sind Tore.
+[letzter=glocke] Komm, ich wringe dich aus.
++ inkstone | studio
+Na los. Die Tür geht nicht von allein auf. Einmal schon. Wir haben jemanden kommen lassen.
+Dein Schal ist die beste Linie, die er je gezogen hat. Ich werde es abstreiten.
+Ich höre zu. Ich reibe auch Tusche. Ich kann beides.
+Iss etwas. Ich weiß. Aber das sagt man eben so.
+
+# ================= THE INK SELLER =================
+= sel_1 | seller | studio | 60 | tode>=1
+Ah! Gesichtslose Kundschaft. Die mag ich am liebsten. Keine Miene, also kein Feilschen.
+Verkauft wird unterwegs. Hier drin rede ich nur. Reden ist umsonst. Das sollte dir Sorgen machen.
+= sel_2 | seller | studio | 58 | tode>=3,kennt:sel_1
+Du fragst dich, wie ich in die Rolle komme und wieder heraus. Das fragt sich jeder. Und wer sich was fragt, kauft nichts.
+An manchen Stellen hat er Dinge übermalt. Da ist die Farbe dünn. Das ist alles. Ein Dachs passt durch.
+= sel_3 | seller | studio | 56 | tode>=6,kennt:sel_2
+Ich war mal in der Mitte. Wusstest du das? Mitten im Bild. Großer Berg hinter mir. Sehr gutes Licht.
+Dann wollte er da einen Fluss.
+Es ist ein hübscher Fluss.
+= sel_4 | seller | studio | 54 | tode>=9,kennt:sel_3
+Wenn man unter dem Dorf kratzt, kommt ein Berg. Und auf dem Berg bin zur Hälfte ich.
+Nicht kratzen.
+= sel_5 | seller | studio | 52 | mit=nodachi
+Das Schwert ist höher als mein Laden. Wenn du es bei meinem Laden schwingst, berechne ich dir den Laden.
+= sel_6 | seller | studio | 52 | schwur>=1
+Du hast einen Schwur geleistet? Für mehr Pigment? Hm. Und mich nennt man Händler.
+= sel_7 | seller | studio | 70 | striche>=1
+Ein Auge! Sieh an. Jetzt muss ich zur Hälfte von dir ehrlich sein.
+= sel_8 | seller | studio | 72 | striche>=2
+Zwei. Tja. Das war's mit dem Feilschen.
+Weißt du, was die Leute mit dem Rot wollen, du ohne Gesicht? Sie fragen mich danach. Und ich sage, das Rot verkauft keiner.
+Jetzt weißt du, warum ich das sage.
+= sel_9 | seller | studio | 50 | s_tor>=1
+Du hast den Torwächter besiegt. Der hat nie was bei mir gekauft. Elf Jahre. Nicht mal eine Kerze.
+Ich hab ihn mal gefragt, ob er einsam ist. Er sagte, das steht nicht im Befehl.
++ seller | studio
+Preise sind auch nur Gefühle mit Zahlen dran.
+Bring mir Neuigkeiten. Die halten sich besser als Fisch.
+Ich habe für alles etwas. Und nichts für umsonst.
+Die Katze schuldet mir Geld.
+Draußen findest du mich links, sofern links trocken ist.
+
+# ================= THE HERON =================
+= her_v1 | heron | vor | 80 | t_reiher=0,s_reiher=0
+Du bist nicht fertig.
+Er sagte mir, es werde jemand kommen, der nicht fertig ist. Seitdem stehe ich.
+Man hat mir befohlen, dich aufzuhalten. Ich möchte es auch. Es war eine lange Zeit auf einem Bein.
+= her_v2 | heron | vor | 70 | t_reiher>=1,s_reiher=0
+Wieder du. Gut. Ich glaubte schon, ich hätte dich mir eingebildet.
+= her_v3 | heron | vor | 72 | t_reiher>=3,s_reiher=0
+Du lernst zu warten. Das ist die ganze Kunst. Der Rest ist nur Schneiden.
+= her_v4 | heron | vor | 74 | s_reiher>=1
+Letztes Mal hast du meine Maske zerbrochen. Ich trage sie wieder. Die darunter gefällt mir nicht, stelle ich fest.
+= her_v5 | heron | vor | 75 | s_reiher>=3
+Wir könnten es einfach lassen. Hast du daran schon gedacht? Du gehst vorbei, ich sehe den Mond an.
+Nein. Meine Füße bewegen sich schon. Verzeih mir. So bin ich gezeichnet.
+= her_v6 | heron | vor | 78 | striche>=1
+Du hast ein Auge.
+Meines hat er auch zuerst gemalt. Er sagte: Jetzt kannst du sehen, was ich falsch mache.
+= her_v7 | heron | vor | 60 | mit=kodachi
+Zwei Klingen. Wie unhöflich. Da werde ich beide Füße brauchen.
+= her_n1 | heron | nach | 80 | s_reiher=1
+Oh. So also ist das, wenn man sitzt.
+Geh nur. Der Mond bleibt. Man wird mich neu zeichnen und dich auch. Dazwischen könnten wir reden.
+= her_n2 | heron | nach | 70 | s_reiher>=2
+Besser. Du hast kein einziges Mal auf mein Schwert gesehen.
+= her_n3 | heron | nach | 71 | s_reiher>=4
+Ich werde anfangen mitzuzählen. Und ich werde anfangen, dabei zu lügen.
+= her_s1 | heron | studio | 80 | s_reiher>=1
+Du hast es ja gesagt. Oder vielmehr, du hast nichts gesagt, also bin ich gekommen.
+Ich habe den Garten nie von außen gesehen. Er ist kleiner, als er sich anfühlt.
+= her_s2 | heron | studio | 70 | kennt:her_s1,s_reiher>=2
+Bei der Arbeit hat er mit mir geredet. Über die Suppe. Über seine Knie.
+Vierzig Jahre Knie. Sie fehlen mir entsetzlich.
+= her_s3 | heron | studio | 68 | kennt:her_s2,s_reiher>=3
+Ich war sein Liebling. Ich sage das ohne Stolz. Es wiegt schwer, die zu sein, die er ansah, wenn die anderen misslangen.
+Ich glaube, dich wollte er als Letztes ansehen.
+= her_s4 | heron | studio | 66 | kennt:her_s3,striche>=1
+Was immer man dort drinnen von dir verlangt, vom Fertigwerden: Ich war fertig. Am ersten Tag.
+Seitdem bin ich dieselbe. Bedenke das.
+= her_s5 | heron | studio | 64 | kennt:her_s1,letzter=reiher
+Das mit dem Hals tut mir leid.
+= her_s6 | heron | studio | 62 | kennt:her_s1,t_glocke>=1
+Du warst unter dem Dorf. Liegt das rote Boot noch am dritten Pfosten? Er hat es für mich gemalt. Ich hatte mir ein Boot gewünscht.
+Ich weiß nicht, was ich damit vorhatte.
++ heron | studio
+Setz dich, wenn du magst. Ich übe es gerade.
+Das Licht ist gut heute. Es ist immer dasselbe Licht. Gut ist es trotzdem.
+Links sinkt deine Deckung, wenn du müde wirst. Ich erwähne es nur, weil ich es ausnutzen werde.
+Ich habe deine Schritte gezählt. Weniger ist besser.
++ heron | vor
+Nun denn, noch einmal.
+Komm. Der Mond wartet.
+Achte auf den Kies. Frisch geharkt.
+
+# ================= THE GATEKEEPER =================
+= gat_v1 | gate | vor | 80 | t_tor=0,s_tor=0
+Halt.
+Niemand kommt durch. So lautet der Befehl.
+Man braucht kein Gesicht, um einen Befehl zu verstehen.
+= gat_v2 | gate | vor | 70 | t_tor>=1,s_tor=0
+Es wurde dir gesagt. Ich war sicher, ich hätte es dir gesagt.
+= gat_v3 | gate | vor | 72 | t_tor>=3,s_tor=0
+Du kommst immer wieder. Ist das dein Befehl?
+Meiner ist kürzer.
+= gat_v4 | gate | vor | 74 | s_tor>=1
+Du bist durchgekommen. Ich habe es gemeldet. Niemand hat geantwortet. Es antwortet nie jemand.
+Niemand kommt durch.
+= gat_v5 | gate | vor | 75 | s_tor>=3
+Hinter mir ist ein Dorf. Das weiß ich von dir. Ich hatte eher an eine Mauer gedacht.
+Heb dein Schwert. Ich denke gerade, und das wäre mir anders lieber.
+= gat_v6 | gate | vor | 78 | striche>=1
+Du siehst mich an. Mit einem Auge. Das steht auch nicht im Befehl.
+= gat_v7 | gate | vor | 60 | mit=nodachi
+Das ist eine ordentliche Waffe. Halt sie tiefer. Warum sage ich dir das.
+= gat_n1 | gate | nach | 80 | s_tor=1
+Das Tor. Ist offen.
+Sag mir, was dahinter ist. Nie hat jemand. Sag es mir, wenn du zurückkommst.
+= gat_n2 | gate | nach | 70 | s_tor>=2
+Zur Kenntnis genommen.
+= gat_n3 | gate | nach | 71 | s_tor>=4
+Diesmal hat es durch das Tor geregnet. Ich habe es gespürt. Ich habe es nicht gemeldet.
+= gat_s1 | gate | studio | 80 | s_tor>=3
+Ich bin nicht hier. Ich bin am Tor. Falls jemand fragt.
+Was ist das. Das ist ein Kissen.
+= gat_s2 | gate | studio | 70 | kennt:gat_s1,s_tor>=4
+Du hast gesagt, hinter dem Tor ist Wasser. Und im Wasser sind Leute.
+Ich habe sie eingesperrt. Ich dachte, ich sperre dich aus. Es ist dasselbe Tor. Es wirkt in beide Richtungen.
+Das hatte ich nie bedacht.
+= gat_s3 | gate | studio | 68 | kennt:gat_s2,s_tor>=5
+Den Befehl hat der Shogun unterschrieben. Ich habe ihn oft gelesen. Gestern habe ich die Rückseite gelesen.
+Auf der Rückseite steht: bitte.
++ gate | studio
+Zur Kenntnis genommen.
+Ich bewache dieses Kissen.
+Du bevorzugst rechts. Ich habe es mir selbst gemeldet.
+Alles ruhig. Das gefällt mir nicht. Es gefällt mir ein wenig.
++ gate | vor
+Halt.
+Niemand kommt durch.
+Der Befehl steht. Ich auch.
+
+# ================= THE DROWNED BELL =================
+= bel_v1 | bell | vor | 80 | t_glocke=0,s_glocke=0
+Einmal für den Fährmann. Einmal für seinen Jungen. Einmal für die Frau, die umkehrte, um den Jungen zu holen.
+Wer kommt da gegangen? Hier geht niemand. Hier treibt man.
+Einmal für dich.
+= bel_v2 | bell | vor | 70 | t_glocke>=1,s_glocke=0
+Für dich haben wir schon geläutet. Du bist nicht verklungen.
+= bel_v3 | bell | vor | 74 | s_glocke>=1
+Eine Weile war es still. Wir hörten sie atmen. Dann musste jemand wieder anfangen.
+= bel_v4 | bell | vor | 78 | striche>=2
+Jetzt siehst du sie. Hinter uns. Bis ganz hinunter.
+Er malte das Wasser in einer Nacht. Einen Ausweg malte er keinem. Wir läuten, damit sie wissen, dass es jemand bemerkt hat.
+= bel_n1 | bell | nach | 80 | s_glocke=1
+Hör hin.
+Hör hin. So klingt es, wenn es aufhört.
+= bel_n2 | bell | nach | 70 | s_glocke>=2
+Geh. Wir halten die Stille, solange wir können. Sie ist schwerer als die Glocke.
++ bell | vor
+Einmal für den Fährmann. Einmal für dich.
+Tiefes Wasser. Komm herein.
+Wieder die Schritte. Wieder die Glocke.
+
+# ================= THE SHADE: der erste Entwurf =================
+= sha_b1 | shade | begegnung | 90 | tode>=1
+Hübscher Hut.
+Den Hut hatte ich auch. Derselbe Riss in der Krempe. Dachtest du, der Riss wäre deiner?
+Geh weiter. Ich wollte nur sehen, was er behalten hat.
+= sha_b2 | shade | begegnung | 80 | tode>=3,kennt:sha_b1
+Erst hältst du es links, dann wechselst du. Jedes Mal. Ich mach das auch. Ich hasse das.
+= sha_b3 | shade | begegnung | 78 | tode>=5,kennt:sha_b2
+Jede Nacht zeichnet er dich neu, der alte Stein. Warmes Zimmer. Nette Worte über deine Ärmel.
+Ich lag hinter dem Schrank. Für das, was hinter dem Schrank liegt, reibt keiner Tusche.
+= sha_b4 | shade | begegnung | 76 | kennt:sha_n1
+Du hast gewonnen. Glückwunsch. Du hast eine Skizze besiegt.
+Ich habe über deinen Ellbogen nachgedacht. Er ist besser als meiner. An mir hat er ihn geübt.
+= sha_b5 | shade | begegnung | 82 | striche>=1
+Was ist das.
+In deinem Gesicht. Was ist das.
+Das hast du selbst gemalt. Das darf man?
+= sha_b6 | shade | begegnung | 77 | t_schatten>=2
+Du fällst genau wie ich. Nach vorn. Er fand, das sieht tapfer aus.
+= sha_b7 | shade | begegnung | 75 | s_tor>=2
+Der Große am Tor lässt mich durch. Ich hab gesagt, ich bin ein Schatten. Er hat im Befehl nachgesehen. Von Schatten steht da nichts.
+= sha_b8 | shade | begegnung | 84 | striche>=2
+Zwei Augen. Und du weißt immer noch nicht, warum du und nicht ich. Ich schon. Ich war dabei. Ich war dasselbe Papier.
+Er war nicht unzufrieden mit mir. Er hatte Angst. Ich kam zu schnell heraus. Ich sah ihn an, bevor er die Augen gezeichnet hatte.
+= sha_v1 | shade | vor | 80 | t_schatten=0,s_schatten=0
+Hier ist es gut. Hier kommt keiner her.
+Ich will etwas wissen, und du kannst nicht reden, also machen wir es so.
+Zeig mir, was er in dir gesehen hat.
+= sha_v2 | shade | vor | 70 | t_schatten>=1,s_schatten=0
+Immer noch du. Immer noch nicht ich. Zieh.
+= sha_v3 | shade | vor | 74 | s_schatten>=1
+Ich hab dir den ganzen Weg zugesehen. Du bist leiser geworden. Nicht auszuhalten. Zieh.
+= sha_v4 | shade | vor | 78 | striche>=1
+Mach das Auge zu. Komm schon. Der Fairness halber.
+Nein? Nein. Würde ich auch nicht.
+= sha_v5 | shade | vor | 76 | s_schatten>=3
+Eines Tages will einer von uns nicht mehr. Ich sehe ständig nach, ob es heute ist.
+Heute ist es nicht.
+= sha_n1 | shade | nach | 80 | s_schatten=1
+Das ist es also. Das hat er gesehen.
+Ich sehe es nicht.
+= sha_n2 | shade | nach | 70 | s_schatten>=2
+Na gut. Na gut. Dein Ellbogen.
+= sha_n3 | shade | nach | 72 | s_schatten>=4
+Das hättest du schneller beenden können. Du hast gewartet, bis ich aufstehe. Mach das nicht noch mal.
+Mach es ein bisschen.
+= sha_s1 | shade | studio | 90 | s_schatten>=2,enden>=1
+Sag nichts. Na ja.
+Ich wollte das Zimmer mal von vorn sehen. Das ist mein Schrank. Ich hatte ihn größer in Erinnerung.
+= sha_s2 | shade | studio | 80 | kennt:sha_s1,s_schatten>=3
+Er hat gefragt, ob mein Hut trocken ist. Der Stein. Einfach so, als wäre nichts dabei.
+Ich hab Ja gesagt. War er nicht. Ich wusste nicht, dass man da Nein sagen kann.
+= sha_s3 | shade | studio | 78 | kennt:sha_s2,striche>=2
+Wenn ich auch mal an den Pinsel wollte. Ich frage nicht. Was würdest du tun.
+Du hast genickt. Ich habe nicht gefragt, und du hast genickt.
+Ich gehe jetzt irgendwas verprügeln.
++ shade | studio
+Ich bin gleich weg. Ich warte nur, bis die Katze sich bewegt.
+Hübscher Hut.
+Für jemanden ohne Nase atmest du ganz schön laut.
+Wenn du wem erzählst, dass ich hier war, erzähle ich, wie du dein Schwert hältst.
++ shade | begegnung
+Immer noch unterwegs.
+Dahinten hast du eine Parade verpasst. Ich hab mitgezählt.
+Warte nicht auf mich. Ich bin schneller.
++ shade | vor
+Zieh.
+Also du und ich. Ich und ich.
+Dasselbe Papier. Mal sehen.
+
+# ================= THE PAPER KNIFE: Blade =================
+= kni_1 | knife | gabe | 90 | treffen_knife=0
+Steh gerade.
+Ich bin das Papiermesser. Ich schneide die Ränder. Ein Bild ohne Rand ist ein Fleck.
+Du taugst etwas, wenn man wegnimmt, was zu viel ist. Hier. Fang bei denen an.
+= kni_2 | knife | gabe | 70 | treffen_knife>=1,tode>=2
+Vor dem dritten Schnitt hast du gezögert. Ich habe es bis in den Kasten gespürt.
+Zögern ist eine Art Verzierung. Weg damit.
+= kni_3 | knife | gabe | 68 | treffen_knife>=2,tode>=4
+Briefe sollte ich ihm öffnen. Vierzig Jahre eine Klinge, und dann Briefe.
+Ich beklage mich nicht. Ich stelle fest.
+= kni_4 | knife | gabe | 66 | treffen_knife>=4,kennt:ink_5
+Die Rolle ist zu lang. So. Jetzt hat es jemand gesagt.
+Schnitt nach der Burg, das Dorf kürzen, und sie ist fertig, und sie ist gut. Die anderen weinen, wenn ich das sage.
+= kni_5 | knife | gabe | 60 | mit=nodachi
+Das ist kein Schwert. Das ist ein Argument. Genehmigt.
+= kni_6 | knife | gabe | 60 | mit=kodachi
+Doppelt so viele Schnitte, halb so tief. Arithmetik. Gut.
+= kni_7 | knife | gabe | 72 | leben<=1,treffen_knife>=1
+Du bist fast weg. Gut. Nichts mehr zu kürzen.
+= kni_8 | knife | gabe | 74 | striche>=1
+Eine Linie, und es ist die richtige. Ich habe gesucht, was man wegnehmen könnte. Ich habe nichts gefunden.
+Erwarte nicht, dass ich das wiederhole.
+= kni_9 | knife | gabe | 64 | kennt:kni_4,treffen_knife>=6
+Ich habe ihn einmal geschnitten. Am Daumen. Er sagte, macht nichts, und malte damit weiter.
+Der Fleck ist am Himmel über dem Garten. Ich habe die anderen gebeten, nicht hinzusehen.
+= kni_10 | knife | gabe | 62 | s_reiher>=2,treffen_knife>=2
+Nach den Federn steht die Deckung der Reiherin einen Wimpernschlag offen. Das sage ich nicht aus Gefälligkeit. Es beleidigt mich.
+= kni_brush | knife | gabe | 58 | treffen_brush>=2,treffen_knife>=3
+Du warst beim Pinsel. Du riechst nach Adjektiven.
++ knife | gabe
+Weniger.
+Einmal schneiden.
+Kürzer ist besser. Außer bei Schwertern.
+Gerade. Gerader.
+Keine Schnörkel.
+[leben<=2] Du verlierst Stücke. Nimm ihnen ihre.
+[leben>=6] Zu gesund. Das macht leichtsinnig.
+[mit=nodachi] Schwing es, als wäre es dir ernst. Du hast nur den einen Hieb.
+[letzter=reiher] Ein Vogel hat dich getötet.
+[raum>=10] Nasser Boden. Kurze Schritte.
+
+# ================= THE BRUSH: Wind =================
+= bru_1 | brush | gabe | 90 | treffen_brush=0
+Oh, sieh dich an! Sieh dir den Schal an! Der ist von mir. Ein Atemzug, eine Linie, er hat nicht mal hingesehen.
+Ich bin der Pinsel, Schatz. Alles, was du je gesehen hast, war ich.
+Nimm dir was. Nimm was Schnelles. Vom Stillstehen wird mir übel.
+= bru_2 | brush | gabe | 70 | treffen_brush>=1,tode>=2
+Du bist gestorben! Wie war es? Ging es schnell? Die guten gehen schnell.
+= bru_3 | brush | gabe | 72 | t_reiher>=3,s_reiher=0
+Dreimal, auf einem Bein. Sie strengt sich nicht mal an, Schatz. Hier. Sei schneller.
+= bru_4 | brush | gabe | 66 | treffen_brush>=3,kennt:ink_5
+Sie wollen sie fertig haben, weißt du. Signiert, getrocknet, aufgerollt im Kasten.
+Ich war schon im Kasten. Lieber wäre ich im Feuer.
+Mach sie nicht fertig. Versprich es mir. Du kannst nichts versprechen, du hast keinen Mund. Wie praktisch für alle.
+= bru_5 | brush | gabe | 64 | treffen_brush>=5,kennt:bru_4
+Gegen Ende hat seine Hand gezittert. Den anderen hab ich das nie erzählt. Ich habe es wie Wind aussehen lassen.
+Das ganze schiefe Gras auf dem Friedhof? Das war kein Wind.
+= bru_6 | brush | gabe | 74 | striche>=1
+Du hast mich BENUTZT! Du hast mich gehalten! Wie war es? Im Handgelenk warst du etwas steif. Daran arbeiten wir.
+= bru_7 | brush | gabe | 75 | striche>=2
+Zwei Striche, und das ohne Unterricht. Ich bin so stolz, ich könnte haaren.
+= bru_8 | brush | gabe | 60 | mit=nodachi
+Das Ding? Schatz. Du siehst aus wie ein Tor mit Beinen.
+= bru_14 | brush | gabe | 64 | mit=pinsel
+Oh, ist das peinlich. Das ist meine große Schwester.
+Halt sie locker, Schatz. Wenn man sie fest anpackt, beißt sie.
+= bru_9 | brush | gabe | 61 | mit=kodachi
+Zwei! Links, rechts, links, oh, das nenne ich Kalligrafie.
+= bru_10 | brush | gabe | 62 | s_schatten>=1,treffen_brush>=2
+Du bist dem frühen begegnet. Ich erinnere mich an die Nacht. Die schnellste Linie meines Lebens. Wir sind beide erschrocken.
+= bru_knife | brush | gabe | 58 | treffen_knife>=2,treffen_brush>=2
+Das Messer sagt, ich rede zu viel. Das Messer hat seit dem Frühling elf Wörter gesagt, und neun davon waren Nein.
+= bru_11 | brush | gabe | 63 | s_glocke>=1,treffen_brush>=3
+Du warst ganz unten. Da gehe ich nicht hin. Ich habe es gemalt, ich gehe da nicht hin.
+In jener Nacht ließ er mich nicht aufhören. Frag den Stein. Nein. Frag nicht den Stein.
++ brush | gabe
+Schneller, Schatz.
+Uh, für mich? Nein, für dich. Na los.
+Nicht nachdenken. Das sieht man der Linie an.
+Wenn sie dich sehen, bist du zu spät.
+Ich hatte einen Gedanken, aber er ist weggeweht. Nimm das hier.
+Mach noch mal das mit dem Schal.
+[leben<=1] Ein Atemzug übrig! Das ist reichlich. Ich habe Berge mit weniger gemalt.
+[leben<=2] Du tropfst, Schatz.
+[letzter=tor] Der Große erwischt dich, weil du stehen bleibst und ihn bewunderst. Ich verstehe das. Lass es.
+[mit=katana] Der Klassiker. Ein bisschen beige. Entzückend.
+[raum>=10] Es ist so feucht hier unten. Meine Haare.
+
+# ================= THE STAMP: Seal =================
+= sta_1 | stamp | gabe | 90 | treffen_stamp=0
+Name?
+Kein Name. Kein Gesicht. Keine Papiere. Das ist höchst ordnungswidrig.
+Ich bin der Stempel. Was ich drücke, gilt. Was ich nicht drücke, ist nicht geschehen.
+Ich stelle dir etwas Vorläufiges aus.
+= sta_2 | stamp | gabe | 70 | treffen_stamp>=1,tode>=2
+Du wirst hier als verstorben geführt. Zweimal hast du versäumt, es zu bleiben. Ich habe eine zweite Spalte angelegt.
+= sta_3 | stamp | gabe | 68 | treffen_stamp>=2,tode>=4
+Zur Form: Ein Talisman gehört auf den Rücken, flach angedrückt, Ecke nach oben. Du klebst sie schief.
+Sie explodieren trotzdem. Darum geht es nicht.
+= sta_4 | stamp | gabe | 66 | treffen_stamp>=3,kennt:ink_5
+Ein Werk ohne Signatur gehört niemandem. Jeder darf es nehmen. Jeder darf es verbrennen.
+Es muss fertig werden, und es muss signiert werden. Einen anderen Schutz kenne ich nicht. Ich bin nicht kleinlich. Ich habe Angst.
+= sta_5 | stamp | gabe | 64 | treffen_stamp>=5,kennt:sta_4
+Ganz am Ende hat er nach mir gegriffen. Ich möchte das vermerkt haben. Er hatte mich in der Hand.
+Ich weiß nicht, ob er signieren wollte oder ob er nur etwas zum Festhalten brauchte.
+= sta_6 | stamp | gabe | 74 | striche>=1
+Ein Auge, selbst angebracht. Dafür gibt es kein Formular.
+Ich habe dafür ein Formular erstellt. Gut gemacht.
+= sta_7 | stamp | gabe | 62 | schwur>=1
+Ein Schwur! Ordentlich geleistet, schriftlich! Endlich benimmt sich in diesem Kasten jemand erwachsen.
+= sta_8 | stamp | gabe | 61 | s_tor>=1,treffen_stamp>=2
+Du hast den Torwächter ohne Genehmigung passiert. Ich habe dir eine ausgestellt. Datiert auf letzte Woche.
+= sta_9 | stamp | gabe | 60 | verflucht>=1
+Auf dir liegt ein Fluch. Ich sehe ihn. Er ist gegengezeichnet. Von wem? Die Handschrift kenne ich nicht.
+= sta_brush | stamp | gabe | 58 | treffen_brush>=2,treffen_stamp>=2
+Falls der Pinsel fragt, von mir hast du das nicht. Aber das Siegel auf deiner Schärpe war das erste, auf das er stolz war.
++ stamp | gabe
+Genehmigt.
+Hier unterschreiben. Kannst du nicht. Macht nichts. Genehmigt.
+In dreifacher Ausfertigung, wenn möglich.
+Ein Siegel pro Gegner. Zwei, wenn er unhöflich ist.
+Fest andrücken.
+Vermerkt.
+[leben<=2] Dein Zustand ist nicht in Ordnung.
+[verflucht>=1] Dieser Fluch ist noch immer nicht korrekt abgelegt.
+[raum>=10] Hier unten ist alles nass. Alles ist verschmiert. So kann ich nicht arbeiten.
+[letzter=glocke] Letzte Todesursache: eine Glocke. Ich habe Wetter eingetragen.
+
+# ================= THE CINNABAR: Blood =================
+= cin_1 | cinnabar | gabe | 90 | treffen_cinnabar=0
+Schh. Komm her. Du verschüttest was.
+Ich bin das Zinnober. Ich stecke im kleinsten Töpfchen, weil ich die Farbe bin, die man bemerkt.
+In jedem von ihnen, den du öffnest, ist ein wenig von mir. Bring es zurück, ja? Es soll dein Schaden nicht sein.
+= cin_2 | cinnabar | gabe | 70 | treffen_cinnabar>=1,tode>=2
+Letztes Mal bist du so schön zerflossen. Das ist nicht grausam gemeint. Ich bin rot. Mir fällt so etwas auf.
+= cin_3 | cinnabar | gabe | 76 | leben<=1
+Du verschüttest ihn ja überall. Komm her. Halt still.
+= cin_4 | cinnabar | gabe | 66 | treffen_cinnabar>=3,tode>=5
+Weißt du, was ich koste? Mehr als Gold, nach Gewicht. Er hat mich einmal gekauft. Einmal.
+Nun sag du mir, wie so viel Rot in dieses Bild gekommen ist.
+= cin_5 | cinnabar | gabe | 72 | kennt:ink_gemalt2
+Der Stein hat es dir gesagt. Gut. Ich bin es leid, das allein zu tragen.
+Es kam nicht plötzlich. Jede Nacht ein wenig. Für den Sonnenuntergang. Für den Ahorn. Für dich, sehr viel für dich.
+Er sagte, nur bis der Händler kommt.
+= cin_6 | cinnabar | gabe | 64 | kennt:cin_5,treffen_cinnabar>=4
+Ich will es nicht fertig, und ich will es nicht verbrannt. Ich will alles zurück. Jeden Tropfen. An einem Ort.
+Und dann will ich sehen, ob es aufsteht.
+= cin_7 | cinnabar | gabe | 74 | striche>=1
+Du hast heute so etwas im Blick. Ah. Du hast einen Blick.
+= cin_8 | cinnabar | gabe | 60 | mit=nodachi
+Oh, das öffnet sie ganz. Ja. Nimm das öfter.
+= cin_9 | cinnabar | gabe | 62 | s_glocke>=1
+Die Ertrunkenen bluten kaum. Ist dir das aufgefallen? Er hatte nicht mehr viel.
+= cin_paper | cinnabar | gabe | 58 | treffen_paper>=1,treffen_cinnabar>=2
+Das Papier zuckt, wenn ich näher komme. Dabei wollte ich nie durchschlagen. Kein einziges Mal.
++ cinnabar | gabe
+Näher.
+Verschwende nichts.
+Warm. Bleib warm.
+Es ist nur rot. Es ist immer nur rot.
+Mehr von ihnen, Liebes. Weniger von dir.
+[leben<=2] Du siehst bezaubernd aus. Du siehst furchtbar aus. Setz dich.
+[leben>=6] So voll. Du könntest etwas entbehren.
+[letzter=schatten] Ihr zwei blutet gleich. Ich habe nachgesehen.
+[raum>=10] Der Fluss verdünnt mich. Beeil dich.
+[verflucht>=1] Da war jemand an dir dran. Ich hab es bis ins Töpfchen geschmeckt.
+
+# ================= THE PAPER: Heart =================
+= pap_1 | paper | gabe | 90 | treffen_paper=0
+Setz dich. Du bist schwer heute. Nein, es macht mir nichts. Ich bin das, worauf du stehst.
+Ich bin das Papier. Alle, die hier je gemalt wurden, liegen auf mir. Das sind eine Menge Leute.
+Ruh dich aus. Ich halte diesen Raum still, solange du ihn brauchst.
+= pap_2 | paper | gabe | 70 | treffen_paper>=1,tode>=3
+Wenn du fällst, spüre ich, wo. Ich könnte eine Karte davon zeichnen. Meistens sind es dieselben vier Stellen.
+Ich habe sie ein wenig weicher gemacht.
+= pap_3 | paper | gabe | 68 | treffen_paper>=2,kennt:ink_5
+Fertig machen, nicht fertig machen. So streiten sie die ganze Nacht auf mir.
+Mich hat keiner gefragt. Ich würde gern zusammengerollt werden. Dann wäre es dunkel und still, und ich hielte euch alle ganz fest.
+= pap_4 | paper | gabe | 74 | striche>=1
+Das habe ich gespürt. Ein Strich, hier. Du hast zu fest aufgedrückt. Er ging ein wenig durch.
+Lass ihn. Ich weiß gern, wo du bist.
+= pap_5 | paper | gabe | 76 | kennt:ink_gemalt2
+Ich wusste es. Natürlich wusste ich es. Es zieht anders ein.
+Ich habe nichts gesagt, weil du damals so leicht gegangen bist.
+= pap_6 | paper | gabe | 62 | s_schatten>=1
+Der andere ist auf deiner Rückseite. Hat man dir das gesagt? Dasselbe Blatt. Er hat mich umgedreht und neu angefangen.
+Wenn einer von euch geschnitten wird, muss ich sehr aufpassen.
+= pap_7 | paper | gabe | 64 | treffen_paper>=3,tode>=6
+In mir ist noch Weiß. Hinter dem Dorf, hinter der Glocke. Mehr, als sie denken.
+Ich verstecke es nicht. Ich bin nur noch nicht bereit, dort betreten zu werden.
++ paper | gabe
+Ruh dich aus. Ich habe dich.
+Atme. In diesem Raum eilt nichts.
+Sachte.
+Es hält. Ich halte.
+Lehn dich ruhig an.
+[leben<=2] So viele Risse in dir. Ich weiß, wie das ist.
+[raum>=10] Ich bin nass bis auf die Fasern. Das macht nichts. Das macht nichts.
+[tode>=15] Du kommst immer zur selben Falte zurück.
+
+# ================= THE BINDING NEEDLE: Needle =================
+= nee_1 | needle | gabe | 90 | treffen_needle=0
+Buh.
+Ich bin die Nadel! Die Rückseite ist von mir. Die schaut sich nie einer an. Dabei hält das ALLES nur wegen mir!
+Du wirfst kleine spitze Sachen auf Leute. Wir werden allerbeste Freunde.
+= nee_2 | needle | gabe | 70 | treffen_needle>=1,tode>=2
+Du warst tot, aber ich hatte einen Faden an dir, also halb so wild. Nicht gemerkt? So gut bin ich.
+= nee_3 | needle | gabe | 66 | treffen_needle>=2,kennt:ink_5
+Wenn es fertig wird, nehmen sie es vom Tisch. Und dann hängen sie es auf. Und dann ist keiner mehr mit keinem im selben Raum.
+Darum mach ich immer noch einen Stich. Nicht verraten.
+= nee_4 | needle | gabe | 64 | treffen_needle>=4,kennt:nee_3
+Den Schatten hab ich mal festgenäht. Hinten. Damit er nicht rausfällt. Er denkt, es war Leim.
+= nee_5 | needle | gabe | 74 | striche>=1
+Du hast ein AUGE! Ich hab ein Öhr! Das ist bei uns beiden das Allerbeste!
+= nee_6 | needle | gabe | 60 | mit=kodachi
+Zwei große Nadeln! Du hast ja zugehört!
+= nee_7 | needle | gabe | 62 | t_glocke>=1
+Ich wollte den Fluss zunähen. Da hält kein Knoten. Bis hier stand ich drin.
+= nee_paper | needle | gabe | 58 | treffen_paper>=1,treffen_needle>=2
+Das Papier sagt, es tut nicht weh. Das sagt das Papier bei allem.
++ needle | gabe
+Piks!
+Rein, raus, rein, raus, fertig.
+Ich hab deine Nadeln gezählt. Eine hast du verloren. Ich hab sie. Du kriegst sie nicht.
+Alles besteht bloß aus Löchern und Faden.
+Erst stecken, dann niederstrecken. Hab ich mir ausgedacht.
+[leben<=2] Du gehst ja auf! Bleib da! Bleib DA!
+[letzter=reiher] Sie hat Federn nach dir geworfen? Wirf was Schlimmeres.
+[raum>=10] Rost. Furchtbar hier. Schnell schnell schnell.
+
+# ================= THE PALE TWIN: nie mit Tusche gefuellt =================
+= twi_v1 | twin | vor | 80 | t_weiss=0,s_weiss=0
+Es gibt eine Stelle auf der Rolle, die er nie berührt hat.
+Er zog meinen Umriss und legte den Pinsel hin. Ich glaube, jemand rief ihn zum Essen.
+Du bist sehr dunkel. Tut es weh, fertig zu sein?
+= twi_v2 | twin | vor | 70 | t_weiss>=1,s_weiss=0
+Du hast hier Dinge verloren beim Fallen. Ich habe sie aufgehoben. Sie passen.
+= twi_v3 | twin | vor | 72 | t_weiss>=2,s_weiss=0
+Das hier kenne ich schon. Und das. Du bringst mir immer dieselben Hände.
+= twi_v4 | twin | vor | 74 | s_weiss>=1
+Letztes Mal bist du über den Schnee gegangen. Jetzt sind da Spuren. Ich zähle sie seither.
+= twi_v5 | twin | vor | 76 | s_schatten>=1,s_weiss>=1
+Der andere ist wütend, weil man ihn weggeworfen hat. Mich hat niemand weggeworfen. Mich hat nur niemand angefangen.
+= twi_v6 | twin | vor | 78 | striche>=2
+Du hast jetzt Linien unter der Maske. Darf ich sehen?
+Nein. Später. Wenn du gewinnst.
+= twi_v9 | twin | vor | 62 | mit=pinsel
+Du hast das Ding mitgebracht, das vergessen hat, mich zu malen. Gut. Dann jetzt. Mal mich.
+= twi_v7 | twin | vor | 60 | mit=kusarigama
+Das ist ein weiter Abstand, um jemanden von dir fernzuhalten.
+= twi_n1 | twin | nach | 80 | s_weiss=1
+Oh. Es ist warm.
+Das ist also Rot. Von Rot hat er mir nie erzählt.
+= twi_n2 | twin | nach | 70 | s_weiss>=2
+Lass die Spuren da. Ich habe gern etwas zu lesen.
+= twi_n3 | twin | nach | 72 | s_weiss>=2,striche>=2
+Dein Gesicht füllt sich. Ich sehe, wo meines gewesen wäre.
++ twin | vor
+Es ist sehr still hier oben. Bleib einen Moment.
+Du hast mir mehr mitgebracht. Danke.
+Zeig mir, wie der erste geht.
+
+# ================= Worte ueber den White Pass =================
+= ink_pass | inkstone | ankunft | 62 | letzter=weiss,t_weiss>=1
+Du kamst blass zurück. Ich musste zweimal über dich drüber.
+Da oben ist das Papier blank. Es nimmt, was du bei dir trägst, und zieht es an. Also überleg dir, was du trägst.
+= ink_pass2 | inkstone | ankunft | 61 | s_weiss>=1
+Für den Berg habe ich nie Tusche angerieben. Er sagte, der sei fertig, so wie er ist. Er war sehr müde.
+
+# ================= THE PUPPETEER: fuehrt, was nicht liegen bleiben darf =================
+= pup_v1 | puppeteer | vor | 80 | t_spieler=0,s_spieler=0
+Nimm bitte Platz. Irgendwo. Es ist alles besetzt, aber die Herrschaften stört das nicht.
+Du kommst zu spät zu deiner Rolle, aber wir haben sie warm gehalten.
+= pup_v2 | puppeteer | vor | 70 | t_spieler>=1,s_spieler=0
+Noch einmal von vorn. Du fällst übrigens wunderschön. Sehr locker in den Knien.
+= pup_v3 | puppeteer | vor | 72 | t_spieler>=2,s_spieler=0
+Weißt du, warum mich niemand ansieht? Weil ich Schwarz trage. Das ist der ganze Trick. Der Rest ist Faden.
+= pup_v4 | puppeteer | vor | 74 | s_spieler>=1
+Du hast mich abgeschnitten. Jemand hat mich wieder aufgehängt. Ich wüsste zu gern, wer da über mir steht.
+= pup_v5 | puppeteer | vor | 76 | s_reiher>=3,s_spieler>=1
+Ich war so frei, mir die Reiherin auszuleihen. Du lässt sie ja ständig irgendwo liegen.
+= pup_v6 | puppeteer | vor | 75 | s_schatten>=2,s_spieler>=1
+Der, den er weggeworfen hat, bewegt sich an Fäden ganz vorzüglich. Besser als je allein.
+= pup_v7 | puppeteer | vor | 78 | striche>=2
+Ein halbes Gesicht. Bei uns ließe man dich so noch nicht auf die Bühne. Hinaus ließe man dich allerdings auch nicht.
+= pup_v9 | puppeteer | vor | 62 | mit=pinsel
+Ein Pinsel! Und wer, frage ich mich, führt dich?
+= pup_v8 | puppeteer | vor | 60 | mit=faecher
+Ah. Ein Fächer. Endlich bringt jemand seine eigene Requisite mit.
+= pup_n1 | puppeteer | nach | 80 | s_spieler=1
+Sieh nach oben. Nein, höher. Siehst du ihn? An dir hängt auch ein Faden.
+Er hält ihn immer nur mit zwei Fingern.
+= pup_n2 | puppeteer | nach | 70 | s_spieler>=2
+Lass die Lampen an, wenn du gehst. Sie fürchten sich im Dunkeln. Man sagt mir, das sei komisch.
+= pup_n3 | puppeteer | nach | 72 | s_spieler>=3
+Ich habe das Publikum gefragt, wie du gefallen hast. Es ist aus Pappe. Es war tief bewegt.
++ puppeteer | vor
+Alle auf Position, bitte.
+Sieh nicht mich an. Sieh sie an.
+Das Haus ist voll. Das Haus ist immer voll.
+[t_spieler>=1] Du kennst deine Positionen noch. Schön.
+[leben<=2] Du hinkst? Behalte das bei. Das wirkt bis in die letzte Reihe.
++ puppeteer | nach
+Vorhang.
+Vorsicht mit den Fäden. Sie sind älter als du.
+Das stand nicht im Text.
+
+# ================= Worte ueber das Shadow Theatre =================
+= ink_th1 | inkstone | studio | 62 | t_spieler>=1
+Du hast also das Theater gefunden. Er hat es gebaut, um zu sehen, was du machst, wenn Leute zuschauen.
+Dann malte er die Leute, und ihm gefiel nicht, wie sie ihn ansahen.
+= sel_th1 | seller | studio | 60 | s_spieler>=1
+Dem Mann habe ich seinen Faden verkauft. Meterweise. Was am anderen Ende hängt, hat er mir nie gesagt.
+= pin_th1 | brush | gabe | 58 | t_spieler>=1
+Puppen lernen es nie. Hand ab, und sie verbeugen sich. Schneid durch, was die Hand hält.
+= kni_th1 | knife | gabe | 58 | s_spieler>=1
+Faden. Endlich etwas, das mich verdient.
+
+# ================= THE ARCHIVIST: bewahrt alles, was gemalt wurde, und verbrennt es lieber, als es lesen zu lassen =================
+= arc_v1 | archivist | vor | 80 | t_archivar=0,s_archivar=0
+Ruhe. Du tropfst auf den Boden.
+Alles, was er je gemalt hat, steht in diesen Regalen. Alles, was er weggeworfen hat, ebenfalls. Du bist in beiden Katalogen verzeichnet.
+= arc_v2 | archivist | vor | 70 | t_archivar>=1,s_archivar=0
+Dein letzter Besuch wurde eingetragen. Unter Asche, Band neun.
+= arc_v3 | archivist | vor | 72 | t_archivar>=2,s_archivar=0
+Du fragst, warum ein Bibliothekar Bücher anzündet. Ein Buch, das Asche ist, kann niemand mehr beschädigt zurückgeben.
+= arc_v4 | archivist | vor | 74 | s_archivar>=1
+Ich musste den Katalog neu anlegen. Aus dem Gedächtnis. Du stehst jetzt unter Wetter.
+= arc_v5 | archivist | vor | 76 | s_spieler>=2,s_archivar>=1
+Der Puppenspieler entlieh im dritten Jahr ein Buch über Fäden. Ich habe es nicht vergessen. Ich vergesse nicht. Mehr bin ich nicht.
+= arc_v6 | archivist | vor | 78 | striche>=2
+Jemand hat auf Seite eins gezeichnet. Weißt du, was wir mit Leuten machen, die an den Rand schreiben?
+= arc_v7 | archivist | vor | 62 | mit=pinsel
+Keine Pinsel hinter dieser Theke. Die Regel galt ihm, und er hat gelacht.
+= arc_n1 | archivist | nach | 80 | s_archivar=1
+Es gibt eine Mappe. Unterstes Regal, hinter dem Regen. Vierzig Skizzen von einem einzigen Gesicht.
+Keine ist fertig. Ich sagte ihm, sie seien verloren gegangen. Ich konnte nicht zusehen, wie er sie wegwirft.
+= arc_n2 | archivist | nach | 70 | s_archivar>=2
+Nimm diesmal die Mappe mit. Nein? Dann schließ wenigstens die Tür. Der Luftzug nährt es.
+= arc_n3 | archivist | nach | 72 | s_archivar>=3
+Ich habe das Falsche bewahrt. Ich habe das Papier bewahrt.
++ archivist | vor
+Dein Leseausweis ist abgelaufen.
+Möchtest du dich selbst zurückgeben?
+Bitte nicht rennen. Das facht die Flammen an.
++ archivist | nach
+Eingetragen. Ausgetragen.
+Ich werde mehr Regale brauchen.
+= ink_ar1 | inkstone | studio | 62 | t_archivar>=1
+Er verbrennt sie, ja. Früher hat er diesen Raum gefegt, wusstest du das? Um jedes Blatt, das in den Ofen ging, hat er geweint.
+Also hat er den Ofen mitgenommen.
+= sel_ar1 | seller | studio | 60 | s_archivar>=1
+Ihm verkaufe ich Streichhölzer. Dir verkaufe ich Wasser. Schau mich nicht so an, ich habe einen Karren zu ernähren.
+= pap_ar1 | brush | gabe | 58 | t_archivar>=1
+Feuer mag es nicht, wenn man schnell hindurchgeht. Spring, und es vergisst, was es gerade tat.
+= kni_ar1 | knife | gabe | 58 | s_archivar>=1
+Er trägt meinen großen Bruder. So viel Stahl, und er hat damit Briefe geöffnet.
+
+# ================= Die restlichen Striche =================
+= ink_strich3 | inkstone | strich | 90 | striche=2
+Eine Braue. Man denkt immer, die Augen reden. Dabei ist es das, was darüber sitzt.
+Die Brauen machte er immer zuletzt, im Stehen. Seien wir unhöflich und machen sie im Sitzen.
+= ink_strich4 | inkstone | strich | 90 | striche=3
+Die andere Braue. Vorsicht. Hier entscheidet sich, ob du wütend bist oder nur müde.
+= ink_strich5 | inkstone | strich | 90 | striche=4
+Jetzt die Nase. Auf eine gemalte Nase ist noch nie jemand stolz gewesen.
+= ink_strich6 | inkstone | strich | 90 | striche=5
+Der Mund.
+Hundertmal habe ich dich gezeichnet und dir nie einen gegeben. Ich redete mir ein, ich wüsste nur die Form nicht.
+= ink_strich7 | inkstone | strich | 90 | striche=6
+Noch einer. Er gehört zu keinem Gesicht, das ich kenne. Aber auf seiner Liste steht er. Sieben, unterstrichen.
+Und da steht: rot.
+= ink_gemalt3 | inkstone | gemalt | 90 | striche=3
+So. Jetzt siehst du aus, als hättest du gerade etwas fragen wollen.
+Frag den Shogun, falls du ihn findest. Er ist als Erster von uns dahintergekommen.
+= ink_gemalt4 | inkstone | gemalt | 90 | striche=4
+Du willst wissen, wer dir all die Männer auf den Hals schickt. Ein Geheimnis war das nie. Es war nur traurig.
+Der Shogun. Er hat das Bild zu Ende gelesen. Ist dein Gesicht fertig, ist die Rolle fertig. Und in einer fertigen Rolle bewegt sich nie wieder etwas.
+Er ist nicht grausam. Er hat einen Garten. Er hätte gern, dass dort noch einmal Frühling wird.
+= ink_gemalt5 | inkstone | gemalt | 90 | striche=5
+Atme ein. Tusche, Kiefer, ein wenig Blut. So roch er auch.
+Er ist auf diesem Stuhl gestorben, weißt du. In der Kälte. Der Pinsel machte noch ein Weilchen ohne ihn weiter.
+= ink_gemalt6 | inkstone | gemalt | 90 | striche=6
+Sag etwas.
+...
+Macht nichts. Ich wüsste auch nicht, was ich sagen soll. Das kommt noch.
+= ink_gemalt7 | inkstone | gemalt | 90 | striche=7
+Da bist du ja. Hallo.
+Tusche war sie nie, diese Farbe. Du weißt es schon eine Weile.
+Das Weiß hinter dem letzten Raum trägt dich jetzt. Papier merkt, wenn jemand darauf steht.
+Was da draußen ist, weiß ich nicht. Ich weiß nur, dass die Lampe auf seinem Tisch nie ausgegangen ist.
+= ink_tief1 | inkstone | ankunft | 92 | striche>=7,raum>=15,s_maler=0
+Du hattest Bleistift an den Füßen, als du zurückkamst. Echten Bleistift. Den hat hier seit dem ersten Winter keiner mehr benutzt.
+Dann ist also alles noch da. Alles, was er je durchgestrichen hat.
+= ink_tief2 | inkstone | ankunft | 88 | t_shogun>=1
+Der Shogun hat gesagt, du sollst stillstehen, ja? Und, hast du?
+Es ist ein guter Rat. Er meint nur leider für immer.
+= ink_tief3 | inkstone | ankunft | 89 | t_maler>=1
+Du hast ihn gesehen.
+Nein. Sag mir nicht, wie er aussah. Sag mir, was er gemalt hat.
+= ink_voll | inkstone | ankunft | 96 | s_vollendet>=1
+Du hast es signiert. Ich habe gespürt, wie es trocknete. Alles auf einmal, wie eine Tür.
+Und dann berührte etwas Warmes das Papier, und da sind wir wieder, und im Dorf regnet es.
+Ich glaube, es wird nie fertig. Ich glaube, es hält nur den Atem an.
+= ink_offen | inkstone | ankunft | 96 | s_offen>=1
+Du hast es gelassen. Du standest da, den Pinsel in der Hand, und hast es gelassen.
+Vierzig Jahre warte ich darauf, dass jemand das Ding mal hinlegt.
+= ink_weiter | inkstone | ankunft | 96 | s_weiter>=1
+Du hast Farbe unter den Nägeln. Nicht unsere. Neue.
+Woran arbeitest du? Nein, nein. Sag es mir nicht. Versprich mir nur, dass es ein Gesicht bekommt.
+= kni_ende | knife | gabe | 64 | s_maler>=1
+An der Kante von diesem Tisch hat er mich geschärft. Da ist immer noch eine Kerbe. Hast du die Kerbe gesehen?
+= bru_ende | brush | gabe | 64 | s_maler>=1
+Er hat mich zuerst losgelassen. Das möchte ich festhalten. Ich bin nicht gefallen. Er hat losgelassen.
+= cin_ende | cinnabar | gabe | 64 | s_maler>=1
+Dann hast du seine Hände gesehen. Ich sagte doch, ich bin teuer.
+= hro_ende | heron | studio | 80 | s_offen>=1
+Heute früh habe ich den Fuß abgesetzt. Das Wasser war kalt. Es war herrlich.
+= gat_ende | gate | studio | 80 | s_shogun>=1
+Du bist durch das Zelt des Shoguns gegangen, höre ich. Er hat mir früher geschrieben. In jedem Brief stand dasselbe. Halten.
+= sha_ende | shade | studio | 80 | s_maler>=1
+Hat er etwas über mich gesagt?
+Nein. Lüg nicht. Du hast jetzt ein Gesicht, ich sehe es.
+= sel_ende | seller | studio | 80 | s_vollendet>=1
+Einen Moment lang dachte ich, ich stehe jetzt für immer mit dieser Münze da. Furchtbar. Es war nicht mal eine große Münze.
+
+# ================= THE SHOGUN: hat das Bild zu Ende gelesen =================
+= sho_v1 | shogun | vor | 80 | t_shogun=0,s_shogun=0
+Sieben Striche. Ich zähle sie an dir und höre eine Tür zufallen.
+Weißt du, was mit einem Bild geschieht, wenn es fertig ist? Nichts. Nie wieder geschieht ihm etwas.
+Ich habe alle geschickt, die ich hatte. Um manche tut es mir leid. Zieh.
+= sho_v2 | shogun | vor | 70 | t_shogun>=1,s_shogun=0
+Du hättest liegen bleiben können. Höfe gab es genug. Regen gab es. Was war verkehrt am Regen?
+= sho_v3 | shogun | vor | 72 | t_shogun>=2,s_shogun=0
+Du stehst stiller als früher. Siehst du? So schlimm ist es nicht. Jetzt denk es dir für alle.
+= sho_v4 | shogun | vor | 74 | s_shogun>=1
+Wieder da. Also war es nicht zu Ende. Dann hat einer von uns geirrt, und ich wünschte sehr, ich wäre es.
+= sho_v5 | shogun | vor | 76 | s_vollendet>=1
+Es war zu Ende. Ich war darin. Eine Hand am Schwert, eine Fliege auf dem Ärmel, und das, glaube ich, hundert Jahre lang.
+= sho_v6 | shogun | vor | 76 | s_offen>=1
+Du hast es offen gelassen. Mein Pflaumenbaum hat Knospen. Kämpfen muss ich trotzdem, es ist so ein Zelt. Aber danke.
+= sho_v7 | shogun | vor | 60 | schwur>=3
+Du hast Schwüre geleistet, damit es schwerer wird. In einem anderen Bild hätte ich dich zum General gemacht.
+= sho_n1 | shogun | nach | 80 | s_shogun=1
+Gut. Dann muss ich es nicht entscheiden.
+Er sitzt am Tisch. Er blickt nicht auf. Wenn doch, sei freundlich. Er glaubt, es war seine Schuld.
+= sho_n2 | shogun | nach | 70 | s_shogun>=2
+Rührt euch. Das war nie ein Befehl. Mir gefiel nur, wie es klang.
++ shogun | vor
+Halt.
+Ich kenne dein ganzes Gesicht. Das ist ja das Schlimme.
+Hier bewegt sich niemand, bevor ich darüber nachgedacht habe.
+[leben<=2] Du gehst zur Neige. Wie alles. Steh still, dann hört es auf.
++ shogun | nach
+Rührt euch.
+Der Garten, falls du vorbeikommst. Er braucht Wasser.
+
+# ================= THE PAINTER =================
+= mal_v1 | painter | vor | 80 | t_maler=0,s_maler=0
+Oh. Du bist größer, als ich dich gezeichnet habe.
+Ich bin fast fertig. Ich muss nur dein Gesicht sehen. Komm näher. Nein, bleib da. Nein. Näher.
+Ich kann die Hand nicht anhalten, verstehst du. Sie ist das Einzige an mir, das nicht gestorben ist.
+= mal_v2 | painter | vor | 70 | t_maler>=1,s_maler=0
+Deine Schulter ist mir misslungen. Ich mache das wieder gut. Halt still, ich mache das wieder gut.
+= mal_v3 | painter | vor | 72 | t_maler>=2,s_maler=0
+Du kommst immer wieder. Früher sind alle gegangen. Sogar die Katze, und die war erst halb fertig.
+= mal_v4 | painter | vor | 74 | s_maler>=1
+Ist schon wieder Winter? Ich dachte, das hatten wir. Ich dachte, jemand hätte mir das hier aus der Hand genommen.
+= mal_v5 | painter | vor | 76 | s_weiter>=1
+Das ist mein Pinsel. Du hältst ihn besser. Zeig mal.
+= mal_n1 | painter | nach | 90 | s_maler=1
+So. Sie hat aufgehört. Hör nur, wie still das ist.
+Vierzig Jahre. Dein Gesicht hob ich mir auf, aus Angst davor. Dann war mir kalt, und dann war ich niemand, und du lagst da und sahst mich an, mit nichts.
+Es tut mir leid. Ich nahm, was ich hatte. Es war die falsche Farbe.
+Es ist jetzt dein Bild. Mach es fertig oder lass es. Oder setz dich her. Der Stuhl ist schlecht, aber das Licht ist gut.
+= mal_n2 | painter | nach | 80 | s_maler>=2
+Danke. Es ist die Hand, weißt du. Sie wacht vor mir auf.
+Tja. Was soll es diesmal werden?
+= mal_n3 | painter | nach | 82 | s_maler>=3
+Ich habe über den Fuchs nachgedacht. Ich hätte mit dem Fuchs anfangen sollen.
++ painter | vor
+Halt still. Ein einziges Mal, halt still.
+Diese Ecke stimmt nicht. Das alles stimmt nicht. Noch mal.
+Ich wusste mal, wofür diese Linie war.
+[leben<=2] Du verläufst dich. Die Tusche, meine ich. Du verläufst.
++ painter | nach
+Es gehört dir. Irgendwem musste es ja einmal gehören.
+Vorsicht am Rand. Der ist noch feucht.
+
+# ================= Die Meister in neuer Fassung (3.1) =================
+= her_f1 | heron | vor | 95 | fassung=1
+Ich bat den Regen her. Er war mir etwas schuldig.
+Du weißt, wo mein Fuß aufsetzt. Also setze ich nicht auf.
+= her_f2 | heron | nach | 95 | fassung=1,kennt:her_f1
+Ich habe mich bewegt. Hast du gesehen? So viele Jahre auf einem Bein, und dann das.
+= her_f3 | heron | vor | 94 | fassung=1,kennt:her_f1
+Der Wind gehört mir nicht. Ich weiß nur, wohin er sich neigt.
+= gat_f1 | gate | vor | 95 | fassung=1
+Du kommst immer wieder durch. Also habe ich ein Pferd beantragt.
+Es war in der ersten Skizze. Jemand hat eine Mauer darübergemalt.
+= gat_f2 | gate | nach | 95 | fassung=1,kennt:gat_f1
+Sieh nach dem Pferd. Es hat nur getan, was man ihm sagte.
+Ich weiß, wie das ist.
+= gat_f3 | gate | vor | 94 | fassung=1,kennt:gat_f1
+Es mag dich. Das macht es nicht leichter.
+= bel_f1 | bell | vor | 95 | fassung=1
+Komm herunter. Hier ist es stiller. Alles, was du läutest, kommt zurück.
+= bel_f2 | bell | nach | 95 | fassung=1,kennt:bel_f1
+Ich habe das Seil losgelassen. Horch. Nichts. Oh, hör dir das an.
+= bel_f3 | bell | vor | 94 | fassung=1,kennt:bel_f1
+Atme erst aus. Alle vergessen sie das Ausatmen.
+= twi_f1 | twin | vor | 95 | fassung=1
+Ich war einsam. Da tat ich, was er tat. Ich machte noch einen.
+= twi_f2 | twin | nach | 95 | fassung=1,kennt:twi_f1
+Wen von uns hast du getroffen? Das wüssten wir auch gern.
+= pup_f1 | puppeteer | vor | 95 | fassung=1
+Sieh nach oben. Nein, weiter. Dachtest du, die Fäden enden bei mir?
+= pup_f2 | puppeteer | nach | 95 | fassung=1,kennt:pup_f1
+Es hat mich losgelassen. So viel wiegen also meine Hände.
+= sha_f1 | shade | vor | 95 | fassung=1
+Er hat dich sehr oft schlecht gezeichnet. Ich bin die anderen holen gegangen.
+= sha_f2 | shade | nach | 95 | fassung=1,kennt:sha_f1
+Falt uns wieder zusammen. Vorsichtig. Manche von uns wären fast du geworden.
++ heron | vor
+[fassung=1] Der Sturm hat eine Lücke. Ich auch. Finde sie.
++ gate | vor
+[fassung=1] Achte auf die Hufe.
++ bell | vor
+[fassung=1] Es kommt zurück. Es kommt immer zurück.
++ twin | vor
+[fassung=1] Einer von uns ist das Spiegelbild. Wir wechseln uns ab.
++ puppeteer | vor
+[fassung=1] Heute werde auch ich geführt.
++ shade | vor
+[fassung=1] Zähl uns. Dann zähl noch mal.
+
+# ================= LOST THINGS: was ihnen gehoerte, siehe scripts/funde.gd. Kennung = fund_<ding> =================
+= fund_kamm | heron | fund | 100
+Das ist meiner. Nein. Es ist ihrer.
+Als er mich zeichnete, war eine Frau im Zimmer. Sie kämmte sich am Fenster, und er zog die Linie ihres Halses. Das ist mein Hals.
+Er sagte, halt still. Sie lachte. Ich habe nie gelacht, aber ich weiß genau, wie es geht.
+Ein Zahn fehlt. Sie hat damit nach ihm geworfen. Gut.
+Ich habe kein Haar. Ich trage ihn trotzdem.
+= fund_feder | heron | fund | 100
+Weiß. Und niemand hat sie gemalt. Sie ist von einem echten.
+Sie standen im Fluss hinter dem Haus. Um vier Uhr früh ging er hinaus, vierzig Morgen lang, um zu sehen, wie sie warten.
+Das bin ich also. Der Hals einer Frau und die Geduld eines Vogels.
+Früher fragte ich mich, welcher Teil davon ich bin.
+Ich glaube, der Teil, der sich das fragt.
+= fund_tusche | inkstone | fund | 100
+Wo hast du das gefunden. Gib her. Vorsicht. Vorsicht!
+Kiefernruß, vom ersten Winter. Daraus haben wir die Reiherin gemacht. Ich war ein junger Stein. Ich hatte noch nicht mal eine Mulde.
+Die Stange ist zerbrochen, weil die Frau draufgetreten ist. Sie weinte. Er sagte, gut, jetzt sind es zwei.
+Die eine Hälfte ging für euch alle drauf. Diese hier sparte er auf. Ich fragte ihn, wofür. Er sagte, für das Ende.
+Und als das Ende kam, fand er sie nicht. Er suchte überall. Dann sah er auf seine Hände.
+Sie lag die ganze Zeit im Gras.
+= fund_napf | inkstone | fund | 100
+Oh. Das ist ihr Napf.
+Es gab eine echte. Schwarz, unverschämt, schlief auf nassem Papier. Im Herbst starb sie, und noch am selben Abend fing er an, sie zu zeichnen.
+Er kam bis zur Hüfte. Dann legte er den Pinsel hin. Den Teil, der weggeht, sagte er, den könne er nicht.
+Tu etwas Wasser hinein. Ich habe noch ein wenig Tusche, und du hast Hände. Vom Gehen verstehen wir zwei wohl genug.
+So.
+Da geht sie. Ruf sie nicht. Sie ist noch nie gekommen, wenn man sie rief.
+= fund_schluessel | gate | fund | 100
+Ein Schlüssel.
+Zum Tor. Zu meinem Tor. Es gab einen Schlüssel.
+Er lag im Wasser. Auf ihrer Seite. Jeder von ihnen hätte aufschließen und hinausgehen können.
+Sie wussten es nicht. Ich wusste es nicht. Ich stand auf der einen Seite mit einem Befehl, und sie standen auf der anderen mit einem Schlüssel.
+Ich hänge ihn auf, wo man ihn sieht. Von beiden Seiten.
+= fund_kreisel | gate | fund | 100
+Das ist ein Spielzeug. Dafür bin ich nicht ausgerüstet.
+Da ist ein Name eingeritzt. Das war ein Kind. Es ist mein Name.
+Er hat keinen Wächter erfunden. Er hatte einen Jungen, der stand mit einem Stock in der Tür und sagte, niemand kommt durch.
+Und er ließ ihn. Jeden Abend. Er klopfte, und er fragte, und er wurde abgewiesen. Dann ging er durch den Garten.
+Auf der Rückseite des Befehls steht bitte. Ich habe das Bitte nicht verstanden.
+Er dreht sich. Er dreht sich sehr lange.
+= fund_maske | shade | fund | 100
+Halb. Natürlich.
+Es ist die erste. Vor dem Hut, vor dir. Er schnitt sie aus dem guten Papier, und sie riss, und er sagte, na ja.
+Die andere Hälfte hast du nicht. Du hast eine ganze. Die hat er von der hier abgepaust.
+Halt sie hoch. Neben deine. Na los.
+Hm.
+Sie passt.
+= fund_skizze | shade | fund | 100
+Lies es nicht vor. Ich weiß, du kannst es nicht vorlesen. Trotzdem.
+Es ist nicht dein Gesicht. Meines auch nicht. Er ist es. Mit zwanzig, und er sieht aus, als hätte er schreckliche Angst.
+Darunter steht eine Zeile. Erster Versuch, jemand Mutigen zu zeichnen.
+Das lag also hinter dem Schrank. Kein schlechtes Du. Ein gutes Er.
+Das hier übermalt keiner. Hörst du? Keiner.
+= fund_lampe | seller | fund | 100
+Na, was ist das denn. Oh, sieh dir das an. Da ist ein Haken. Für eine Hand, ungefähr so groß.
+Das gehört einer Puppe. Ein sehr kleiner Händler mit einem sehr kleinen Stand. Ich hatte ein Stück! Keiner hat mir je gesagt, dass ich ein Stück hatte.
+Was er wohl verkauft hat? Haben sie gelacht?
+Du sagst lieber nichts, recht hast du. Aber nick mal. Ja. Danke.
+Brennt sie, habe ich geöffnet. Brennt sie nicht, habe ich auch geöffnet.
+= fund_buch | seller | fund | 100
+Mein Buch! Nein. Sein Buch.
+Reis, offen. Papier, offen. Miete, offen. Eine Kerze, bezahlt.
+Und hier, jedes Frühjahr. Ein Händler, fröhlich. Durchgestrichen. Und im nächsten Frühjahr wieder dasselbe.
+Ich dachte, er hat mich elfmal übermalt, weil ich nichts tauge.
+Er hatte Schulden bei der ganzen Straße. Ich glaube, einer davon sollte nett zu ihm sein.
+Ich lasse es bei der Kerze aufgeschlagen. Das ist eine gute Seite.
+= fund_alle | inkstone | studio | 97 | funde>=10
+Zehn. Hast du gezählt? Ich habe gezählt.
+Eine Frau, die mit Kämmen warf. Ein Junge mit einem Stock. Eine Katze. Und ein Mann, der jeden Abend durch den Garten ging, damit sein Sohn gewinnt.
+Er hat es keinem von uns gesagt. Er tat ihre Sachen in die Bilder, eine nach der anderen. Und dann war er alt und fand sie nicht mehr.
+Wir dachten immer, wir wären das, was er statt eines Lebens gemacht hat.
+Dabei hat er es nur bei uns aufbewahrt.
+Setz dich ein Weilchen. Der Weg kann warten. Er ist ja nur gezeichnet.
+= mal_funde | painter | vor | 79 | funde>=10
+Du hast den Kamm gefunden. Überall habe ich nach diesem Kamm gesucht.
+Steht er noch in der Tür? Hast du ihn nett gefragt?
+Nein. Nein, sag es mir nicht. Ich muss fertig werden. Halt still.
+= her_kamm | heron | vor | 77 | kennt:fund_kamm
+Ich trage ihn. Schau ruhig. Und gib auf ihn acht, wenn du versuchst, mir den Kopf abzuschlagen.
+= gat_kreis | gate | vor | 77 | kennt:fund_kreisel
+Niemand kommt durch.
+Frag mich. Na los. Du musst fragen, dann lehne ich ab, und dann hat es seine Ordnung.
+Du hast nicht gefragt. Du fragst nie. Nun gut.
+= sha_maske | shade | vor | 77 | kennt:fund_maske
+Ich habe mit einem halben Gesicht geübt. Das hilft bei deinem. Ich achte nur auf die Seite, die mir gehört.
++ inkstone | studio
+[kennt:fund_napf] Heute Nacht hat sie in mir geschlafen. In mir. Ich musste sehr stillhalten.
+[kennt:fund_napf] Im dritten Hof sind Pfotenabdrücke. Ich habe beschlossen, dass sie schon immer da waren.
+[kennt:fund_tusche] Ich reibe es nicht an. Ich weiß nur gern, dass noch etwas da ist.
++ seller | studio
+[kennt:fund_lampe] Ich habe die kleine Lampe angezündet. Setz dich davor, und dein Schatten wirkt beinahe wohlhabend.
+[kennt:fund_buch] Ich habe etwas in sein Buch geschrieben. Ein Kunde, kein Gesicht, zahlt pünktlich.
+[kennt:fund_napf] Die Katze hat bezahlt. In Mäusen. Auch gemalt. Ich habe ihr herausgegeben.
++ heron | studio
+[kennt:fund_kamm] Er fällt ständig heraus. Ich stecke ihn ständig wieder hinein.
+[kennt:fund_feder] Ich hielt sie neben meinen Ärmel. Sein Weiß ist wärmer. Sag es nicht dem Vogel.
++ gate | studio
+[kennt:fund_schluessel] Ich habe den Schlüssel ausprobiert. Er passt. Ich habe wieder abgeschlossen. Das war sehr befriedigend.
+[kennt:fund_kreisel] Aktueller Rekord: zwei Minuten und elf Sekunden. Ich habe ihn gemeldet.
++ shade | studio
+[kennt:fund_maske] Du hast da einen Fleck. Links. Meine Seite.
+[kennt:fund_skizze] Er hatte schreckliche Ohren. Ich habe extra nachgesehen.
+# ================= KLEIDUNG UND LETZTER LAUF (alltag.gd) =================
++ inkstone | kleid
+[hut=laterne] Du hast das Licht angelassen. Im Kopf.
+[hut=krone] Majestät. Der Boden ist nass, Majestät.
+[hut=bluete] Oh, das sieht nach Mai aus. Die hat er an einem guten Tag gemalt.
+[kleid=zettel] Das sind seine Briefe. Bitte mach keine Flecken von mir drauf.
+[kleid=platte] Ich höre dich schon vom dritten Hof aus. Alles an dir.
+[geist=koi] Dir folgt ein Fisch. Ich nehme an, du weißt das.
+[stoff=tusche] Du tropfst. Ich beschwere mich nicht. Ich fühle mich ein wenig geschmeichelt.
+[sieg=1] Du warst ganz am Ende. Man sieht es an deinen Ärmeln.
+[raum<=2] Das war kurz. Ich hatte noch nicht mal den Deckel zu.
++ seller | kleid
+[kleid=mino] Stroh! Ich habe einen Vetter in der Strohbranche.
+[kleid=happi] Ist ein Fest? Mir sagt ja keiner was. Ich hätte Fisch mitgebracht.
+[kleid=mantel] In den Mantel passt eine Menge Diebesgut. Ich sag ja nur.
+[hut=krone] Ein König! Könige haben nie Geld dabei. Ein Jammer.
+[hut=korb] Ein Korb. Da muss ich mir dein Gesicht nicht merken. Sehr rücksichtsvoll.
+[hut=fuchs] Ohren! Jetzt hörst du endlich meine Angebote.
+[schnitt=papier] Die Talismane sind von mir. Waren von mir. Haben sie gewirkt?
+[stoff=gold] Goldene Nähte? Mir hast du gesagt, du hättest kein Geld.
+[sieg=1] Bis ganz ans Ende und zurück. Hast du da meine Kiste gesehen? Ich habe da eine Kiste verloren.
+[letzter=tor] Wieder der Torwächter? Ich könnte dir Papiere verkaufen.
++ heron | kleid
+[hut=reiher] Das ist mein Federschopf. Du trägst ihn verkehrt herum. Lass ihn so. Er steht dir.
+[kleid=feder] Krähe. Hm. Über die Krähen sprechen wir nicht.
+[geist=kranich] Drei Stück. Sie haben mich gefragt, ob ich echt bin.
+[stoff=wellen] Dein Saum bewegt sich wie Wasser. Da hat jemand aufgepasst.
+[schnitt=koi] Ein Fisch an der Schnur. Ich bemühe mich, höflich zu bleiben.
+[schnitt=breit] Ein Umhang. Du wirst darüber stolpern. Ich werde zusehen.
+[letzter=reiher] Du kamst in meinen Garten und gingst sehr schnell wieder.
+[sieg=1] Du stehst anders da. Längerer Hals.
++ gate | kleid
+[kleid=hakama] Das ist meiner. An mir sieht er besser aus. Behalt ihn.
+[kleid=platte] Anständige Kleidung. Endlich.
+[hut=kabuto] Helm. Gut. Kinnriemen?
+[hut=laterne] Kein offenes Feuer in der Halle.
+[hut=horn] Die wird der Shogun wiederhaben wollen.
+[geist=zettel] Fünf Genehmigungen, und keine davon gültig.
+[geist=spatz] Der Vogel hat keine Papiere.
+[letzter=tor] Du hattest deine Papiere nicht dabei. Das Übrige tut mir leid.
+[sieg=1] Du bist durchgekommen. Es steht im Buch.
++ shade | kleid
+[hut=kapuze] Zwei Lichter im Dunkeln. Ich kenne jemanden, der so aussieht.
+[kleid=moench] Seit wann betest du?
+[stoff=sterne] Du trägst den Himmel. Ich trage dich. Also trage ich den Himmel.
+[stoff=glut] Du brennst am Rand. Ich spüre es an meinem.
+[schnitt=kein] Kein Schal. Jetzt kann uns keiner mehr auseinanderhalten.
+[schnitt=flamme] Drei Striche. Ich habe nur zwei bekommen.
+[letzter=schatten] Du oder ich, hieß es. Ich war's.
+[sieg=1] Du bist ans Ende gekommen. Ich war einen Schritt hinter dir. Wie immer.

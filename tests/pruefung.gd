@@ -285,7 +285,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "woche", "alltag", "gedenken", "brand", "guete"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "woche", "alltag", "gedenken", "brand", "guete", "sprache"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -315,6 +315,7 @@ func _eingabe() -> void:
 			"gedenken": await _gedenken_pruefen()
 			"brand": await _brand_pruefen()
 			"guete": _guete_pruefen()
+			"sprache": _sprache_pruefen()
 			"studio": await _studio_pruefen()
 			"funde": await _funde_pruefen()
 			"koennen": await _koennen_pruefen()
@@ -416,8 +417,9 @@ func _menue_pruefen() -> void:
 	sp.neu(); await _warte(30); var A := sp.anzeige; var M := A.m; var tipp := func(k: Key) -> void: await _druck(_taste(k)); await _los(_taste(k)); await _warte(4)
 	await tipp.call(KEY_ESCAPE); _ok("Escape oeffnet das Menue, Anzeige ist weg", M.visible and get_tree().paused and not A.visible and M.knopf[0].has_focus()); await _warte(30)
 	for i in 3: await tipp.call(KEY_DOWN)
-	_ok("Pfeil runter waehlt den vierten Eintrag", M.knopf[3].has_focus()); await tipp.call(KEY_ENTER); _ok("Enter oeffnet die Einstellungen", M.seite_ == "einst" and M.knopf.size() == 12 and M.knopf[0].has_focus()); var mu: int = Einst.w["musik"]
-	await tipp.call(KEY_LEFT); await tipp.call(KEY_LEFT); _ok("Pfeil links macht die Musik leiser", int(Einst.w["musik"]) == mu - 2); await tipp.call(KEY_RIGHT); await tipp.call(KEY_RIGHT); _ok("Pfeil rechts macht sie wieder lauter", int(Einst.w["musik"]) == mu); await tipp.call(KEY_UP); _ok("Pfeil hoch springt ans Ende", M.knopf[11].has_focus()); var kw: int = Einst.w["knoepfe"]; (M.seiten["tasten"][12][1] as Callable).call(); _ok("Knopfsymbole von Hand gewaehlt", int(Einst.w["knoepfe"]) == 1 and A.pad("A") == "Cross"); Einst.w["knoepfe"] = kw; await tipp.call(KEY_UP); await tipp.call(KEY_UP); await tipp.call(KEY_ENTER); _ok("Enter schaltet das Papier um", Einst.w["pergament"]); await tipp.call(KEY_ENTER); await tipp.call(KEY_ESCAPE); _ok("Escape fuehrt zurueck zur Pause", M.visible and M.seite_ == "pause" and M.knopf[3].has_focus())
+	_ok("Pfeil runter waehlt den vierten Eintrag", M.knopf[3].has_focus()); await tipp.call(KEY_ENTER); _ok("Enter oeffnet die Einstellungen", M.seite_ == "einst" and M.knopf.size() == 14 and M.knopf[0].has_focus()); var mu: int = Einst.w["musik"]
+	await tipp.call(KEY_LEFT); await tipp.call(KEY_LEFT); _ok("Pfeil links macht die Musik leiser", int(Einst.w["musik"]) == mu - 2); await tipp.call(KEY_RIGHT); await tipp.call(KEY_RIGHT); _ok("Pfeil rechts macht sie wieder lauter", int(Einst.w["musik"]) == mu); await tipp.call(KEY_UP); _ok("Pfeil hoch springt ans Ende", M.knopf[13].has_focus()); var kw: int = Einst.w["knoepfe"]; (M.seiten["tasten"][12][1] as Callable).call(); _ok("Knopfsymbole von Hand gewaehlt", int(Einst.w["knoepfe"]) == 1 and A.pad("A") == "Cross"); Einst.w["knoepfe"] = kw; for i in 4: await tipp.call(KEY_UP)
+	await tipp.call(KEY_ENTER); _ok("Enter schaltet das Papier um", Einst.w["pergament"]); await tipp.call(KEY_ENTER); await tipp.call(KEY_ESCAPE); _ok("Escape fuehrt zurueck zur Pause", M.visible and M.seite_ == "pause" and M.knopf[3].has_focus())
 	var fehlt := []; for ps_: bool in [false, true]: sp.ps = ps_; for x: String in Tasten.KNOPF.values(): if not Knopf.kennt(A.pad(x)): fehlt.append(x)
 	sp.ps = false; _ok("Jede Controllertaste hat ein Symbol %s" % [fehlt], fehlt.is_empty() and Knopf.satzbreite(Bilder.schrift("wort"), "{Cross}  take", 24) > 60.)
 	var alle := true; for i in range(3, 5): await tipp.call(KEY_DOWN); alle = alle and M.knopf[i + 1].has_focus()
@@ -1730,6 +1732,34 @@ func _gedenk_bot() -> void:
 		"garten":
 			if G.teil == 0: _geh_zu(Vector3(0, 0, 12.))
 			elif G.n < Erinnerung.WEG.size(): _geh_zu(Erinnerung.WEG[G.n], .6)
+# Mit sprache=de merkt sich das Spiel, wofuer es kein Deutsch hat
+func _exit_tree() -> void:
+	if Deutsch.merk: for s: String in Deutsch.fehlt: print("OHNE DEUTSCH: ", s.c_escape())
+func _sprache_pruefen() -> void:
+	var war := Deutsch.an; Deutsch.schalte(true); var P := RegEx.create_from_string("%[-+0-9.]*[sdf]|%%|\\{[^}]*\\}"); var aus := func(s: String) -> Array: return P.search_all(s).map(func(m: RegExMatch) -> String: return m.get_string())
+	var z := 0; var krumm := []; var zeichen := {}
+	for l: String in FileAccess.get_file_as_string("res://texte/de_worte.txt").split("\n", false):
+		z += 1; var t := l.split("\t"); if t.size() != 2 or t[1] == "" or aus.call(t[0]) != aus.call(t[1]): krumm.append(l.left(60))
+		for c in t[-1]: zeichen[c] = true
+	_ok("%d Zeilen im Woerterbuch" % z, z > 1500); _ok("Platzhalter stimmen ueberein %s" % [krumm.slice(0, 5)], krumm.is_empty())
+	for n: String in ["stimmen", "alltag"]:
+		var A := FileAccess.get_file_as_string("res://texte/%s.txt" % n).strip_edges().split("\n"); var B := FileAccess.get_file_as_string("res://texte/de_%s.txt" % n).strip_edges().split("\n"); var schief := []; var lang := 0
+		for i in mini(A.size(), B.size()):
+			var a := A[i].strip_edges(); var b := B[i].strip_edges(); lang = maxi(lang, b.length()); for c in b: zeichen[c] = true
+			if a == "" or a[0] in ["#", "=", "+"]:
+				if a != b: schief.append(i + 1)
+			elif b == "" or (a[0] == "[" and a.get_slice("]", 0) != b.get_slice("]", 0)) or (n == "alltag" and a.get_slice(":", 0) != b.get_slice(":", 0)) or (a == b and a.length() > 24): schief.append(i + 1)
+		_ok("%s liegt Zeile fuer Zeile neben dem Original %s" % [n, schief.slice(0, 8)], A.size() == B.size() and schief.is_empty()); _ok("%s: laengste Zeile %d" % [n, lang], lang <= 260)
+	var ohne := []; for c: String in zeichen: for f: String in ["laut", "wort"]: if c.unicode_at(0) > 32 and not Bilder.schrift(f).has_char(c.unicode_at(0)) and f == "wort": ohne.append(c)
+	_ok("Die Schrift kennt jeden Buchstaben %s" % [ohne], ohne.is_empty()); for c: String in "äöüÄÖÜß": _ok("Titelschrift kennt " + c, Bilder.schrift("laut").has_char(c.unicode_at(0)))
+	_ok("Ganzer Satz", Deutsch.t("Settings") == "Einstellungen"); _ok("Gross geschrieben", Deutsch.t("SETTINGS") == "EINSTELLUNGEN"); _ok("Eingesetzte Zahl: " + Deutsch.t("ROOM 7"), Deutsch.t("ROOM 7").contains("RAUM 7")); _ok("Uebersetztes bleibt", Deutsch.t(Deutsch.t("Settings")) == "Einstellungen"); _ok("Unbekanntes bleibt", Deutsch.t("Qwertz uiop") == "Qwertz uiop" and Deutsch.t("12 / 30") == "12 / 30")
+	# Jede Gabe, jede Menueseite
+	var leer := []; for g: String in Lauf.GABEN: for i in [1, 3]: if Lauf.GABEN[g][i] is String and not Deutsch._w.has(Lauf.GABEN[g][i]) and Deutsch.t(Lauf.GABEN[g][i]) == Lauf.GABEN[g][i] and (Lauf.GABEN[g][i] as String).length() > 12: leer.append(Lauf.GABEN[g][i])
+	_ok("Jede Gabe hat Deutsch %s" % [leer.slice(0, 5)], leer.is_empty())
+	Deutsch.merk = true; Deutsch.fehlt.clear(); Deutsch._schon.clear(); sp.neu(); await _warte(20); var M := sp.anzeige.m; sp.anzeige.menue(true); await _warte(5)
+	for n: String in M.seiten: M.zeige(n); M.text.queue_redraw(); await _warte(3)
+	_ok("Jede Menueseite auf Deutsch: %s" % [Deutsch.fehlt.keys().slice(0, 12)], Deutsch.fehlt.size() < 12)
+	Deutsch.merk = false; Deutsch.fehlt.clear(); Einst.setze(sp, "sprache", "en"); _ok("Zurueck auf Englisch", not Deutsch.an and Deutsch.t("Settings") == "Settings"); Deutsch.schalte(war)
 func _guete_pruefen() -> void:
 	var lauf_ := func(st: int, ms: Callable, gpu: Callable, zahl: int) -> Array:
 		var V := [st]; for i in zahl: st = Guete.entscheide(st, ms.call(st), gpu.call(st)); V.append(st)

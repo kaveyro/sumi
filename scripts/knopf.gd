@@ -49,7 +49,7 @@ static func _scheibe(c: CanvasItem, o: Vector2, g: float, d: Color, h: Color) ->
 static func _zug(c: CanvasItem, P: Array, t: Color, st: float) -> void:
 	var z := PackedVector2Array(P); z.append(P[0]); z.append((P[0] as Vector2).lerp(P[1], .3)); c.draw_polyline(z, t, st, true)
 static func _wort(c: CanvasItem, s: String, o: Vector2, g: float, t: Color) -> void:
-	var f := Bilder.schrift("laut"); var n := int(g); c.draw_string(f, o + Vector2(-f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, n).x * .5, g * .36), s, HORIZONTAL_ALIGNMENT_LEFT, -1, n, t)
+	var f := Bilder.schrift("laut"); var n := int(g); c.draw_string(f, o + Vector2(-f.get_string_size(Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, n).x * .5, g * .36), Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, n, t)
 
 # ---- Saetze mit Symbolen darin
 static func _teile(s: String) -> Array:
@@ -58,9 +58,9 @@ static func _teile(s: String) -> Array:
 		if x.contains("}"): r.append([true, x.get_slice("}", 0)]); r.append([false, x.get_slice("}", 1)])
 	return r
 static func satzbreite(f: Font, s: String, g: int) -> float:
-	var b := 0.; for x: Array in _teile(s): b += breite(x[1], g * .78) if x[0] and kennt(x[1]) else f.get_string_size(x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x
+	s = Deutsch.t(s); var b := 0.; for x: Array in _teile(s): b += breite(x[1], g * .78) if x[0] and kennt(x[1]) else f.get_string_size(Deutsch.t(x[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, g).x
 	return b
 static func satz(c: CanvasItem, f: Font, o: Vector2, s: String, g: int, t: Color) -> void:
-	for x: Array in _teile(s):
+	s = Deutsch.t(s); for x: Array in _teile(s):
 		if x[0] and kennt(x[1]): var b := breite(x[1], g * .78); male(c, x[1], o + Vector2(b * .5, -g * .35), g * .78, t.a); o.x += b
-		else: c.draw_string(f, o, x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, g, t); o.x += f.get_string_size(x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, g).x
+		else: c.draw_string(f, o, Deutsch.t(x[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, g, t); o.x += f.get_string_size(Deutsch.t(x[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, g).x

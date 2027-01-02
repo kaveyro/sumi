@@ -61,7 +61,7 @@ func knipse() -> void:
 		var d := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES) if not sp.pruefung else ""; d = (d + "/Sumi") if d != "" else "user://bilder"; DirAccess.make_dir_recursive_absolute(d); zuletzt = d + "/" + name_; var gut := letztesBild.save_png(zuletzt) == OK; sage("saved to Pictures / Sumi" if gut else "could not save the picture")
 	sp.klang.spiel("ting", Vector3.ZERO, -6., 1.3)
 func _draw() -> void:
-	if gesagtT < 2.4: var f := Bilder.schrift("wort"); var b := f.get_string_size(gesagt, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x; var a := 1. - smoothstep(2., 2.4, gesagtT); Bilder.kasten(self, Rect2(size.x * .5 - b * .5 - 26., 46., b + 52., 54.), Color(.03, .03, .03, .9 * a), 3., Color(.96, .955, .945, a), .3); draw_string(f, Vector2(size.x * .5 - b * .5, 82.), gesagt, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(.96, .955, .945, a))
+	if gesagtT < 2.4: var f := Bilder.schrift("wort"); var b := f.get_string_size(Deutsch.t(gesagt), HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x; var a := 1. - smoothstep(2., 2.4, gesagtT); Bilder.kasten(self, Rect2(size.x * .5 - b * .5 - 26., 46., b + 52., 54.), Color(.03, .03, .03, .9 * a), 3., Color(.96, .955, .945, a), .3); draw_string(f, Vector2(size.x * .5 - b * .5, 82.), Deutsch.t(gesagt), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(.96, .955, .945, a))
 	if still: return
 	var A := sp.anzeige; var S := sp.stick; var L: Array = [[A.pad("Stick") if S else Tasten.wege(), "move"], [A.pad("RS") if S else "Drag", "turn"], [A.pad("RB") if S else "E Q", "up, down"], [A.pad("RT") if S else "Wheel", "zoom"]]
 	var M: Array = [[A.pad("A") if S else "Space", "take picture"], [A.pad("Y") if S else "F", "look"]]; if film: M.append([A.pad("X") if S else "R", "play" if sp.film.haelt else "freeze"])
