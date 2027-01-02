@@ -21,7 +21,7 @@ var kette: Array = []; var kettenI := 0; var lebenMax := 5.; var punkte := 1; va
 var satz := {}; var halt := 1.1; var wende := 1.; var sicht := 6.; var zaeh := .55; var boss := false; var bann := 0.; var hetze := 0.; var geerbt := false; var riss := 0.; var wisch := 0.; var falt := 0.; var tusch := 0; var tuschT := 0.; var wund := 0; var wundT := 0.; var festT := 0.; var nagelT := 0.; var zaehl := 0; var holte := false; var siegelF := 1.; var feuerfest := false; var brand := 0.; var brandT := 0.; var wuchtT := 0.
 func gerade() -> bool: return schlagart in ["stich", "stoss"]
 func _fein(q: PackedFloat32Array) -> PackedFloat32Array: return q
-var bei := {}; var festWer := -1; var liegt := 0.; var waffenlos := 0.      # umgeworfen oder entwaffnet, siehe konter.gd
+var kunst := ""; var spur := ""; var spurT := 0.; var bei := {}; var festWer := -1; var liegt := 0.; var waffenlos := 0.      # umgeworfen oder entwaffnet, siehe konter.gd
 var fass: Fassung; var sattel := 0.      # neue Fassung eines Meisters, siehe fassung.gd
 var S_ := {}; var eigen := false; var auf := true; var direkt := false; var luft := 0.; var dick := .38; var dreh_ := 0.; var tempo_ := 4.6; var spitze := .72; var titel := "ONI CAPTAIN"; var punkteMax := 1; var zeigt := false
 func _aus_eigen(_dt: float, _ab: float, _r: Vector3) -> Vector3: return Vector3.ZERO
@@ -53,7 +53,7 @@ func _process(dt: float) -> void:
 	haltungT -= dt; serieT -= dt; if serieT <= 0.: serie = 0
 	if haltungT <= 0. and zustand not in [PRALL, OFFEN, FINAL]: innen = maxf(0., innen - dt * (.35 + .9 * leben / lebenMax))      # wer verwundet ist, erholt sich langsamer
 	if siegel > 0: siegelT -= dt; if siegelT <= 0. and zustand != FINAL: sp.sprengen(self)
-	bann -= dt; hetze -= dt; liegt -= dt; if waffenlos > 0.: waffenlos -= dt; marke = false; warte = maxf(warte, .2); if waffenlos <= 0. and lebt(): sp.konter.nimmt_auf(self)
+	bann -= dt; hetze -= dt; liegt -= dt; spurT -= dt; if waffenlos > 0.: waffenlos -= dt; marke = false; warte = maxf(warte, .2); if waffenlos <= 0. and lebt(): sp.konter.nimmt_auf(self)
 	_zeichen(dt)
 	if todgeweiht: return
 	match zustand:

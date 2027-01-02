@@ -106,6 +106,7 @@ func _leiden() -> void:
 	for g in sp.gegner:
 		if not is_instance_valid(g) or not g.lebt(): continue
 		if not g.bei.is_empty() and g.zustand not in [Samurai.KOMMT, Samurai.FINAL]: _beiname(g)
+		if g.spurT > 0. and g.spur != "" and sp.lauf.siegelarten().size() > 1: var ps := sp.kam.unproject_position(g.global_position + Vector3(0, .1, 0)) + Vector2(0., 26.); var hell_ := clampf(g.spurT, 0., 1.); schilder.draw_circle(ps, 17., Color(.96, .955, .945, hell_)); schilder.draw_arc(ps, 20., -PI * .5, -PI * .5 + TAU * g.spurT / Siegelpaar.HAELT, 24, Color(.1, .85, .6, hell_), 4.); schilder.draw_circle(ps, 14.5, Color(.03, .03, .03, hell_)); _schild(int(Lauf.GABEN[g.spur][4]), ps, 21., Color(.1, .85, .6, hell_))
 		var L := sp.platz.leiden(g); if L.is_empty(): continue
 		var p := sp.kam.unproject_position(g.global_position + Vector3(0, 2.15 * g.scale.y, 0)) + Vector2(-(L.size() - 1) * 17., 0.)
 		for i in L.size():
@@ -349,6 +350,7 @@ func _male() -> void:
 	if sp.lauf.stufe > 0 and sp.lauf.modus != "werk" and not (meister and sp.lauf.modus != "bosse"): _weg(gr, schwarz, hell)
 	var kunst := sp.lauf.siegelart()      # welches Siegel er traegt, hinter den Tuschestrichen
 	if kunst != "": var o := Vector2(104. + 104. * sp.ninja.maxTinte, 116.); var nr: int = Lauf.GABEN[kunst][4]; blatt.draw_circle(o, 27., hell); blatt.draw_circle(o, 23., schwarz); _glyph(nr, o, 34., Color(.1, .85, .6))
+	var beide := sp.lauf.siegelarten(); if beide.size() > 1: var o2 := Vector2(104. + 104. * sp.ninja.maxTinte + 46., 124.); var nr2: int = Lauf.GABEN[beide[(sp.lauf.siegelDran + 1) % beide.size()]][4]; blatt.draw_circle(o2, 19., hell); blatt.draw_circle(o2, 16., schwarz); _glyph(nr2, o2, 23., Color(.6, .6, .6))
 	if Input.mouse_mode == VERSTECKT and not sp.stick: var p := blatt.get_local_mouse_position(); _klecks(2, p, Vector2(64, 64), Color(schwarz, 1)); blatt.draw_circle(p, 3., hell)
 
 func _process(dt: float) -> void:

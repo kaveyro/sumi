@@ -37,6 +37,7 @@ const TRUPP_W := {9: "LWW", 10: "LLWW", 12: "WWALW", 13: "LALWWW"}
 const GABEN := {
 	"bersten": [SIEGELART, "Bursting Seal", 3, "Your seal bursts sooner and harder, and tears at everyone close by.", 25],
 	"bannen": [SIEGELART, "Binding Seal", 3, "Your seal holds a foe still before it bursts. Strike freely.", 31],
+	"zehren": [SIEGELART, "Drinking Seal", 3, "Your seal drinks what it bursts: ink comes back, and the wound stays open.", 19],
 	"faden": [SIEGELART, "Linked Seal", 3, "Your seal leaps on to the next foe. If there is none, it bursts twice.", 14],
 	# Platzgaben: je Meister eine fuer Schlag, Parade, Dash und Siegel (Platz.WO)
 	"wucht": [KLINGE, "Heavy Close", 3, "The last strike of your chain breaks any guard and leaves the foe Torn."],
@@ -429,8 +430,11 @@ func _meister_besiegt() -> void:
 		if Woche.zahl(self) >= 6: sp.tat("alle")
 
 func siegelart() -> String:
-	for k: String in ["bersten", "bannen", "faden"]: if hat(k) > 0: return k
-	return ""
+	var S := siegelarten(); return S[siegelDran % S.size()] if not S.is_empty() else ""
+# In der Reihenfolge, in der er sie bekam. Traegt er zwei, wechseln sie sich ab
+func siegelarten() -> Array: return gaben.keys().filter(func(k: String) -> bool: return GABEN[k][0] == SIEGELART and int(gaben[k]) > 0)
+var siegelDran := 0; var zweitwahl := false
+func _zweites_siegel() -> bool: return art == LICHT and stufe >= 4 and siegelarten().size() == 1 and not folgen.has("zweitsiegel") and not vorab
 # Zaehlt, wie viele Raenge aus einer Schule er traegt
 func traegt(schule: int) -> int:
 	var z := 0; for k: String in gaben: if GABEN[k][0] == schule or (schule == LICHT and GABEN[k][0] == SIEGELART): z += int(gaben[k])
@@ -492,7 +496,8 @@ func nimm(id: String) -> void:
 	else: _tore_auf()
 func _nochmal(id: String) -> bool: return hat(id) < int(GABEN[id][2])
 func _wahl() -> void:
-	var k := ziehe(art); if siegelart() == "" and not vorab and art != FLUCH: k.assign(["bersten", "bannen", "faden"])      # nach dem ersten Raum: welches Siegel traegt er?
+	var k := ziehe(art); if siegelart() == "" and not vorab and art != FLUCH: k.assign(["bersten", "bannen", "faden"]); siegelDran = 0      # nach dem ersten Raum: welches Siegel traegt er?
+	zweitwahl = _zweites_siegel(); if zweitwahl: folgen["zweitsiegel"] = true; k.assign(Siegelpaar.ARTEN.filter(func(x: String) -> bool: return hat(x) == 0)); sp.anzeige.meldung("A second seal", "They take turns. The second one sets off what the first has left behind.")
 	if k.is_empty(): _tore_auf(); return
 	if GABEN[k[0]][0] == UMBAU: phase = WAHL; sp.anzeige.wahl.auf(k, "inkstone", Umbau.SPRUECHE[wurf.randi_range(0, Umbau.SPRUECHE.size() - 1)]); return
 	var m := _meister(k); if m == "": phase = WAHL; sp.anzeige.wahl.auf(k); return
@@ -506,7 +511,7 @@ func _meister(k: Array[String]) -> String:
 	return {KLINGE: "knife", WIND: "brush", LICHT: "stamp", BLUT: "cinnabar", HERZ: "paper", RAST: "paper", NADEL: "needle"}.get(art, "")
 # Zweiter Blick: einmal je Gebiet neu ziehen
 func _strecke() -> int: return 2 if tief else 1 if gebiet() > 0 else 0
-func darf_neu() -> bool: return ((Werk.hat.has("blick") and blicke <= _strecke()) or Netsuke.blicke > 0 or int(folgen.get("glanz", 0)) > 0) and siegelart() != "" and art != FLUCH
+func darf_neu() -> bool: return ((Werk.hat.has("blick") and blicke <= _strecke()) or Netsuke.blicke > 0 or int(folgen.get("glanz", 0)) > 0) and siegelart() != "" and art != FLUCH and not zweitwahl
 func neu_ziehen() -> void:
 	if not darf_neu(): return
 	if Werk.hat.has("blick") and blicke <= _strecke(): blicke = _strecke() + 1

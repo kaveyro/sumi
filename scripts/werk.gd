@@ -59,6 +59,7 @@ const TATEN := {
 	"fund": ["Lost and Found", "Bring somebody in the Studio what they are missing."], "allefunde": ["Everything in Its Place", "Return all ten lost things."], "erinnert": ["What He Kept", "Play a memory behind the folding screen."], "alleerinnert": ["Where He Kept It", "Play all six memories."],
 	"freund": ["Good Company", "Help somebody on the road."], "freunde": ["Nobody Walks Alone", "Win the friendship of all six companions."],
 	"raetsel": ["Read the Back", "Understand one of his sentences, and do as it says."], "alleraetsel": ["Every Word of It", "Solve every picture riddle."],
+	"zweisiegel": ["Two Stamps", "Set off one seal with another."],
 	"abgerechnet": ["Settled", "Take back what somebody carried off."],
 	"trocken": ["Dry Lips", "Defeat the Gatekeeper without a drink."]}
 

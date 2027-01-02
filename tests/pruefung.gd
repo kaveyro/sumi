@@ -154,6 +154,7 @@ func _process(_d: float) -> void:
 		"form": _form()
 		"konter": _konterbild()
 		"namen": _namenbild()
+		"siegel": _siegelbild()
 		"neu": _neu()
 		"aufnahme": _aufnahme()
 		"kunst":      # kunst=bersten|bannen|faden: drei Gegner, der Ninja siegelt den ersten bei Bild 70
@@ -342,7 +343,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["konter", "beiname", "hiebe", "menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "zweit", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
+	if teil in ["siegel", "konter", "beiname", "hiebe", "menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "zweit", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -369,6 +370,7 @@ func _eingabe() -> void:
 			"waffen": await _waffen_pruefen()
 			"hiebe": await _hiebe_pruefen()
 			"konter": await _konter_pruefen()
+			"siegel": await _siegel_pruefen()
 			"beiname": await _beiname_pruefen()
 			"ausbau": await _ausbau_pruefen()
 			"zweit": await _zweit_pruefen()
@@ -750,6 +752,13 @@ func _leeren() -> void: for g in sp.gegner.duplicate(): g.leben = 0.; g.punkte =
 func _einer(typ: String, o: Vector3) -> Samurai:
 	_stelle([]); sp.argumente["typ"] = typ; sp._spawne(); sp.argumente.erase("typ"); var g: Samurai = sp.gegner.back(); g.global_position = o; g.zustand = Samurai.NAH; g.t = 0.; g.warte = 99.; g.setze("da", 1.); g.yaw = Ninja.winkel(-o); return g
 # Waffe und Haltung im Bild: drei Stehende, der Ninja schlaegt seine ganze Kette (waffe= form= gabe= alle=)
+func _siegelbild() -> void:      # paar=bannen+bersten
+	var p: String = sp.argumente.get("paar", "bannen+bersten")
+	if n == 2: sp.frei_wellen = false; sp.anzeige.hinweis = 0.; sp.unsterblich = true; sp.raum("hain")
+	if n == 30: _stelle([Vector3(0, 0, -2.4), Vector3(3.2, 0, -2.6), Vector3(-3.4, 0, -2.5), Vector3(1.2, 0, -5.)], 70.); sp.lauf.gaben = {p.get_slice("+", 0): 1, p.get_slice("+", 1): 1}; sp.lauf.stufe = 5; sp.ninja.maxTinte = 3.; sp.ninja.tinte = 1.
+	if n == 60: sp.ninja.druecke("iai")
+	if n == 160: sp.ninja.tinte = 1.; sp.ninja.druecke("iai")
+	if n > 160 and sp.siegelpaar.zuletzt != "": druck += 1; if druck in [6, 22, 45]: bilder.append(n + 1)
 func _namenbild() -> void:      # arten=flink|rache|ende
 	if n == 2: sp.raum("hain"); sp.lauf.modus = ""; sp.unsterblich = true
 	if n == 5 and sp.argumente.get("arten", "") != "flink": Beiname.rache = {"name": "Goro", "arten": ["geduld", "durst"], "stufe": 2, "typ": "S", "wer": 0, "gaben": {"schaerfe": 1, "eile": 1}}
@@ -2434,3 +2443,28 @@ func _beiname_pruefen() -> void:
 	for m: String in ["tag", "woche", "bosse"]: L.modus = m; sp.argumente["beiname"] = "flink"; B.raum(Lauf.KLINGE); _ok("Nicht in %s" % m, B.will == ""); L.modus = ""
 	sp.argumente.erase("beiname")
 	for t_: String in ["E", "M", "L", "W", "A", "T", "Q", "G", "I", "S", "B", "D", ""]: var x := _einer(t_, v) if t_ != "" else _stelle([v])[0]; _ok("Gestalt %s wird wiedererkannt" % t_, Beiname.buchstabe(x) == t_); await _warte(2)
+# Zwei Siegel: sie wechseln sich ab, und jedes Paar tut etwas Eigenes
+func _siegel_pruefen() -> void:
+	sp.neu(); sp.frei_wellen = false; await _warte(70); var N_ := sp.ninja; var L := sp.lauf; var P := sp.siegelpaar; var v := Vector3(0, 0, -2.2)
+	for k: String in Siegelpaar.ARTEN:
+		L.gaben = {k: 1}; L.siegelDran = 0; var g := _stelle([v, Vector3(2, 0, -3), Vector3(-2, 0, -3)], 90.); N_.tinte = 1.; N_.druecke("iai"); await _warte(150); _ok("%s zuendet und hinterlaesst einen Abdruck" % k, g[0].leben < 88. and (g[0].spur == k and g[0].spurT > 0.))
+	_ok("Drinking Seal gibt Tinte zurueck", N_.tinte >= .0); var gut_ := {}
+	for p: String in Siegelpaar.PAARE:
+		var a := p.get_slice("+", 0); var b := p.get_slice("+", 1); L.gaben = {a: 1, b: 1}; L.siegelDran = 0; var g := _stelle([v, Vector3(2.4, 0, -3.4), Vector3(-2.4, 0, -3.4), Vector3(0, 0, -5.6)], 120.); N_.leben = 3; P.raum(); await _warte(3); for x in g: x.fern = 30.; x.tempo_ = 0.
+		_ok("%s: erst %s" % [p, a], L.siegelart() == a); N_.tinte = 1.; N_.druecke("iai"); await _warte(20); _ok("dann %s" % b, L.siegelart() == b); await _warte(70); var summe := 0.; for x in g: summe += x.leben
+		var von := g.map(func(x: Samurai) -> float: return x.leben); N_.tinte = 1.; N_.zustand = Ninja.FREI; N_.position = Vector3.ZERO; g[0].global_position = v; N_.druecke("iai"); var t0 := 9.; var tief := 0.
+		for i in 170: await _warte(1); if P.zuletzt == p: tief = maxf(tief, N_.tinte); t0 = minf(t0, g[3].global_position.distance_to(g[0].global_position))
+		_ok("%s: %s" % [p, Siegelpaar.PAARE[p][0]], P.zuletzt == p and g[0].spur in ["", "faden"]); var weit := 0; for i in [1, 2, 3]: weit += int(g[i].leben < float(von[i]) - .3)
+		match p:
+			"bannen+bersten": _ok("zieht alle heran und platzt (%.1f)" % t0, t0 < 2.4 and weit == 3)
+			"bersten+faden": _ok("trifft reihum (%d)" % weit, weit >= 2)
+			"bannen+faden": var l := g[1].leben; var hatte := P.teilT; P.teilT = 1.; P.geteilt = g.map(func(x: Samurai) -> Array: return [x, x.leben]); sp.trifft(g[0], 6., v); await _warte(3); _ok("teilen jede Wunde", g[1].leben < l - 1. and hatte > 0.)
+			"bersten+zehren": _ok("alle bluten", g.all(func(x: Samurai) -> bool: return x.wund > 0) and weit == 3)
+			"bannen+zehren": _ok("schliesst eine Wunde, einmal je Raum", N_.leben == 4 and P.geheilt)
+			"faden+zehren": _ok("gibt Tinte von jedem (%.1f)" % tief, tief >= 1. and weit >= 3)
+		gut_[p] = true; await _warte(20)
+	_ok("Sechs Paare", gut_.size() == 6)
+	# Angebot: ab Raum 4 am Tor des Siegelmeisters, genau einmal
+	L.gaben = {"bersten": 1}; L.folgen = {}; L.art = Lauf.LICHT; L.stufe = 3; _ok("Vor Raum 4 kein zweites Siegel", not L._zweites_siegel()); L.stufe = 4; L.noch = 1; L.phase = Lauf.FERTIG; _stelle([]); L._wahl(); await _warte(40); _ok("Raum 4: drei andere Siegel zur Wahl", sp.anzeige.wahl.karten.size() == 3 and sp.anzeige.wahl.karten.all(func(k: String) -> bool: return Lauf.GABEN[k][0] == Lauf.SIEGELART and k != "bersten"))
+	Werk.hat["blick"] = true; _ok("neu ziehen geht hier nicht", not L.darf_neu()); Werk.hat.erase("blick"); if sp.anzeige.rede.offen: sp.anzeige.rede.zu() if sp.anzeige.rede.has_method("zu") else null
+	sp.anzeige.wahl.nimm(0); await _warte(60); _ok("Er traegt beide", L.siegelarten().size() == 2); _ok("und wird nicht noch einmal gefragt", not L._zweites_siegel())
