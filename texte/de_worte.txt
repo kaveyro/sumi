@@ -568,7 +568,7 @@ The Last Warm Page	Die letzte warme Seite
 Fire no longer hurts you, and every finisher sets everyone near alight.	Feuer tut dir nichts mehr, und jeder Finisher steckt alle in der Nähe in Brand.
 At one health you strike half again as hard, and a finisher closes a wound.	Mit einem letzten Leben schlägst du anderthalbmal so hart, und ein Finisher schließt eine Wunde.
 Sheathed Edge	Ruhende Schneide
-Hold back for a second, and your next strike cuts in a line across the field, twice as hard.	Halte dich eine Sekunde zurück, und dein nächster Hieb zieht eine Linie übers Feld, doppelt so hart.
+Hold back for a second, and your next strike cuts in a line across the field, twice as hard.	Warte eine Sekunde, dann geht dein nächster Hieb quer übers Feld, doppelt so hart.
 Mirror Polish	Spiegelpolitur
 After a deflection, your next strike is the last of your chain.	Nach einer Parade ist dein nächster Hieb der letzte deiner Kette.
 Folded Twice	Zweimal gefaltet
@@ -578,7 +578,7 @@ Strike into a blow as it lands, and you deflect it.	Schlag in einen Hieb, währe
 Needle Point	Nadelspitze
 Striking out of a dash becomes a long thrust through everyone ahead.	Ein Hieb aus dem Sprung wird zum langen Stoß durch alle vor dir.
 Thrown Moon	Geworfener Mond
-Your last strike lets the blade fly. It circles out and comes back to your hand.	Dein letzter Hieb lässt die Klinge fliegen. Sie zieht einen Bogen und kehrt in deine Hand zurück.
+Your last strike lets the blade fly. It circles out and comes back to your hand.	Dein letzter Hieb lässt die Klinge fliegen. Sie kreist und kehrt zurück.
 Falling Mountain	Stürzender Berg
 Your last strike shakes the ground and breaks the stance of everyone near.	Dein letzter Hieb erschüttert den Boden und bricht die Haltung aller in der Nähe.
 Rooted	Verwurzelt
@@ -604,7 +604,7 @@ The thrown fan strikes everyone again on its way back, harder.	Der geworfene Fä
 Paper Mirror	Papierspiegel
 Whatever you fan back splits in three.	Was du zurückfächelst, teilt sich in drei.
 Dancer	Tänzerin
-After a deflection or a returned shot, your next three strikes hit twice as hard.	Nach einer Parade oder einem zurückgeschickten Schuss treffen deine nächsten drei Hiebe doppelt so hart.
+After a deflection or a returned shot, your next three strikes hit twice as hard.	Nach Parade oder Rückschuss treffen deine nächsten drei Hiebe doppelt.
 Falling Leaf	Fallendes Blatt
 Dashing leaves a fan behind you that spins and cuts.	Dein Sprung lässt einen Fächer zurück, der sich dreht und schneidet.
 The Leash	Die Leine
@@ -1345,7 +1345,7 @@ nobody passes	niemand kommt durch
 Somebody Brave	Jemand Mutiges
 He was twenty, and he had never hit anybody.	Er war zwanzig und hatte noch nie jemanden geschlagen.
 Stay standing	Bleib stehen
-Around by the Garden	Außen herum durch den Garten
+Around by the Garden	Durch den Garten
 The last one is not a thing. It is an evening.	Das Letzte ist kein Ding. Es ist ein Abend.
 Go home	Geh nach Hause
 He said, hold still. This is how it went.	Er sagte: Halt still. Und das kam dabei heraus.
@@ -2109,7 +2109,7 @@ once	einmal
 twice	zweimal
 turn	drehen
 throw	werfen
-stance	Haltung
+stance	Stellung
 row	Reihe
 practice	üben
 pet	streicheln
@@ -2189,3 +2189,4 @@ Left / right	Links / rechts
 take	nehmen
 Win a boss duel with it.	Gewinne damit ein Meisterduell.
 The Edge Of The Page	Der Rand der Seite
+Needs %s.	Dafür fehlt: %s.

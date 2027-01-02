@@ -3,7 +3,7 @@ class_name Deutsch
 # texte/de_worte.txt: englisch, Tabulator, deutsch. Stehen Platzhalter darin (%s, %d), gilt die Zeile auch fuer fertig eingesetzte Saetze, und was eingesetzt wurde, wird wieder uebersetzt.
 # texte/de_stimmen.txt und de_alltag.txt liegen Zeile fuer Zeile neben dem Original
 static var an := false; static var merk := false; static var fehlt := {}
-static var _w := {}; static var _gross := {}; static var _muster: Array[Array] = []; static var _schon := {}; static var _da := false; static var _platz: RegEx; static var _zahl: RegEx
+static var _w := {}; static var _gross := {}; static var _klein := {}; static var _muster: Array[Array] = []; static var _schon := {}; static var _da := false; static var _platz: RegEx; static var _zahl: RegEx
 static func schalte(ja: bool) -> void: an = ja; _schon.clear(); if ja: lade()
 static func gross(s: String) -> String: return s.replace("ß", "SS").to_upper()
 static func lade() -> void:
@@ -20,7 +20,7 @@ static func lade() -> void:
 			_w[a] = b
 	_muster.sort_custom(func(x: Array, y: Array) -> bool: return int(x[3]) > int(y[3]))      # lange Muster zuerst, sonst schnappt "%s %s" alles weg
 static func _nimm(a: String, b: String) -> void:
-	if not _platz.search(a): _w[a] = b.replace("%%", "%"); _w[a.replace("%%", "%")] = b.replace("%%", "%"); _gross[a.to_upper()] = gross(b); return
+	if not _platz.search(a): _w[a] = b.replace("%%", "%"); _w[a.replace("%%", "%")] = b.replace("%%", "%"); _gross[a.to_upper()] = gross(b); _klein[a.to_lower()] = b; return
 	_w[a] = b; for gr: bool in [false, true]:
 		var s := "^"; var i := 0; var fest := 0
 		for m in _platz.search_all(a): var st := a.substr(i, m.get_start() - i); fest += st.strip_edges().length(); s += _flucht(st.to_upper() if gr else st) + ("(.*?)" if m.get_string().ends_with("s") else "([-+0-9.]+)"); i = m.get_end()
@@ -70,5 +70,6 @@ static func _suche(s: String, tief := 0) -> String:
 			if da: return fuge.join(S)
 	if k.length() > 1 and k[0] != k[0].to_lower(): var n := k[0].to_lower() + k.substr(1); if _w.has(n): var w: String = _w[n]; return w[0].to_upper() + w.substr(1)
 	if k.length() > 2 and k[-1] in ".,!?:": var v := k.left(-1); var q := _suche(v, 9); if q != v: return q + k[-1]
+	if k.length() > 4 and _klein.has(k.to_lower()): return _klein[k.to_lower()]
 	if merk: fehlt[s] = true
 	return s

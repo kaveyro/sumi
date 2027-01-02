@@ -27,7 +27,7 @@ static var gespielt := {}
 static func offen(k: String) -> bool: return Fund.da(ALLE[k][2]) if ALLE[k][2] != "" else Fund.zahl() >= Fund.ALLE.size()
 static func zahl() -> int: return ALLE.keys().filter(offen).size()
 static func neue() -> int: return ALLE.keys().filter(func(k: String) -> bool: return offen(k) and not gespielt.has(k)).size()
-static func braucht(k: String) -> String: return "needs all ten Lost Things" if ALLE[k][2] == "" else "needs " + str(Fund.ALLE[ALLE[k][2]][0])
+static func braucht(k: String) -> String: return "needs all ten Lost Things" if ALLE[k][2] == "" else "needs " + str(Fund.ALLE[ALLE[k][2]][0]).left(1).to_lower() + str(Fund.ALLE[ALLE[k][2]][0]).substr(1)
 static func lies(c: ConfigFile) -> void:
 	gespielt = {}; if c == null: return
 	for k: Variant in c.get_value("werk", "erinnerungen", []): if ALLE.has(k): gespielt[k] = true
