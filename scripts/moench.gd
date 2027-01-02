@@ -2,7 +2,7 @@ class_name Moench extends Krieger
 # Der Moench mit der Handglocke: haelt sich hinten und laeutet die anderen wach. Ein Treffer oder eine Nadel unterbricht ihn
 var ruf := 0.
 func _gestalt() -> void:
-	S_ = Posen.moench; satz = Posen.moench; typ = SPEER; auf = false; wer = 11; punkte = 1; griffweite = .5; spitze = 1.25; lebenMax = (7. + sp.lauf.st() * .9) * zf(); leben = lebenMax; fern = randf_range(5.4, 6.4); sicht = 12.; tempo_ = 4.2; halt = 1.8; blockMax = 2
+	S_ = Posen.moench; satz = Posen.moench; typ = SPEER; auf = false; wer = 11; punkte = 1; griffweite = .5; spitze = 1.25; lebenMax = (7. + sp.lauf.st() * .8) * zf(); leben = lebenMax; fern = randf_range(5.4, 6.4); sicht = 12.; tempo_ = 4.2; halt = 1.8; blockMax = 2
 	bau("samurai_moench", "kopf_moench", "wanderstab"); scale = Vector3.ONE * randf_range(1.02, 1.06); setze("saat", saat); setze("da", 0.); setze("akzent", Vector3(.36, .5, .86)); setze("glut", Vector3(.7, .85, 1.))
 func gefaehrlich() -> bool: return schlagart in ["ring", "stoss"]
 func gerade() -> bool: return schlagart in ["stech", "stoss"]

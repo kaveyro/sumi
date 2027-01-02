@@ -96,6 +96,8 @@ Begegnungen mit Entscheidung (`ereignis.gd`), Raumziele (`auftrag.gd`), der Dieb
 
 **Beschriftung im Studio:** keine schwebenden Zeichen und keine Kästen mehr. `anzeige.gd` zeichnet je Stelle ein kleines rotes Siegel (`_siegel`, grau: gesperrt, goldener Punkt: etwas Neues) und Name, Satz und Taste der nächsten Stelle als ruhige Zeile unten. Unter Text liegt nirgends mehr ein Punktraster.
 
+**Härte (nach 3.2):** liegt etwa in der Mitte zwischen 3.0 und 3.1. Gegner haben weniger Leben, holen etwas später aus, zwei zugleich greifen erst später an, und die ersten Räume steigen sanfter an (`Lauf.haerte()`). Eine Wunde heilt, wer im Raum höchstens einen Treffer nimmt, zwei von drei Räumen füllen einen Kürbis. Alle Meister behalten ihre Phasen, mit weniger Leben je Phase (`_kraft` in `reiher.gd`). Gemessen mit 33 gleichen Läufen bei halber Parade: 6,5 statt 7,5 Treffer je 100 s Kampf, Median Raum 7 statt 5.
+
 **Lauf fortsetzen (3.2):** `scripts/fortgang.gd` hält den Stand beim Betreten jedes Raums und beim Öffnen der Tore in `Werk.angefangen` fest, je Art des Laufs (Weg, Tagesrolle, endlose Rolle, Meister) einen. Raum, Zufall, Waffe, Schwüre und Begleiter sind dabei, ein unfertiger Kampf beginnt von vorn. Gelöscht wird beim Tod und beim Sieg. Was aus der Datei kommt, prüft `stimmt()`, Unpassendes wird verworfen. Weiter geht es über „Continue“ im Titel oder über „Where You Left Off“ im Studio (nur der normale Weg). Testteil `fort`, schreibt in `web/zwischen/leer_fort`.
 
 ## Farbe

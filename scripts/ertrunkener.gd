@@ -3,7 +3,7 @@ class_name Ertrunkener extends Krieger
 const KETTEN_E := [[["quer", .74], ["quer", .5]], [["hoch", .82]], [["tauch", 1.45]], [["quer", .66], ["hoch", .5], ["tauch", 1.3]], [["stich", 1.1]]]
 var weg_ := false; var ziel_ := Vector3.ZERO; var altT_ := -1.
 func _gestalt() -> void:
-	S_ = Posen.tiefe; satz = {"tauch": Posen.tiefe["tauch"]}; typ = SPEER; wer = 10; punkte = 1; ruhe = ["ruhe", "ruhe1"].pick_random(); lebenMax = (8.5 + sp.lauf.st() * 1.05) * zf(); leben = lebenMax; tempo_ = 3.9; fern = randf_range(2.4, 3.2); blockMax = 3; zaeh = .8
+	S_ = Posen.tiefe; satz = {"tauch": Posen.tiefe["tauch"]}; typ = SPEER; wer = 10; punkte = 1; ruhe = ["ruhe", "ruhe1"].pick_random(); lebenMax = (8.5 + sp.lauf.st() * .92) * zf(); leben = lebenMax; tempo_ = 3.9; fern = randf_range(2.4, 3.2); blockMax = 3; zaeh = .8
 	bau("samurai_ertrunken", "kopf_ertrunken", "katana"); scale = Vector3.ONE * randf_range(1., 1.06); setze("saat", saat); setze("da", 1.); setze("akzent", Vector3(.28, .56, .66)); setze("glut", Vector3(.6, .92, 1.)); luft = -2.; direkt = true
 func gerade() -> bool: return schlagart == "stich"
 func gefaehrlich() -> bool: return schlagart in ["stich", "feger", "tauch"]

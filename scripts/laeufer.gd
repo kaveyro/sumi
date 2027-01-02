@@ -3,7 +3,7 @@ class_name Laeufer extends Krieger
 const KETTEN_L := [[["quer", .62], ["quer", .36]], [["quer", .56], ["hoch", .5]], [["stich", 1.05]], [["hoch", .7], ["quer", .4], ["quer", .36]]]
 var tarn := 0.; var sicht_ := 0.; var spur_ := 0.; var links_ := 1.
 func _gestalt() -> void:
-	S_ = Posen.sam; typ = SPEER; wer = 16; punkte = 1; helm = false; spitze = .72; ruhe = "ruhe2"; lebenMax = (7.5 + sp.lauf.st() * .9) * zf(); leben = lebenMax; tempo_ = 5.2; fern = randf_range(3.4, 4.6); blockMax = randi_range(1, 2); sicht = 7.
+	S_ = Posen.sam; typ = SPEER; wer = 16; punkte = 1; helm = false; spitze = .72; ruhe = "ruhe2"; lebenMax = (7.5 + sp.lauf.st() * .8) * zf(); leben = lebenMax; tempo_ = 5.2; fern = randf_range(3.4, 4.6); blockMax = randi_range(1, 2); sicht = 7.
 	bau("samurai_laeufer", "kopf_laeufer", "katana"); scale = Vector3.ONE * randf_range(.98, 1.04); setze("saat", saat); setze("da", 0.); setze("akzent", Vector3(.3, .6, .8)); setze("glut", Vector3(.5, .9, 1.))
 func gerade() -> bool: return schlagart == "stich"
 func gefaehrlich() -> bool: return schlagart in ["stich", "feger"]

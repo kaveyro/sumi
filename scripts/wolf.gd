@@ -3,7 +3,7 @@ class_name Wolf extends Krieger
 const KETTEN_W := [[["satz", .62]], [["quer", .42], ["quer", .28]], [["satz", .56], ["quer", .36]], [["quer", .44], ["quer", .28], ["quer", .28]], [["satz", .6], ["satz", .46]]]
 var ziel_ := Vector3.ZERO; var von_ := Vector3.ZERO
 func _gestalt() -> void:
-	S_ = Posen.wolf; satz = {"satz": Posen.wolf["satz"]}; typ = SPEER; wer = 17; punkte = 1; helm = false; spitze = .34; ruhe = "ruhe"; lebenMax = (5.6 + sp.lauf.st() * .7) * zf(); leben = lebenMax; tempo_ = 6.; fern = randf_range(3.2, 4.2); blockMax = 9; zaeh = .9; sicht = 8.
+	S_ = Posen.wolf; satz = {"satz": Posen.wolf["satz"]}; typ = SPEER; wer = 17; punkte = 1; helm = false; spitze = .34; ruhe = "ruhe"; lebenMax = (5.6 + sp.lauf.st() * .62) * zf(); leben = lebenMax; tempo_ = 6.; fern = randf_range(3.2, 4.2); blockMax = 9; zaeh = .9; sicht = 8.
 	bau("samurai_wolf", "kopf_wolf", "kralle"); scale = Vector3.ONE * randf_range(.95, 1.02); setze("saat", saat); setze("da", 0.); setze("akzent", Vector3(.5, .56, .66)); setze("glut", Vector3(1., .75, .2))
 func gerade() -> bool: return false
 func gefaehrlich() -> bool: return false

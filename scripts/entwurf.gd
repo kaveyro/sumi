@@ -5,7 +5,7 @@ const ARTEN := [["samurai_oni", "kopf_reiher", "faecher", 8], ["samurai_moench",
 const KETTEN_E := [[["quer", .54], ["hoch", .6]], [["zug", .84]], [["wurf", .8], ["quer", .5]], [["hoch", .66]], [["feger", 1.]], [["tanz", .85]], [["stich", .95]], [["quer", .5], ["quer", .36], ["zug", .6]]]
 var nr := 0; var neuGesetzt := false; static var _i := 0
 func _gestalt() -> void:
-	super(); wirft = "kunai"; helm = false; punkte = 1; rang = 0; titel = "A DRAFT"; fern = randf_range(3.2, 4.4); nr = _i % ARTEN.size(); _i += 1; lebenMax = (10. + sp.lauf.st() * 1.) * zf(); leben = lebenMax; _werde(nr); setze("akzent", Vector3(.56, .58, .64)); setze("glut", Vector3(.95, .06, .05))
+	super(); wirft = "kunai"; helm = false; punkte = 1; rang = 0; titel = "A DRAFT"; fern = randf_range(3.2, 4.4); nr = _i % ARTEN.size(); _i += 1; lebenMax = (10. + sp.lauf.st() * .9) * zf(); leben = lebenMax; _werde(nr); setze("akzent", Vector3(.56, .58, .64)); setze("glut", Vector3(.95, .06, .05))
 func _werde(i: int) -> void: nr = i; var A: Array = ARTEN[i]; tausche(A[0], A[1], A[2]); wer = A[3]; spitze = {"nodachi": 1.3, "hammer": 1., "kralle": .3}.get(A[2], .8); scale = Vector3.ONE * (.9 if A[0] == "samurai_oni" else 1.)
 func _waehle_kette() -> void:
 	kettenI = 0; if probe != "": kette = [[probe, .85]]; return

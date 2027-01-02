@@ -39,7 +39,7 @@ func _ready() -> void:
 	Posen.bereite(); if S_.is_empty(): S_ = Posen.sam
 	_gestalt(); stelle(S_[ruhe]); _licht_bau(); weg.connect(func() -> void: queue_free())
 func _gestalt() -> void:
-	helm = rang > 0 or randf() < clampf(.02 + sp.haerte() * .05, 0., .35); wer = 0 if helm else randi_range(1, 2); var st := sp.lauf.st(); lebenMax = [13., 9.5, 8.][wer] + st * 1.2 + [0., 6., 34.][rang]; if rang == 1 and sp.lauf.art == Lauf.DUELL: lebenMax += 12.
+	helm = rang > 0 or randf() < clampf(.02 + sp.haerte() * .05, 0., .35); wer = 0 if helm else randi_range(1, 2); var st := sp.lauf.st(); lebenMax = [13., 9.5, 8.][wer] + st * 1.05 + [0., 3., 34.][rang]; if rang == 1 and sp.lauf.art == Lauf.DUELL: lebenMax += 12.
 	lebenMax *= zf(); leben = lebenMax; innen = 0.; punkte = 2 if rang > 0 else 1; punkteMax = punkte; blockMax = randi_range(1, 3); fern = randf_range(2.7, 3.5); bau(LEIBER[wer], KOEPFE[wer]); setze("saat", saat); setze("da", 0.); setze("akzent", AKZENT[wer]); setze("glut", GLUT[wer] if rang == 0 else Vector3(1., .5, .06)); ruhe = ["ruhe", "ruhe", "ruhe1", "ruhe2"].pick_random(); scale = Vector3.ONE * (randf_range(.98, 1.05) + [0., .1, .2][rang]);
 # Schwur "Thick Ink" und die Tiefe der endlosen Rolle machen alle zaeher
 func zf() -> float: return (1.33 if Werk.schwur.has("zaeh") else 1.) * (1. + maxf(0., sp.lauf.stufe - 6.) * .03 if sp.lauf.modus == "rolle" else 1.)
@@ -147,7 +147,7 @@ func _hole_aus(schnell := 1.) -> void:
 	if kette.is_empty(): _waehle_kette()
 	zustand = AUS; t = 0; geblinkt = false; getan = false; angriffe += 1; start = p.duplicate(); mische = 0; schlagart = kette[kettenI][0]
 	art = satz[schlagart] if satz.has(schlagart) else (Posen.wae if eigen else Posen.sam)[schlagart]; if Bewegung.an and not satz.has(schlagart) and schlagart in ["hoch", "quer"]: art = art.merged(Bewegung.BOGEN["s_" + schlagart], true)
-	ausT = float(kette[kettenI][1]) * randf_range(.95, 1.08) * maxf(.76, 1.05 - sp.haerte() * .032) * (.86 if Werk.schwur.has("schnell") else 1.) * (.9 if sp.hat("f_gier") > 0 else 1.) * (.88 if hetze > 0. else 1.) * schnell * (.92 if wild < 1. else 1.) * (1.15 if wisch > 0. else 1.); sp.warnung(self, ausT); stern.set_instance_shader_parameter("ton", Spiel.GOLD if gefaehrlich() else BLAU)
+	ausT = float(kette[kettenI][1]) * randf_range(.95, 1.08) * maxf(.78, 1.055 - sp.haerte() * .03) * (.86 if Werk.schwur.has("schnell") else 1.) * (.9 if sp.hat("f_gier") > 0 else 1.) * (.88 if hetze > 0. else 1.) * schnell * (.92 if wild < 1. else 1.) * (1.15 if wisch > 0. else 1.); sp.warnung(self, ausT); stern.set_instance_shader_parameter("ton", Spiel.GOLD if gefaehrlich() else BLAU)
 # Mein Schlag kommt an: pariert, geblockt oder getroffen
 func _trifft(n: Ninja) -> void:
 	match n.wehrt(self):
@@ -209,7 +209,7 @@ func _zorn(_dt: float) -> Vector3:
 	return finD * 2. * exp(-t * 4.)
 # Die erste Vollstreckung uebersteht der General: er kommt wilder zurueck
 func steht_auf(d: Vector3) -> void:
-	luft = 0.; punkte -= 1; zustand = WEH; t = -1.1; weh = 2; start = p.duplicate(); mische = 0; v = d * 9.; leben = lebenMax * .8; innen = 0.; amEnde = false; wild = .6; wut = true; setze("glut", Vector3(1., .14, .06)); sp.druckwelle(global_position * Vector3(1, 0, 1), 3.4, Vector3(1., .2, .1), .6, true); sp.klang.spiel("einzug", global_position, 0., .8); serie = 0; blockN = 0; marke = false; kette = []; bl = .3; setze("blut", bl)
+	luft = 0.; punkte -= 1; zustand = WEH; t = -1.1; weh = 2; start = p.duplicate(); mische = 0; v = d * 9.; leben = lebenMax * (.65 if rang == 1 else .78); innen = 0.; amEnde = false; wild = .6; wut = true; setze("glut", Vector3(1., .14, .06)); sp.druckwelle(global_position * Vector3(1, 0, 1), 3.4, Vector3(1., .2, .1), .6, true); sp.klang.spiel("einzug", global_position, 0., .8); serie = 0; blockN = 0; marke = false; kette = []; bl = .3; setze("blut", bl)
 func brich() -> void: innen = leben; marke = false; kette = []; start = p.duplicate(); zustand = PRALL; t = 0; mische = 0; sp.gebrochen(self)
 func stell_dich(d: Vector3, hinten: bool, f: Dictionary) -> void: zustand = FINAL; t = 0; start = p.duplicate(); Bewegung.nahe(start, f["S"][0][1]); fin = f; finD = d; finH = hinten; finO = global_position; marke = false; v = Vector3.ZERO
 # Ebenen haengen am Koerper, nicht am Boden: er kann knien oder gebeugt stehen

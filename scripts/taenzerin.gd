@@ -6,7 +6,7 @@ const KETTEN_W := [[["wurf", .58], ["wurf", .36], ["wurf", .36]], [["tanz", .6],
 var meister := false; var wirft := "faecher"; var altT := -1.; var treff := 0; var von := Vector3.ZERO; var ziel := Vector3.ZERO; var L := 4.
 func _gestalt() -> void:
 	S_ = Posen.sam; satz = {"wurf": Posen.reiher["federn"], "tanz": (Posen.reiher["tanz"] as Dictionary).merged({"radius": 2.1}, true), "zug": Posen.reiher["zug"]}; typ = SPEER; wer = 21; helm = meister; auf = true; rang = 1 if meister else 0; spitze = .5; griffweite = -.1; tempo_ = 5.6; fern = randf_range(3.6, 4.8); sicht = 10.; blockMax = 2; ruhe = "ruhe2"; titel = "THE UNDERSTUDY"; punkte = 2 if meister else 1; punkteMax = punkte
-	lebenMax = (42. if meister else 7.5 + sp.lauf.st() * .95) * zf(); leben = lebenMax; bau("samurai_taenzerin", "kopf_taenzerin", "faecher"); scale = Vector3.ONE * (1.14 if meister else .99); setze("saat", saat); setze("da", 0.); setze("akzent", Vector3(.95, .24, .2)); setze("glut", Vector3(1., .4, .3))
+	lebenMax = (33. if meister else 7.5 + sp.lauf.st() * .85) * zf(); leben = lebenMax; bau("samurai_taenzerin", "kopf_taenzerin", "faecher"); scale = Vector3.ONE * (1.14 if meister else .99); setze("saat", saat); setze("da", 0.); setze("akzent", Vector3(.95, .24, .2)); setze("glut", Vector3(1., .4, .3))
 func gerade() -> bool: return schlagart in ["wurf", "zug"]
 func gefaehrlich() -> bool: return schlagart == "feger"
 func naehe() -> float: return {"wurf": 8., "tanz": 4.2, "zug": 7.}.get(kette[0][0], 2.9)

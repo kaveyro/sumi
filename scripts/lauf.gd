@@ -173,7 +173,7 @@ var modus := ""; var mon := 0; var monGesamt := 0; var lohn := 0; var orte: Arra
 
 var heil := 0      # Raeume ohne Kratzer, fuer die Wunschtafeln
 var gehalten := false; var wieder := {}      # gehalten: dieser Lauf liegt auf der Platte, wieder: dieser wird gleich fortgesetzt
-var gerettet := false; var erlittenVor := 0      # wer einen Raum ohne Treffer raeumt, heilt eine Wunde
+var gerettet := false; var erlittenVor := 0      # wer einen Raum mit hoechstens einem Treffer raeumt, heilt eine Wunde
 func _ready() -> void:
 	if not sp.pruefung: gerettet = Sicherung.start()
 	lies_ein()
@@ -228,7 +228,7 @@ static func bild(id: String) -> int: return GABEN[id][4] if GABEN[id][0] in [UMB
 func hat(id: String) -> int: return gaben.get(id, 0)
 func verflucht() -> bool: return FLUECHE.any(func(k: String) -> bool: return hat(k) > 0)
 # Die ersten zwei Raeume sind zum Ankommen, danach zieht es an
-func haerte() -> float: return st() * 1.15 + sp.welle * .6 + clampf((stufe - 1) * .6, 0., 1.8) + (1.4 if art in [ONI, DUELL] else 0.)
+func haerte() -> float: return st() * 1.05 + sp.welle * .55 + clampf((stufe - 1) * .3, 0., .9) + (1.3 if art in [ONI, DUELL] else 0.)
 
 # Was am roten Schirm bestellt wurde, gilt fuer genau einen Lauf
 func _tee() -> void:
@@ -360,7 +360,7 @@ func raum_fertig() -> void:
 	if art in MEISTERARTEN + [SHOGUN]: _meister_besiegt()
 	if modus == "rolle" and stufe >= 20: sp.tat("weit")
 	heil += int(sp.ninja.erlitten == erlittenVor)
-	if stufe < ziel() or geht_tiefer(): var n := sp.ninja; n.leben = mini(n.leben + (0 if Werk.schwur.has("rastlos") else 3 if art == KOENIG else int(n.erlitten == erlittenVor or n.leben == 1)), n.maxLeben); if hat("f_duerre") == 0: n.flaschen = n.maxFlaschen if art == KOENIG else mini(n.flaschen + (1 if stufe % 2 == 0 or art in MEISTERARTEN + [ONI, DUELL] else 0), n.maxFlaschen)
+	if stufe < ziel() or geht_tiefer(): var n := sp.ninja; n.leben = mini(n.leben + (0 if Werk.schwur.has("rastlos") else 3 if art == KOENIG else int(n.erlitten <= erlittenVor + 1 or n.leben == 1)), n.maxLeben); if hat("f_duerre") == 0: n.flaschen = n.maxFlaschen if art == KOENIG else mini(n.flaschen + (1 if stufe % 3 != 1 or art in MEISTERARTEN + [ONI, DUELL] else 0), n.maxFlaschen)
 func _meister_besiegt() -> void:
 	sp.tat({KRANICH: "reiher", KOENIG: "tor", GLOCKE: "glocke", WEISS: "weiss", SPIELER: "spieler", SHOGUN: "shogun", MALER: "maler"}[art]); if Werk.taten.has("glocke") and Werk.taten.has("weiss"): sp.tat("beide")
 	if Werk.taten.has("beide") and Werk.taten.has("spieler"): sp.tat("dreiwege")
