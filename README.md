@@ -68,7 +68,7 @@ In the browser, F11 or the start button switches to fullscreen. A PS5 controller
 
 ## Requirements
 - **Windows version:** a graphics card with Vulkan. Unpack and start `Sumi.exe`, nothing is installed. The program is not signed, so Windows may warn before the first start.
-- **Browser version:** 101 MB, a current Chrome, Edge or Firefox with WebGL 2. Keyboard, controller or touch: on a phone or tablet a stick and buttons appear on the screen.
+- **Browser version:** 77 MB, a current Chrome, Edge or Firefox with WebGL 2. Keyboard, controller or touch: on a phone or tablet a stick and buttons appear on the screen.
 
 ## Building it yourself
 Godot 4.8 opens the folder directly. After cloning, let it import once: `godot --headless --path . --import`.

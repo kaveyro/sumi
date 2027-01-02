@@ -191,7 +191,7 @@ Raum leeren, eine von drei Gaben wählen (Klick, 1 bis 3 oder Stick und Schlag),
 - Nach einer neuen `class_name` einmal `Godot --headless --path . --import`
 
 ## Browserfassung
-- `bash web/bauen.sh` baut nach `web/seite` (rund 100 MB, das Spielpaket in Stücken unter 25 MB), `node web/dienen.mjs` zeigt die Seite auf Port 8437. `web/packen.py` macht aus 110 MB Modellen 6 MB (16-Bit-Punkte als Unterschiede), `web/quelle/entpacken.js` stellt sie beim Laden wieder her.
+- `bash web/bauen.sh` baut nach `web/seite` (rund 77 MB, das Spielpaket in Stücken unter 25 MB), `node web/dienen.mjs` zeigt die Seite auf Port 8437. `web/packen.py` macht aus 110 MB Modellen 6 MB (16-Bit-Punkte als Unterschiede), `web/quelle/entpacken.js` stellt sie beim Laden wieder her.
 - Der Browser rechnet mit Godots Compatibility-Renderer. Dem fehlt das Normalenbild für die Konturen, deshalb zeichnet eine zweite Kamera eines (`_lagebild()` in `spiel.gd`, `shader/lage.gdshaderinc`). Unbeleuchtete Shader enden mit `ALBEDO = zeige(ALBEDO);`, sonst sind sie im Browser zu dunkel. Vorab ansehen ohne Browser: `RM=gl_compatibility bash tests/bild.sh …`
 - `web/quelle/shader.bin` enthält die Shaderprogramme, die die Seite während des Ladens parallel übersetzt (Start 5 statt 12 Sekunden). Nach größeren Änderungen an Shadern oder Licht: `bash web/bauen.sh Probe`, `node web/dienen.mjs web/zwischen/probe 8438`, `node web/shader.mjs`
 - Prüfen: `node tests/browser.mjs` (Chrome ohne Fenster, `--ablauf`, `--js`, `--bild`), `node tests/firefox.mjs`

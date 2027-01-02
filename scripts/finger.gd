@@ -9,7 +9,12 @@ var sp: Spiel; var stick := -1; var mitte := Vector2.ZERO; var wo := Vector2.ZER
 func _ready() -> void: set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; process_mode = PROCESS_MODE_ALWAYS; visible = false
 func im_kampf() -> bool:
 	var A := sp.anzeige; return not (sp.titelbild or get_tree().paused or A.m.visible or A.redet() or A.foto.offen or A.rolle.offen or A.wahl.offen)
-func _ort(k: String) -> Vector2: var o: Vector2 = KNOEPFE[k][1]; return Vector2(o.x if o.x > 0. else size.x + o.x, o.y if o.y > 0. else size.y + o.y)
+# Auf der Endseite liegen nur die drei Knoepfe, die dort etwas tun, und zwar auf der schwarzen Haelfte
+const AM_ENDE := {"hieb": Vector2(170, -190), "iai": Vector2(385, -150), "pause": Vector2(540, -100)}
+func am_ende() -> bool: return sp.anzeige.ende_.visible
+func _ort(k: String) -> Vector2:
+	if am_ende() and AM_ENDE.has(k): return Vector2(AM_ENDE[k].x, size.y + AM_ENDE[k].y)
+	var o: Vector2 = KNOEPFE[k][1]; return Vector2(o.x if o.x > 0. else size.x + o.x, o.y if o.y > 0. else size.y + o.y)
 func _zurueck() -> Vector2: return Vector2(size.x - 92., 92.)
 func braucht_zurueck() -> bool: return menue_ and not sp.titelbild and not sp.anzeige.wahl.offen or menue_ and sp.anzeige.m.visible
 # true = gehoert mir, niemand sonst soll es sehen
@@ -24,7 +29,7 @@ func ereignis(e: InputEvent) -> bool:
 		if not im_kampf() or Input.emulate_mouse_from_touch: return im_kampf()
 		var best := ""; var weit := 1.28; for k: String in KNOEPFE: var l: float = x.position.distance_to(_ort(k)) / float(KNOEPFE[k][2]); if l < weit and _gibt(k): weit = l; best = k
 		if best != "": var c := _code(best); halt[x.index] = [best, c]; _knopf(c, true)
-		elif stick < 0 and x.position.x < size.x * .5: stick = x.index; mitte = x.position; wo = mitte
+		elif stick < 0 and not am_ende() and x.position.x < size.x * .5: stick = x.index; mitte = x.position; wo = mitte
 		return true
 	if e is InputEventScreenDrag:
 		var x := e as InputEventScreenDrag; if x.index == stick: wo = x.position; var v := wo - mitte; if v.length() > WEIT: mitte = wo - v.normalized() * WEIT; v = wo - mitte
@@ -34,7 +39,7 @@ func ereignis(e: InputEvent) -> bool:
 	# Waehrend der Kampf laeuft, ist ein Tipp kein Mausklick
 	return an and e is InputEventMouse and e.device == InputEvent.DEVICE_ID_EMULATION and im_kampf() and not Input.emulate_mouse_from_touch
 func aus() -> void: alles_los(); an = false; visible = false; unten.clear(); Input.emulate_mouse_from_touch = true
-func _gibt(k: String) -> bool: return k != "ruf" or sp.begleiter.gilt()
+func _gibt(k: String) -> bool: return AM_ENDE.has(k) if am_ende() else k != "ruf" or sp.begleiter.gilt()
 func _code(k: String) -> int: var L: Array = Tasten.jetzt[k][1]; return int(L[0]) if not L.is_empty() else int(Tasten.VOR[k][1][0])
 func _knopf(c: int, drueckt: bool) -> void:
 	if c >= 100: var m := InputEventJoypadMotion.new(); m.device = GERAET; m.axis = (c - 100) as JoyAxis; m.axis_value = 1. if drueckt else 0.; Input.parse_input_event(m); return
@@ -60,6 +65,7 @@ func _draw() -> void:
 	if not an: return
 	if da > .01:
 		var o := mitte if stick >= 0 else Vector2(250., size.y - 250.); var v := (wo - mitte) if stick >= 0 else Vector2.ZERO; var a := da * (.9 if stick >= 0 else .5)
+		if am_ende(): a = 0.
 		draw_circle(o, WEIT + 26., Color(.03, .03, .03, .3 * a)); draw_arc(o, WEIT + 24., 0., TAU, 64, Color(.96, .955, .945, .7 * a), 5., true); draw_circle(o + v, 58., Color(.96, .955, .945, .85 * a)); draw_arc(o + v, 58., 0., TAU, 40, Color(.03, .03, .03, a), 6., true)
 		for k: String in KNOEPFE: if _gibt(k): _rund(_ort(k), KNOEPFE[k][2], KNOEPFE[k][0], sp.anzeige.pad(Tasten.name(k, 1)), halt.values().any(func(x: Array) -> bool: return x[0] == k), da)
 	if braucht_zurueck() and da < .5: _rund(_zurueck(), 62., "Back", "", halt.values().any(func(x: Array) -> bool: return x[0] == "zurueck"), 1. - da * 2.)
