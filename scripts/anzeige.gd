@@ -121,7 +121,7 @@ func _rede() -> void:
 		if not x is Statist or (x as Statist).redeT <= 0. or rede.offen or gesicht.offen: continue
 		var s := x as Statist; var g := Bilder.schrift("wort"); var rg := Bilder.g(23. if sp.lauf.modus == "werk" else 30.); var p := sp.kam.unproject_position(s.global_position + Vector3(0, s.hoehe, 0)); var u := clampf((5.5 - s.redeT) * 5., 0., 1.) * clampf(s.redeT * 4., 0., 1.); var b := (g.get_string_size(Deutsch.t(s.rede), HORIZONTAL_ALIGNMENT_LEFT, -1, rg).x + 44.) * u; if u < .05: continue
 		if p.x < -40. or p.x > schilder.size.x + 40. or p.y < -60. or p.y > schilder.size.y + 120.: continue      # wer nicht im Bild ist, spricht nicht hinein
-		p.x = clampf(p.x, b * .5 + 30., schilder.size.x - b * .5 - 30.); p.y = maxf(p.y, 235.); Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y - 23. - rg, b, 19. + rg), Color(.96, .955, .945), 4., Color(.03, .03, .03)); if u > .95: schilder.draw_string(g, Vector2(p.x - b * .5 + 22., p.y - 18.), Deutsch.t(s.rede), HORIZONTAL_ALIGNMENT_LEFT, -1, rg, Color(.04, .04, .04))
+		p.x = clampf(p.x, b * .5 + 30., schilder.size.x - b * .5 - 30.); p.y = maxf(p.y, 235. if p.x - b * .5 > 640. else 226. + rg); Bilder.kasten(schilder, Rect2(p.x - b * .5, p.y - 23. - rg, b, 19. + rg), Color(.96, .955, .945), 4., Color(.03, .03, .03)); if u > .95: schilder.draw_string(g, Vector2(p.x - b * .5 + 22., p.y - 18.), Deutsch.t(s.rede), HORIZONTAL_ALIGNMENT_LEFT, -1, rg, Color(.04, .04, .04))
 # ---- The Studio: nichts springt auf. Ueber jeder Stelle steht ein kleines rotes Siegel, was es ist, sagt eine ruhige Zeile am unteren Bildrand
 const SIEGELROT := Color(.76, .055, .06); var zeigt := {}; var zeigtA := 0.; var gegendA := 0.
 func _stempel(nr: int, o: Vector2, g: float, f: Color, schief: float, zart := 1.) -> void:

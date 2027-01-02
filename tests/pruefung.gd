@@ -29,6 +29,7 @@ func _process(_d: float) -> void:
 	if sp.argumente.has("geste_") and n == 150: sp.ninja.gebaerde(sp.argumente["geste_"], sp.ninja.global_position + Vector3(0, 0, 1.2))
 	if sp.argumente.has("katzen") and n == 120: var K := sp.lauf.katze; K.global_position = sp.ninja.global_position + Vector3(1.3, 0, .5); K.yaw = 1.2; K.zustand = int(sp.argumente["katzen"]); K.t = 2.6; K.dauer = 30.; K.ziel = Vector3(9., 0, K.global_position.z)
 	if sp.argumente.has("fundort") and n == 120: var L_ := sp.lauf; Fund.stand = {}; Fund.sicher = true; L_.modus = ""; L_.orte.clear(); L_.stufe = 3; L_.art = 16; L_.gefunden_in = []; L_._fund(); if not L_.orte.is_empty(): sp.ninja.global_position = L_.orte[0]["o"] + Vector3(.9, 0, .5)
+	if sp.argumente.has("gross") and n == 20: Einst.setze(sp, "schrift", int(sp.argumente["gross"]))
 	if sp.argumente.has("heft") and n == 90: Koennen.ep = Koennen.bis(int(sp.argumente["heft"])); for k: String in ["schaerfe", "schaerfe", "schaerfe", "gewicht", "gewicht", "lauf", "schwung", "ruhig", "ruhig", "hart", "papier", "nass"]: Koennen.lerne(k)
 	if sp.argumente.has("heft") and n == 92: sp.anzeige.heft.auf(); sp.anzeige.heft.wahl = str(sp.argumente.get("punkt", "ruhig"))
 	if sp.argumente.has("bringt") and n == 100: Stimmen.stumm = false; sp.lauf._bringe(Fund.ALLE[sp.argumente["bringt"]][1], sp.argumente["bringt"])
