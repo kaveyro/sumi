@@ -340,7 +340,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "zweit", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
+	if teil in ["hiebe", "menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "zweit", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -365,6 +365,7 @@ func _eingabe() -> void:
 			"profil": await _profil_pruefen()
 			"phasen": await _phasen_pruefen()
 			"waffen": await _waffen_pruefen()
+			"hiebe": await _hiebe_pruefen()
 			"ausbau": await _ausbau_pruefen()
 			"zweit": await _zweit_pruefen()
 			"duo": await _duo_pruefen()
@@ -2043,6 +2044,23 @@ func _gedenken_pruefen() -> void:
 	if nur == "": _ok("Alle gespielt: der Kittel liegt in der Truhe", Werk.taten.has("alleerinnert") and Tracht.frei("kleid", "kittel"))
 
 # Der Langbogen: drei Zuege, Parade durch den Schuss, Umbauten, Techniken
+# Jeder Schlag des Spiels einmal wirklich ausgefuehrt. In der fertigen Fassung prueft Godot keine Typen mehr: was hier eine Meldung ist, ist dort ein Absturz
+func _hiebe_pruefen() -> void:
+	sp.neu(); sp.frei_wellen = false; await _warte(70); var N_ := sp.ninja; var L := sp.lauf; var K := sp.blutkunst; var v := Vector3(0, 0, -1.8); var alle := Formen.HIEBE.keys(); for k: String in ["h1", "h2", "h3"]: if not alle.has(k): alle.append(k)
+	var M := {}; for k: String in alle: for f: String in Formen.HIEBE.get(k, {}): if not M.has(f): M[f] = {}
+	for k: String in alle: for f: String in Formen.HIEBE.get(k, {}): var ty := typeof(Formen.HIEBE[k][f]); M[f][TYPE_FLOAT if ty == TYPE_INT else ty] = k
+	for f: String in M: _ok("Feld %s ist ueberall vom selben Typ %s" % [f, M[f]], (M[f] as Dictionary).size() == 1)
+	for k: String in alle:
+		var s := Formen.hol(k); var g := _stelle([v, Vector3(.6, 0, -1.6)]); N_.ruestung("katana"); N_.position = Vector3.ZERO; N_.ziel = Vector3.FORWARD; N_.yaw = Ninja.winkel(Vector3.FORWARD); N_.schlag = s; for x in g: x.riss = 30.
+		sp.ninja_trifft(N_, s); await _warte(3); _ok("%s trifft" % k, g.any(func(x: Samurai) -> bool: return not is_instance_valid(x) or x.leben < 60. or x.haltung < 50.) or s.has("fern") or s.has("nach"))
+	# Und die ganze Kette des Daemons mit jeder Waffe, mit echten Tasten
+	for w: String in Werk.WAFFEN:
+		var g := _stelle([v]); N_.ruestung(w); N_.position = Vector3.ZERO; N_.zustand = Ninja.FREI; N_.unverwundbar = 999.; L.phase = Lauf.KAMPF; K.wut = 1.; K.bricht_aus(); N_.zustand = Ninja.FREI; K.rest = 60.; var sah := {}
+		for i in 260:
+			if i % 6 == 0: N_.druecke("hieb")
+			g[0].riss = 30.; g[0].leben = 60.; g[0].global_position = N_.global_position + Ninja.richt(N_.yaw) * 1.8; await _warte(1); if N_.zustand == Ninja.HIEB and N_.getroffen: sah[N_.schlag["kipp"]] = true
+		_ok("Daemon mit %s: alle vier Schlaege %s" % [w, sah.keys()], sah.size() >= 4); K._ende(false)
+	L.gaben = {}; N_.ruestung("katana"); _stelle([])
 func _halte(g: Array, wo: Array) -> void:
 	for j in g.size(): if_lebt(g[j], wo[j])
 	await _warte(1)
