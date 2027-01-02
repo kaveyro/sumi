@@ -11,7 +11,9 @@ func _ready() -> void:
 			for e in InputMap.action_get_events(x): if e is InputEventJoypadButton or e is InputEventJoypadMotion: InputMap.action_erase_event(x, e)
 	Input.joy_connection_changed.connect(func(i: int, da: bool) -> void: print("Controller ", Input.get_joy_name(i), " ", da)); for i in Input.get_connected_joypads(): print("Controller ", Input.get_joy_name(i))
 	if sp.argumente.has("alt"): Bewegung.an = false
+var mess_ := [0., 0]
 func _process(_d: float) -> void:
+	if sp.argumente.has("messen") and n > 120: mess_[0] += RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()); mess_[1] += 1; if n == 420: print("ERGEBNIS Stufe %d: %.2f ms auf der Grafikkarte, Massstab %.2f" % [Guete.stufe, float(mess_[0]) / int(mess_[1]), get_viewport().scaling_3d_scale])
 	if n == 0 and sp.argumente.has("offen"): Oeffnung.alles = false; Koennen.ep = Koennen.bis(int(sp.argumente["offen"])); if sp.argumente.has("vorher"): Koennen.ep = Koennen.bis(int(sp.argumente["vorher"])); Oeffnung.pruefe(); Oeffnung.neu.clear(); Koennen.ep = Koennen.bis(int(sp.argumente["offen"]))      # offen=3 vorher=1: Studio auf Stufe 3, zuletzt auf 1 gesehen
 	if n == 0 and sp.argumente.has("baum"):      # baum=12 oder 30: so viele Punkte, reihum verteilt
 		Koennen.ep = Koennen.bis(int(sp.argumente["baum"])); while Koennen.punkte() > 0: for k: String in ["papier", "schaerfe", "ruhig", "nass", "flasche", "hart", "gewicht", "weich", "narbe", "last", "antwort", "lauf", "rast", "fuenf", "schwung", "nochnicht", "fuss"]: Koennen.lerne(k)
@@ -47,6 +49,7 @@ func _process(_d: float) -> void:
 			if n % 15 == 0 and sp.anzeige.rede.offen: sp.anzeige.rede.weiter(); geredet += 1; if geredet % 10 == 1: print("ERGEBNIS Gespraech mit ", sp.anzeige.rede.wer, " Raum ", sp.lauf.stufe)
 			_kampf(n % 700 < 350); if sp.vorbei and maxZ == 0.: maxZ = n; bilder = [n + 90]
 		"ort":      # art=32 Haendler, 34 Schrein, 33 Duell, werk = Werkstatt;  geh=x,z stellt den Ninja hin, kauf=1 nimmt dort etwas, seite=werke oeffnet eine Menueseite
+			if sp.argumente.has("kette"): for g_ in sp.gegner: g_.probe = str(sp.argumente["kette"])      # kette=reihe: alle Gegner nur dieser Angriff
 			if n == 3: Werk.pigment = 100; Werk.hat = {"laden": true, "nadeln": true, "paare": true, "nodachi": true}; sp.lauf.modus = "werk" if sp.argumente.has("werk") else ""; if sp.argumente.has("voll"): for k: String in Atelier.AUSBAU: Werk.studio[k] = true
 			if n == 3 and sp.argumente.has("voll"): for k: String in ["reiher", "tor", "glocke", "weiss", "spieler", "schatten", "shogun", "maler"]: Stimmen.gewonnen[k] = 2
 			if n == 3 and sp.argumente.has("voll"): for k: String in Begleiter.WER: Werk.freunde[k] = 2
@@ -282,7 +285,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "woche", "alltag", "gedenken", "brand"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "woche", "alltag", "gedenken", "brand", "guete"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -311,6 +314,7 @@ func _eingabe() -> void:
 			"alltag": await _alltag_pruefen()
 			"gedenken": await _gedenken_pruefen()
 			"brand": await _brand_pruefen()
+			"guete": _guete_pruefen()
 			"studio": await _studio_pruefen()
 			"funde": await _funde_pruefen()
 			"koennen": await _koennen_pruefen()
@@ -1726,6 +1730,20 @@ func _gedenk_bot() -> void:
 		"garten":
 			if G.teil == 0: _geh_zu(Vector3(0, 0, 12.))
 			elif G.n < Erinnerung.WEG.size(): _geh_zu(Erinnerung.WEG[G.n], .6)
+func _guete_pruefen() -> void:
+	var lauf_ := func(st: int, ms: Callable, gpu: Callable, zahl: int) -> Array:
+		var V := [st]; for i in zahl: st = Guete.entscheide(st, ms.call(st), gpu.call(st)); V.append(st)
+		return V
+	var neu_ := func() -> void: Guete._ruhe = 0; Guete._deckel = 0; Guete._hoch = -99; Guete._fenster = 0
+	var k := [1., .64, .4, .28]
+	neu_.call(); var a: Array = lauf_.call(0, func(_s: int) -> float: return 16.7, func(s: int) -> float: return 3. * float(k[s]), 60); _ok("Starke Karte bleibt fein", a.max() == 0)
+	neu_.call(); a = lauf_.call(0, func(s: int) -> float: return maxf(16.7, 42. * float(k[s])), func(s: int) -> float: return 40. * float(k[s]), 60); _ok("Schwache Karte geht hinunter und bleibt dort %s" % [a.slice(0, 8)], a.back() == 2 and a.slice(6).all(func(x: int) -> bool: return x == 2))
+	neu_.call(); a = lauf_.call(0, func(_s: int) -> float: return 30., func(s: int) -> float: return 4. * float(k[s]), 60); _ok("Bremst der Prozessor, bleibt das Bild fein", a.max() == 0)
+	neu_.call(); a = lauf_.call(3, func(_s: int) -> float: return 16.7, func(s: int) -> float: return 5. * float(k[s]), 60); _ok("Wird Platz frei, geht es wieder hinauf", a.back() == 0)
+	neu_.call(); a = lauf_.call(2, func(s: int) -> float: return 25. if s < 2 else 16.7, func(s: int) -> float: return 15. if s < 2 else 5., 90); var wechsel := 0; for i in a.size() - 1: wechsel += int(a[i] != a[i + 1])
+	_ok("Kein Hin und Her: %d Wechsel" % wechsel, wechsel <= 2 and a.back() == 2)
+	for i in 4: Einst.w["bild"] = i; Guete.setze(sp); _ok("Stufe von Hand: %s" % Guete.NAMEN[i], Guete.stufe == [0, 0, 1, 3][i] or sp.einfach)
+	Einst.w["bild"] = 0; Guete.setze(sp)
 func _brand_pruefen() -> void:
 	sp.neu(); sp.frei_wellen = false; await _warte(70); var L := sp.lauf; var N_ := sp.ninja; var F := sp.glut; var v := Vector3(0, 0, -5.)
 	# Feuer: nur in der Bibliothek, glimmt erst, brennt dann, greift ueber, verletzt, laesst sich loeschen

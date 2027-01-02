@@ -1,16 +1,18 @@
 class_name Einst
 # Einstellungen des Spielers, bleiben ueber Neustarts erhalten. In Testlaeufen wird nichts gelesen oder geschrieben.
-const DATEI := "user://einstellungen.cfg"; const VOR := {"musik": 8, "effekte": 8, "wackeln": 10, "blitze": true, "voll": true, "pergament": false, "bewegung": true, "knoepfe": 0, "tasten": {}, "schrift": 0, "halten": false, "hilf_fenster": 0, "hilf_tempo": 0, "hilf_haut": false, "hilf_tode": 0, "auffrischen": true}
+const DATEI := "user://einstellungen.cfg"; const VOR := {"bild": 0, "bildstufe": 0, "musik": 8, "effekte": 8, "wackeln": 10, "blitze": true, "voll": true, "pergament": false, "bewegung": true, "knoepfe": 0, "tasten": {}, "schrift": 0, "halten": false, "hilf_fenster": 0, "hilf_tempo": 0, "hilf_haut": false, "hilf_tode": 0, "auffrischen": true}
 static var w := VOR.duplicate(); static var fest := false
 static func lade(sp: Spiel) -> void:
 	fest = sp.pruefung; var c := ConfigFile.new()
 	if not fest and c.load(DATEI) == OK: for k: String in VOR: w[k] = c.get_value("e", k, VOR[k])
 	abgleich(); Tasten.bau()
-	anwenden(sp, not fest)
+	anwenden(sp, not fest); Guete.setze(sp)
 # Im Browser schaltet auch die Seite selbst (F11, Startknopf, Esc): nachsehen, was gerade gilt
 static func abgleich() -> void: if OS.has_feature("web"): w["voll"] = str(JavaScriptBridge.eval("document.fullscreenElement ? 'ja' : 'nein'")) == "ja"
 static func setze(sp: Spiel, k: String, v: Variant) -> void:
-	w[k] = v; anwenden(sp, k == "voll"); if fest: return
+	w[k] = v; if k != "bildstufe": anwenden(sp, k == "voll")
+	if k == "bild": Guete.setze(sp)
+	if fest: return
 	var c := ConfigFile.new(); for x: String in w: c.set_value("e", x, w[x])
 	Sicherung.schreibe(c, DATEI)
 static func anwenden(sp: Spiel, fenster: bool) -> void:

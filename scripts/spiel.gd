@@ -69,7 +69,7 @@ func _notification(w: int) -> void:
 
 # Linien entstehen im Bild, darum hoeher aufgeloest rechnen: 1.5-fach bei 1080 Zeilen, ab 1620 Zeilen einfach
 func _fein() -> void:
-	var f := float(argumente["fein"]) if argumente.has("fein") else (guete if einfach else clampf(1620. / maxf(get_window().size.y, 1.), 1., 1.5)); get_viewport().scaling_3d_scale = f
+	var f := float(argumente["fein"]) if argumente.has("fein") else (guete if einfach else Guete.faktor(self)); get_viewport().scaling_3d_scale = f
 	if lageV != null: lageV.size = Vector2i((Vector2(get_window().size) * f).round())
 # Browser: dort gibt es kein Normalenbild fuer die Konturen. Eine zweite Kamera zeichnet Normalen und Kennung der festen Dinge, ohne Licht und Schatten
 var einfach := RenderingServer.get_current_rendering_method() == "gl_compatibility"; var guete := 1.; var lageV: SubViewport; var lageK := Camera3D.new()
@@ -692,7 +692,8 @@ func _spawne() -> void:
 	blut.fleck(o, Vector2(1.7, 1.5), randi() % 4, randf() * TAU, .45, 0., false); blut.stoss(o + Vector3(0, .9, 0), Vector3.ZERO, 2.2, false, .5)
 
 func _process(dt: float) -> void:
-	if einfach and not pruefung: _guete_messen()
+	if einfach and not pruefung and not Guete.von_hand(self): _guete_messen()
+	Guete.takt(self)
 	var echt := dt / maxf(Engine.time_scale, .001); zeit += dt; uhr += echt; angriffT -= dt
 	if not pruefung or true:
 		stopp -= echt; lahm -= echt; klang.titel = titelbild; klang.dumpf = 1. if lahm > .25 or vorbei else 0.; klang.boss = 0
