@@ -420,4 +420,45 @@ def natur():
     rinnt = feld([(np.sin(TAU * (f * T(d) + f * 5 * T(d) ** 2)) * np.sin(np.pi * T(d) / d), Z.uniform(0, 16), Z.uniform(.05, .3), Z.uniform(-.2, .9)) for f, d in zip(Z.uniform(500, 1700, 420), Z.uniform(.015, .05, 420))], .25)
     tock = lambda: schlagk(420, .5, 13, .2, .5) + .6 * schlagk(655, .5, 20, .1, .2); schreib("ort_garten", rinnt * .8 + blaetter(.22) + feld([(tock(), 6., 1.6, .5), (tock(), 6.21, .4, .5), (vogel(3300), 1.7, .5, -.6), (vogel(3650, 1), 12.4, .4, -.4)], .4, 2.6), .34)
     knack = np.array([filt((Z.random(n) > .99975) * R(n) * 40 + (Z.random(n) > .998) * R(n) * 5, 700, 7000) for _ in (0, 1)]); schreib("ort_burg", knack * .5 + np.array([filt(R(n), 60, 420) * (.6 + .4 * well(7, c)) for c in (0, 2)]) * .5 + feld([(filt(ODAIKO(), 0, 300), a, 1.1, -.5) for a in (1., 1.9, 9., 9.9)], .5, 3.), .34); print("natur")
-for n in sys.argv[sys.argv.index("--") + 1:]: {"natur": natur, "kampf": kampf, "boss": boss, "reiher": reiher, "titel": titel, "glocke": glocke, "dorf": dorf, "nass": nass_, "pass": pass_, "zwilling": zwilling, "kalt": kalt, "theater": theater, "spieler": spieler, "dunkel": dunkel, "ungemalt": ungemalt, "shogun": shogun, "maler": maler, "leer": leer, "brand": brand, "archivar": archivar, "feuer": feuer, "hof": hof, "regent": regent, "hofraum": hofraum}[n]()
+def meer():      # The Ink Sea: 92 Schlaege, wiegend. Ein Bordun wie ein Nebelhorn, Koto in Dreiern, im Kampf rudern Trommeln im Takt
+    BPM, N = 92, 12; W = [0, 0, -4, -4, -2, -2, 0, 0, 3, 3, -2, -2]
+    K = ["0..3..5..7..5.3.", "....5..3..0.....", "3..5..8..7..5...", "..3...1..0......", "0..3..7..8..7.5.", "....7..5..3.....", "5..8..10" + "..8.."[:5] + "...", "..7...5..3......", "8..7..5..3..5.7.", "....8..7..3.....", "3..5..7..5..3...", "..1...0........."]
+    s = Stueck(BPM, N)
+    for t, z in enumerate(K):
+        s.zeile(t, z, koto, .4, -.25); s.leg(chor(ton(W[t] - 12), 16 * s.s * 1.15, 1.2), t * 16, .3); s.leg(streich(ton(W[t] + 7 - 12), 14 * s.s, .8), t * 16 + 2, .1, .4); s.leg(ODAIKO(), t * 16, .38); s.leg(ODAIKO(), t * 16 + 6, .2)
+        if t % 2: s.leg(floete(ton(W[t] + 12), 9 * s.s), t * 16 + 4, .07, .5)
+    s.aus("meer_grund", 4., .42, 4600, .68)
+    s = Stueck(BPM, N)
+    for t in range(N):
+        for i, g in ((0, 1.), (3, .55), (6, .85), (8, .9), (11, .55), (14, .8)): s.leg(ODAIKO(), t * 16 + i, .9 * g)
+        for i in range(16): s.leg(SHIME() if i % 3 else TAIKO(), t * 16 + i, .18 if i % 3 else .36, .4 if i % 2 else -.4)
+        for i, l in ((0, 6.), (6, 5.), (11, 5.)): s.leg(bass(ton(W[t] - 12), l * s.s), t * 16 + i, .46)
+        for i in (0, 6, 8, 14): s.leg(stoss(ton(W[t] - 12), .3), t * 16 + i, .46, .1)
+        s.zeile(t, ["0..0..3..0..5.3.", "0..0..7..5..3.1."][t % 2], shami, .32, -.3, -1 if t % 4 > 1 else 0)
+        if t % 4 == 3: [s.leg(TAIKO(), t * 16 + i, .26 + .05 * (i - 8), .2) for i in range(8, 16)]
+    s.aus("meer_kampf", 1.6, .22, 4800, .74)
+    s = Stueck(BPM, N); M = [(0, 0, 7, 3), (0, 3, 5, 1), (1, 0, 3, 4), (2, 0, 8, 2), (2, 2, 7, 2), (3, 0, 5, 4), (4, 0, 7, 1), (4, 1, 8, 1), (4, 2, 10, 2), (5, 0, 8, 2), (5, 2, 7, 2), (6, 0, 12, 3), (6, 3, 10, 1), (7, 0, 7, 4), (8, 0, 8, 2), (8, 2, 7, 2), (9, 0, 5, 2), (9, 2, 3, 2), (10, 0, 5, 2), (10, 2, 1, 2), (11, 0, 0, 3.8)]
+    s.melodie(M, floete, .46, .1); s.melodie(M, koto, .42, -.35); s.melodie(M, streich, .42, .3, -1); s.aus("meer_weise", 3.4, .38, 5000, .72)
+def faehrmann():      # The Ferryman: ein Ruderschlag je Takt, schwer und ohne Eile. Zweite Phase: derselbe Schlag, aber das Wasser steigt
+    BPM, N = 112, 16; W = [0, 0, -4, -4, -2, -2, 0, 0, 3, 3, 1, 1, -4, -4, -1, 0]
+    M = [(0, 0, 0, 2), (0, 2, 3, 2), (1, 0, 7, 3), (1, 3, 5, 1), (2, 0, 8, 2), (2, 2, 7, 2), (3, 0, 3, 4), (4, 0, 5, 2), (4, 2, 8, 2), (5, 0, 10, 4), (6, 0, 7, 2), (6, 2, 5, 2), (7, 0, 0, 4)]; M = M + [(t + 8, v, n + (3 if t in (0, 1, 2) else 0), l) for t, v, n, l in M]
+    for ph in (0, 1):
+        s = Stueck(BPM, N)
+        for t in range(N):
+            for i, g in (((0, 1.), (3, .5), (8, .9), (11, .5)) if ph == 0 else ((0, 1.), (3, .6), (6, .8), (8, .95), (11, .6), (14, .8))): s.leg(ODAIKO(), t * 16 + i, g); s.leg(stoss(ton(W[t] - 12), .35), t * 16 + i, .5 + .15 * ph)
+            s.leg(bass(ton(W[t] - 12), 8 * s.s), t * 16, .48); s.leg(bass(ton(W[t] - 12), 7 * s.s), t * 16 + 8, .42); s.leg(chor(ton(W[t] - 12), 16 * s.s * 1.05, .3 if ph else .9, bool(ph)), t * 16, .3)
+            s.zeile(t, ["0..3..7..3..5...", "0..3..8..7..3.1."][t % 2], lambda f: koto(f, 1.), .36, .35); s.leg(schlagk(620, .5, 12, .2, .4), t * 16 + 4, .3, -.5); s.leg(schlagk(620, .5, 12, .2, .4), t * 16 + 12, .3, .5)
+            if ph:
+                for i in range(16): s.leg(SHIME() if i % 4 else TAIKO(), t * 16 + i, .5 if i % 4 == 0 else (.28 if i % 2 == 0 else .15), -.35 if i % 2 else .35)
+                s.zeile(t, "0..0..0.0..0..0." if t % 2 else "0.00..0.0.00..0.", shami, .5, -.25, -1)
+            if t % 8 == 7: [s.leg(TAIKO(), t * 16 + i, .26 + .05 * (i - 6), 0) for i in range(6, 16)]
+        s.melodie(M, streich, .5, .2, -1); s.melodie(M, floete if ph == 0 else koto, .42, -.2); s.aus(f"faehrmann_{ph + 1}", 2.2, .26, 5000 + 800 * ph, .76)
+def seeraum():      # Wasser unter Planken, Taue, Moewen weit weg, eine Boje, die niemand laeutet
+    D_ = 16; n = D_ * SR; t = np.arange(n) / SR; well = lambda k, ph=0.: .5 + .5 * np.sin(TAU * k * t / D_ + ph)
+    def feld(L, m=.3, raum=1.8, hell=8000): b = np.zeros((2, n)); [[leg(b[c], x, tt, g * (1 + (p if c else -p)), True) for c in (0, 1)] for x, tt, g, p in L]; return hall(b, raum, m, hell, True)
+    see = lambda a, k=4: np.array([filt(R(n), 180, 2600) * well(k, c * 1.3) ** 2 + .5 * filt(R(n), 60, 300) * (.5 + .5 * well(3, c)) for c in (0, 1)]) * a; tau = lambda: filt(saege(Z.uniform(45, 70), 1.1, 2, .03, .06), 120, 800) * huell(int(1.1 * SR), .3, .6); boje = lambda h=640: schlagk(h, 1.6, 3.2, .1, .2); vogel = lambda f: np.sin(TAU * np.cumsum(f * (1 - .35 * T(.55) / .55 + .05 * np.sin(TAU * 7 * T(.55)))) / SR) * np.sin(np.pi * T(.55) / .55) ** 1.5; platsch = lambda: filt(R(int(.4 * SR)), 400, 3000) * huell(int(.4 * SR), .03, .3)
+    schreib("ort_kai", see(.6) + feld([(tau(), a, .5, p) for a, p in ((2.6, -.5), (9.9, .5))] + [(vogel(2100), a, .25, p) for a, p in ((5.2, .6), (5.9, .65), (13.1, -.6))] + [(platsch(), 7.7, .5, .3)], .4, 2.4), .32)
+    schreib("ort_flotte", see(.4, 5) + feld([(tau(), a, .7, p) for a, p in ((1.2, -.6), (4.1, .4), (7.3, -.2), (10.8, .6), (14., -.4))] + [(schlagk(300, .2, 16, .3, .3), a, .7, p) for a, p in ((3., .5), (3.3, .5), (11.6, -.5))], .4, 2.2), .3)
+    schreib("ort_wrack", see(.8, 6) + np.array([filt(R(n), 300, 900) * well(2, c * 2) ** 2 for c in (0, 1)]) * .3 + feld([(tau(), a, 1., p) for a, p in ((3.4, -.4), (11.1, .5))] + [(boje(420), 6.5, .5, .6)], .5, 3.), .32)
+    schreib("ort_faehre", see(.5, 3) + feld([(boje(), a, .5, p) for a, p in ((2., -.5), (10., .5))] + [(chor(ton(-12), 8., 2.8), 0., .22, 0.), (chor(ton(-16), 8., 2.8), 8., .24, 0.)], .55, 3.8), .32); print("seeraum")
+for n in sys.argv[sys.argv.index("--") + 1:]: {"natur": natur, "kampf": kampf, "boss": boss, "reiher": reiher, "titel": titel, "glocke": glocke, "dorf": dorf, "nass": nass_, "pass": pass_, "zwilling": zwilling, "kalt": kalt, "theater": theater, "spieler": spieler, "dunkel": dunkel, "ungemalt": ungemalt, "shogun": shogun, "maler": maler, "leer": leer, "brand": brand, "archivar": archivar, "feuer": feuer, "hof": hof, "regent": regent, "hofraum": hofraum, "meer": meer, "faehrmann": faehrmann, "seeraum": seeraum}[n]()

@@ -54,7 +54,7 @@ func _process(_d: float) -> void:
 		"ort":      # art=32 Haendler, 34 Schrein, 33 Duell, werk = Werkstatt;  geh=x,z stellt den Ninja hin, kauf=1 nimmt dort etwas, seite=werke oeffnet eine Menueseite
 			if sp.argumente.has("kette"): for g_ in sp.gegner: g_.probe = str(sp.argumente["kette"])      # kette=reihe: alle Gegner nur dieser Angriff
 			if n == 3: Werk.pigment = 100; Werk.hat = {"laden": true, "paare": true, "nodachi": true}; sp.lauf.modus = "werk" if sp.argumente.has("werk") else ""; if sp.argumente.has("voll"): for k: String in Atelier.AUSBAU: Werk.studio[k] = true
-			if n == 3 and sp.argumente.has("voll"): for k: String in ["reiher", "tor", "glocke", "weiss", "spieler", "schatten", "shogun", "maler", "archivar", "regent"]: Stimmen.gewonnen[k] = 2
+			if n == 3 and sp.argumente.has("voll"): for k: String in ["reiher", "tor", "glocke", "weiss", "spieler", "schatten", "shogun", "maler", "archivar", "regent", "faehrmann"]: Stimmen.gewonnen[k] = 2
 			if n == 3 and sp.argumente.has("voll"): for k: String in Begleiter.WER: Werk.freunde[k] = 2
 			if n == 3 and sp.argumente.has("voll"): for B: Array in Bildrolle.ALLE.slice(0, int(sp.argumente.get("rollen", 11))): Werk.bilder[B[0]] = true
 			if n == 3 and sp.argumente.has("funde"): for k: String in Fund.ALLE: Fund.stand[k] = int(sp.argumente["funde"])
@@ -131,6 +131,20 @@ func _process(_d: float) -> void:
 		"gesichter": if n == 5: add_child((load("res://werkzeug/gesichter.gd") as GDScript).new()); bilder = [99999]
 		"probe": _probe()
 		"boss": _boss()
+		"meer":      # ort=kai typ=J|N rang=16|17 flut=1 schlag=boot: die Ink Sea im Bild
+			if n == 3: sp.frei_wellen = false; sp.raum(sp.argumente.get("ort", "kai")); sp.lauf.stufe = 10; sp.lauf.phase = Lauf.KAMPF; sp.lauf.raum = sp.schauplatz; sp.anzeige.hinweis = 0.; sp.unsterblich = true; for g in sp.gegner: g.queue_free()
+			if n == 4:
+				sp.gegner.clear(); sp.ninja.position = Vector3(0, 0, 1.2)
+				if sp.argumente.has("rang"): sp.naechsterRang = int(sp.argumente["rang"]); sp._spawne()
+				else: for i in 2: sp.argumente["typ"] = ["J", "N"][i]; sp._spawne(); sp.gegner[-1].position = [Vector3(1.8, 0, -1.8), Vector3(-1.8, 0, -1.2)][i]
+			if n == 40 and sp.argumente.has("flut"): sp.meer.ruf()
+			if n == 290 and sp.argumente.has("phase"): sp.gegner[0].call("steht_auf", Vector3.BACK)
+			if n == 290 and sp.argumente.has("letzter"): var f: Samurai = sp.gegner[0]; f.punkte = 1; f.global_position = Vector3(0, 0, -1.3); sp.ninja.position = Vector3(0, 0, .6); f.brich(); f.zustand = Samurai.OFFEN; f.t = 0.
+			if n == 300 and sp.argumente.has("letzter"): sp.ninja.druecke("hieb")
+			if sp.argumente.has("schlag") and not sp.gegner.is_empty():
+				var g: Samurai = sp.gegner[0]
+				if n == int(sp.argumente.get("bei", "60")): g.zustand = Samurai.NAH; _schlag(g, [[sp.argumente["schlag"], 1.1]])
+			elif n > 4: for g in sp.gegner: if is_instance_valid(g) and g.rang < 17: g.warte = 9.
 		"blut":      # Lachen, Dornen, Daemon: ort=arena was=dash|siegel|daemon|flut
 			if n == 3: sp.frei_wellen = false; sp.raum(sp.argumente.get("ort", "arena")); sp.lauf.stufe = 4; sp.lauf.phase = Lauf.KAMPF; sp.lauf.raum = sp.schauplatz; sp.anzeige.hinweis = 0.; sp.unsterblich = true; for g in sp.gegner: g.queue_free()
 			if n == 4: sp.gegner.clear(); for i in 3: sp._spawne(); sp.gegner[-1].position = [Vector3(1.5, 0, -1.2), Vector3(3.4, 0, .4), Vector3(-2.6, 0, -2.2)][i]
@@ -343,7 +357,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["siegel", "konter", "beiname", "hiebe", "menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "zweit", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
+	if teil in ["meer", "siegel", "konter", "beiname", "hiebe", "menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "zweit", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -387,6 +401,7 @@ func _eingabe() -> void:
 			"gedenken": await _gedenken_pruefen()
 			"brand": await _brand_pruefen()
 			"hof": await _hof_pruefen()
+			"meer": await _meer_pruefen()
 			"guete": _guete_pruefen()
 			"sprache": _sprache_pruefen()
 			"studio": await _studio_pruefen()
@@ -652,7 +667,7 @@ func _stimmen_pruefen() -> void:
 	for x in Stimmen.G: for z: String in x["zeilen"]: if z.length() > 230: fehler.append("zu lang: " + z)
 	print("ERGEBNIS %d Gespraeche, %d Zeilen  %s" % [Stimmen.G.size(), zeilen, fehler]); _ok("Texte sind in Ordnung", fehler.is_empty() and zeilen >= 380)
 	var nie := ids.duplicate()
-	for s in 120: for id: String in _leben_spielen(s): nie.erase(id)
+	for s in 192: for id: String in _leben_spielen(s): nie.erase(id)
 	print("ERGEBNIS nie gehoert: ", nie.keys()); _ok("Jedes Gespraech ist erreichbar", nie.is_empty())
 	var a := _leben_spielen(99); var b := {}; for id: String in a: b[id] = true
 	_ok("Kein Gespraech kommt zweimal", a.size() == b.size() and a.size() > 60); print("ERGEBNIS ein Spieler hoert in 52 Laeufen ", a.size())
@@ -699,8 +714,8 @@ func _leben_spielen(saat: int) -> Array[String]:
 	for lauf in 52:
 		var m := {"mit": w[z.randi() % w.size()], "zweit": ["nadel", "stern", "bogen"].pick_random(), "schwur": z.randi() % 4, "verflucht": z.randi() % 2}; var koennen: float = [.05, .25, .45, .6][saat % 4] + lauf * .02 + z.randf() * .12; var rede := -9; var traf := 0
 		for r in range(1, 15):
-			m["raum"] = r; m["leben"] = z.randi_range(1, 6); var d: String = {5: "reiher", 8: "tor", 11: "schatten", 14: ["glocke", "weiss", "spieler", "archivar", "regent"][[lauf % 5, 0, 1, 2, 3, 4, z.randi() % 5][(saat / 4) % 7]]}.get(r, ""); var wer: String = {"reiher": "heron", "tor": "gate", "glocke": "bell", "weiss": "twin", "spieler": "puppeteer", "archivar": "archivist", "regent": "regent", "schatten": "shade"}.get(d, ""); var gw := int(Stimmen.gewonnen.get(d, 0)); m["fassung"] = int(gw >= 2 and gw % 2 == 0); if d != "": hoere.call(wer, "vor", m)
-			if z.randf() > (.1 if d == "tor" and saat % 4 == 3 and lauf < 15 else koennen ** (.16 if d == "" else .7)) : Stimmen.tode += 1; Stimmen.raum = r; Stimmen.letzter = d; if d != "": Stimmen.verloren[d] = int(Stimmen.verloren.get(d, 0)) + 1
+			m["raum"] = r; m["leben"] = z.randi_range(1, 6); var d: String = {5: "reiher", 8: "tor", 11: "schatten", 14: ["glocke", "weiss", "spieler", "archivar", "regent", "faehrmann"][[lauf % 6, 0, 1, 2, 3, 4, 5, z.randi() % 6][(saat / 4) % 8]]}.get(r, ""); var wer: String = {"reiher": "heron", "tor": "gate", "glocke": "bell", "weiss": "twin", "spieler": "puppeteer", "archivar": "archivist", "regent": "regent", "faehrmann": "ferry", "schatten": "shade"}.get(d, ""); var gw := int(Stimmen.gewonnen.get(d, 0)); m["fassung"] = int(gw >= 2 and gw % 2 == 0); if d != "": hoere.call(wer, "vor", m)
+			if z.randf() > (.1 if d == "tor" and saat % 4 == 3 and lauf < 15 else koennen ** (.16 if d == "" else (1.8 if r == 14 and saat % 4 == 2 else .7))) : Stimmen.tode += 1; Stimmen.raum = r; Stimmen.letzter = d; if d != "": Stimmen.verloren[d] = int(Stimmen.verloren.get(d, 0)) + 1
 			if Stimmen.raum == r: break
 			if d != "": Stimmen.gewonnen[d] = int(Stimmen.gewonnen.get(d, 0)) + 1; hoere.call(wer, "nach", m)
 			elif r in [3, 4, 6, 9, 10] and traf < 2 and Stimmen.tode > 0 and z.randf() < .6: traf += 1; hoere.call("shade", "begegnung", m)
@@ -1013,18 +1028,22 @@ func _raetsel_pruefen() -> void:
 		N_.neu_anfang(); N_.ruestung("katana"); N_.position = Vector3(0, 0, 2); N_.yaw = 0.; N_.flaschen = 2; N_.leben = N_.maxLeben; await _warte(2)
 		match g:
 			0: await _warte(400)
-			1, 6: for i in 3: N_.druecke("wache"); await _warte(24)
+			1, 6, 7:
+				if g == 7: N_.position = Vector3(0, 0, .5)
+				for i in 3: N_.druecke("wache"); await _warte(24)
 			2: for i in 3: N_.yaw = 0.; N_.druecke("hieb"); await _warte(34)
 			3: for i in 3: N_.yaw = PI * .5 * (1. if i % 2 == 0 else -1.); N_.v = Vector3.ZERO; N_.druecke("sprung"); await _warte(34)
 			4: N_.druecke("trank"); await _warte(10)
 			5: sp.loesche(0); await _warte(10)
-	for g in 7:
+	for g in 8:
 		if g == 5: sp.raum("lesesaal"); await _warte(3)
-		L.gaben = {"bersten": 1}; L.modus = ""; L.tief = g == 4; L.weg = clampi(g - 1, 0, 2) if g < 5 else g - 2; L.stufe = [3, 10, 10, 10, 16, 10, 10][g]; L.route.resize(L.stufe); L.route.fill(Lauf.KLINGE); L.art = Lauf.KLINGE; L.phase = Lauf.TORE; L._tore_weg(); L._orte_leer(); L.hinten = false; _stelle([]); R.neu()
+		if g == 6: sp.raum("arena"); await _warte(3)
+		if g == 7: sp.raum("kai"); await _warte(3); N_.position = Vector3(3.4, 0, 2); _ok("Im Sand gilt es nicht", not sp.meer.trocken(N_.position))
+		L.gaben = {"bersten": 1}; L.modus = ""; L.tief = g == 4; L.weg = clampi(g - 1, 0, 2) if g < 5 else g - 2; L.stufe = [3, 10, 10, 10, 16, 10, 10, 10][g]; L.route.resize(L.stufe); L.route.fill(Lauf.KLINGE); L.art = Lauf.KLINGE; L.phase = Lauf.TORE; L._tore_weg(); L._orte_leer(); L.hinten = false; _stelle([]); R.neu()
 		_ok("Gebiet %d" % g, L.gebiet() == g); Werk.bilder = {}; for i in Raetsel.bilder(g).slice(1): Werk.bilder[Bildrolle.ALLE[i][0]] = true
 		_ok("Satz hat noch eine Luecke", Raetsel.satz(g).contains(". . .")); await tu.call(g); _ok("Ohne alle Bilder geschieht nichts", L.tore.is_empty())
 		for i in Raetsel.bilder(g): Werk.bilder[Bildrolle.ALLE[i][0]] = true
-		for h in 5: if h != g and h != 0 and g != 0 and not (g == 6 and h == 1): await tu.call(h)
+		for h in 5: if h != g and h != 0 and g != 0 and not (g in [6, 7] and h == 1): await tu.call(h)
 		if g == 0: for i in 10: N_.druecke("sprung"); await _warte(30)
 		_ok("Das Falsche loest nichts", L.tore.is_empty()); R.raum(); await tu.call(g); _ok("Satz %d geloest" % g, L.tore.size() == 1 and Werk.geloest.has(g)); if L.tore.is_empty(): continue
 		var st := L.stufe; L._durch(L.tore[0]); await _warte(120); var id: String = Raetsel.ALLE[g][1]; _ok("Geheimraum: nur diese eine Gabe", L.stufe == st and L.orte.size() == 1); L.nah = L.orte[0]; L.benutze(); await _warte(3); _ok("%s gehoert ihm" % Lauf.GABEN[id][1], L.hat(id) == 1 and L.orte.is_empty() and L.tore.size() >= 1)
@@ -1769,7 +1788,7 @@ func _oeffnung_pruefen() -> void:
 	var p_ := sp.ninja; p_.position = Vector3(-8.6, 0, 0); var halt := p_.position; Input.action_press("links"); await _warte(60); Input.action_release("links"); _ok("Gelaufen: das Seil haelt wirklich (%.1f)" % p_.position.x, p_.position.x > -10. and p_.position.x < halt.x)
 	Koennen.ep = Koennen.bis(3); sp.ins_atelier(); await _warte(150); _ok("Stufe 3: das Seil haengt noch kurz", L.atelier.seile.has("west") and Oeffnung.neu.size() == 3); await _warte(260); _ok("und ist dann weg", not L.atelier.seile.has("west") and L.atelier.seile.has("ost") and Oeffnung.neu.is_empty()); _ok("Waffenbuch und Truhe offen", T_.call("The Arms Book") and Z.call("The Clothes Chest") == "open" and Atelier.halte(Vector3(-20, 0, 0)).x < -19.)
 	Stimmen.gewonnen = {"tor": 1}; Oeffnung.pruefe(); _ok("The Gatekeeper oeffnet den Garten und alles davor", ["ost", "garten", "duelle", "ziele"].all(func(k: String) -> bool: return Oeffnung.stand.has(k)) and not Oeffnung.stand.has("rand") and not Oeffnung.stand.has("schnee")); sp.ins_atelier(); await _warte(420); _ok("Nur der Rand bleibt zu", L.atelier.seile.keys() == ["rand"] and T_.call("The Empty Court") and T_.call("The Edge of the Page") and Atelier.halte(Vector3(0, 0, 37.)).z < 26.5)
-	sp.beginne(false); await _warte(60); L.stufe = Lauf.TOR1; L._tore_weg(); L._tore_auf(); _ok("Nach dem Keep nur ein Weg", L.tore.size() == 1 and L.tore[0]["art"] == Lauf.DORF); L.modus = "tag"; L._tore_weg(); L._tore_auf(); _ok("Tagesrolle: alle drei", L.tore.size() == 3); L.modus = ""; Koennen.ep = Koennen.bis(14); Oeffnung.pruefe(); L._tore_weg(); L._tore_auf(); _ok("Stufe 14: drei von fuenf, alles offen", L.tore.size() == 3 and Oeffnung.naechste() == "")
+	sp.beginne(false); await _warte(60); L.stufe = Lauf.TOR1; L._tore_weg(); L._tore_auf(); _ok("Nach dem Keep nur ein Weg", L.tore.size() == 1 and L.tore[0]["art"] == Lauf.DORF); L.modus = "tag"; L._tore_weg(); L._tore_auf(); _ok("Tagesrolle: alle drei", L.tore.size() == 3); L.modus = ""; Koennen.ep = Koennen.bis(16); Oeffnung.pruefe(); L._tore_weg(); L._tore_auf(); _ok("Stufe 16: drei von sechs, alles offen", L.tore.size() == 3 and Oeffnung.naechste() == "")
 	var c := ConfigFile.new(); Oeffnung.schreib(c); var f_ := Werk.fest; Werk.fest = false; Oeffnung.lies(c); _ok("Gespeichert und geladen", Oeffnung.stand.size() == Oeffnung.ALLE.size()); c = ConfigFile.new(); c.set_value("rekord", "laeufe", 2); Oeffnung.lies(c); _ok("Alter Spielstand verliert nichts", Oeffnung.stand.size() == Oeffnung.ALLE.size() and Oeffnung.neu.is_empty()); Oeffnung.lies(ConfigFile.new()); _ok("Neuer faengt klein an", Oeffnung.stand.is_empty() and not Oeffnung.ist("west")); Werk.fest = f_; Oeffnung.lies(null); _ok("Zurueck auf alles offen", Oeffnung.ist("west"))
 func _koennen_pruefen() -> void:
 	var L := sp.lauf; var N_ := sp.ninja; Koennen.lies(null); var H := sp.anzeige.heft
@@ -1976,6 +1995,69 @@ func _tinte_pruefen() -> void:
 	_ok("Von selbst geht er auch", not K.form); K.wut = 1.; N_.zustand = Ninja.FREI; K.ruf(); await _warte(100); sp.raum("hain"); _ok("Ein neuer Raum beendet es nicht mit einem Fehler", not K.form and not Tracht.daemon); L.modus = "lehre"; _ok("Im Unterricht gibt es ihn nicht", not K.geht()); L.modus = ""
 	# Bilder der Karte im Studio
 	sp.raum("werkstatt"); _ok("Im Studio liegt die Blutkarte unter dem Uebungsplatz", sp.blut.ort.distance_to(Vector2(Atelier.PUPPEN[0].x, Atelier.PUPPEN[0].z)) < .1); sp.raum("arena"); _ok("Draussen wieder in der Mitte", sp.blut.ort == Vector2.ZERO)
+func _meer_pruefen() -> void:
+	sp.neu(); sp.frei_wellen = false; await _warte(70); var L := sp.lauf; var N_ := sp.ninja; var M_ := sp.meer; var tief_ := {"kai": Vector3(3.2, 0, 1.5), "flotte": Vector3(0, 0, 0), "wrack": Vector3(0, 0, 1.5), "faehre": Vector3(0, 0, 2.)}
+	sp.raum("arena"); await _warte(3); _ok("Anderswo kein Meer", not M_.an and M_.hoehe(Vector3.ZERO) == 0. and not M_.wasser.visible)
+	for r: String in Meer.RAEUME:
+		sp.raum(r); L.raum = r; L.phase = Lauf.FERTIG; await _warte(3); var u := 0; var o_ := 0; var tr := Vector3.INF
+		for i in 400:
+			var q := sp.halte(Vector3(randf_range(-9, 9), 0, randf_range(-9, 9)), .4)
+			if M_.trocken(q): o_ += 1; tr = q if M_.rand(q) < -.5 else tr
+			else: u += 1
+		_ok("%s: Planken %d, Grund %d" % [r, o_, u], o_ > 25 and u > 100 and tr != Vector3.INF and M_.wasser.visible)
+		if M_.trocken(tief_[r]): tief_[r] = Vector3(3.6, 0, 3.4)
+		N_.position = tief_[r]; N_.zustand = Ninja.FREI; await _warte(3); _ok("%s: unten steht man tiefer %.2f" % [r, N_.position.y], absf(N_.position.y + Meer.TIEF) < .04); N_.position = tr; await _warte(3); _ok("%s: auf der Planke nicht" % r, absf(N_.position.y) < .03)
+	# Die Flut
+	sp.raum("kai"); L.raum = "kai"; L.phase = Lauf.KAMPF; var g0 := _einer("J", Vector3(0, 0, -7)); g0.warte = 99.; g0.bann = 99.; var unten: Vector3 = tief_["kai"]; var oben := Vector3.ZERO; _ok("Auf dem Steg ist es trocken", M_.trocken(oben))
+	for wie: String in ["steht", "planke", "dash"]:
+		sp.raum("kai"); L.phase = Lauf.KAMPF; N_.zustand = Ninja.FREI; N_.leben = N_.maxLeben; N_.unverwundbar = 0.; N_.position = oben if wie == "planke" else unten; var x := M_.welle(Vector3(0, 0, 1), N_.position - Vector3(0, 0, 4.), .05); _ok("Sie kuendigt sich an", M_.rest() < 2. or wie == "planke")
+		for i in 60:
+			if wie == "dash" and ((N_.position - (x["o"] as Vector3)).z) < 1.1 and N_.zustand == Ninja.FREI: _lenke(Vector3(0, 0, -1)); N_.druecke("sprung")
+			await _warte(1)
+		_lenke(Vector3.ZERO); _ok("Welle, %s: %d von %d" % [wie, N_.leben, N_.maxLeben], (N_.leben < N_.maxLeben) == (wie == "steht")); if wie == "steht": _ok("Im Logbuch steht die Flut", sp.taeter == "the tide")
+	sp.raum("kai"); L.phase = Lauf.KAMPF; N_.position = oben; N_.unverwundbar = 999.; var s := _einer("S", unten); s.warte = 99.; s.leben = 50.; s.haltung = 50.; sp.argumente["typ"] = "J"; sp._spawne(); sp.argumente.erase("typ"); var j: Samurai = sp.gegner.back(); j.global_position = unten + Vector3(1.2, 0, 0); j.zustand = Samurai.NAH; j.warte = 99.; var jh := j.haltung; M_.welle(Vector3(0, 0, 1), unten - Vector3(0, 0, 3.), .02); await _warte(26); _ok("Sie wirft den Speer um, den Harpunier nicht", s.haltung < 50. and j.haltung >= jh)
+	sp.raum("kai"); L.phase = Lauf.KAMPF; sp.unsterblich = true; M_.ruf(); var h0 := M_.stand; await _warte(240); _ok("Das Wasser steigt", h0 == 0. and M_.flut() and M_.nass(unten) and not M_.nass(oben) and M_.bremse(unten) < 1.); for i in 1200: if M_.stand > .01 or M_.phase != 0: await _warte(1)
+	sp.unsterblich = false; _ok("und faellt wieder (%.2f, Phase %d, t %.1f, %d Wellen, Lauf %d)" % [M_.stand, M_.phase, M_.t, M_.wellen.size(), L.phase], M_.stand <= .01 and M_.phase == 0 and M_.wellen.is_empty())
+	# Harpunier: das Seil
+	for par: bool in [false, true]:
+		sp.raum("kai"); L.phase = Lauf.KAMPF; M_.t = -99.; var h := _einer("J", Vector3(0, 0, -6.5)) as Harpunier; h.leben = 60.; h.lebenMax = 60.; h.haltung = 60.; N_.position = Vector3.ZERO; N_.zustand = Ninja.FREI; N_.leben = N_.maxLeben; N_.unverwundbar = 0.; h.probe = "wurf"; h.zustand = Samurai.NAH; h.warte = 99.; _schlag(h, [["wurf", .8]]); var seil := false; var ab0 := h.global_position.distance_to(N_.position); var H0 := h.haltung; var nah := ab0
+		for i in 130:
+			for x in h.geschosse: if par and N_.zustand != Ninja.WACHE and (x["o"] as Vector3).distance_to(N_.position + Vector3(0, 1.1, 0)) < 2.6: N_.yaw = Ninja.winkel(h.global_position - N_.position); N_.druecke("wache")
+			seil = seil or h.seil_.visible; nah = minf(nah, h.global_position.distance_to(N_.position)); await _warte(1)
+		_ok("Harpune%s: Seil da, Abstand %.1f -> %.1f" % [" pariert" if par else "", ab0, nah], seil and nah < 3.); _ok("%s" % ("Parade kostet ihn Haltung" if par else "Treffer verletzt"), h.haltung < H0 if par else N_.leben < N_.maxLeben); h.warte = 99.
+	# Taucher: nur bei Flut unter Wasser
+	sp.raum("kai"); L.phase = Lauf.KAMPF; N_.unverwundbar = 999.; var t_ := _einer("N", unten) as Taucher; t_.warte = 99.; var art_ := {}; for i in 40: t_._waehle_kette(); art_[t_.kette[0][0]] = true
+	_ok("Bei Ebbe taucht er nicht", not art_.has("tauch")); M_.ruf(true); await _warte(230); art_ = {}; for i in 60: t_._waehle_kette(); art_[t_.kette[0][0]] = true
+	_ok("Bei Flut schon", art_.has("tauch")); _schlag(t_, [["tauch", 1.1]]); await _warte(160); _ok("und er kommt wieder hoch", t_.zustand not in [Samurai.AUS] and t_.visible); _ok("Namen in der Chronik", Chronik.nenne(t_) == "a Pearl Diver" and Chronik.nenne(_einer("J", oben)) == "a Harpooner")
+	# High Tide
+	L.gaben = {"g_flut": 1}; sp.raum("arena"); L.stufe = 3; L.phase = Lauf.KAMPF; M_.ringsumDa = ""; N_.position = Vector3.ZERO; N_.zustand = Ninja.FREI; N_.unverwundbar = 0.; N_.leben = N_.maxLeben; var s2 := _einer("S", Vector3(0, 0, -2.)); s2.haltung = 50.; s2.warte = 99.; N_.treffer(s2.global_position, 1); await _warte(3); _ok("High Tide wirft um", s2.haltung < 50.); s2.haltung = 50.; await _warte(60); N_.unverwundbar = 0.; N_.treffer(s2.global_position, 1); await _warte(2); _ok("einmal je Raum", s2.zustand != Samurai.WEH); L.gaben = {}
+	# The Helmsman
+	_stelle([]); sp.raum("flotte"); L.raum = "flotte"; L.phase = Lauf.KAMPF; sp.naechsterRang = 16; sp._spawne(); var lo: Harpunier = sp.gegner[0]; _ok("The Helmsman steht da (%s, %d, %d, %s)" % [lo.meister, lo.rang, lo.punkteMax, Chronik.nenne(lo)], lo.meister and lo.rang == 1 and lo.punkteMax == 2 and Chronik.nenne(lo) == "The Helmsman"); lo.punkte = 1; M_.phase = 0; M_.t = 0.; lo.steht_auf(Vector3.BACK); _ok("Er ruft die Flut", M_.phase == 1); lo.stirb(Basis(), 1.1, Vector3.RIGHT, .4, 0.); await _warte(3)
+	# The Ferryman
+	L.stufe = 13; L.route.resize(13); L.weg = 5; L.raum = "kai"; _ok("Am Ende wartet The Ferryman", L.ende() == Lauf.FAEHRE and L.duell() == "The Helmsman"); _stelle([]); sp.frei_wellen = true; N_.zustand = Ninja.FREI; L.betrete(Lauf.FAEHRE); await _warte(60); for i in 300: if sp.gegner.is_empty(): await _warte(1)
+	var b: Faehrmann = sp.gegner[0]; await _warte(20); _ok("Er steht im Boot (%s %s)" % [L.raum, b.szene], L.raum == "faehre" and b.boot.visible); await _warte(270); _ok("Nach dem Auftritt kaempft er, das Boot ist fort", b.zustand != Samurai.EIGEN and N_.zustand != Ninja.SZENE and not b.boot.visible and b.luft == 0.)
+	for ph: int in [0, 1, 2]:
+		b.abschnitt = ph
+		for art: String in ["boot", "woge"]:
+			for weicht: bool in [false, true]:
+				M_.leere(); M_.t = 0.; M_.phase = 0; b.global_position = Vector3(0, 0, -5); N_.position = Vector3(0, 0, .8); N_.zustand = Ninja.FREI; N_.leben = N_.maxLeben; N_.unverwundbar = 0.; _schlag(b, [[art, 1.1]]); var vorbei_ := 0
+				for i in 300:
+					if b.zustand not in [Samurai.AUS, Samurai.SCHLAG] and M_.wellen.is_empty(): break
+					if b.zustand == Samurai.NAH: b.warte = 99.
+					var nahe := 9.; if art == "boot" and b.zustand == Samurai.SCHLAG: nahe = N_.position.distance_to(b.global_position) - 1.5
+					for x in M_.wellen: if float(x["w"]) <= 0.: nahe = minf(nahe, absf(((N_.position - (x["o"] as Vector3)) * Vector3(1, 0, 1)).dot(x["d"])) + (9. if x["da"].has(N_) else 0.))
+					if weicht and nahe < 1.5 and N_.zustand == Ninja.FREI and vorbei_ < 9: _lenke(Vector3(1, 0, 0) if art == "boot" else -_gegen(M_, N_.position)); N_.druecke("sprung"); vorbei_ += 1
+					elif not weicht and N_.leben == N_.maxLeben: N_.position = Vector3(0, N_.position.y, .8)
+					await _warte(1); _lenke(Vector3.ZERO)
+				_ok("%s %d: %s (%d von %d)" % [art, ph, "Dash rettet" if weicht else "stehen bleiben kostet", N_.leben, N_.maxLeben], N_.leben == N_.maxLeben if weicht else N_.leben < N_.maxLeben); b.warte = 99.; N_.unverwundbar = 99.; await _warte(24)
+			_ok("%s endet sauber" % art, not b.boot.visible and b.spur_ == null and b.luft == 0.)
+	for art: String in b.S_: if art in ["weit", "rueck", "spalt", "feger", "kreisel", "flut"]: b.abschnitt = 2; b.global_position = Vector3(0, 0, -3); N_.position = Vector3.ZERO; N_.unverwundbar = 999.; _schlag(b, [[art, .8]]); await _warte(100); b.warte = 99.
+	b.abschnitt = 0; M_.leere(); M_.phase = 0; b.punkte = 3; b.steht_auf(Vector3.BACK); await _warte(290); _ok("Zweite Phase: der Hut ist fort, das Wasser kommt (%d %d %d %.2f)" % [b.abschnitt, b.wer, b.zustand, M_.stand], b.abschnitt == 1 and b.wer == 45 and b.zustand != Samurai.EIGEN and M_.stand > .3)
+	b.punkte = 2; M_.phase = 0; M_.stand = 0.; b.steht_auf(Vector3.BACK); await _warte(300); _ok("Dritte Phase: die Flut bleibt", b.abschnitt == 2 and M_.halten and M_.flut()); b.stirb(Basis(), 1.1, Vector3.RIGHT, .4, 0.); L.wellen.clear(); for i in 400: if not sp.vorbei: await _warte(1)
+	_ok("Meer geschafft: Sieg, und keine Welle mehr", L.sieg and sp.vorbei and M_.wellen.is_empty() and not M_.halten); _ok("Tat Paid in Full", Werk.taten.has("faehrmann")); await _warte(60)
+func _gegen(m: Meer, o: Vector3) -> Vector3:      # Laufrichtung der naechsten Welle
+	var b := Vector3(0, 0, 1); var l := 9.; for x in m.wellen: var a := absf(((o - (x["o"] as Vector3)) * Vector3(1, 0, 1)).dot(x["d"])); if a < l and not x["da"].has(sp.ninja): l = a; b = x["d"]
+	return b
 func _hof_pruefen() -> void:
 	sp.neu(); sp.frei_wellen = false; await _warte(70); var L := sp.lauf; var N_ := sp.ninja; var H := sp.hof; var v := Vector3(0, 0, -4.)
 	for a: String in ["oni", "noh", "fuchs"]:      # wer bricht, verliert seine Maske
@@ -2057,7 +2139,7 @@ func _brand_pruefen() -> void:
 	# Fuenf Wege, drei Tore
 	var gesehen := {}
 	for i in 24: sp.argumente["saat"] = str(i); var A: Array = Lauf.WEGE.duplicate(); L._drei(A); _ok("Drei Tore", A.size() == 3) if A.size() != 3 else null; for x: int in A: gesehen[x] = true
-	sp.argumente.erase("saat"); _ok("Jeder Weg kommt vor", gesehen.size() == 5)
+	sp.argumente.erase("saat"); _ok("Jeder Weg kommt vor", gesehen.size() == 6)
 func _gedenken_pruefen() -> void:
 	var L := sp.lauf; Fund.stand = {}; Erinnerung.gespielt = {}; _ok("Ohne Lost Things ist alles versiegelt", Erinnerung.zahl() == 0); Fund.stand = {"kamm": 2, "napf": 1}; _ok("Ein zurueckgebrachter Kamm oeffnet eine", Erinnerung.zahl() == 1 and Erinnerung.offen("kamm") and not Erinnerung.offen("napf")); for k: String in Fund.ALLE: Fund.stand[k] = 2
 	_ok("Alle zehn oeffnen alle sechs", Erinnerung.zahl() == 6 and Erinnerung.neue() == 6)

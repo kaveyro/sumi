@@ -15,11 +15,13 @@ static func material() -> ShaderMaterial:
 var griffweite := -.15      # wo die linke Hand am Schaft liegt, vor (+) oder hinter (-) der rechten
 func bau(modell: String, kopf := "", waffe := "katana") -> void:
 	name_ = modell + "+" + kopf if kopf != "" else modell; daten = Modell.misch(modell, kopf) if kopf != "" else Modell.lade(modell)
+	var neu := skel.get_bone_count() == 0; if not neu: J.clear(); D.clear(); skel.clear_bones()      # eine Unterart baut auf dem Leib ihrer Oberart auf
 	var kn: Array = daten["kopf"]["knochen"]; var ge: Dictionary = daten["kopf"]["gelenke"]
 	for i in kn.size():
 		var v: Array = ge[kn[i]]; var o := Vector3(v[0], v[1], v[2]); J.append(o); D.append(Transform3D(Basis(), o)); skel.add_bone(kn[i]); skel.set_bone_rest(i, Transform3D(Basis(), o)); skel.set_bone_pose_position(i, o)
-	add_child(skel); netz.mesh = Modell.netz(name_, daten, true); netz.material_override = material(); netz.skin = skel.create_skin_from_rest_transforms(); skel.add_child(netz); netz.skeleton = NodePath("..")
-	schwert.mesh = Modell.netz(waffe, Modell.lade(waffe)); schwert.material_override = material(); add_child(schwert)
+	if neu: add_child(skel); skel.add_child(netz); add_child(schwert)
+	netz.mesh = Modell.netz(name_, daten, true); netz.material_override = material(); netz.skin = skel.create_skin_from_rest_transforms(); netz.skeleton = NodePath("..")
+	schwert.mesh = Modell.netz(waffe, Modell.lade(waffe)); schwert.material_override = material()
 	for r: Array in [[ARMR, UNTERR, HANDR], [ARML, UNTERL, HANDL], [BEINR, SCHIENR, FUSSR], [BEINL, SCHIENL, FUSSL]]:
 		var a := J[r[0]]; var m := J[r[1]]; var e := J[r[2]]; var d := (e - a).normalized(); var n := (m - a - d * d.dot(m - a)).cross(d).normalized()
 		ruheB[r[0]] = _b(m - a, n).transposed(); ruheB[r[1]] = _b(e - m, n).transposed(); laengen[r[0]] = Vector2(a.distance_to(m), m.distance_to(e))

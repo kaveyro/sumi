@@ -1115,3 +1115,42 @@
 [schnitt=flamme] 三筆か。僕は二筆だけだったのに。
 [letzter=schatten] 君か僕かだった。僕だったね。
 [sieg=1] 終わりまで行ったんだね。一歩後ろにいたよ。いつもどおり。
+# ================= THE FERRYMAN: wurde gemalt, um das letzte Blatt zu ueberqueren. Statt eines Gesichts bekam er eine Laterne =================
+= fer_v1 | ferry | vor | 80 | t_faehrmann=0,s_faehrmann=0
+お乗りなさい。三枚目の板にお気をつけて。急いで描かれたものでね。
+銭を一枚。何のためかは聞きません。私に行き先を聞いた者も、おりませんがね。
+= fer_v2 | ferry | vor | 70 | t_faehrmann>=1,s_faehrmann=0
+また、あなたですか。この前はちゃんと払ってくれた。半分まで漕いだら、紙が終わってしまってね。
+= fer_v3 | ferry | vor | 72 | t_faehrmann>=2,s_faehrmann=0
+あなたが倒れるとき、舟は揺らさずにおきます。そうする者がいると、知っておいてほしくてね。
+= fer_v4 | ferry | vor | 74 | s_faehrmann>=1
+あの人がここに置いてから、ずっとこの水を漕いでいます。向こう岸はありません。探しましたよ。
+= fer_v5 | ferry | vor | 76 | s_regent>=1,s_faehrmann>=1
+摂政も、一度乗せました。この天気にはどの顔が合うかと聞くので、提灯です、と答えました。
+= fer_v6 | ferry | vor | 78 | striche>=2
+誰かがあなたの顔を描きはじめましたね。濡らさないように。私のは、にじんでしまった。
+= fer_v7 | ferry | vor | 60 | leben=1
+もうほとんど、染みですね。染みは、半額でお乗せしています。
+= fer_n1 | ferry | nach | 80 | s_faehrmann=1
+銭は取っておきなさい。一度でいいから、向こうで降りる人を見たかった。
+あるのですね、岸が。そこからは、どう見えますか?
+= fer_n2 | ferry | nach | 70 | s_faehrmann>=2
+潮は、あの人なのですよ。筆を洗うたびに、私たちの足が濡れる。
+= fer_n3 | ferry | nach | 72 | s_faehrmann>=3
+次は、あなたが漕ぎなさい。腕はある。提灯は、私が持ちます。
++ ferry | vor
+誰でも一度は払うのです。
+満ち潮です。何かにつかまりなさい。
+真ん中に座って。座らなくても、かまいませんが。
++ ferry | nach
+隙間にお気をつけて。ずいぶん広いですから。
+舟の代金が、まだですよ。
+= ink_fe1 | inkstone | studio | 62 | t_faehrmann>=1
+あの海はね、しくじりだったのさ。最後の紙に水入れをひっくり返して、そのまま寝ちまった。
+朝になって、長いこと眺めていたよ。それから、舟を一艘描いたんだ。
+= sel_fe1 | seller | studio | 60 | s_faehrmann>=1
+あの船団には、おいらの荷も積んであったのさ。四十艘、ぜんぶ縄でつないでね。一艘もなくさないようにって。まあ、なくなってはいないよ。
+= pin_fe1 | brush | gabe | 58 | t_faehrmann>=1
+鐘が鳴ったら、板の上へ。板がなければ、波を突き抜けるの。波と一緒に走っちゃだめ。
+= kni_fe1 | knife | gabe | 58 | s_faehrmann>=1
+提灯のひもを切った。それでも、燃えつづけていた。あれには、頭が下がる。

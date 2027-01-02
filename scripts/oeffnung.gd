@@ -13,12 +13,13 @@ const ALLE := {
 	"schnee": [7, ["glocke"], "The White Pass", "A second road leads on from the keep."],
 	"duelle": [8, ["tor"], "Duels", "A single blade may wait behind a gate."],
 	"ziele": [8, ["tor"], "Tasks on the Road", "Some rooms now ask for more than a fight."],
-	"rand": [9, ["glocke", "weiss", "spieler", "archivar", "regent"], "The Edge of the Page", "Tea, a tailor and a warm spring. Behind them, nothing."],
+	"rand": [9, ["glocke", "weiss", "spieler", "archivar", "regent", "faehrmann"], "The Edge of the Page", "Tea, a tailor and a warm spring. Behind them, nothing."],
 	"theater": [10, ["weiss"], "The Shadow Theatre", "A third road leads on from the keep."],
 	"brand": [12, ["spieler"], "The Burning Library", "A fourth road leads on from the keep."],
-	"hof": [14, ["archivar"], "The Court of Masks", "A fifth road leads on from the keep."]}
+	"hof": [14, ["archivar"], "The Court of Masks", "A fifth road leads on from the keep."],
+	"meer": [16, ["regent"], "The Ink Sea", "A sixth road leads on from the keep."]}
 const FLUEGEL := ["west", "ost", "garten", "rand"]      # haengen hintereinander: wer spaeter kommt, oeffnet auch, was davor liegt
-const HERREN := {"reiher": "The Heron", "tor": "the Gatekeeper", "glocke": "The Drowned Bell", "weiss": "The Pale Twin", "spieler": "The Puppeteer", "archivar": "The Archivist", "regent": "The Faceless Regent"}
+const HERREN := {"reiher": "The Heron", "tor": "the Gatekeeper", "glocke": "The Drowned Bell", "weiss": "The Pale Twin", "spieler": "The Puppeteer", "archivar": "The Archivist", "regent": "The Faceless Regent", "faehrmann": "The Ferryman"}
 static var stand := {}; static var neu: Array[String] = []; static var alles := true
 static func ist(k: String) -> bool: return alles or stand.has(k) or not ALLE.has(k)
 static func auf_weg(k: String, modus: String) -> bool: return modus != "" or ist(k)

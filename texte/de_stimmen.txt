@@ -1115,3 +1115,42 @@ Ich habe mit einem halben Gesicht geübt. Das hilft bei deinem. Ich achte nur au
 [schnitt=flamme] Drei Striche. Ich habe nur zwei bekommen.
 [letzter=schatten] Du oder ich, hieß es. Ich war's.
 [sieg=1] Du bist ans Ende gekommen. Ich war einen Schritt hinter dir. Wie immer.
+# ================= THE FERRYMAN =================
+= fer_v1 | ferry | vor | 80 | t_faehrmann=0,s_faehrmann=0
+Steig ein. Achtung bei der dritten Planke, die wurde in Eile gemalt.
+Eine Münze. Ich frage nicht, wofür. Mich hat auch noch nie jemand gefragt, wohin.
+= fer_v2 | ferry | vor | 70 | t_faehrmann>=1,s_faehrmann=0
+Du schon wieder. Letztes Mal hast du bezahlt. Ich bin bis zur Hälfte gekommen, dann war das Blatt zu Ende.
+= fer_v3 | ferry | vor | 72 | t_faehrmann>=2,s_faehrmann=0
+Wenn du fällst, halte ich das Boot gerade. Ich dachte, du solltest wissen, dass das jemand tut.
+= fer_v4 | ferry | vor | 74 | s_faehrmann>=1
+Ich rudere auf diesem Wasser, seit er es hingemalt hat. Es hat kein anderes Ufer. Ich habe nachgesehen.
+= fer_v5 | ferry | vor | 76 | s_regent>=1,s_faehrmann>=1
+Der Regent ist einmal mit mir übergesetzt. Er wollte wissen, welches Gesicht zum Wetter passt. Ich habe gesagt: die Laterne.
+= fer_v6 | ferry | vor | 78 | striche>=2
+Jemand hat mit deinem Gesicht angefangen. Halt es trocken, ja? Meins ist verlaufen.
+= fer_v7 | ferry | vor | 60 | leben=1
+Du bist fast nur noch ein Fleck. Flecken fahren bei mir zum halben Preis.
+= fer_n1 | ferry | nach | 80 | s_faehrmann=1
+Behalt die Münze. Ich wollte nur einmal, dass drüben jemand aussteigt.
+Es gibt es also. Wie sieht es von dort aus?
+= fer_n2 | ferry | nach | 70 | s_faehrmann>=2
+Die Flut, das ist er, weißt du. Er spült den Pinsel aus, und wir bekommen nasse Füße.
+= fer_n3 | ferry | nach | 72 | s_faehrmann>=3
+Nächstes Mal darfst du rudern. Du hast die Arme dafür. Ich habe die Laterne.
++ ferry | vor
+Jeder zahlt einmal.
+Hochwasser. Halt dich irgendwo fest.
+Setz dich in die Mitte. Oder setz dich nicht.
++ ferry | nach
+Vorsicht, Lücke. Sie ist recht breit.
+Das Boot schuldest du mir noch.
+= ink_fe1 | inkstone | studio | 62 | t_faehrmann>=1
+Das Meer war ein Versehen. Er hat die Wasserschale über das letzte Blatt gestoßen und ist schlafen gegangen.
+Am Morgen hat er es lange angesehen. Dann hat er ein Boot gezeichnet.
+= sel_fe1 | seller | studio | 60 | s_faehrmann>=1
+Ich hatte Ware auf dieser Flotte. Vierzig Boote, alle aneinandergebunden, damit keins verloren geht. Nun ja. Ist auch keins.
+= pin_fe1 | brush | gabe | 58 | t_faehrmann>=1
+Wenn die Glocke läutet, aufs Holz. Ist keins da, dann durch die Welle hindurch und nicht mit ihr mit.
+= kni_fe1 | knife | gabe | 58 | s_faehrmann>=1
+Ich habe die Laternenschnur durchgeschnitten. Sie hat weitergebrannt. Das nötigt mir Respekt ab.

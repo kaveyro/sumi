@@ -290,9 +290,9 @@ def alles3():
     def st_sockel(): anfang(77); B, R, L = Bau(), Roh(), Roh(); sockel_(Lage(B, R, L, (0, 0, 0))); R.in_bau(B); B.schreib("st_sockel")
     F["st_sockel"] = st_sockel
     def st_bilder():
-        """Auflage fuer den Bildertisch: 22 leere Felder, Atelier.bildplatz legt die Bilder darauf"""
+        """Auflage fuer den Bildertisch: 26 leere Felder, Atelier.bildplatz legt die Bilder darauf"""
         anfang(78); B, R, L = Bau(), Roh(), Roh(); G = Lage(B, R, L, (0, 0, 0)); G.teil(quader(V(0, 0, .67), (9.62, 1.66, .07)), .2, .35, fase=.015)
-        for i in range(22): x, y = -4.3 + .86 * (i % 11), .38 - .76 * (i // 11); R.viel([V(x - .405, y - .24, .708), V(x + .405, y - .24, .708), V(x + .405, y + .24, .708), V(x - .405, y + .24, .708)], .9, .3, .4, None, UP)
+        for i in range(26): x, y = -4.32 + .72 * (i % 13), .38 - .76 * (i // 13); R.viel([V(x - .345, y - .205, .708), V(x + .345, y - .205, .708), V(x + .345, y + .205, .708), V(x - .345, y + .205, .708)], .9, .3, .4, None, UP)
         R.in_bau(B); B.schreib("st_bilder")
     F["st_bilder"] = st_bilder
     return F | {f.__name__: f for f in (maskengang, innenhof, ankleide, thronsaal)}

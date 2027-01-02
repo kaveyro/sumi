@@ -2766,3 +2766,101 @@ Needles, star, bow and ink demon each learn three other ways. A caught star need
 Four loose sheets bring twenty new gifts to the road.	Vier lose Blätter bringen zwanzig neue Gaben auf den Weg.
 Every painted corner of the studio can be painted twice more, and helps you set out.	Jede gemalte Ecke im Studio lässt sich zweimal weitermalen und hilft dir beim Aufbruch.
 Prices climb more evenly. What you already own stays yours.	Die Preise steigen gleichmäßiger. Was dir schon gehört, bleibt deins.
+knock them down	umwerfen
+slip behind them	hinter sie gleiten
+the glowing line is where the boat will go: dash across it	die glühende Linie zeigt, wohin das Boot fährt: spring quer darüber
+parry the harpoon and its rope pulls them to you	pariere die Harpune, dann zieht das Seil sie zu dir
+Practice the Ferryman	Fährmann üben
+Straight to the crossing. Stand on wood when the bell rings.	Direkt zur Überfahrt. Steh auf Holz, wenn die Glocke läutet.
+the Patient	der Geduldige
+the Swift	der Flinke
+the Immovable	der Unverrückbare
+the Thirsty	der Durstige
+the Loud	der Laute
+the Twice-Born	der zweimal Geborene
+the Light-Fingered	der Langfingrige
+the Ink-Filled	der Tuschgefüllte
+%s has fallen	%s ist gefallen
+Never strikes first. Every block is followed by an answer.	Schlägt nie zuerst. Auf jeden Block folgt eine Antwort.
+Draws faster than anyone here, and walks faster too.	Zieht schneller als alle hier und ist auch schneller zu Fuß.
+No blow makes this one stagger. Break the stance.	Kein Hieb bringt diesen Gegner ins Wanken. Brich die Haltung.
+Every wound you take closes one of theirs.	Jede Wunde, die du bekommst, schließt eine auf der anderen Seite.
+While this one stands, the others draw faster.	Solange dieser Gegner steht, ziehen die anderen schneller.
+Gets up again after the first finisher.	Steht nach dem ersten Finisher wieder auf.
+Takes your mon with every hit. It is all still there when they fall.	Nimmt dir mit jedem Treffer Mon ab. Beim Fall liegt alles wieder da.
+Bursts on falling. Dash through the ring.	Platzt beim Fallen. Spring durch den Ring.
+Remembers you, and carries what you lost.	Erinnert sich an dich und trägt bei sich, was du verloren hast.
+Back again, and stronger. Your gifts are still on that belt.	Wieder da, und stärker. Deine Gaben hängen noch an diesem Gürtel.
+Your sleeve was empty already.	Dein Ärmel war schon leer.
+You take back %s.	Du holst dir %s zurück.
+Low Water	Niedrigwasser
+I left the sea out to dry. When I came back it had filled the page.	Ich habe das Meer zum Trocknen hingelegt. Als ich wiederkam, war das Blatt voll.
+Forty Boats	Vierzig Boote
+I tied them together so none would drift off the paper.	Ich habe sie aneinandergebunden, damit keins vom Papier treibt.
+The Fare	Das Fährgeld
+I gave him a lantern instead of a face. It seemed kinder in the dark.	Ich habe ihm statt eines Gesichts eine Laterne gegeben. Im Dunkeln schien mir das freundlicher.
+The Ink Sea	Das Tuschemeer
+the Ink Sea	das Tuschemeer
+THE INK SEA	DAS TUSCHEMEER
+The Helmsman	Der Steuermann
+THE HELMSMAN	DER STEUERMANN
+The Ferryman	Der Fährmann
+THE FERRYMAN	DER FÄHRMANN
+Ferryman	Fährmann
+Sea	Meer
+Everyone pays once.	Jeder zahlt einmal.
+The lantern went out. Somewhere a boat is turning around, and nobody is steering it.	Die Laterne ist aus. Irgendwo wendet ein Boot, und niemand steuert es.
+THE FARE IS PAID	DIE FAHRT IST BEZAHLT
+Empty Hands	Leere Hände
+The Long Jetty	Der lange Steg
+The Tied Fleet	Die vertäute Flotte
+The Wreck	Das Wrack
+The Crossing	Die Überfahrt
+THE SEA	DAS MEER
+the road runs out of land	dem Weg geht das Land aus
+THE CROSSING	DIE ÜBERFAHRT
+someone wants to be paid	jemand will bezahlt werden
+Count the planks. You will need them.	Zähl die Planken. Du wirst sie brauchen.
+Nobody here ever cast off.	Hier hat nie jemand abgelegt.
+She sank on a dry day.	Gesunken ist sie an einem trockenen Tag.
+Drinking Seal	Trinkendes Siegel
+Your seal drinks what it bursts: ink comes back, and the wound stays open.	Dein Siegel trinkt, was es aufreißt: Tusche kommt zurück, und die Wunde bleibt offen.
+High Tide	Hochwasser
+On every road, the first wound you take in each room brings a wave that throws everyone around you down.	Auf jedem Weg bringt deine erste Wunde in jedem Raum eine Welle, die ringsum alle umwirft.
+They take turns. The second one sets off what the first has left behind.	Sie wechseln sich ab. Das zweite löst aus, was das erste hinterlassen hat.
+A SECOND SEAL	EIN ZWEITES SIEGEL
+THE TIDE	DIE FLUT
+Stand on the planks, or dash through the wave.	Steh auf den Planken oder spring durch die Welle.
+Your sleeves are still full of salt.	Deine Ärmel sind noch voller Salz.
+Low water, and the wood is dry.	Niedrigwasser, und das Holz ist trocken.
+Stand on a plank and not on the sand.	Stell dich auf eine Planke und nicht in den Sand.
+Raise your blade three times, as if knocking.	Heb dreimal die Klinge, als würdest du klopfen.
+The Boathouse	Das Bootshaus
+Six Roads	Sechs Wege
+Everyone is pulled in, then it bursts.	Alle werden herangezogen, dann platzt es.
+Small bursts leap from foe to foe.	Kleine Explosionen springen von Gegner zu Gegner.
+Shared Breath	Ein Atem
+Everyone stands still and shares every wound.	Alle stehen still und teilen jede Wunde.
+Red Rain	Roter Regen
+It rains blood. Everyone below bleeds.	Es regnet Blut. Wer darunter steht, blutet.
+Holds one foe and drinks. Closes a wound of yours.	Hält einen Gegner fest und trinkt. Schließt dir eine Wunde.
+Threads to everyone near. Each one gives you ink.	Fäden zu allen in der Nähe. Jeder gibt dir Tusche.
+Pearl Diver	Perlentaucher
+a Pearl Diver	ein Perlentaucher
+Harpooner	Harpunier
+a Harpooner	ein Harpunier
+the tide	die Flut
+Lantern Gold	Laternengold
+Five Roads	Fünf Wege
+Reach the end of the court as well.	Erreiche auch das Ende des Hofs.
+Paid in Full	Alles bezahlt
+Defeat The Ferryman.	Besiege den Fährmann.
+Reach the end of all six roads.	Erreiche das Ende aller sechs Wege.
+Settled	Abgerechnet
+Two Stamps	Zwei Stempel
+Set off one seal with another.	Löse ein Siegel mit einem anderen aus.
+Take back what somebody carried off.	Hol dir zurück, was jemand mitgenommen hat.
+A sixth road leads on from the keep.	Ein sechster Weg führt von der Burg weiter.
+Overthrow	Umsturz
+Firecrackers	Knallfrösche
+Leech	Blutegel

@@ -180,7 +180,15 @@ void fragment() {
 				if (ort == 21) v_mal = mix(v_mal, vec4(0.1, 0.24, 0.6, 0.7), max(linie(wp.x * 0.5, 0.035), linie(wp.z * 0.5, 0.035)) * smoothstep(0.34, 0.4, ab));
 				if (ort == 23) { vec2 g = (wp.xz + vec2(0.0, 1.0)) / 7.6 + 0.5; if (all(greaterThan(g, vec2(0.01))) && all(lessThan(g, vec2(0.99)))) v_mal = mix(v_mal, vec4(0.72, 0.04, 0.05, 0.85), smoothstep(0.4, 0.6, textureLod(zeichen, (vec2(2.0, 14.0) + g) / vec2(4.0, 18.0), 1.0).r) * smoothstep(0.33, 0.39, ab)); }
 			}
-			if (ort > 27) {      // Court of Masks: Lack in zwei Farben, Laeufer und Teppiche mit Goldkante, im Thronsaal das Gesicht, das niemandem gehoert
+			if (ort > 31) {      // Ink Sea: nasser Sand mit Rippen, dunkle Pfuetzen, Tang am Rand. Die Planken sind grau vom Salz
+				if (wp.y < -0.12) {
+					float we = texture(rausch, wp.xz * 0.07 + 0.13).g, ri = linie(wp.z * 1.5 + wp.x * 0.35 + we * 4.0, 0.14) * smoothstep(0.42, 0.52, we), pf = smoothstep(0.6, 0.612, texture(rausch, wp.xz * 0.055 + 0.47).r * 0.9 + n2 * 0.08), ra = smoothstep(0.585, 0.592, texture(rausch, wp.xz * 0.055 + 0.47).r * 0.9 + n2 * 0.08) - pf;
+					v_mal = vec4(mix(schatten_ton, licht_ton, 0.34), 0.46 * ri); v_mal = mix(v_mal, vec4(mix(schatten_ton, ader_ton, 0.24) * 0.62, 0.84), pf); v_mal = mix(v_mal, vec4(0.96, 0.97, 0.94, 0.8), ra);
+				} else if (wp.y > -0.03) {
+					float sa = smoothstep(0.55, 0.57, texture(rausch, wp.xz * vec2(0.5, 0.09) + 0.3).g); v_mal = vec4(mix(vec3(0.5, 0.42, 0.36), schatten_ton, 0.3), COLOR.r < 0.72 ? 0.7 : 0.16); v_mal = mix(v_mal, vec4(0.92, 0.92, 0.88, 0.5), sa * 0.5);
+				}
+			}
+			if (ort > 27 && ort < 32) {      // Court of Masks: Lack in zwei Farben, Laeufer und Teppiche mit Goldkante, im Thronsaal das Gesicht, das niemandem gehoert
 				vec2 q = wp.xz; float we = 0.9 + 0.1 * smoothstep(0.3, 0.7, fract(q.y * 5.0 + 0.5 * floor(q.x * 5.0))), ba = smoothstep(0.24, 0.3, ab), e = 0.03; vec3 rot_ = vec3(0.74, 0.07, 0.11), gold = vec3(1.0, 0.68, 0.2), nacht = vec3(0.16, 0.08, 0.26);
 				if (ort != 29 && m == 2) v_mal = vec4(COLOR.r < 0.72 ? nacht * (ort == 30 ? 2.1 : 1.5) : vec3(0.98, 0.93, 0.86), 0.62 * smoothstep(0.02, 0.05, t));
 				if (ort == 28 || ort == 31) {

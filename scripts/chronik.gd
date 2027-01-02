@@ -1,7 +1,7 @@
 class_name Chronik extends Control
 # Das Buch im Studio: links die letzten zwanzig Laeufe, rechts der gewaehlte mit Waffe, Gaben und Ende. Zweites Blatt: die gefundenen Bilder
 const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const ROT := Color(.8, .02, .04); const GRAU := Color(.42, .41, .4); const REIHEN := 10; const MERKT := 20
-const WEGE := ["The Drowned Village", "The White Pass", "The Shadow Theatre", "The Burning Library", "The Court of Masks"]
+const WEGE := ["The Drowned Village", "The White Pass", "The Shadow Theatre", "The Burning Library", "The Court of Masks", "The Ink Sea"]
 var sp: Spiel; var offen := false; var t := 0.; var wahl := 0; var blatt := 0; var bild := 0; var fund := 0; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var _halt := false; var maus := Vector2.ZERO
 func _ready() -> void: set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; visible = false; z_index = 6
 func auf(b := 0) -> void: offen = true; visible = true; t = 0.; wahl = 0; blatt = b; get_tree().paused = true; maus = get_local_mouse_position(); sp.klang.spiel("zieh", Vector3.ZERO, -9., .8)
@@ -15,13 +15,16 @@ static func merke(L: Lauf) -> void:
 # Wer hat getroffen?  Der Gegner, der dem Ausgangspunkt des Schlags am naechsten steht
 static func taeter(sp_: Spiel, von: Vector3) -> String:
 	if sp_.glut != null and sp_.uhr - sp_.glut.traf < .05: return "the fire"
+	if sp_.uhr - sp_.meer.traf < .05: return "the tide"
 	var best := wer(sp_, von); return nenne(best) if best != null else "something thrown"
 static func wer(sp_: Spiel, von: Vector3) -> Samurai:
 	var best: Samurai = null; var l := 2.4; for g in sp_.gegner: if is_instance_valid(g): var d := Vector2(g.global_position.x - von.x, g.global_position.z - von.z).length(); if d < l: l = d; best = g
 	return best
 static func nenne(g: Samurai) -> String:
 	if not g.bei.is_empty(): return Beiname.heisst(g.bei)
-	if g.boss or g.rang > 0: var w := g.titel.to_lower().split(" "); var r := PackedStringArray(); for x in w: r.append(x.capitalize() if x != "of" else x); return " ".join(r) if r[0] == "The" else "an " + " ".join(r)
+	if g.boss or g.rang > 0:
+		var r := PackedStringArray(); for x in g.titel.to_lower().split(" "): r.append(x.capitalize() if x != "of" else x)
+		return " ".join(r) if r[0] == "The" else "an " + " ".join(r)
 	if g is Laeufer: return "a Snow Runner"
 	if g is Aschehund: return "an Ash Hound"
 	if g is Wolf: return "a Wolf"
@@ -31,6 +34,8 @@ static func nenne(g: Samurai) -> String:
 	if g is Leser: return "a Reader"
 	if g is Hoefling: return "a Courtier" if (g as Hoefling).maske != "" else "an Empty Robe"
 	if g is Taenzerin: return "a Fan Dancer"
+	if g is Taucher: return "a Pearl Diver"
+	if g is Harpunier: return "The Helmsman" if (g as Harpunier).meister else "a Harpooner"
 	if g is Ertrunkener: return "one of the Drowned"
 	if g is Moench: return "a Bell Monk"
 	if g is Krieger: return ["a Spearman", "an Archer", "a Gate Shield"][clampi((g as Krieger).typ, 0, 2)]

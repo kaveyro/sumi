@@ -57,7 +57,7 @@ static func stimmt(m: Variant, x: Variant, sp: Spiel) -> bool:
 	if not d.has_all(["wann", "hin", "tore", "lauf", "ninja", "wurf", "tote", "kette", "raetsel", "netsuke", "werk"]) or not _gleich(d["lauf"], LAUF, sp.lauf) or not _gleich(d["ninja"], NINJA, sp.ninja): return false
 	if not (d["wann"] is float and d["hin"] is int and d["tote"] is int and d["kette"] is int and _zahlen(d["wurf"], 2) and d["tore"] is Array): return false
 	var l: Dictionary = d["lauf"]; var n: Dictionary = d["ninja"]; for k: Variant in l["gaben"]: if not Lauf.GABEN.has(k) or not l["gaben"][k] is int: return false
-	if int(l["stufe"]) < 1 or int(l["weg"]) not in [0, 1, 2, 3, 4] or not Lauf.RAEUME.has(l["raum"]) or not _zahlen(l["route"]) or not (l["beutel"] as Array).all(func(r: Variant) -> bool: return Lauf.RAEUME.has(r)) or not (l["begegnet"] as Array).all(func(r: Variant) -> bool: return Ereignis.ALLE.has(r)): return false
+	if int(l["stufe"]) < 1 or int(l["weg"]) not in [0, 1, 2, 3, 4, 5] or not Lauf.RAEUME.has(l["raum"]) or not _zahlen(l["route"]) or not (l["beutel"] as Array).all(func(r: Variant) -> bool: return Lauf.RAEUME.has(r)) or not (l["begegnet"] as Array).all(func(r: Variant) -> bool: return Ereignis.ALLE.has(r)): return false
 	if int(d["hin"]) >= 0 and not Lauf.SCHILD.has(d["hin"]) or int(d["hin"]) < 0 and (d["tore"] as Array).is_empty(): return false
 	if m == "woche" and l["tagName"] != Woche.jetzt() or not (l["regeln"] as Array).all(func(r: Variant) -> bool: return Woche.REGELN.has(r)): return false
 	if m == "tag" and l["tagName"] != Time.get_date_string_from_system(): return false      # die Tagesrolle von gestern ist vorbei

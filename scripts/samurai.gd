@@ -104,9 +104,10 @@ func _process(dt: float) -> void:
 			t = nt; v = Vector3.ZERO; dreh = 0.; soll = Vector3.ZERO; global_position = sp.halte(finO + finD * Finisher.spur(fin.get("G", []), t, 1), .38); if fin.has("G"): luft = Finisher.spur(fin["G"], t, 2)
 			yaw = lerp_angle(yaw, Ninja.winkel(finD if finH else -finD), 1. - exp(-dt * 24.))
 		TOT: return
+	if sp.meer.an and not boss and zustand in [NAH, KREIS] and not sp.meer._mit(self): soll *= sp.meer.bremse(global_position)
 	v = v.lerp(soll, 1. - exp(-dt * (9. if zustand not in [WEH, PRALL, BLOCK] else 5.))) if zustand not in [SCHLAG, EIGEN] and not direkt else soll
 	if ab < .85 and zustand in [NAH, KREIS, AUS] and n.zustand not in [Ninja.SPRUNG, Ninja.IAI, Ninja.FINAL, Ninja.TOT]: global_position -= (r if ab > .02 else Ninja.richt(yaw)) * minf(.85 - ab, 3.5 * dt)      # nie ineinander stehen
-	var hin := global_position + v * dt; global_position = sp.halte(hin, dick) + Vector3(0, luft + sattel + .2 * sin(rotation.x) + .26 * absf(sin(rotation.z)), 0); if zustand in [WEH, PRALL] and luft <= 0. and not boss and v.length() > Wucht.TEMPO and Vector2(hin.x - global_position.x, hin.z - global_position.z).length() > .01: sp.wucht.prallt(self, hin)
+	var hin := global_position + v * dt; global_position = sp.halte(hin, dick) + Vector3(0, luft + sattel + .2 * sin(rotation.x) + .26 * absf(sin(rotation.z)) + sp.meer.hoehe(hin), 0); if zustand in [WEH, PRALL] and luft <= 0. and not boss and v.length() > Wucht.TEMPO and Vector2(hin.x - global_position.x, hin.z - global_position.z).length() > .01: sp.wucht.prallt(self, hin)
 	if dreh > 0 and zustand != KOMMT: yaw = lerp_angle(yaw, Ninja.winkel(r), 1. - exp(-dt * dreh * wende))
 	rotation.y = yaw; if liegt > 0. or rotation.x != 0. or rotation.z != 0.: _liege()
 	var te := v.length(); var ri := (Basis(Vector3.UP, -yaw) * v).normalized() if te > .05 else Vector3.ZERO; var echt := Bewegung.an; kreis = echt

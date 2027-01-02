@@ -8,7 +8,8 @@ const ALLE := [
 	[["One lamp, one hand, a hundred shadows.", "Out, and back, and out again,", "three quick steps before the light can follow."], "g_lampe", "The Lamp Room", "dash"],
 	[["The black ran out before he did.", "You carry some. You are not even hurt.", "Give him a drink."], "g_rot", "The Dry Well", "trank"],
 	[["Everything is kept here.", "Somebody left the lamps burning.", "Put one out before you go."], "g_asche", "The Cold Stove", "lampe"],
-	[["Forty faces and one of them is yours.", "At court nobody strikes first.", "Raise your blade to the empty seat, three times."], "g_larve", "The Mask Maker", "wache"]]
+	[["Forty faces and one of them is yours.", "At court nobody strikes first.", "Raise your blade to the empty seat, three times."], "g_larve", "The Mask Maker", "wache"],
+	[["Low water, and the wood is dry.", "Stand on a plank and not on the sand.", "Raise your blade three times, as if knocking."], "g_flut", "The Boathouse", "holz"]]
 var sp: Spiel; var ruheT := 0.; var folge: Array[float] = []; var richt := Vector3.ZERO; var gelaufen: Array[int] = []; var stufe := 0; var offen := -1
 func _init(s: Spiel) -> void: sp = s
 func neu() -> void: gelaufen.clear(); offen = -1; raum()
@@ -42,6 +43,9 @@ func druck(a: String) -> void:
 	var n := sp.ninja
 	match art():
 		"wache" when a == "wache": _schritt(3)
+		"holz" when a == "wache":
+			if sp.meer.an and sp.meer.trocken(n.global_position): _schritt(3)
+			else: folge.clear()
 		"trank" when a == "trank" and n.leben >= n.maxLeben and n.flaschen > 0: n.flaschen -= 1; sp.blut.lache(n.global_position + Ninja.richt(n.yaw) * .8, 1.1); sp.klang.spiel("platsch", n.global_position, 0., .9); _loese()
 func _schritt(soll: int) -> void:
 	folge.append(0.); _ton(folge.size()); if folge.size() >= soll: _loese()

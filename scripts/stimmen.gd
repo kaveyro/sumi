@@ -8,7 +8,7 @@ const LEUTE := {
 	"gate": ["The Gatekeeper", "waechter", Color(.93, .6, .16), "laut_tief", .75, 23], "bell": ["The Drowned Bell", "glocke", Color(.35, .74, .8), "laut_tief", .6, 42], "shade": ["The Shade", "schatten", Color(.86, .36, .76), "laut_atem", 1., 33], "twin": ["The Pale Twin", "zwilling", Color(.9, .88, .84), "laut_papier", 1.35, 50],
 	"puppeteer": ["The Puppeteer", "spieler", Color(.95, .72, .3), "laut_stein", .7, 55],
 	"archivist": ["The Archivist", "archivar", Color(.98, .6, .22), "laut_papier", .55, 65],
-	"regent": ["The Faceless Regent", "regent", Color(.7, .6, .98), "laut_atem", .55, 67],
+	"regent": ["The Faceless Regent", "regent", Color(.7, .6, .98), "laut_atem", .55, 67], "ferry": ["The Ferryman", "faehrmann", Color(1., .74, .34), "laut_tief", .66, 71],
 	"shogun": ["The Shogun", "shogun", Color(.96, .68, .2), "laut_tief", .9, 56], "painter": ["The Painter", "maler", Color(.9, .2, .16), "laut_atem", .7, 58],
 	"knife": ["The Paper Knife", "messer", Color(.66, .74, .8), "laut_glas", 1.5, 16], "brush": ["The Brush", "pinselin", Color(.2, .8, .62), "laut_atem", 1.45, 17], "stamp": ["The Seal", "stempel", Color(.9, .28, .2), "laut_stein", 1.25, 18],
 	"cinnabar": ["The Cinnabar", "zinnober", Color(.85, .05, .1), "laut_tropf", .9, 19], "paper": ["The Paper", "papierne", Color(.9, .84, .7), "laut_papier", .75, 20], "needle": ["The Binding Needle", "nadel", Color(.96, .76, .2), "laut_glas", 2., 46]}
@@ -55,7 +55,7 @@ static func fakten(sp: Spiel, im_lauf: bool) -> Dictionary:
 	var n := sp.ninja; var f := {"tode": tode, "enden": enden, "striche": striche.size(), "funde": Fund.zahl(), "raum": sp.lauf.stufe if im_lauf else raum, "leben": n.leben, "mit": n.waffe, "zweit": Werk.zweit, "schwur": Werk.schwur.size(), "letzter": letzter, "fassung": 1 if sp.fassung != "" or sp.gegner.any(func(g: Variant) -> bool: return is_instance_valid(g) and g.fass != null) else 0, "verflucht": 1 if sp.lauf.verflucht() else 0, "sieg": 1 if not Werk.chronik.is_empty() and Werk.chronik[0]["sieg"] else 0}
 	for k: String in Tracht.an: f[k] = Tracht.an[k]
 	for k: String in LEUTE: f["treffen_" + k] = treffen.get(k, 0)
-	for k: String in ["reiher", "tor", "glocke", "weiss", "spieler", "archivar", "regent", "schatten", "shogun", "maler", "vollendet", "offen", "weiter"]: f["t_" + k] = verloren.get(k, 0); f["s_" + k] = gewonnen.get(k, 0)
+	for k: String in ["reiher", "tor", "glocke", "weiss", "spieler", "archivar", "regent", "faehrmann", "schatten", "shogun", "maler", "vollendet", "offen", "weiter"]: f["t_" + k] = verloren.get(k, 0); f["s_" + k] = gewonnen.get(k, 0)
 	return f
 static func gespraech(wer: String, anlass: String, f: Dictionary) -> Dictionary:
 	lies(); for x in G: if x["wer"] == wer and x["anlass"] == anlass and not kennt.has(x["id"]) and _gilt(x["wenn"], f): return x

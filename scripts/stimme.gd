@@ -13,6 +13,7 @@ static func wer(g: Samurai) -> Array:
 	if g is Regent: return ["regent", 1.]
 	if g is Maler: return ["painter", 1.]
 	if g is Schatten: return ["shade", 1.]
+	if g is Faehrmann: return ["bell", .84]      # eigene Stimme: RUFE["ferry"] in werkzeug/japanisch.py, noch nicht aufgenommen
 	if g is Glocke: return ["bell", 1.]
 	if g is Waechter: return ["gate", 1.]
 	if g is Hoefling: return ["raufer", 1.06 + .1 * v]

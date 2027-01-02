@@ -72,7 +72,7 @@ func vollstrecke() -> bool:
 	g.stell_dich(ziel, hinten, fin); finGross = sp.finisher_beginn(self, g); return true
 func _final(dt: float, e: Vector3) -> void:
 	if fin.has("weg"): var da := t < float(fin["weg"][0]) or t > float(fin["weg"][1]); visible = da
-	var W: Array = fin["W"]; var q := Vector3(-ziel.z, 0, ziel.x); var o := finO + ziel * Finisher.spur(W, t, 1) + q * Finisher.spur(W, t, 2); var u := smoothstep(0., .1, t); o = finVon.lerp(o, u); var y := Finisher.spur(W, t, 3); o = sp.halte(o, .3); v = ((o - Vector3(position.x, 0, position.z)) / maxf(dt, .001)).limit_length(16.); position = o + Vector3(0, y, 0); if v.length() > 11.: geistT -= dt; if geistT <= 0.: geistT = .02; _geist()
+	var W: Array = fin["W"]; var q := Vector3(-ziel.z, 0, ziel.x); var o := finO + ziel * Finisher.spur(W, t, 1) + q * Finisher.spur(W, t, 2); var u := smoothstep(0., .1, t); o = finVon.lerp(o, u); var y := Finisher.spur(W, t, 3); o = sp.halte(o, .3); v = ((o - Vector3(position.x, 0, position.z)) / maxf(dt, .001)).limit_length(16.); position = o + Vector3(0, y + sp.meer.hoehe(o), 0); if v.length() > 11.: geistT -= dt; if geistT <= 0.: geistT = .02; _geist()
 	var A: Array = fin["ablauf"]
 	while finI < A.size() and t >= float(A[finI][0]): sp.finisher_schritt(self, A[finI][1], A[finI][2]); finAb = finAb or A[finI][1] == "schnitt"; finI += 1
 	if finAb and t > float(fin["schnitt"]) + .26 and puffer != "": position.y = 0; unverwundbar = .35; _puffer(e)
@@ -85,7 +85,7 @@ func spiele(n: String, o: Vector3) -> void:
 	Szenen.bereite(); sz = Szenen.alle[n]; szI = 0; szO = o; _merke(); finVon = Vector3(position.x, 0, position.z); zustand = SZENE; t = 0.; puffer = ""; kombo = 0; v = Vector3.ZERO; unverwundbar = maxf(unverwundbar, float(sz["ende"]) + .2)
 func _szene(dt: float) -> void:
 	var W_: Array = sz["W"]; var t0: float = W_[0][0]; var o := Vector3(Finisher.spur(W_, t, 1), 0, Finisher.spur(W_, t, 2)); var y := Finisher.spur(W_, t, 3); if t < t0: o = finVon.lerp(o, smoothstep(0., t0, t)); y = 0.
-	o = sp.halte(o, .35); v = ((o - Vector3(position.x, 0, position.z)) / maxf(dt, .001)).limit_length(12.); position = o + Vector3(0, y, 0); rotation.x = 0.
+	o = sp.halte(o, .35); v = ((o - Vector3(position.x, 0, position.z)) / maxf(dt, .001)).limit_length(12.); position = o + Vector3(0, y + sp.meer.hoehe(o), 0); rotation.x = 0.
 	if sz.has("salto"): var S: Array = sz["salto"]; var w := clampf((t - float(S[0])) / (float(S[1]) - float(S[0])), 0., 1.); rotation.x = TAU * float(S[2]) * smoothstep(0., 1., w) if w < 1. else 0.
 	var r := szO - position; r.y = 0.; if r.length() > .3: yaw = lerp_angle(yaw, winkel(r), 1. - exp(-dt * 14.))
 	if y > .3: geistT -= dt; if geistT <= 0.: geistT = .05; _geist()
@@ -101,7 +101,7 @@ func _process(dt: float) -> void:
 	var q := PackedFloat32Array(); var P := Posen.ninja
 	match zustand:
 		FREI:
-			_puffer(e); v = v.lerp(e * LAUF * sp.blutkunst.eile() * (1. if sp.lauf.gedenken == null else sp.lauf.gedenken.tempo()) * (1. + .01 * Koennen.w(sp.lauf, "fuss")) * (1.25 if sp.hat("spur") > 0 and sp.blut.nass(global_position) else 1.) * (1.3 if sp.platz.wind > 0. else 1.), 1. - exp(-dt * 11.))
+			_puffer(e); v = v.lerp(e * LAUF * sp.blutkunst.eile() * (1. if sp.lauf.gedenken == null else sp.lauf.gedenken.tempo()) * (1. + .01 * Koennen.w(sp.lauf, "fuss")) * (1.25 if sp.hat("spur") > 0 and sp.blut.nass(global_position) else 1.) * (1.3 if sp.platz.wind > 0. else 1.) * sp.meer.bremse(global_position), 1. - exp(-dt * 11.))
 			if sp.zweit.zielt() and sp.zweit.gilt(): yaw = lerp_angle(yaw, winkel(sp.zweit.ziel), 1. - exp(-dt * 26.))
 			elif e.length() > .1: yaw = lerp_angle(yaw, winkel(e), 1. - exp(-dt * 14.))
 		HIEB:
@@ -159,6 +159,7 @@ func _process(dt: float) -> void:
 	lauf = move_toward(lauf, clampf(v.length() / LAUF, 0, 1) if zustand in [FREI, SZENE] else 0., dt * 7.); rotation.y = yaw - sp.umbau.dreh()
 	if zustand == HIEB and schlag.has("hoch"): luftig = true; position.y = float(schlag["hoch"]) * sin(PI * clampf((t - .08) / .36, 0., 1.)); geistT -= dt
 	elif luftig and zustand not in [SZENE, FINAL]: luftig = false; position.y = 0.
+	if sp.meer.an and zustand not in [FINAL, SZENE, TOT]: position.y = sp.meer.hoehe(global_position) + (position.y if luftig or zustand == WANDEL else 0.)
 	if luftig and position.y > .2 and geistT <= 0.: geistT = .045; _geist()
 	if zustand != SZENE: rotation.x = 0.
 	elif rotation.x != 0.: position += Vector3(0, .95, 0) - basis * Vector3(0, .95, 0)
@@ -289,7 +290,8 @@ func treffer(von: Vector3, schaden := 1) -> bool:
 		return false
 	if sp.umbau.steht(self, schaden): return false
 	if sp.blutkunst.faengt(schaden): return true
-	sp.taeter = Chronik.taeter(sp, von); var wars := Chronik.wer(sp, von); if sp.glut != null and sp.uhr - sp.glut.traf < .05: wars = null
+	if schaden > 0 and sp.hat("g_flut") > 0: sp.meer.ringsum()
+	sp.taeter = Chronik.taeter(sp, von); var wars := Chronik.wer(sp, von); if sp.glut != null and sp.uhr - sp.glut.traf < .05 or sp.uhr - sp.meer.traf < .05: wars = null
 	if sp.lauf.ring != null: sp.lauf.ring.getroffen(schaden > 1); schaden = schaden if int(Uebung.w["wund"]) == 1 else 0
 	sp.lauf.bossOhne = false; schaden += int(Woche.schwur(sp.lauf, "gnadenlos")) + sp.hat("f_schwur"); schaden += clampi(floori(innen), 0, maxi(0, leben - schaden - 1))
 	if not wachs and schaden > 0 and sp.ruhige_hand() > 0. and sp.faengt_ab(): schaden = 0

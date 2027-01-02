@@ -8,7 +8,7 @@ const MEISTER := [
 	["schatten", "The Shade", "samurai_schatten", "kopf_schatten", "kodachi", 1.05, Vector3(20.6, 0, -7.6), Vector3(.78, .3, .7), Vector3(1., .4, .85), "sam"], ["glocke", "The Drowned Bell", "samurai_glocke", "kopf_glocke", "glockenhammer", 1.3, Vector3(23.6, 0, -7.6), Vector3(.34, .66, .7), Vector3(.55, .88, 1.), "glocke"],
 	["weiss", "The Pale Twin", "samurai_zwilling", "kopf_zwilling", "kodachi", 1.08, Vector3(26.6, 0, -6.6), Vector3(.8, .03, .05), Vector3(1., .16, .12), "sam"], ["spieler", "The Puppeteer", "samurai_spieler", "kopf_spieler", "kreuz", 1.15, Vector3(26.6, 0, -3.), Vector3(.92, .66, .26), Vector3(1., .8, .36), "sam"],
 	["shogun", "The Shogun", "samurai_shogun", "kopf_shogun", "nodachi", 1.22, Vector3(26.6, 0, .6), Vector3(1., .62, .12), Vector3(1., .7, .2), "reiher"], ["maler", "The Painter", "samurai_maler", "kopf_maler", "malpinsel", 1.1, Vector3(26.6, 0, 4.2), Vector3(.72, .03, .04), Vector3(1., .12, .08), "sam"],
-	["archivar", "The Archivist", "samurai_archivar", "kopf_archivar", "papiermesser", 1.16, Vector3(26.5, 0, 8.2), Vector3(.95, .5, .16), Vector3(1., .64, .16), "reiher"], ["regent", "The Faceless Regent", "samurai_regent", "kopf_regent", "zepter", 1.18, Vector3(22.4, 0, 9.2), Vector3(.56, .3, .86), Vector3(.6, .76, 1.1), "reiher"]]
+	["archivar", "The Archivist", "samurai_archivar", "kopf_archivar", "papiermesser", 1.16, Vector3(26.5, 0, 8.2), Vector3(.95, .5, .16), Vector3(1., .64, .16), "reiher"], ["regent", "The Faceless Regent", "samurai_regent", "kopf_regent", "zepter", 1.18, Vector3(22.4, 0, 9.2), Vector3(.56, .3, .86), Vector3(.6, .76, 1.1), "reiher"], ["faehrmann", "The Ferryman", "samurai_faehrmann", "kopf_faehrmann", "ruder", 1.2, Vector3(18.3, 0, 9.2), Vector3(.95, .62, .2), Vector3(1., .66, .2), "glocke"]]
 # Wo die Begleiter wohnen, wenn niemand sie braucht
 const GARTEN := {"wolf": Vector3(-12.6, 0, 23.), "schirm": Vector3(5.4, 0, 19.4), "moench": Vector3(-12.9, 0, 15.), "kind": Vector3(1.9, 0, 22.9), "puppe": Vector3(12.3, 0, 23.1), "schatten": Vector3(10.4, 0, 15.2)}
 # Was sich mit Pigment aufbauen laesst: [Name, Preis, Satz, Zeichen, Tafel, Modell, Ort des Modells]
@@ -18,7 +18,7 @@ const AUSBAU := {
 	"teich": ["The Koi Pond", 40, "water, lilies, and somebody who lives there", 35, Vector3(-1.9, 0, 19.2), "st_teich", Vector3(-7., -.0, 19.)],
 	"baum": ["The Cherry Tree", 60, "the stump has been waiting for it", 41, Vector3(8.5, 0, 22.4), "st_baum", Vector3(8.5, -.1, 20.4)],
 	"banner": ["Court Banners", 30, "so the Empty Court looks less empty", 33, Vector3(12.7, 0, 18.4), "st_banner", Vector3(15.4, -.1, 16.4)]}
-const LIEDER := {"boss": ["tor", "The Gatekeeper"], "reiher": ["reiher", "The Heron"], "glocke": ["glocke", "The Drowned Bell"], "zwilling": ["weiss", "The Pale Twin"], "spieler": ["spieler", "The Puppeteer"], "archivar": ["archivar", "The Archivist"], "regent": ["regent", "The Faceless Regent"], "shogun": ["shogun", "The Shogun"], "maler": ["maler", "The Painter"]}
+const LIEDER := {"boss": ["tor", "The Gatekeeper"], "reiher": ["reiher", "The Heron"], "glocke": ["glocke", "The Drowned Bell"], "zwilling": ["weiss", "The Pale Twin"], "spieler": ["spieler", "The Puppeteer"], "archivar": ["archivar", "The Archivist"], "regent": ["regent", "The Faceless Regent"], "faehrmann": ["faehrmann", "The Ferryman"], "shogun": ["shogun", "The Shogun"], "maler": ["maler", "The Painter"]}
 const GEBIETE := {"west": ["The Armory", "Pick it up. The straw men do not mind."], "ost": ["The Hall of Masters", "Everyone you have beaten, standing still at last."], "garten": ["The Garden", "He painted it from memory. Most of it is right."], "rand": ["The Edge of the Page", "He stopped here. The sun was already dry."]}
 # Neue Orte: [Name, Zeichen, Stelle]
 const TEE := Vector3(-9.5, 0, 35.2); const SCHNEIDER := Vector3(10., 0, 40.1); const TAFELN := Vector3(7.4, 0, 14.9); const SONNE := Vector3(0, 0, 34.1); const GALERIE := Vector3(18.4, 0, 1.9); const QUELLE := Vector3(-9.2, 0, 38.1)
@@ -79,7 +79,7 @@ func _malgrund(art: int, o: Vector3, g: Vector2) -> ShaderMaterial:
 func zeichne() -> void:
 	var f := 0; for i in MEISTER_BITS.size(): if besiegt(MEISTER_BITS[i]): f |= 1 << i
 	bild.set_shader_parameter("fertig", f); bild.set_shader_parameter("eigen", Werk.siegel); blatt.set_shader_parameter("berge", clampi(2 + Stimmen.enden, 2, 6))
-const MEISTER_BITS := ["reiher", "tor", "schatten", "glocke", "weiss", "spieler", "shogun", "maler", "archivar", "regent"]
+const MEISTER_BITS := ["reiher", "tor", "schatten", "glocke", "weiss", "spieler", "shogun", "maler", "archivar", "regent", "faehrmann"]
 func stimmung() -> void:
 	var A: Array = LAUNEN[Werk.laune]; var M: Array = sp.verdeck.duplicate(); if nass != null: M.append(nass)
 	if tuch != null: frisch()
@@ -96,7 +96,7 @@ func baue() -> void:
 	for o: Vector3 in PUPPEN: var p := Strohmann.new(); p.sp = sp; p.ort_ = o; add_child(p); p.global_position = o; p.yaw = PI; p.zustand = Samurai.NAH; puppen.append(p)
 	_netz("st_bilder", Vector3(18.4, 0, -.01)).material_override = sp.arenaM.material_override
 	for M: Array in MEISTER:
-		if M[0] in ["archivar", "regent"]: var so: Vector3 = M[6]; _netz("st_sockel", so).material_override = sp.arenaM.material_override; sp.kreise.append([so.x, so.z, 1.05])      # die spaeten stehen auf der Veranda, ihre Sockel sind nicht im Hallenmodell
+		if M[0] in ["archivar", "regent", "faehrmann"]: var so: Vector3 = M[6]; _netz("st_sockel", so).material_override = sp.arenaM.material_override; sp.kreise.append([so.x, so.z, 1.05])      # die spaeten stehen auf der Veranda, ihre Sockel sind nicht im Hallenmodell
 		if besiegt(M[0]): _statue(M)
 	_stationen(); for k: String in Fund.ALLE: if Fund.da(k): stelle_hin(k)
 	_wandschirm(); _leben(); _spanne()
@@ -131,8 +131,8 @@ func frisch() -> void:      # Schalfarbe, angefangener Lauf und gefundene Bilder
 	for s: ShaderMaterial in farben: s.set_shader_parameter("laub_ton", farben[s]); s.set_shader_parameter("wind", .002)
 	for i in Bildrolle.ALLE.size():
 		if rahmen.has(i) or not Werk.bilder.has(Bildrolle.ALLE[i][0]): continue
-		var q := PlaneMesh.new(); q.size = Vector2(.78, .439); var s := StandardMaterial3D.new(); s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; s.albedo_texture = Bildrolle.textur(i); s.albedo_color = Color(.92, .9, .87); q.material = s; var m := MeshInstance3D.new(); m.mesh = q; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); m.global_position = bildplatz(i); rahmen[i] = m
-static func bildplatz(i: int) -> Vector3: return Vector3(18.4 - 4.3 + .86 * (i % 11), .716, -.01 - .38 + .76 * (i / 11))
+		var q := PlaneMesh.new(); q.size = Vector2(.66, .371); var s := StandardMaterial3D.new(); s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; s.albedo_texture = Bildrolle.textur(i); s.albedo_color = Color(.92, .9, .87); q.material = s; var m := MeshInstance3D.new(); m.mesh = q; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); m.global_position = bildplatz(i); rahmen[i] = m
+static func bildplatz(i: int) -> Vector3: return Vector3(18.4 - 4.32 + .72 * (i % 13), .716, -.01 - .38 + .76 * (i / 13))
 # Die heisse Quelle: wer zuhoert, erfaehrt, was noch fehlt
 func lausche() -> bool:
 	var n := sp.ninja; n.gebaerde("schoepf", Vector3(-9.5, 0, 40.4)); sp.klang.spiel("laut_tropf", QUELLE, -4., .8); n.leben = n.maxLeben; var H := winke(); rat = (rat + 1) % H.size(); sp.anzeige.meldung("The Hot Spring", H[rat], true); return false

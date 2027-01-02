@@ -183,7 +183,8 @@ func _fliege(dt: float) -> void:
 				match n.wehrt(self):
 					1: n.geblockt(self); fort = true
 					2: n.pariert(self); Waffenprobe.zaehl(sp, "pfeile"); x["zurueck"] = true; x["t"] = 0.; x["v"] = 27.; sp.schliff.geworfen(); sp.anzeige.gelernt("pfeil")
-					_: n.treffer(o, 1); fort = true
+					_:
+						fort = true; if n.treffer(o, 1): _sitzt(n)
 				fremd = false
 			if sp.draussen(o, 1.): fort = true
 			for k: Array in sp.kreise: if Vector2(o.x - float(k[0]), o.z - float(k[1])).length() < float(k[2]) - .05: fort = true; sp.klang.spiel("schritt2", o, -6., 1.6); break
@@ -204,6 +205,7 @@ func falle(o: Vector3, dauer: float, gr: float, art_: String) -> void:
 	o = sp.halte(o, .3); o.y = 0.; var f := MeshInstance3D.new(); f.mesh = _dq; f.top_level = true; f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(f); f.global_transform = Transform3D(Basis().scaled(Vector3(gr, 1, gr)), o + Vector3(0, .1, 0)); var P := []
 	for j in (5 if art_ != "" else 0): var m := MeshInstance3D.new(); m.mesh = Modell.netz(art_, Modell.lade(art_)); m.material_override = material(); m.top_level = true; m.visible = false; add_child(m); P.append(m)
 	faelle.append({"o": o, "t": 0., "d": dauer, "g": gr, "f": f, "p": P, "los": false}); sp.klang.spiel("ting", o, -9., 1.4)
+func _sitzt(_n: Ninja) -> void: pass      # das Geschoss hat getroffen
 # Der eigene Pfeil kommt zurueck
 func _zurueck(d: Vector3, _x: Dictionary) -> void:
 	var o := global_position + Vector3(0, 1.25, 0); sp.funke(o, 2., Spiel.JADE); sp.klang.spiel("stich", o, 0., 1.1); sp.treffer_gezaehlt(1); sp.stopp = maxf(sp.stopp, .06); haltung -= 2.4; treffer(2.4, d, d.cross(Vector3.UP), Basis(Vector3.UP, Ninja.winkel(d)), 1.25, 1.1); if not lebt(): sp.tat("pfeil")

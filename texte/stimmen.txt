@@ -1115,3 +1115,42 @@ I have been practising with half a face. It helps with yours. I only watch the s
 [schnitt=flamme] Three strokes. I only got two.
 [letzter=schatten] It was you or me. It was me.
 [sieg=1] You got to the end. I was one step behind. As always.
+# ================= THE FERRYMAN: wurde gemalt, um das letzte Blatt zu ueberqueren. Statt eines Gesichts bekam er eine Laterne =================
+= fer_v1 | ferry | vor | 80 | t_faehrmann=0,s_faehrmann=0
+Step in. Mind the third plank. It was painted in a hurry.
+One coin. I do not ask what for. Nobody has ever asked me where to, either.
+= fer_v2 | ferry | vor | 70 | t_faehrmann>=1,s_faehrmann=0
+You again. You paid last time. I took you halfway and the sheet ended.
+= fer_v3 | ferry | vor | 72 | t_faehrmann>=2,s_faehrmann=0
+I keep the boat level when you fall. I thought you should know that somebody does.
+= fer_v4 | ferry | vor | 74 | s_faehrmann>=1
+I have rowed this water since he put it here. It has no other side. I looked.
+= fer_v5 | ferry | vor | 76 | s_regent>=1,s_faehrmann>=1
+The Regent crossed with me once. He asked which face suited the weather. I told him the lantern.
+= fer_v6 | ferry | vor | 78 | striche>=2
+Somebody has started on your face. Keep it dry, will you? Mine ran.
+= fer_v7 | ferry | vor | 60 | leben=1
+You are nearly a stain. I carry stains for half the fare.
+= fer_n1 | ferry | nach | 80 | s_faehrmann=1
+Keep the coin. I only ever wanted someone to get off on the other side.
+So there is one. What does it look like from there?
+= fer_n2 | ferry | nach | 70 | s_faehrmann>=2
+The tide is him, you know. He rinses the brush and we get wet feet.
+= fer_n3 | ferry | nach | 72 | s_faehrmann>=3
+Next time I will let you row. You have the arms for it. I have the lantern.
++ ferry | vor
+Everyone pays once.
+High water. Hold on to something.
+Sit in the middle. Or do not sit.
++ ferry | nach
+Mind the gap. It is rather wide.
+You still owe me for the boat.
+= ink_fe1 | inkstone | studio | 62 | t_faehrmann>=1
+The sea was an accident. He knocked the water bowl across the last sheet and went to bed.
+In the morning he looked at it for a long time. Then he drew a boat.
+= sel_fe1 | seller | studio | 60 | s_faehrmann>=1
+I had goods on that fleet. Forty boats, all tied together, so none would get lost. Well. None did.
+= pin_fe1 | brush | gabe | 58 | t_faehrmann>=1
+When the bell rings, get on the wood. If there is no wood, go through the wave and not with it.
+= kni_fe1 | knife | gabe | 58 | s_faehrmann>=1
+I cut the lantern cord. It went on burning. I respect that.

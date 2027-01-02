@@ -1,7 +1,7 @@
 class_name Mischung
 # Die Wege laufen ineinander: wo der letzte Lauf war, das haengt dem naechsten noch an den Schuhen. Im zweiten Gebiet eines anderen Weges gibt es dann einen Raum, den man mit dem vorigen teilt,
 # und zwei, wenn dessen Meister gefallen ist. Gegner, Wetter und Regeln kommen von dort. Nur auf dem richtigen Weg, Tages- und Wochenrolle bleiben fuer alle gleich
-const WIE := [["The river came with you. It never asks.", "EM"], ["You tracked the snow in.", "WL"], ["Somebody left strings hanging from the last show.", "PT"], ["You smell of smoke. So does the floor.", "GQ"], ["Some guests left the court early. They kept their faces.", "IF"]]
+const WIE := [["The river came with you. It never asks.", "EM"], ["You tracked the snow in.", "WL"], ["Somebody left strings hanging from the last show.", "PT"], ["You smell of smoke. So does the floor.", "GQ"], ["Some guests left the court early. They kept their faces.", "IF"], ["Your sleeves are still full of salt.", "NJ"]]
 const LOHN := 30
 static func merke(L: Lauf) -> void:
 	if L.modus == "" and not L.sp.uebung and L.stufe >= Lauf.TOR1 + 2: Werk.beste["gast"] = {"weg": L.weg, "sieg": L.sieg or L.tief}
