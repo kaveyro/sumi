@@ -506,7 +506,7 @@ func _wurf_trifft(g: Samurai, d: Vector3) -> void:
 		if is_instance_valid(g) and g.lebt(): if zog: g.eigen = false; g.marke = false; g.kette = []; g.start = g.p.duplicate(); g.start[Posen.DR] = 0.; g.zustand = Samurai.WEH; g.t = -.2; g.weh = 0
 # ---- Mon: springt aus Gefallenen und rollt zum Ninja. Gezaehlt wird sofort
 func _praege(g: Samurai) -> void:
-	if uebung or lauf.modus in ["werk", "bosse"]: return
+	if uebung or lauf.modus in ["werk", "bosse", "duo"]: return
 	var z := roundi((3. + randf() * 2. + {1: 10., 2: 30., 3: 24., 4: 22., 5: 40.}.get(g.rang, 0.)) * (1. + .5 * hat("glueck")) * (3. if hat("f_gier") > 0 else 1.) * (2. if Woche.hat(lauf, "eile") else 1.) * (1. + .01 * Koennen.w(lauf, "aermel"))); lauf.mon += z; lauf.monGesamt += z; if lauf.mon >= 150: tat("reich")
 	for i in mini(z, 14): var w := randf() * TAU; muenzen.append({"o": g.global_position + Vector3(0, 1.1, 0), "v": Vector3(cos(w), 0, sin(w)) * randf_range(1., 3.4) + Vector3(0, randf_range(3., 5.5), 0), "t": -randf() * .25, "w": randf() * TAU})
 static func _ersatzmuenze() -> Mesh: var z := CylinderMesh.new(); z.top_radius = .09; z.bottom_radius = .09; z.height = .025; z.radial_segments = 10; z.rings = 1; var m := StandardMaterial3D.new(); m.albedo_color = Color(.9, .6, .15); z.material = m; return z
@@ -618,6 +618,7 @@ func ninja_tot(_r: Vector3) -> void: vorbei = true; vorbeiT = 0; lahm = 2.2; lah
 
 func will_angreifen(g: Samurai) -> bool:
 	if angriffT > 0 or vorbei or ninja.zustand == Ninja.FINAL: return false
+	if lauf.paar != null: return lauf.paar.darf(g)
 	var n := 0; for x in gegner: if is_instance_valid(x) and x != g and x.marke: n += 1
 	if n >= (1 if haerte() < 3.95 else 2) + int(Woche.schwur(lauf, "meute")): return false
 	angriffT = maxf(.3, .77 - haerte() * .0575) * (.7 if Woche.schwur(lauf, "meute") else 1.); return true
@@ -708,9 +709,10 @@ func _process(dt: float) -> void:
 		spaeter[i][0] -= dt; if spaeter[i][0] <= 0: var x: Array = spaeter[i]; spaeter.remove_at(i); if x[2] == null or (x[2] as WeakRef).get_ref() != null: (x[1] as Callable).call()
 	if lauf.geheim >= 0 and not vorbei: lauf.glitzert(dt)
 	if lauf.ring != null and not vorbei: lauf.ring.takt(dt)
+	if lauf.paar != null and not vorbei: lauf.paar.takt(dt)
 	if kombo > 0 and not vorbei: komboT -= dt; if komboT <= 0: kombo = 0
 	if vorbei: vorbeiT += echt
-	elif frei_wellen and lauf.phase == Lauf.KAMPF and lauf.modus not in ["lehre", "ring", "erinnerung"]:
+	elif frei_wellen and lauf.phase == Lauf.KAMPF and lauf.modus not in ["lehre", "ring", "erinnerung", "duo"]:
 		if pause > 0 and gegner.is_empty() and zuSpawnen == 0:
 			pause -= dt
 			if pause <= 0 and (lauf.auftrag == null or not lauf.auftrag.allein()): lauf.naechste_welle()

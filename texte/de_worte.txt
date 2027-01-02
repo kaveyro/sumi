@@ -2306,3 +2306,34 @@ He kept what you lent him.	Er hat behalten, was du ihm geliehen hast.
 March	Marsch
 Keep moving until it passes. Guarding counts as standing.	Bleib in Bewegung, bis es vorbei ist. Deckung zählt als Stehen.
 Three more masters come back changed: The Shogun, The Painter and The Faceless Regent.	Drei weitere Meister kehren verändert zurück: der Shogun, der Maler und der gesichtslose Regent.
+Two at Once	Zwei auf einmal
+TWO AT ONCE	ZWEI AUF EINMAL
+Two masters in one room. They take turns, until they do not.	Zwei Meister in einem Raum. Sie wechseln sich ab, bis sie es nicht mehr tun.
+TWO SKETCHES	ZWEI SKIZZEN
+Two Sketches	Zwei Skizzen
+He drew one of them on purpose.	Nur eine davon hat er mit Absicht gezeichnet.
+THE GATE AND THE BELL	DAS TOR UND DIE GLOCKE
+The Gate And The Bell	Das Tor und die Glocke
+One keeps you in. The other counts how long.	Der eine hält dich fest. Die andere zählt, wie lange.
+THE COPY AND THE HAND	DIE KOPIE UND DIE HAND
+The Copy And The Hand	Die Kopie und die Hand
+Neither of them moves on its own.	Keiner von beiden bewegt sich von allein.
+NO FACE, NO ENDING	KEIN GESICHT, KEIN ENDE
+No Face, No Ending	Kein Gesicht, kein Ende
+One forgets everything. The other writes it down.	Einer vergisst alles. Der andere schreibt es auf.
+THE ORDER AND THE BRUSH	DER BEFEHL UND DER PINSEL
+The Order And The Brush	Der Befehl und der Pinsel
+Stand still. No. Hold that. No.	Steh still. Nein. Bleib so. Nein.
+Beat both of them on the road first.	Besiege beide zuerst unterwegs.
+One left	Noch einer
+Two wounds closed, one flask filled. The other one saw it.	Zwei Wunden geschlossen, eine Flasche gefüllt. Der andere hat es gesehen.
+Outnumbered	In der Unterzahl
+Beat a pair of masters in Two at Once.	Besiege ein Meisterpaar in „Zwei auf einmal“.
+A Full Table	Ein voller Tisch
+Beat all five pairs in Two at Once.	Besiege alle fünf Paare in „Zwei auf einmal“.
+NOBODY LEFT TO TAKE TURNS	NIEMAND MEHR DRAN
+Both of them down in %s.	Beide besiegt in %s.
+TWO AGAINST ONE	ZWEI GEGEN EINEN
+They take turns. Watch for the sign above both.	Sie wechseln sich ab. Achte auf das Zeichen über beiden.
+Back to the trials.	Zurück zu den Prüfungen.
+Two at Once: five pairs of masters in one room, under Trials.	Zwei auf einmal: fünf Meisterpaare in einem Raum, zu finden unter Prüfungen.

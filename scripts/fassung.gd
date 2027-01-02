@@ -32,6 +32,7 @@ static func art(g: Samurai) -> String: return "tor" if g is Waechter else "glock
 static func wann(sp: Spiel, k: String) -> bool:
 	if k == "" or sp.argumente.get("fassung", "") == "0": return false
 	if sp.argumente.has("fassung"): return true
+	if sp.lauf.paar != null: return false
 	if sp.lauf.modus == "ring": return int(Uebung.w["fassung"]) == 1
 	if sp.lauf.modus == "woche": return Woche.schwur(sp.lauf, "groll")      # fuer alle derselbe Lauf
 	var s := int(Stimmen.gewonnen.get(k, 0)); if Werk.schwur.has("groll") and s > 0: return true

@@ -190,7 +190,7 @@ func _lies_angefangen() -> void:
 	var A: Variant = c.get_value("werk", "angefangen", {}); if A is Dictionary: for k: Variant in A: if Fortgang.stimmt(k, A[k], sp): Werk.angefangen[k] = A[k]
 # Eigene Wuerfel fuer Tore und Gaben, damit die Tagesrolle fuer alle gleich faellt
 func mische(a: Array) -> void: for i in range(a.size() - 1, 0, -1): var j := wurf.randi_range(0, i); var x: Variant = a[i]; a[i] = a[j]; a[j] = x
-func ziel() -> int: return {"bosse": 3, "rolle": 999, "werk": 0, "ring": 999}.get(modus, TIEF if tief else LAENGE)
+func ziel() -> int: return {"bosse": 3, "duo": 1, "rolle": 999, "werk": 0, "ring": 999}.get(modus, TIEF if tief else LAENGE)
 # Hinter dem letzten Raum geht es weiter, aber erst mit einem ganzen Gesicht
 var tief := false; var kniet := Vector3.ZERO
 func geht_tiefer() -> bool: return stufe == LAENGE and modus == "" and not sp.uebung and not tief and Stimmen.ganz()
@@ -200,17 +200,18 @@ func ende() -> int: return ENDEN[weg]
 func duell() -> String: return ["The Shade", "The Landslide", "The Understudy", "The Last Reader", "The Chamberlain"][weg]
 # Wie weit der Lauf ist, fuer Leben und Tempo der Gegner. Nach dem ersten Gebiet waechst es nur noch halb so schnell
 func st() -> float:
+	if modus == "duo": return 4.
 	if modus == "bosse": return 3. + stufe
 	var x := stufe * .8 if modus == "rolle" else float(stufe); return minf(x - 1., 7.) + maxf(0., x - 8.) * .5
 var auftrag: Auftrag; var geloest := 0; var begegnet: Array[String] = []; var folgen := {}; var eigenEnde := Callable(); var erschuettert := false; var ereignis: Ereignis; var geheim := -1; var geheimT := 0.; var geheimweg := Vector3.INF; var hinten := false
-var regeln: Array = []; var gedenken: Erinnerung; var gedenkt := ""; var lehre: Schule; var ring: Uebung; var ausgang := ""
+var regeln: Array = []; var gedenken: Erinnerung; var gedenkt := ""; var lehre: Schule; var ring: Uebung; var paar: Paar; var ausgang := ""
 func neu() -> void:
 	gefunden_in = []; gehalten = false; heil = 0; stufe = 0; weg = 0; tief = false; gaben = {}; sp.ninja.ruestung(sp.ninja.waffe); route.clear(); sieg = false; atemWeg = false; zeit = 0.; mon = 0; monGesamt = 0; lohn = 0; blicke = 0; vorab = false; doppelt = false; getrunken = false; redeStufe = -9; traf = 0; begegnet = []; folgen = {}; geloest = 0; eigenEnde = Callable(); _auftrag_weg(); _orte_weg()
 	if modus == "tag": var d := Time.get_date_dict_from_system(); tagName = "%04d-%02d-%02d" % [d["year"], d["month"], d["day"]]; wurf.seed = hash("sumi" + tagName)
 	elif modus == "woche": tagName = Woche.jetzt(); regeln = Woche.regeln(); wurf.seed = hash("sumi" + tagName)
 	elif sp.pruefung and sp.argumente.has("saat"): wurf.seed = int(sp.argumente["saat"])
 	else: wurf.randomize()
-	beutel = ["hain", "graeber", "garten"]; mische(beutel); _ohne_harke(); var n := sp.ninja; Netsuke.neu(self); ring = null; ausgang = ""
+	beutel = ["hain", "graeber", "garten"]; mische(beutel); _ohne_harke(); var n := sp.ninja; Netsuke.neu(self); ring = null; paar = null; ausgang = ""
 	if not wieder.is_empty():
 		var w := wieder; wieder = {}; if lehre != null: lehre.queue_free(); lehre = null
 		Fortgang.hole(self, w); return
@@ -221,6 +222,7 @@ func neu() -> void:
 	if modus == "erinnerung": raum = Erinnerung.ALLE[gedenkt][3]; stufe = 1; art = 0; route.append(0); wellen.clear(); folge = ""; phase = KAMPF; sp.raum(raum); sp.anzeige.hinweis = 0.; gedenken = Erinnerung.new(sp, gedenkt); add_child(gedenken); return
 	if modus == "werk": stufe = -1; betrete(WERKSTATT, "werkstatt"); return
 	if modus in ["tag", "woche"]: n.ruestung(Werk.WAFFEN.keys()[wurf.randi_range(0, Werk.WAFFEN.size() - 1)])
+	if modus == "duo": paar = Paar.new(sp); paar.bereite(self); return
 	if modus == "bosse": gaben = {"bersten": 1, "schaerfe": 1, "herz": 1}; n.maxLeben += 1; n.leben += 1; betrete(KRANICH); return
 	if sp.uebung and sp.uebungRaum == MITTE: stufe = MITTE - 1; route.assign([0, KLINGE, WIND, RAST]); gaben = {"bersten": 1, "schaerfe": 1, "herz": 1}; n.maxLeben += 1; n.leben += 1; betrete(KRANICH); return
 	if sp.uebung:
@@ -799,6 +801,7 @@ func _siegen() -> void: phase = ENDE; sieg = true; sp.vorbei = true; sp.vorbeiT 
 # Was der Lauf an Pigment bringt: Raeume und besiegte Meister, mehr mit Schwueren
 func _lohn() -> int:
 	if sp.uebung or modus == "werk": return 0
+	if modus == "duo": return 3 if not sieg else 12 + (40 if Paar.zeit(Paar.wahl) <= 0. else 0)
 	var r := stufe if sieg else stufe - 1; var x := r * 1.5; for a in route.slice(0, r): x += {KRANICH: 6., KOENIG: 14., GLOCKE: 24., WEISS: 26., SPIELER: 28., ARCHIV: 29., THRON: 30., SHOGUN: 30., MALER: 60.}.get(a, 0.)
 	return maxi(1, roundi(x * (1. if modus == "woche" else Werk.faktor())))
 func _merke() -> void:
@@ -815,6 +818,8 @@ func _merke() -> void:
 		"tag": if Werk.beste["tag"] != tagName or stufe > int(Werk.beste["tagRaum"]): neu_rekord = Werk.beste["tag"] == tagName; Werk.beste["tag"] = tagName; Werk.beste["tagRaum"] = stufe
 		"woche": Woche.ende(self)
 		"rolle": neu_rekord = stufe > int(Werk.beste["rolle"]) and int(Werk.beste["rolle"]) > 0; Werk.beste["rolle"] = maxi(Werk.beste["rolle"], stufe)
+		"duo": if sieg:
+			var D: Dictionary = Werk.beste["duo"]; var dk: String = Paar.ALLE[Paar.wahl]["k"]; neu_rekord = D.has(dk) and float(D[dk]) > zeit; D[dk] = minf(float(D.get(dk, 99999.)), zeit); sp.tat("duo1"); if D.size() >= Paar.ALLE.size(): sp.tat("duo5")
 		"bosse": if sieg: neu_rekord = float(Werk.beste["bosse"]) > zeit; Werk.beste["bosse"] = zeit if float(Werk.beste["bosse"]) <= 0. else minf(Werk.beste["bosse"], zeit)
 	if sieg and modus in ["tag", "bosse"]: sp.tat(modus)
 	if sieg and modus == "":

@@ -18,7 +18,9 @@ func redet() -> bool: return rede.offen or gesicht.offen or ausklang.offen or ch
 var bT := 99.; var bName := ""; var bZeile := ""; var bTon := Color.WHITE; var bG := 118; var bVor := ""
 # Der Lebensbalken waechst mit dem Leben, aber nie bis an den Namen des Meisters in der Mitte
 func balkenbreite() -> float: return minf(94. * sp.ninja.maxLeben, maxf(schilder.size.x * .5 - 330. - 142., 200.))
-func boss(name: String, zeile: String) -> void: bT = 0.; bName = name if sp.fassung == "" else str(Fassung.WER[sp.fassung]["titel"]); bZeile = zeile if sp.fassung == "" else str(Fassung.WER[sp.fassung]["zeile"]); bTon = Color(1., .68, .16); bG = 118; bVor = ""
+func boss(name: String, zeile: String) -> void:
+	if sp.lauf.paar != null: name = sp.lauf.paar.daten()["titel"]; zeile = sp.lauf.paar.daten()["zeile"]
+	bT = 0.; bName = name if sp.fassung == "" else str(Fassung.WER[sp.fassung]["titel"]); bZeile = zeile if sp.fassung == "" else str(Fassung.WER[sp.fassung]["zeile"]); bTon = Color(1., .68, .16); bG = 118; bVor = ""
 func _banner(gr: Vector2) -> void:
 	var dauer := 2.1 if bG > 100 else 2.4; var ein := 1. - (1. - clampf((bT - .12) / .16, 0., 1.)) ** 3; var aus := smoothstep(dauer, dauer + .25, bT); var f := Bilder.schrift("laut"); var b := f.get_string_size(Deutsch.t(bName), HORIZONTAL_ALIGNMENT_LEFT, -1, bG).x; var x := lerpf(-b - 300., 150., ein) + bT * 26. - aus * (b + 700.); var m := bG / 118.; var y := gr.y * (.7 if bG > 100 else .73); var schwarz := Color(.03, .03, .03); var hell := Color(.96, .955, .945)
 	Bilder.kasten(schilder, Rect2(x - 260., y + 22. * m, b + 420. * m + 60., 26. * m), bTon, 0., bTon, .5); Bilder.kasten(schilder, Rect2(x - 200., y - 108. * m, b + 170. + 120. * m, 134. * m), schwarz, 7., hell, .5); schilder.draw_string(f, Vector2(x, y), Deutsch.t(bName), HORIZONTAL_ALIGNMENT_LEFT, -1, bG, hell); var g := Bilder.schrift("wort"); var w := g.get_string_size(Deutsch.t(bZeile), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x; Bilder.kasten(schilder, Rect2(x + 30., y + 38. * m, w + 50., 46), hell, 4., schwarz); schilder.draw_string(g, Vector2(x + 54., y + 38. * m + 33.), Deutsch.t(bZeile), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, schwarz)
@@ -197,7 +199,7 @@ func _orte() -> void:
 	tasten(schilder, [[_t("iai", "")[0], tu if not arm else "not enough:  %d %s" % [pr, "pigment" if n["pigment"] else "mon"]]], Vector2(p.x, p.y + 28.))
 # Der Weg durch den Lauf, oben rechts
 func _weg(gr: Vector2, schwarz: Color, hell: Color) -> void:
-	if sp.lauf.modus in ["lehre", "ring", "erinnerung"]: return
+	if sp.lauf.modus in ["lehre", "ring", "erinnerung", "duo"]: return
 	var L := sp.lauf; var n := mini(L.ziel(), Lauf.LAENGE); var ab := 0; if L.modus == "rolle": n = 10; ab = maxi(0, L.stufe - 8)
 	elif L.tief: n = Lauf.TIEF - Lauf.TOR1; ab = Lauf.TOR1
 	var w := 62. if n < 9 else 45.; var gg := 1. if n < 9 else .8; var kommt := {Lauf.MITTE - 1: Lauf.KRANICH, Lauf.TOR1 - 1: Lauf.KOENIG, Lauf.MITTE2 - 1: Lauf.DUELL, Lauf.LAENGE - 1: L.ende() if L.stufe > Lauf.TOR1 else 0, Lauf.TIEF - 2: Lauf.SHOGUN, Lauf.TIEF - 1: Lauf.MALER} if L.modus in ["", "tag", "woche"] else ({0: Lauf.KRANICH, 1: Lauf.KOENIG, 2: Lauf.GLOCKE} if L.modus == "bosse" else {})
@@ -271,14 +273,19 @@ func _flaschen(schwarz: Color, hell: Color) -> void:
 	schilder.draw_circle(p + Vector2(12, 0), 20., hell); schilder.draw_circle(p + Vector2(12, 0), 16., Color(.86, .56, .1) if not werk else Color(.8, .02, .04)); schilder.draw_rect(Rect2(p + Vector2(7, -5), Vector2(10, 10)), hell); schilder.draw_string_outline(f, p + Vector2(42, 12), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 33, 12, hell); schilder.draw_string(f, p + Vector2(42, 12), Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 33, schwarz)
 var monZ := 0.
 # Leiste fuer Gegner mit Rang: Name, Leben, Haltung und offene Vollstreckungen
+func _paar(i: int) -> void:
+	if not Paar.offen(i): sp.klang.spiel("leer", Vector3.ZERO, -5.); return
+	Paar.wahl = i; menue(false); sp.beginne(false, 1, "duo")
 func _gross(gr: Vector2) -> void:
-	for g in sp.gegner:
+	var duo := sp.lauf.paar != null; var B := 660. if not duo else 430.; var nr := -1
+	for g: Samurai in (sp.gegner if not duo else sp.lauf.paar.g):
+		nr += 1
 		if not is_instance_valid(g) or g.rang == 0 or not (g.lebt() or g.zustand == Samurai.FINAL or (g.zustand == Samurai.EIGEN and g.zeigt)): continue
-		var f := Bilder.schrift("laut"); var s := g.titel; var o := Vector2(gr.x * .5 - 330., 74. if g.boss else gr.y - 150.); var schwarz := Color(.03, .03, .03); var hell := Color(.96, .955, .945); var b := f.get_string_size(Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x
+		var f := Bilder.schrift("laut"); var s := g.titel; var o := Vector2(gr.x * .5 - 330. if not duo else gr.x * .5 - 330. + 470. * nr, 74. if g.boss else gr.y - 150.); var schwarz := Color(.03, .03, .03); var hell := Color(.96, .955, .945); var b := f.get_string_size(Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x
 		Bilder.kasten(schilder, Rect2(o + Vector2(-10, -44), Vector2(b + 34, 36)), schwarz, 4., hell); schilder.draw_string(f, o + Vector2(8, -16), Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 27, hell)
 		for i in g.punkteMax: Bilder.raute(schilder, o + Vector2(b + 52 + i * 34, -26), 14., i < g.punkte, schwarz, hell)
-		Bilder.kasten(schilder, Rect2(o, Vector2(660, 20)), schwarz, 4., hell); Bilder.kasten(schilder, Rect2(o + Vector2(4, 4), Vector2(maxf(1., 652. * g.leben / g.lebenMax), 12)), hell); var iw := 652. * g.innen / g.lebenMax; if iw > 1.: Bilder.kasten(schilder, Rect2(o + Vector2(4. + 652. * g.leben / g.lebenMax - iw, 4), Vector2(iw, 12)), Color(.05, .72, .5))
-		return
+		Bilder.kasten(schilder, Rect2(o, Vector2(B, 20)), schwarz, 4., hell); Bilder.kasten(schilder, Rect2(o + Vector2(4, 4), Vector2(maxf(1., (B - 8.) * g.leben / g.lebenMax), 12)), hell); var iw := (B - 8.) * g.innen / g.lebenMax; if iw > 1.: Bilder.kasten(schilder, Rect2(o + Vector2(4. + (B - 8.) * g.leben / g.lebenMax - iw, 4), Vector2(iw, 12)), Color(.05, .72, .5))
+		if not duo: return
 
 func _male() -> void:
 	var gr := blatt.size; var schwarz := Color(.02, .02, .02); var hell := Color(.96, .955, .94); var rot := Color(.83, .02, .04)
@@ -369,9 +376,12 @@ func _menue_bau() -> void:
 	var los := func(ueb: bool, wo: int, modus: String) -> Callable: return func() -> void: menue(false); sp.beginne(ueb, wo, modus)
 	m.seiten["erinnerungen"] = []; for k: String in Erinnerung.ALLE: (m.seiten["erinnerungen"] as Array).append([Erinnerung.ALLE[k][0], _gedenke.bind(k), func() -> String: return ("played" if Erinnerung.gespielt.has(k) else "new") if Erinnerung.offen(k) else "sealed", Callable(), func() -> String: return str(Erinnerung.ALLE[k][1]) if Erinnerung.offen(k) else "N" + Erinnerung.braucht(k).substr(1) + "."])
 	(m.seiten["erinnerungen"] as Array).append(zu)
+	L = []; for i in Paar.ALLE.size(): L.append([(Paar.ALLE[i]["titel"] as String).capitalize(), _paar.bind(i), func() -> String: return (Endseite.uhr(Paar.zeit(i)) if Paar.zeit(i) > 0. else "-") if Paar.offen(i) else "sealed", Callable(), Paar.text.bind(i)])
+	m.seiten["duo"] = L + [["Back", func() -> void: m.zeige("proben", 3), Callable(), Callable(), "Back to the trials."]]; L = []
 	m.seiten["proben"] = [["Daily Scroll", los.call(false, Lauf.LAENGE, "tag"), func() -> String: return "best room %d" % Werk.beste["tagRaum"] if Werk.beste["tag"] == Time.get_date_string_from_system() else "not tried today", Callable(), "The same gates, gifts and weapon for everyone, new every day."],
 		["Weekly Scroll", los.call(false, Lauf.LAENGE, "woche"), func() -> String: return ("finished, best room %d" if Werk.beste["wocheSieg"] == Woche.jetzt() else "best room %d") % Werk.beste["wocheRaum"] if Werk.beste["woche"] == Woche.jetzt() else Woche.zeile(), Callable(), func() -> String: return "%s %s %d day%s left. Finishing it fills the Clothes Chest." % [Woche.REGELN[Woche.regeln()[0]][1], Woche.REGELN[Woche.regeln()[1]][1], Woche.rest(), "" if Woche.rest() == 1 else "s"]],
 		["Trial of Masters", los.call(false, 3, "bosse"), func() -> String: return Endseite.uhr(Werk.beste["bosse"]) if float(Werk.beste["bosse"]) > 0. else "-", Callable(), "The Heron, the Gatekeeper and the Bell, one after the other."],
+		["Two at Once", func() -> void: m.zeige("duo", 0), func() -> String: return "%d / %d" % [(Werk.beste["duo"] as Dictionary).size(), Paar.ALLE.size()], Callable(), "Two masters in one room. They take turns, until they do not."],
 		["The Long Scroll", _rolle, func() -> String: return "best room %d" % Werk.beste["rolle"] if Werk.hat.has("rolle") else "locked", Callable(), "Rooms without end, a master every sixth. Unlock it at the Grinding Stone."],
 		["Practice the Heron", los.call(true, Lauf.MITTE, ""), Callable(), Callable(), "Straight to the duel in the moonlit garden."], ["Practice the Gatekeeper", los.call(true, Lauf.TOR1, ""), Callable(), Callable(), "Straight to the duel in the Keep, with six gifts."], ["Practice the Bell", los.call(true, Lauf.LAENGE, ""), Callable(), Callable(), "Straight to the last duel, under water."], ["Practice the Pale Twin", func() -> void: menue(false); sp.beginne(true, Lauf.LAENGE, "", 1), Callable(), Callable(), "Straight to the summit. It fights with the gifts of your last run."], ["Practice the Puppeteer", func() -> void: menue(false); sp.beginne(true, Lauf.LAENGE, "", 2), Callable(), Callable(), "Straight to the last stage. Finish the puppets before you go for him."], ["Practice the Archivist", func() -> void: menue(false); sp.beginne(true, Lauf.LAENGE, "", 3), Callable(), Callable(), "Straight to the last shelf. Dash through the fire, never along it."], ["Practice the Regent", func() -> void: menue(false); sp.beginne(true, Lauf.LAENGE, "", 4), Callable(), Callable(), "Straight to the empty throne. Never strike into a bow."], ["Learn the Blade", los.call(true, 1, "lehre"), Callable(), Callable(), "The first lesson again: strike, dash, deflect, seal, finish."], zu]
 	var art := func(d := 1) -> void: Einst.setze(sp, "knoepfe", posmod(int(Einst.w["knoepfe"]) + d, 3))

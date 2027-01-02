@@ -29,7 +29,7 @@ func _beginne(n: String) -> void: szene = n; zustand = EIGEN; t = 0.; altT = -1.
 func _bei(x: float) -> bool: return t >= x and altT < x
 func auftritt() -> void: global_position = Vector3(0, 0, -7.6); yaw = PI; stelle(S_["steht"]); fx = PackedFloat32Array(); _beginne("auftritt"); start = S_["steht"].duplicate(); sp.ninja.unverwundbar = 3.; sp.auftritt("gate", self)
 func steht_auf(d: Vector3) -> void:
-	punkte -= 1; abschnitt += 1; lebenMax = LEBEN_[abschnitt] * zf(); leben = lebenMax; amEnde = false; serie = 0; blockN = 0; letzte = -1; bl = .15 * abschnitt; setze("blut", bl); schlagart = "hoch"; eigen = false
+	punkte -= 1; abschnitt += 1 if sp.lauf.paar == null else 2; lebenMax = LEBEN_[abschnitt] * zf(); leben = lebenMax; amEnde = false; serie = 0; blockN = 0; letzte = -1; bl = .15 * abschnitt; setze("blut", bl); schlagart = "hoch"; eigen = false
 	_beginne("torschnitt" if abschnitt == 1 else "bruch"); ziel = d
 	if abschnitt == 2: _schaft_bricht(d)
 func _szene(dt: float) -> Vector3:

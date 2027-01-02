@@ -24,6 +24,7 @@ func _tinte() -> void:
 	tinte.draw_texture_rect_region(z, Rect2(-260, -260, 520, 520), r, Color(HELL, a)); tinte.draw_set_transform(Vector2.ZERO)
 func _titel() -> Array:
 	if sp.lauf.modus == "bosse": return ["THREE DOORS, ONE BLADE", "All masters down in %s." % uhr(sp.lauf.zeit)] if sp.lauf.sieg else ["THE MASTERS STAND", "Fell at master %d of 3." % sp.lauf.stufe]
+	if sp.lauf.modus == "duo": return ["NOBODY LEFT TO TAKE TURNS", "Both of them down in %s." % uhr(sp.lauf.zeit)] if sp.lauf.sieg else ["TWO AGAINST ONE", "They take turns. Watch for the sign above both."]
 	if sp.lauf.modus == "ring": return ["AGAIN", "Nothing was lost. Nothing here counts."]
 	if sp.lauf.modus == "rolle": return ["THE PAPER ENDS HERE", "You reached room %d of the Long Scroll." % sp.lauf.stufe]
 	if sp.uebung and sp.uebungRaum == Lauf.LAENGE and sp.uebungWeg == 2: return ["THE STRINGS ARE CUT", "Now do it with the road behind you."] if sp.lauf.sieg else ["THE SHOW GOES ON", "Finish his puppets while they hang. He stands alone only then."]

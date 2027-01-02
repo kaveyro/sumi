@@ -85,6 +85,9 @@ func _process(_d: float) -> void:
 				else: sp.bogen.spannTest = true; sp.ninja.druecke("hieb")
 			if n >= 60 and sp.argumente.has("laeuft"): _lauf_hin(Vector3(1, 0, -.3), 1.)
 			if n == 60 + int(sp.argumente.get("los", "40")): sp.bogen.spannTest = false
+		"duo":      # paar=0..4; was=zug zeigt den gemeinsamen Zug ab Bild 330
+			if n == 3: Werk.fest = true; Paar.wahl = int(sp.argumente.get("paar", "0")); sp.frei_wellen = true; sp.unsterblich = true; sp.beginne(false, 1, "duo")
+			if n == 330 and sp.lauf.paar != null: sp.lauf.paar._gemeinsam()
 		"film":      # fin=kopf: einen Finisher ausfuehren, dann in Zeitlupe ansehen. foto=1 nur die freie Kamera
 			if n == 30: sp.frei_wellen = false; sp.argumente["finisher"] = sp.argumente.get("fin", "kopf"); var g := _stelle([Vector3(0, 0, -1.5), Vector3(4, 0, -4)]); sp.ninja.yaw = 0.; g[0].brich()
 			if n == 50: sp.gegner[0].zustand = Samurai.OFFEN; sp.gegner[0].t = 0.; sp.ninja.vollstrecke()
@@ -297,7 +300,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "bogen", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "bogen", "duo", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -323,6 +326,7 @@ func _eingabe() -> void:
 			"phasen": await _phasen_pruefen()
 			"waffen": await _waffen_pruefen()
 			"bogen": await _bogen_pruefen()
+			"duo": await _duo_pruefen()
 			"woche": await _woche_pruefen()
 			"alltag": await _alltag_pruefen()
 			"gedenken": await _gedenken_pruefen()
@@ -391,7 +395,7 @@ func _titel_pruefen() -> void:
 	for V: Array in Neues.ALLE: for deutsch: bool in [false, true]: var war_ := Deutsch.an; Deutsch.schalte(deutsch); var b_ := T.neues._blatt(); var h_ := T.neues._hoch(V[2], 20, b_.size.x - 380.); Deutsch.schalte(war_); if h_ > 390.: _ok("Aenderungen %s passen aufs Blatt" % V[0], false)
 	for i in 3: await tipp.call(KEY_DOWN)
 	_ok("Pfeile waehlen Einstellungen", T.wahl == 3); await tipp.call(KEY_ENTER); _ok("Einstellungen vom Titelbild aus", sp.anzeige.m.visible and sp.anzeige.m.seite_ == "einst"); await tipp.call(KEY_ESCAPE); _ok("Escape fuehrt zurueck zum Titelbild", not sp.anzeige.m.visible and T.visible and not get_tree().paused and sp.titelbild)
-	sp.frei_wellen = true; await tipp.call(KEY_UP); await tipp.call(KEY_ENTER); _ok("Trials oeffnet die Pruefungen", sp.anzeige.m.visible and sp.anzeige.m.seite_ == "proben"); for i in 5: await tipp.call(KEY_DOWN)
+	sp.frei_wellen = true; await tipp.call(KEY_UP); await tipp.call(KEY_ENTER); _ok("Trials oeffnet die Pruefungen", sp.anzeige.m.visible and sp.anzeige.m.seite_ == "proben"); for i in 6: await tipp.call(KEY_DOWN)
 	await tipp.call(KEY_ENTER); await _warte(70); _ok("Uebung: Burg, Torwaechter, Gaben dabei", sp.uebung and not sp.titelbild and sp.lauf.raum == "burg" and sp.lauf.stufe == Lauf.TOR1 and sp.lauf.gaben.size() == 6 and sp.anzeige.visible and not T.visible); await _warte(150); var lief: int = sp.lauf.rekord["laeufe"]
 	_ok("Uebung: der Torwaechter ist da", sp.gegner.size() == 1 and sp.gegner[0] is Waechter); sp.frei_wellen = false; sp.ninja.leben = 1; sp.ninja.unverwundbar = 0; sp.ninja.zustand = Ninja.FREI; sp.ninja.treffer(sp.ninja.position + Vector3.RIGHT); await _warte(130); _ok("Tod in der Uebung zaehlt nicht als Lauf", sp.vorbei and sp.lauf.rekord["laeufe"] == lief and sp.anzeige.ende_.visible); await _druck(_maus(1)); await _los(_maus(1)); _ok("Noch einmal: wieder beim Torwaechter", not sp.vorbei and sp.lauf.stufe == Lauf.TOR1 and sp.uebung)
 	await _druck(_taste(KEY_ESCAPE)); await _los(_taste(KEY_ESCAPE)); await _warte(4); sp.anzeige.m.knopf[4].pressed.emit(); await _warte(70); _ok("Pause: zurueck zum Titelbild", sp.titelbild and T.visible and sp.gegner.is_empty()); await _warte(60); await _lehre_pruefen(); sp.zum_titel(); await _warte(60); T.nimm(0); await _warte(70); _ok("Begin fuehrt ins Studio", not sp.titelbild and not sp.uebung and sp.lauf.modus == "werk"); sp.zum_titel(); await _warte(60); T.nimm(1); await _warte(70); _ok("Straight In startet einen echten Lauf", not sp.titelbild and not sp.uebung and sp.lauf.stufe == 1 and sp.lauf.gaben.is_empty()); await _warte(40)
@@ -1967,3 +1971,26 @@ func _bogen_pruefen() -> void:
 	for i in 30: g = bau.call([v]); B.spannTest = true; N_.druecke("hieb"); await _warte(2); sp._raeume_alles() if sp.has_method("_raeume_alles") else B.neu()
 	N_.ruestung("katana"); await _warte(3); _ok("Katana danach wie zuvor", N_.schwert.visible and not N_.links.visible and not B.sehne[0].visible); sp.argumente.erase("form"); Koennen.stand = T
 func _spaeter(k: int, f: Callable) -> bool: await _warte(k); return f.call()
+
+# Zwei Meister zugleich: nie greifen beide an, ohne dass es ein gemeinsamer Zug ist, und jedes Paar laesst sich besiegen
+func _duo_pruefen() -> void:
+	var L := sp.lauf; var N_ := sp.ninja; var gw := Stimmen.gewonnen.duplicate(); var ta := Werk.taten.duplicate(); Werk.fest = false; Werk.taten = {}; Stimmen.gewonnen = {"reiher": 1}; _ok("Erst wenn beide besiegt sind", not Paar.offen(0)); Stimmen.gewonnen["schatten"] = 1; _ok("dann offen", Paar.offen(0) and not Paar.offen(1)); Werk.fest = true; Werk.beste["duo"] = {}
+	for i in Paar.ALLE.size():
+		Paar.wahl = i; sp.frei_wellen = true; sp.beginne(false, 1, "duo"); await _warte(60); var nm: String = Paar.ALLE[i]["k"]; for j in 200: if L.paar.g[0] == null: await _warte(1)
+		_ok("%s: zwei Meister, je zwei Punkte" % nm, sp.gegner.size() == 2 and sp.gegner.all(func(x: Samurai) -> bool: return x.boss and x.punkteMax == 2)); var A: Samurai = L.paar.g[0]; var B: Samurai = L.paar.g[1]; await _warte(260); var beide := 0; var griff := [0, 0]; var gem := 0; sp.unsterblich = true
+		for j in 1500:
+			await _warte(1); N_.unverwundbar = 1.; if not is_instance_valid(A) or not is_instance_valid(B): break
+			var ga := A.zustand in [Samurai.AUS, Samurai.SCHLAG]; var gb := B.zustand in [Samurai.AUS, Samurai.SCHLAG]; griff[0] += int(ga); griff[1] += int(gb); if ga and gb and j > gem: beide += 1
+			if L.paar.zweiter != null: gem = j + 260
+		_ok("%s: beide kommen dran %s" % [nm, griff], griff[0] > 120 and griff[1] > 120); _ok("%s: gleichzeitig nur, wenn angekuendigt (%d), gemeinsam %d" % [nm, beide, L.paar.gemeinsam], beide < 20 and L.paar.gemeinsam >= 1)
+		for k: int in [0, 1]:
+			var x: Variant = L.paar.g[k]; for r in 7:
+				if not L.paar.lebt(k): break
+				for j in 400: if is_instance_valid(x) and (x as Samurai).zustand in [Samurai.EIGEN, Samurai.FINAL]: await _warte(1)
+				if not L.paar.lebt(k): break
+				N_.neu_anfang(); N_.ruestung("katana"); (x as Samurai).global_position = Vector3(0, 0, -1.4); N_.position = Vector3.ZERO; N_.yaw = 0.; for y: Samurai in sp.gegner: if y != x: y.global_position = Vector3(6, 0, 5)
+				(x as Samurai).zustand = Samurai.NAH; (x as Samurai).luft = 0.; (x as Samurai).brich(); await _warte(26); N_.druecke("hieb"); await _warte(150)
+			if k == 0: _ok("%s: einer faellt, der andere bleibt" % nm, L.paar.allein_ and L.paar.lebt(1) and not L.paar.lebt(0) and not L.sieg)
+		for j in 500: if not L.sieg: await _warte(1)
+		_ok("%s: gewonnen, Zeit gemerkt" % nm, L.sieg and Paar.zeit(i) > 0.)
+	_ok("Alle fuenf: Tat", Werk.taten.has("duo5")); Stimmen.gewonnen = gw; Werk.taten = ta; Paar.wahl = 0; sp.unsterblich = false
