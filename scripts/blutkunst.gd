@@ -25,7 +25,7 @@ func faerbe_boden() -> void: if not sp.verdeck.is_empty(): sp.verdeck[0].set_sha
 
 # ---- Lachen
 func lache(o: Vector3, g: float) -> void:
-	o.y = 0.; g *= .62 * (1. + .3 * sp.hat("t_flut"))
+	o.y = 0.; g *= .62 * (1. + .01 * Koennen.w(sp.lauf, "teich")) * (1. + .3 * sp.hat("t_flut"))
 	for x in L:
 		var l := o.distance_to(x["o"]); if l > (g + float(x["g"])) * .85: continue      # nah genug: sie laufen zusammen
 		var g0: float = x["g"]; x["g"] = minf(sqrt(g0 * g0 + g * g * .8), GROSS * (1. + .15 * sp.hat("t_flut"))); var m := o.lerp(x["o"], .5)
@@ -90,7 +90,7 @@ func hieb(n: Ninja, f: float, letzt: bool) -> float:
 	if form and letzt and not n.ausDash: var vorn := n.global_position + n.ziel * 1.9; sp.nach(.03, func() -> void: dornen(vorn, 1.9, 12, .8 * f); sp.stopp = maxf(sp.stopp, .07); sp.ruettel = minf(sp.ruettel + .4, 1.); sp.druckwelle(vorn, 2.6, ROT, .4, true))
 	elif form and letzt: sp._sichel(n.global_position, n.ziel, 1.1 * f, 1.35, .6); (sp.sicheln[-1]["h"] as Hieb).blutig()
 	if hiebe <= 0: return m
-	hiebe -= 1; m = 1.45; jetzt = true; sp._sichel(n.global_position, n.ziel, .7 * f, 1.15, .42); sp.sicheln[-1]["blut"] = true; var h: Hieb = sp.sicheln[-1]["h"]; if wegart() == "": h.blutig()
+	hiebe -= 1; m = 1.45 + .01 * Koennen.w(sp.lauf, "rotklinge"); jetzt = true; sp._sichel(n.global_position, n.ziel, .7 * f, 1.15, .42); sp.sicheln[-1]["blut"] = true; var h: Hieb = sp.sicheln[-1]["h"]; if wegart() == "": h.blutig()
 	else: h.faerbe(ton())
 	sp.klang.spiel("wirbel", n.global_position, -6., .8); for i in 14: sp.blut.tropfen(n.global_position + Vector3(0, 1., 0) + n.ziel * .8, n.ziel.rotated(Vector3.UP, randf_range(-.9, .9)) * randf_range(5., 12.) + Vector3.UP * randf_range(.5, 3.), randf_range(.03, .08))
 	return m
@@ -149,7 +149,7 @@ func _trinker() -> void:
 # ---- Der Daemon
 func lade(w: float) -> void:
 	if form or not geht(): return
-	var vor := wut; wut = vor + w * (1. + .25 * sp.hat("t_daemon")); if vor < 1. and wut >= 1.: sp.klang.spiel("gong", sp.ninja.global_position, -5., .5); sp.klang.spiel("laut_atem", sp.ninja.global_position, -3., .6); sp.druckwelle(sp.ninja.global_position, 2., ROT, .6, true)
+	var vor := wut; wut = vor + w * (1. + .01 * Koennen.w(sp.lauf, "rotdurst") + .25 * sp.hat("t_daemon")); if vor < 1. and wut >= 1.: sp.klang.spiel("gong", sp.ninja.global_position, -5., .5); sp.klang.spiel("laut_atem", sp.ninja.global_position, -3., .6); sp.druckwelle(sp.ninja.global_position, 2., ROT, .6, true)
 func bereit() -> bool: return wut >= 1. and not form and geht() and not sp.gegner.is_empty() and sp.lauf.phase == Lauf.KAMPF
 func ruf() -> bool:
 	var n := sp.ninja
@@ -169,8 +169,9 @@ func bricht_aus() -> void:
 	sp.druckwelle(o, 6., ROT, .7, true); sp.druckwelle(o + Vector3(0, 1.1, 0), 2.6, ROT, .5); sp.klang.spiel("wumm", o, 4., .7); sp.klang.spiel("spalt", o, 1., .6); sp.klang.spiel("laut_tief", o, 4., .8); sp.klang.spiel("gong", o, -1., .45); sp.tat("daemon")
 	for i in 7: var w := TAU * i / 7.; sp.blut.spritz(o + Vector3(0, 1.1, 0), Vector3(cos(w), .25, sin(w)), .9)
 	sp.welt.rund(o, 3.4, 2); for g: Samurai in sp.platz.nahe(o, 5.5): var d := g.global_position - o; d.y = 0.; _trifft(g, 1., d, 1.5); if is_instance_valid(g) and g.lebt(): g.umgeworfen(d.normalized(), 8., 1., true)
-func dauer() -> float: return DAUER + 3. * sp.hat("t_daemon")
-func macht() -> float: return 1.5 if form else 1.
+func dauer() -> float: return DAUER + 3. * sp.hat("t_daemon") + Koennen.w(sp.lauf, "lange")
+func macht() -> float: return 1.5 * (1. + .01 * Koennen.w(sp.lauf, "hoerner")) if form else 1.
+func labt() -> void: if form: rest = minf(rest + Koennen.w(sp.lauf, "fest"), dauer())
 func eile() -> float: return 1.18 if form else 1.
 func weit() -> float: return 1.25 if form else 1.
 # Wer ihn trifft, nimmt ihm Zeit statt Leben
@@ -186,7 +187,7 @@ func flut() -> void:
 # Er schlaegt auf
 func flute() -> void:
 	if not form: return
-	var n := sp.ninja; var o := n.global_position; o.y = 0.; var s := 2. + .32 * rest; sp.stopp = .12; sp.umkehr = .08; sp.umkehrTon = Vector3(1., .5, .45); sp.zoom = 1.4; sp.klang.spiel("wumm", o, 4., .6); sp.klang.spiel("wirbel", o, 0., .6); n.unverwundbar = 1.1
+	var n := sp.ninja; var o := n.global_position; o.y = 0.; var s := 2. + .32 * rest; sp.stopp = .12; sp.umkehr = .08; sp.umkehrTon = Vector3(1., .5, .45); sp.zoom = 1.4; sp.klang.spiel("wumm", o, 4., .6); sp.klang.spiel("wirbel", o, 0., .6); n.unverwundbar = 1.1; if n.leben > 0: n.leben = mini(n.leben + Koennen.w(sp.lauf, "ebbe"), n.maxLeben)
 	dornen(o, 2.2, 14, s); for i in 2: sp.nach(.12 + .13 * i, func() -> void: _kranz(o, 3.5 + 1.5 * i, 16 + 8 * i, s * (.8 - .2 * i)))
 	_ende(true)
 func _kranz(o: Vector3, r: float, zahl: int, schaden: float) -> void:

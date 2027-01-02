@@ -260,7 +260,8 @@ func _puffer(e: Vector3) -> void:
 			_merke(); zustand = TRINK; t = 0; getrunken = false; kombo = 0; sp.trinkt()
 		"iai":
 			var g := sp.siegelziel(self, e); if tinte < 1. or g == null: sp.klang.spiel("leer", global_position, -10.); return
-			ladung = floori(tinte + .01); tinte -= ladung; if sp.hat("m_siegel") > 0 and ladung > 1: tinte += 1.
+			ladung = floori(tinte + .01); tinte -= ladung; if randf() < .01 * Koennen.w(sp.lauf, "echo"): tinte += ladung
+			if sp.hat("m_siegel") > 0 and ladung > 1: tinte += 1.
 			_merke(); zustand = IAI; t = 0; getroffen = false; ziel = g.global_position - global_position; ziel.y = 0; ziel = ziel.normalized(); iaiG = g; iaiS = 0.; iaiZu = sp.iai_ziel(self, g); yaw = winkel(ziel); unverwundbar = .6; iaiVon = global_position; sp.anzeige.gelernt("siegel"); sp.iai_beginn(self); kombo = 0
 
 # Der Hieb selbst: hn heisst die Bewegung, tk die Technik, falls es eine ist

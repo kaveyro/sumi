@@ -294,6 +294,7 @@ func parade(n: Ninja, g: Samurai, kraft := 2.2) -> void:
 	if hat("p_ruhe") > 0: n.innen = 0.
 	if hat("spiegel") > 0 and randf() < .25 * hat("spiegel") and is_instance_valid(g) and g.lebt() and g.siegel == 0: _siegle(g, 1, .5)
 	ohneTreffer += 1; if ohneTreffer >= 10: tat("parade10")
+	if is_instance_valid(g): Koennen.konter(self, g, d, kraft)
 	platz.parade(n, g); umbau.parade(n, g)
 	if hat("g_antwort") > 0 and n.paraden % 3 == 0:
 		var mi := n.global_position; klang.spiel("gong", mi, -1., 1.2); druckwelle(mi, 5.5, GOLD, .6, true); for x in platz.nahe(mi, 5.5): x.haltung -= 2.2; x.haltungT = 2.4; begleiter._bricht(x)
@@ -355,7 +356,7 @@ func finisher_schritt(n: Ninja, was: String, x: Array) -> void:
 func _vollendet(g: Samurai, F: Dictionary, orte: Array, d: Vector3) -> void:
 	var r := d.rotated(Vector3.UP, -deg_to_rad(float(F["stoss"][0]))); for o: Vector3 in orte: blut.spritz(o, (r + Blut.zufall() * .35).normalized(), 1.25); blut.stoss(o, Vector3.UP, 2.2, true, .4)
 	if ninja.finGross: nach(.05, func() -> void: blut.steht = .5)
-	blut.lache(g.global_position, 2.2); var o := g.global_position; getoetet(g); Woche.finisher(lauf); hof.finisher(); blutkunst.lade(.12); zweit.fuelle(); ninja.tinte = minf(ninja.tinte + 1., ninja.maxTinte); ruettel = minf(ruettel + .3, .95); klang.spiel("platsch", o, -2.)
+	blut.lache(g.global_position, 2.2); var o := g.global_position; getoetet(g); Woche.finisher(lauf); hof.finisher(); blutkunst.lade(.12); blutkunst.labt(); zweit.fuelle(); ninja.tinte = minf(ninja.tinte + 1., ninja.maxTinte); Koennen.finisher(ninja); ruettel = minf(ruettel + .3, .95); klang.spiel("platsch", o, -2.)
 	if hat("g_lampe") > 0:
 		druckwelle(o, 6., GOLD, .6, true)
 		for x in platz.nahe(o, 6.5):
@@ -394,6 +395,7 @@ func ninja_trifft(n: Ninja, s: Dictionary) -> void:
 	f *= zweit.hieb(); f *= blutkunst.hieb(n, f, letzt); umbau.hieb(n, f, letzt, float(s["schaden"])); welt.faecher(n.global_position, yaw, w0, w1, float(s["radius"]) * reichweite(), 2 if letzt else 1, sinn)
 	if letzt and hat("sichel") > 0: _sichel(n.global_position, n.ziel, 1.2 * hat("sichel") * f)
 	if hat("p_takt") > 0 and kombo >= 10 and not letzt: _sichel(n.global_position, n.ziel, .7 * f)
+	if letzt and Koennen.w(lauf, "eisen") > 0: nach(.14, _nachhieb.bind(n.global_position, n.ziel, 0, .01 * Koennen.w(lauf, "eisen") * f * float(s["schaden"]) / 1.6))
 	if letzt and hat("g_fuchs") > 0: for i in 2: nach(.17 + .13 * i, _nachhieb.bind(n.global_position, n.ziel, i, .8 * f))
 	if letzt and hat("m_klinge") > 0: for i in 4: nach(.09 + .075 * i, _nachhieb.bind(n.global_position, n.ziel, i, .55 * f))
 	for g: Samurai in gegner.duplicate():
@@ -409,7 +411,7 @@ func ninja_trifft(n: Ninja, s: Dictionary) -> void:
 		g.treffer(float(s["schaden"]) * f * erst + echt_, r, hd, kb, h, float(s["wucht"]) * (1.35 if letzt and g.rang == 0 else 1.)); z += 1; tote += 1 if not g.lebt() else 0
 		if hat("doppel") > 0 and randf() < [0., .167, .333][hat("doppel")]: var sd := float(s["schaden"]) * f; nach(.09, func() -> void: if is_instance_valid(g) and g.lebt(): klang.spiel("schnitt2", g.global_position, -4., 1.2); trifft(g, sd * .6, r), g)
 		if letzt and hat("p_stahl") > 0 and g.lebt() and g.siegel == 0: _siegle(g, 1, .55)
-		platz.hieb(n, g, letzt); umbau.getroffen(g, letzt); blutkunst.getroffen(g); blutkunst.lade(.007); zweit.klinge(g); if l > 2.7: Waffenprobe.zaehl(self, "fern")
+		platz.hieb(n, g, letzt); umbau.getroffen(g, letzt); blutkunst.getroffen(g); blutkunst.lade(.007); Koennen.hieb(self, g, r); zweit.klinge(g); if l > 2.7: Waffenprobe.zaehl(self, "fern")
 	if z == 0: return
 	n.geladen = false; if z >= 3: Waffenprobe.zaehl(self, "gruppe")
 	if n.ausDash: Waffenprobe.zaehl(self, "dash")
@@ -585,7 +587,7 @@ func dash_beginn(n: Ninja) -> void:
 	var o := n.global_position; platz.dash_beginn(n); blutkunst.dash_beginn(n)
 	if hat("p_donner") > 0: nach(.1, func() -> void: druckwelle(o, 2.3, JADE, .4, true); welt.rund(o, 2., 2); klang.spiel("wumm", o, -4., 1.2); for g: Samurai in gegner.duplicate(): if is_instance_valid(g) and g.global_position.distance_to(o) < 2.4: trifft(g, 1.1, g.global_position - o, 1.4))
 func dash_schnitt(n: Ninja) -> void:
-	platz.dash_bahn(n); linien.dash(n); hof.dash(n); blutkunst.dash(n)
+	platz.dash_bahn(n); linien.dash(n); hof.dash(n); blutkunst.dash(n); Koennen.dash(n)
 	if hat("p_sturm") > 0 and not n.sturm and blut.nass(n.global_position): n.sturm = true; _sichel(n.global_position, n.ziel, 1.5); klang.spiel("wirbel", n.global_position, -4., 1.1)
 	if hat("windklinge") == 0: return
 	welt.rund(n.global_position, .7)

@@ -821,7 +821,7 @@ func _merke() -> void:
 	Fortgang.ende(self); if zaehlt(): Werk.erinnere(gaben); Aushang.zaehle(self)
 	Chronik.merke(self)
 	Koennen.gib(self); Oeffnung.pruefe(); if Koennen.stufe() >= 10: sp.tat("stufe10")
-	if Koennen.stufe() >= Koennen.HOECHST: sp.tat("stufe30")
+	if Koennen.stufe() >= 30: sp.tat("stufe30")
 	Werk.pigment += lohn; Werk.summe["tote"] += sp.getoetet_n; Werk.summe["paraden"] += sp.ninja.paraden; Werk.summe["finisher"] += sp.ninja.finisher
 	if Einst.w["hilf_haut"] and not sieg: Einst.setze(sp, "hilf_tode", int(Einst.w["hilf_tode"]) + 1)
 	if int(Werk.summe["tote"]) >= 100: sp.tat("hundert")
