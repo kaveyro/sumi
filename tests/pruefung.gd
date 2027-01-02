@@ -536,7 +536,7 @@ func _fassung_pruefen() -> void:
 	var N_ := sp.ninja; var alt_g := Stimmen.gewonnen.duplicate(); Stimmen.gewonnen = {"reiher": 1}; Werk.schwur = {}; sp.neu(); await _warte(5)
 	_ok("Nach einem Sieg noch die alte Fassung", not Fassung.wann(sp, "reiher")); Werk.schwur = {"groll": true}; _ok("Old Grudges: sofort", Fassung.wann(sp, "reiher") and not Fassung.wann(sp, "tor")); Werk.schwur = {}; Stimmen.gewonnen = {}
 	_ok("Shogun und Maler bleiben", not Fassung.wann(sp, ""))
-	for x: Array in [["reiher", 3, "mond"], ["tor", 2, "burg"], ["glocke", 5, "glocke"], ["weiss", 6, "gipfel"], ["spieler", 9, "buehne"], ["schatten", 4, "steg"]]:
+	for x: Array in [["reiher", 3, "mond"], ["tor", 2, "burg"], ["glocke", 5, "glocke"], ["weiss", 6, "gipfel"], ["spieler", 9, "buehne"], ["schatten", 4, "steg"], ["archivar", 13, "archiv"]]:
 		_leeren(); sp.argumente["fassung"] = "1"; sp.frei_wellen = false; sp.raum(x[2]); sp.naechsterRang = x[1]; sp._spawne(); var g: Samurai = sp.gegner[0]; await _warte(20); N_.unverwundbar = 0.; sp.unsterblich = false; g._los(); g.sp.blickT = 0.; _ok("%s: neue Fassung" % x[0], g.fass != null and g.titel == Fassung.WER[x[0]]["titel"])
 		var da := {}; for ph in 2: for k: Array in Fassung.KETTEN[x[0]][ph]: for y: Array in k: if Fassung.NEU.has(y[0]): da[y[0]] = true
 		for a: String in da:
@@ -546,7 +546,7 @@ func _fassung_pruefen() -> void:
 				await _warte(1); N_.unverwundbar = 0.; N_.leben = 9; if g.fass.rest() < .5: droht = true
 				if N_.erlitten > l0: traf = 1
 				if g.zustand == Samurai.NAH: lief = true; g.warte = 9.
-			_ok("%s / %s: laeuft durch%s" % [x[0], a, ""], lief and g.zustand == Samurai.NAH); _ok("%s / %s: droht" % [x[0], a], droht or a in ["blasen", "boe", "tausch"]); if a in ["ritt", "blitz", "baeumt", "pfiff", "echo", "sog", "blasen", "kreuz", "hand", "dreifach", "wirbel_"]: _ok("%s / %s: trifft, wer stehen bleibt" % [x[0], a], traf == 1)
+			_ok("%s / %s: laeuft durch%s" % [x[0], a, ""], lief and g.zustand == Samurai.NAH); _ok("%s / %s: droht" % [x[0], a], droht or a in ["blasen", "boe", "tausch"]); if a in ["ritt", "blitz", "baeumt", "pfiff", "echo", "sog", "blasen", "kreuz", "hand", "dreifach", "wirbel_", "zeilen", "buecher"]: _ok("%s / %s: trifft, wer stehen bleibt" % [x[0], a], traf == 1)
 		g.set("abschnitt", 0); g.zustand = Samurai.NAH; g.brich(); await _warte(60); _ok("%s: laesst sich brechen" % x[0], g.zustand == Samurai.OFFEN and (x[0] != "tor" or g.sattel < .1))
 	_leeren(); sp.argumente.erase("fassung"); sp.unsterblich = false; sp.raum("arena"); _ok("Neuer Raum, kein Gesicht mehr", sp.fassung == ""); Stimmen.gewonnen = alt_g
 # Texte: Aufbau stimmt, jede Zeile passt, und in genug gespielten Laeufen kommt jedes Gespraech einmal dran. Danach die Wege mit echten Tasten
@@ -1613,7 +1613,7 @@ func _neu() -> void:
 	var T: String = sp.argumente.get("typ", "S")
 	if n == 2:
 		sp.frei_wellen = false; sp.anzeige.hinweis = 0.; sp.unsterblich = true; if T == "H": sp.argumente.erase("typ"); sp.raum("mond"); sp.naechsterRang = 3
-		if T in ["G", "X", "Z", "K", "N", "Y", "C"]: sp.argumente.erase("typ"); sp.raum({"G": "glocke", "X": "steg", "Z": "gipfel", "K": "buehne", "N": "zelt", "Y": "pult", "C": "burg"}[T]); sp.naechsterRang = {"G": 5, "X": 4, "Z": 6, "K": 9, "N": 10, "Y": 11, "C": 2}[T]; _bossT = T
+		if T in ["G", "X", "Z", "K", "N", "Y", "C", "O"]: sp.argumente.erase("typ"); sp.raum({"G": "glocke", "X": "steg", "Z": "gipfel", "K": "buehne", "N": "zelt", "Y": "pult", "C": "burg", "O": "archiv"}[T]); sp.naechsterRang = {"G": 5, "X": 4, "Z": 6, "K": 9, "N": 10, "Y": 11, "C": 2, "O": 13}[T]; _bossT = T
 		if T in ["P", "T"]: sp.raum("kulissen")
 		if T == "U": sp.argumente.erase("typ"); sp.raum("saal"); sp.naechsterRang = 8
 		if T == "V": sp.argumente["typ"] = "U"; sp.raum("skizze")
@@ -1621,6 +1621,7 @@ func _neu() -> void:
 		if sp.argumente.has("waffe"): sp.ninja.ruestung(sp.argumente["waffe"])
 	if n == 4: for g in sp.gegner: g.process_mode = Node.PROCESS_MODE_DISABLED; g.queue_free()
 	if n == 4: sp.gegner.clear(); sp._spawne(); _g = sp.gegner[0]
+	if sp.argumente.has("auftritt"): return
 	if n == 20 and _bossT != "": _g._los(); sp.ninja.unverwundbar = 0.; if sp.argumente.get("phase", "0") == "1": _g.set("abschnitt", 1)
 	if n == 20 and T == "H": _g._los(); sp.ninja.unverwundbar = 0.; if sp.argumente.get("phase", "0") == "1": (_g as Reiherin).abschnitt = 1; _g.wer = 9; _g.tausche("samurai_reiher", "kopf_reiher2", "nodachi")
 	var L := str(sp.argumente.get("was", "stech")).split(","); var i := (n - 60) / 150

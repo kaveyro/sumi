@@ -7,18 +7,20 @@ const WER := {
 	"glocke": {"titel": "THE BELL BELOW", "zeile": "Nobody pulled it up this time.", "licht": [Vector3(.42, .78, .96), Vector3(.02, .1, .34), Vector3(.1, .5, .62), Vector3(.05, 1.1, 1.3)], "ton": Vector3(.15, 1., 1.5), "regen": 9.},
 	"weiss": {"titel": "THE TWIN, TWICE", "zeile": "It looked into the ice. The ice looked back.", "licht": [Vector3(.82, .84, .98), Vector3(.3, .3, .46), Vector3(.5, .5, .6), Vector3(1.6, .05, .08)], "ton": Vector3(1.5, .1, .12), "regen": -1.},
 	"spieler": {"titel": "THE PUPPETEER'S HAND", "zeile": "There was always a longer string.", "licht": [Vector3(1.04, .78, .58), Vector3(.24, .1, .24), Vector3(.8, .08, .1), Vector3(1.6, .7, .1)], "ton": Vector3(1.4, .9, .3), "regen": 0.},
-	"schatten": {"titel": "THE SHADE, UNFOLDED", "zeile": "He sketched you more than once.", "licht": [Vector3(.86, .74, 1.), Vector3(.24, .08, .36), Vector3(.7, .2, .66), Vector3(1.4, .1, 1.2)], "ton": Vector3(1.3, .3, 1.1), "regen": 0.}}
+	"schatten": {"titel": "THE SHADE, UNFOLDED", "zeile": "He sketched you more than once.", "licht": [Vector3(.86, .74, 1.), Vector3(.24, .08, .36), Vector3(.7, .2, .66), Vector3(1.4, .1, 1.2)], "ton": Vector3(1.3, .3, 1.1), "regen": 0.},
+	"archivar": {"titel": "THE ARCHIVIST, UNBOUND", "zeile": "Every page he swallowed wants out.", "licht": [Vector3(.6, .62, .98), Vector3(.14, .1, .34), Vector3(.5, .34, .78), Vector3(1.6, .5, .05)], "ton": Vector3(1.6, .62, .14), "regen": 0.}}
 # Neue Angriffe: [Haltung des Meisters, golden, ab welcher Entfernung, Dauer]
 const NEU := {"blitz": ["sturm", true, 12., 1.3], "wirbel_": ["tanz", true, 12., .9], "boe": ["federn", false, 9., .7], "ritt": ["stoss", false, 14., 1.6], "baeumt": ["spalt", true, 6., 1.1], "pfiff": ["welle", true, 12., 1.2], "echo": ["laeuten", true, 9., 1.5], "sog": ["flut", true, 12., .8], "blasen": ["flut", false, 12., .9],
-	"kreuz": ["zug", true, 12., .9], "tausch": ["federn", false, 12., .45], "fang": ["federn", true, 12., .7], "hand": ["sturm", true, 12., 1.5], "dreifach": ["federn", true, 12., .9]}
+	"kreuz": ["zug", true, 12., .9], "tausch": ["federn", false, 12., .45], "fang": ["federn", true, 12., .7], "hand": ["sturm", true, 12., 1.5], "dreifach": ["federn", true, 12., .9], "zeilen": ["federn", true, 12., .75], "buecher": ["sturm", true, 12., 1.3]}
 const KETTEN := {
 	"reiher": [[[["blitz", 1.]], [["wirbel_", .9]], [["boe", .8], ["zug", .6]]], [[["blitz", .8]], [["wirbel_", .8], ["zug", .6]], [["boe", .65], ["boe", .5], ["zug", .5]]]],
 	"tor": [[[["ritt", 1.05], ["ritt", .85]], [["ritt", 1.]], [["baeumt", 1.]], [["weit", .84], ["rueck", .58]], [["rueck", .7], ["baeumt", .9]], [["ritt", .95], ["weit", .6]]], [[["pfiff", .95]], [["pfiff", .9], ["sprung", 1.]]], [[["pfiff", .8], ["quer", .5]], [["pfiff", .8]]]],
 	"glocke": [[[["echo", 1.]], [["sog", 1.5]], [["blasen", .9]]], [[["echo", .85]], [["sog", 1.3], ["spalt", .7]], [["blasen", .8], ["laeuten", .9]]]],
 	"weiss": [[[["kreuz", .95]], [["tausch", .6], ["zug", .6]], [["tausch", .55], ["quer", .5], ["quer", .36]]], [[["kreuz", .8], ["kreuz", .7]], [["tausch", .5], ["tausch", .45], ["zug", .55]], [["kreuz", .8], ["tanz", .6]]]],
 	"spieler": [[[["fang", 1.05], ["quer", .6], ["quer", .42]], [["hand", 1.]]], [[["hand", .85]], [["fang", .9], ["quer", .52], ["feger", .95]], [["hand", .8], ["zug", .6]]]],
-	"schatten": [[[["dreifach", 1.]], [["dreifach", .9], ["zug", .6]]], [[["dreifach", .8], ["zug", .5], ["quer", .4]], [["dreifach", .75]]]]}
-static func art(g: Samurai) -> String: return "tor" if g is Waechter else "glocke" if g is Glocke else "weiss" if g is Zwilling else "spieler" if g is Puppenspieler else "schatten" if g is Schatten else "reiher" if g.get_script() == Reiherin else ""
+	"schatten": [[[["dreifach", 1.]], [["dreifach", .9], ["zug", .6]]], [[["dreifach", .8], ["zug", .5], ["quer", .4]], [["dreifach", .75]]]],
+	"archivar": [[[["zeilen", 1.3]], [["buecher", 1.]], [["zeilen", 1.25], ["zug", .6]]], [[["wirbel_", .9], ["zug", .6]], [["zeilen", 1.15], ["quer", .46], ["quer", .36]], [["buecher", .9]]], [[["buecher", .85], ["zug", .5]], [["zeilen", 1.05], ["zeilen", 1.]], [["wirbel_", .8], ["federn", .5]]]]}
+static func art(g: Samurai) -> String: return "tor" if g is Waechter else "glocke" if g is Glocke else "weiss" if g is Zwilling else "spieler" if g is Puppenspieler else "schatten" if g is Schatten else "archivar" if g is Archivar else "reiher" if g.get_script() == Reiherin else ""
 # Kommt er in neuer Fassung?  Immer mit dem Schwur "Old Grudges", sonst nach dem zweiten Sieg jedes zweite Mal
 static func wann(sp: Spiel, k: String) -> bool:
 	if k == "" or sp.argumente.get("fassung", "") == "0": return false
@@ -81,6 +83,7 @@ func _gefahren(dt: float) -> void:
 			"linie":
 				(x["m"] as MeshInstance3D).set_instance_shader_parameter("t", clampf(u, 0., 1.))
 				if u >= 1.: fort = true; var d: Vector3 = x["dir"]; var h := Hieb.neu(sp, b, Basis(Vector3.UP, Ninja.winkel(d)), .8, 0, 0, 1, .7, .4, 24.); h.wer = null; h.faerbe(Spiel.GOLD); h.global_position = (x["o"] as Vector3) + Vector3(0, .8, 0) - d * 12.; sp.klang.spiel("iai", x["o"], -2., 1.1); sp.ruettel = maxf(sp.ruettel, .35); if _quer(x, N_) < .8: _wunde(x["o"])
+				if u >= 1. and x["was"] == "zeile": for j in 3: sp.glut.lege((x["o"] as Vector3) + (x["dir"] as Vector3) * (j * 3.4 - 3.4), .25); sp.funke((x["o"] as Vector3) + (x["dir"] as Vector3) * (j * 3.4 - 3.4) + Vector3(0, .4, 0), 1.5, Vector3(1., .5, .08))
 			"wirbel":
 				var o: Vector3 = x["o"]; var v: Vector3 = x["v"]; v = v.lerp((N_ - o).normalized() * 2.9, 1. - exp(-dt * .9)); x["v"] = v; o = sp.halte(o + v * dt, .6); o.y = 0.; x["o"] = o; x["pause"] = float(x["pause"]) - dt; var ein := smoothstep(0., .6, x["t"]) * (1. - smoothstep(float(x["d"]) - .5, float(x["d"]), x["t"]))
 				for j in (x["p"] as Array).size(): var f: Node3D = x["p"][j]; var h := fposmod(j * .137 + float(x["t"]) * .7, 1.); var w := j * 2.4 + float(x["t"]) * (11. - 4. * h); var r := (.3 + 1.0 * h * h) * ein; f.global_transform = Transform3D(Basis(Vector3.UP, -w) * Basis(Vector3.RIGHT, 1.1) * Basis().scaled(Vector3.ONE * (.45 + .6 * h) * maxf(ein, .01)), o + Vector3(cos(w) * r, .1 + 3.1 * h, sin(w) * r))
@@ -105,6 +108,7 @@ func _schlaegt_ein(x: Dictionary, N_: Vector3) -> void:
 		"blitz": _blitz(o); sp.druckwelle(o, g * 1.2, WER[k]["ton"], .3, true)
 		"hand": sp.klang.spiel("wumm", o, 2., .7); sp.klang.spiel("bruch", o, -3., .6); sp.druckwelle(o, g * 1.2, Spiel.GOLD, .4, true); sp.welt.rund(o, g * .8, 3); sp.ruettel = .9; var d: Node = x["ding"]; sp.nach(.55, func() -> void: if is_instance_valid(d): d.queue_free())
 		"sog": sp.fontaene(o, 2.2); sp.fontaene(o + Vector3(1.4, 0, .6), 1.4); sp.fontaene(o + Vector3(-1.2, 0, .9), 1.4); sp.klang.spiel("glocke", o, 2., .6); sp.druckwelle(o, g, Spiel.GOLD, .45, true); sp.welt.rund(o, g * .8, 3); sp.ruettel = .9
+		"buch": sp.klang.spiel("wumm", o, 0., .9); sp.klang.spiel("zuend", o, -3., .9); sp.druckwelle(o, g * 1.2, Spiel.GOLD, .35, true); sp.funke(o + Vector3(0, .3, 0), 2.4, Vector3(1., .5, .08)); sp.welt.rund(o, g * .7, 2); sp.ruettel = maxf(sp.ruettel, .6); sp.glut.lege(o, .3); var d: Node3D = x["ding"]; d.global_position = o + Vector3(0, .12, 0); sp.nach(1.4, func() -> void: if is_instance_valid(d): d.queue_free())
 		"nach": var h := Hieb.neu(sp, b, Basis(Vector3.UP, x["yaw"]), 1.1, -80, 80, g, .6, .26); h.wer = null; h.global_position = o + Vector3(0, 1.1, 0) - Ninja.richt(x["yaw"]) * .6; h.faerbe(Spiel.GOLD); sp.klang.spiel("hieb1", o, -4., .8)
 		_: sp.klang.spiel("wumm", o, -4., 1.); sp.druckwelle(o, g, Spiel.GOLD, .35, true); sp.welt.rund(o, g * .8, 2)
 	if nah: _wunde(o)
@@ -149,7 +153,9 @@ func aus(dt: float, ab: float, r: Vector3) -> Vector3:
 		"fang":
 			if bei(.05): var x := kreis(n.global_position, b.ausT, 1.25, "fang"); x["folgt"] = 6.
 			_faden(n.global_position if b.t < b.ausT * .7 else _letzter_kreis())
-		"hand": b.luft = .4 * smoothstep(.2, 1., b.t / b.ausT)
+		"hand", "buecher": b.luft = .4 * smoothstep(.2, 1., b.t / b.ausT)
+		"zeilen":      # er schreibt Zeile um Zeile dorthin, wo man gerade steht
+			b.dreh_ = 6.; for i in 3: if bei(b.ausT * (.05 + .3 * i)): var z := n.global_position; linie(z, Vector3.RIGHT.rotated(Vector3.UP, [.35, -.5, 1.57][i] + randf_range(-.2, .2)), b.ausT * .78); gef[-1]["was"] = "zeile"; sp.klang.spiel("laut_papier", z, -1., .8 + .15 * i)
 		"dreifach": if bei(.06): _umringe()
 		"wirbel_", "boe", "blasen", "echo": pass
 	altT = b.t; if b.t > b.ausT: _los(); _anfang(s, ph, ab)
@@ -167,7 +173,7 @@ func _anfang(s: String, ph: int, ab: float) -> void:
 		"ritt":
 			vorD = d; L = clampf(ab + 5.5, 7., 15.); var z := sp.halte(o + d * L, 1.2); z.y = 0.; L = maxf(1., z.distance_to(o)); b.direkt = true; sp.klang.spiel("sprung", o, 2., .5); var h := Hieb.neu(sp, b, Basis(Vector3.UP, b.yaw), 1.4, 0, 0, 1, .7, .5, L); h.wer = null; h.global_position = o + Vector3(0, 1.4, 0) + d * 1.5
 		"baeumt": ross.steigtZiel = 0.; b.getan = true; var h := o + d * 1.9; sp.welt.rund(h, 2.6, 3); sp.klang.spiel("wumm", h, 3., .6); sp.ruettel = .9; sp.ring(h, 7.2, 10.)
-		"pfiff", "sog", "dreifach", "kreuz", "tausch": b.getan = true; if s == "kreuz": b.direkt = true; L = (n.global_position - o).length() + 3.2; vorO = o
+		"pfiff", "sog", "dreifach", "kreuz", "tausch", "zeilen": b.getan = true; if s == "kreuz": b.direkt = true; L = (n.global_position - o).length() + 3.2; vorO = o
 		"echo": sp.klang.spiel("glocke", o, 3., .66); sp.ring(o + d * 1.5, 6.6 + ph, 9.5, Spiel.GOLD, true); b.getan = true
 		"blasen": for i in 4 + 2 * ph: _blase_(o + Vector3(cos(i * 1.9), 0, sin(i * 1.9)) * 1.6 + Vector3(0, 1.1, 0), 7.)
 		"boe":
@@ -175,10 +181,14 @@ func _anfang(s: String, ph: int, ab: float) -> void:
 			wind = d * 5.5; windT = .55; b.getan = true
 		"fang": if gefangen > 0.: sp.klang.spiel("zieh", n.global_position, 2., .7)
 		"hand": for i in 3 + ph: var x := kreis(n.global_position + (n.v * .35 if i % 2 == 0 else Vector3(randf_range(-2.4, 2.4), 0, randf_range(-2.4, 2.4))), .85 + .34 * i, 2.15, "hand"); x["folgt"] = 2.6; var m := _mesh(Modell.netz("kreuz", Modell.lade("kreuz"))); m.material_override = Koerper.material(); m.scale = Vector3.ONE * 2.3; m.rotation = Vector3(PI + .16, randf() * TAU, .12); m.visible = false; m.set_instance_shader_parameter("akzent", ton); x["ding"] = m
+		"buecher": for i in 4 + ph: _buch(n.global_position + (n.v * .35 if i % 2 == 0 else Vector3(randf_range(-2.8, 2.8), 0, randf_range(-2.8, 2.8))), .8 + .27 * i)
+# Ein Folioband faellt von ganz oben und brennt dort weiter, wo er liegt
+func _buch(o: Vector3, d: float) -> void:
+	var x := kreis(o, d, 1.6, "buch"); x["folgt"] = 2.4; var m := _mesh(Modell.netz("fd_buch", Modell.lade("fd_buch"))); m.material_override = Koerper.material(); m.scale = Vector3.ONE * 3.4; m.rotation = Vector3(randf_range(-.5, .5), randf() * TAU, randf_range(-.4, .4)); m.visible = false; m.set_instance_shader_parameter("akzent", WER[k]["ton"]); x["ding"] = m
 func _wirbel_los(ph: int, o: Vector3, d: Vector3) -> void:
 	sp.klang.spiel("wirbel", o, 1., .6); b.getan = true
 	for j in 1 + ph:
-		var P := []; for i in 30: var f := _mesh(Modell.netz("feder", Modell.lade("feder"))); f.material_override = Koerper.material(); f.set_instance_shader_parameter("akzent", WER[k]["ton"]); P.append(f)
+		var P := []; for i in 30: var fn := "brandseite" if k == "archivar" else "feder"; var f := _mesh(Modell.netz(fn, Modell.lade(fn))); f.material_override = Koerper.material(); f.set_instance_shader_parameter("akzent", WER[k]["ton"]); P.append(f)
 		gef.append({"art": "wirbel", "o": o + d.rotated(Vector3.UP, (j - ph * .5) * 1.6) * 1.8, "v": d * 2., "t": 0., "d": 6.5, "g": 1.05, "p": P, "pause": 0., "was": ""})
 func _blase_(o: Vector3, dauer: float) -> void:
 	if _blase == null: _blase = QuadMesh.new(); _blase.size = Vector2(1.15, 1.15); _blase.material = Bilder.stoff("blase", 6)
@@ -203,7 +213,8 @@ func schlag(dt: float, ab: float, r: Vector3) -> Vector3:
 			else: ende = .12 if b.kettenI + 1 < b.kette.size() and ab < 3.4 else ende; faden.visible = false
 			b.getan = true
 		"blitz": b.luft = maxf(0., .6 - b.t * .7); b.getan = true
-		"hand": b.luft = maxf(0., .4 - b.t * .4); b.getan = true
+		"zeilen": b.getan = true
+		"hand", "buecher": b.luft = maxf(0., .4 - b.t * .4); b.getan = true
 		"blasen": b.getan = true
 	altT = b.t; if b.t > ende: faden.visible = false; _weiter()
 	return soll
@@ -224,7 +235,7 @@ func _ross_los(d: float) -> void:
 # ---- Laeuft immer mit
 func takt(dt: float) -> void:
 	_gefahren(dt); var tot := b.zustand == Samurai.TOT or b.todgeweiht
-	if tot and not ende_: ende_ = true; leere(); farben(Spiel.FARBEN[sp.schauplatz]); Stimmen.gewonnen["neu_" + k] = int(Stimmen.gewonnen.get("neu_" + k, 0)) + int(sp.lauf.zaehlt()); if WER.keys().all(func(x: String) -> bool: return int(Stimmen.gewonnen.get("neu_" + x, 0)) > 0): sp.tat("fassungen")
+	if tot and not ende_: ende_ = true; leere(); farben(Spiel.FARBEN[sp.schauplatz]); Stimmen.gewonnen["neu_" + k] = int(Stimmen.gewonnen.get("neu_" + k, 0)) + int(sp.lauf.zaehlt()); if WER.keys().filter(func(x: String) -> bool: return int(Stimmen.gewonnen.get("neu_" + x, 0)) > 0).size() >= 6: sp.tat("fassungen")
 	if b.zustand == Samurai.FINAL: leere()
 	for i in range(striche.size() - 1, -1, -1):
 		var x := striche[i]; x["t"] += dt; var m: MeshInstance3D = x["m"]; m.global_position += (x["v"] as Vector3) * dt; m.visible = float(x["t"]) < float(x["d"]) * (1. if randf() > .15 else .0) or x["v"] != Vector3.ZERO; if x["t"] > x["d"]: m.queue_free(); striche.remove_at(i)

@@ -38,7 +38,7 @@ static func wert(k: String) -> String:
 static func satz(k: String) -> String:
 	match k:
 		"gegner": return "Who stands across from you. Masters appear once you have met them."
-		"fassung": return "Six masters come back changed once you have beaten them often enough."
+		"fassung": return "Seven masters come back changed once you have beaten them often enough."
 		"zahl": return "How many at once."
 		"hieb": return "Samurai can be told to use a single blow, over and over."
 		"waffe": return "Any weapon, even one you have not unlocked yet."

@@ -1950,7 +1950,7 @@ side cut	Seitenhieb
 slow before each blow	langsam vor jedem Hieb
 cost nothing	kosten nichts
 Who stands across from you. Masters appear once you have met them.	Wer dir gegenübersteht. Meister erscheinen, sobald du ihnen begegnet bist.
-Six masters come back changed once you have beaten them often enough.	Sechs Meister kehren verändert zurück, wenn du sie oft genug besiegt hast.
+Seven masters come back changed once you have beaten them often enough.	Sieben Meister kehren verändert zurück, wenn du sie oft genug besiegt hast.
 How many at once.	Wie viele auf einmal.
 Samurai can be told to use a single blow, over and over.	Samurai können auf Wunsch immer nur einen einzigen Hieb schlagen.
 Any weapon, even one you have not unlocked yet.	Jede Waffe, auch eine, die du noch nicht freigeschaltet hast.
@@ -2190,3 +2190,5 @@ take	nehmen
 Win a boss duel with it.	Gewinne damit ein Meisterduell.
 The Edge Of The Page	Der Rand der Seite
 Needs %s.	Dafür fehlt: %s.
+THE ARCHIVIST, UNBOUND	DER ARCHIVAR, ENTFESSELT
+Every page he swallowed wants out.	Jede Seite, die er geschluckt hat, will hinaus.
