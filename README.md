@@ -31,10 +31,10 @@ A ninja, a brush of blood, fourteen gates, and a blank page behind the last one.
 - **The Ink Seller, duels and black shrines** wait behind the gates. A shrine gives power and takes something for it.
 - **People with opinions.** Six masters bring the gifts, a rival waits by the road, and after every death the Inkstone draws you again and has something to say about it. Win, and you paint your own face, stroke by stroke.
 - **The Studio** between runs is a place to walk through: an armory where every weapon hangs on its stand, opens a page with everything it can do, and can be tried on straw men that count your damage; a hall where the masters you have beaten stand as statues and will fight you again; and a garden where your companions live. A koi pond, a cherry tree, lanterns, a koto and banners can be painted back in, one by one. Unlock gift schools, swear vows that make the road harder.
-- **A chest full of clothes.** Five garments, five things to wear on your head, seven cuts of scarf from a torn stub to a cape, and seven cloths, six of which move: ink that never dried, a hem that keeps burning, a night sky, falling petals. Most are earned by what you do on the road. None of them changes a fight.
+- **A chest full of clothes.** Fourteen garments, fifteen things to wear on your head (one is a crab), twelve cuts of scarf, fifteen cloths, most of which move, and ten spirits that follow you. Turn the preview with your own hand and keep three outfits. Most are earned by what you do on the road. None of them changes a fight.
 - **The Edge of the Page.** The great hall is one painting: an ink circle that paints itself whenever you come home, with a red seal for every master you have beaten. Behind the garden the painted world stops and the white paper begins, under a red sun and mountains that grow with every ending. Have a cup of tea there that lasts one run, choose your own seal, turn the day to evening or night, and take wishes from the rack in the garden for extra pigment.
 - **Companions, riddles, a camera.** Six helpers you can call once per room, paintings that hide secret rooms, and a photo mode.
-- **Masters in phases.** Every master fights in at least two phases, the last ones in three, and once you have won they come back in a new form.
+- **Masters in phases.** Every master fights in at least two phases, the last ones in three, and once you have won they come back in a new form. Now and then one of them leaves its room and hunts you through three of yours.
 - **The Copybook.** Every run, won or lost, brings practice. Thirty levels, five branches (Steel, Hand, Body, Ink, Wind), and you can take your points back at any time.
 - **A world that fills in.** The studio starts small. Wings, roads, rooms and strangers open with your level, or sooner when a master falls. Old profiles keep everything.
 - **Lost things.** Ten things the painter hid in his pictures lie along the road. Each belongs to somebody in the Studio, who will tell you about it. One of them finishes the cat.
@@ -42,9 +42,10 @@ A ninja, a brush of blood, fourteen gates, and a blank page behind the last one.
 - **Your profile is safe.** The game keeps copies of its own, and you can save your profile to a file and load it elsewhere. The Windows version offers new releases by itself: one button loads the package from GitHub, checks it and starts again.
 - **Things on the road.** Strangers with a choice to make, rooms with a task, a thief, nineteen paintings hidden behind things you can break, and the back of the paper.
 - **Practice and logbook.** Spar with any foe you have met, as slow as you like, and read up on your last twenty runs.
+- **Wordless voices.** Everyone calls, breathes and mutters, nobody uses words. There is a slider for it.
 - **English and German.** Everything in the game can be read in both, switch in the settings at any time.
 - **Runs on smaller machines too.** The picture adjusts itself to your graphics card, or you pick one of three levels.
-- **Trials.** A daily scroll that is the same for everyone, three masters in a row, and a road without end.
+- **Trials.** A daily scroll that is the same for everyone, three masters in a row, a road without end, and Two at Once: five pairs of masters in one room. On the daily scroll your own best run walks beside you.
 
 Fourteen rooms make a run, nineteen once the last region is open, and death brings you back to the Studio. The first start begins with a short, skippable lesson. What you unlocked in the Studio stays. Everything you see and hear is generated: models, textures, faces, music and sound come from the scripts in `werkzeug/`.
 
@@ -67,7 +68,7 @@ In the browser, F11 or the start button switches to fullscreen. A PS5 controller
 
 ## Requirements
 - **Windows version:** a graphics card with Vulkan. Unpack and start `Sumi.exe`, nothing is installed. The program is not signed, so Windows may warn before the first start.
-- **Browser version:** 101 MB, a current Chrome, Edge or Firefox with WebGL 2. Needs a keyboard or a controller, there are no touch controls.
+- **Browser version:** 101 MB, a current Chrome, Edge or Firefox with WebGL 2. Keyboard, controller or touch: on a phone or tablet a stick and buttons appear on the screen.
 
 ## Building it yourself
 Godot 4.8 opens the folder directly. After cloning, let it import once: `godot --headless --path . --import`.

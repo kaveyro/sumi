@@ -13,6 +13,8 @@ func _balken(r: Rect2, saat: float) -> ColorRect: var c := ColorRect.new(); c.po
 
 var rede := Gespraech.new(); var gesicht := Gesicht.new(); var ausklang := Ausklang.new(); var rolle := Rolle.new(); var chronik := Chronik.new(); var waffen := Waffenwahl.new(); var kleider := Garderobe.new(); var heft := Uebungsheft.new()
 var finger := Finger.new()
+# Liegt eine Seite ueber dem Spiel, zeigt sich der echte Mauszeiger: das Fadenkreuz aus Tusche laege darunter
+func zeiger() -> bool: return m.visible or sp.titelbild or foto.offen or not sp.stick and (waffen.offen or kleider.offen or heft.offen or chronik.offen or rolle.offen or wahl.offen)
 func redet() -> bool: return rede.offen or gesicht.offen or ausklang.offen or chronik.offen or waffen.offen or kleider.offen or heft.offen
 
 # Banner quer ueber die Seite: Boss (gross, gold) und Raumname (kleiner, Farbe des Schauplatzes)
@@ -328,7 +330,7 @@ func _process(dt: float) -> void:
 	else: za = 0.
 	zeilA = move_toward(zeilA, za, e * 7.); ende_.lauf(eT)
 	if get_tree().paused: sp.klang.dumpf = 1.
-	if not sp.pruefung: var soll := Input.MOUSE_MODE_VISIBLE if m.visible or sp.titelbild or foto.offen else VERSTECKT; if Input.mouse_mode != soll: Input.mouse_mode = soll
+	if not sp.pruefung: var soll := Input.MOUSE_MODE_VISIBLE if zeiger() else VERSTECKT; if Input.mouse_mode != soll: Input.mouse_mode = soll
 	var still := 1. - clampf(sp.kamF * 1.6, 0., 1.) if sp.kamSoll > .5 else 1.; if eT > Endseite.AB: still = 0.
 	if foto.offen:
 		for c in tropfen_: c.visible = false

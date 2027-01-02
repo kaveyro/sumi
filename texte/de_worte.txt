@@ -2377,3 +2377,59 @@ Calls, gasps and wordless talk. Nobody here speaks a language.	Rufe, Atem und Re
 Call	Rufen
 Pause	Pause
 Map	Karte
+Only Bandages	Nur Binden
+You ran out of clothes before you ran out of wounds.	Die Kleider gingen dir vor den Wunden aus.
+Wolf on Your Shoulders	Wolf auf den Schultern
+It still growls when it rains.	Bei Regen knurrt er noch.
+Court Kimono	Hofkimono
+Three layers, one bow. Nobody at court could run in it. You can.	Drei Lagen, eine Schleife. Bei Hof konnte niemand darin rennen. Du schon.
+Hunter's Mantle	Umhang des Jägers
+Whoever followed you will not need it again.	Wer dir gefolgt ist, braucht ihn nicht mehr.
+Paper Boat	Papierschiff
+It floats on anything, even on you.	Es schwimmt auf allem, sogar auf dir.
+Toadstool	Fliegenpilz
+It grew there overnight. You let it.	Über Nacht gewachsen. Du hast ihn gelassen.
+A Crab	Eine Krabbe
+It did not ask. It does not intend to leave.	Sie hat nicht gefragt. Sie will auch nicht gehen.
+Three Candles	Drei Kerzen
+Lit at the hour of the ox. Nobody asks what for.	Zur Stunde des Ochsen angezündet. Keiner fragt, wofür.
+Ring of Rays	Strahlenkranz
+They hung this behind saints, and once behind a shogun.	So etwas hängt hinter Heiligen. Einmal hing es hinter einem Shogun.
+Five Ribbons	Fünf Bänder
+One for every road. They never agree on a direction.	Eins für jeden Weg. Über die Richtung sind sie sich nie einig.
+String of Beads	Perlenschnur
+You lost count at a hundred and eight.	Bei hundertacht hast du dich verzählt.
+Swallow Wings	Schwalbenflügel
+Two wide ends, and for a moment you leave the ground.	Zwei breite Enden, und kurz hebst du ab.
+Checkerboard	Schachbrett
+Half of it was never there.	Die Hälfte war nie da.
+Steady Rain	Dauerregen
+It has been raining in this cloth for years.	In diesem Stoff regnet es seit Jahren.
+Phases	Mondphasen
+Thirty moons, and none of them in a hurry.	Dreißig Monde, und keiner hat es eilig.
+Watching Eyes	Wache Augen
+They saw the hunter before you did.	Sie haben den Jäger vor dir gesehen.
+Fireflies	Glühwürmchen
+Nine of them. They take turns being the brave one.	Neun Stück. Reihum ist eins das mutige.
+Three Ghost Blades	Drei Geisterklingen
+Their owners are gone. The habit stayed.	Die Besitzer sind fort. Die Gewohnheit blieb.
+Hunter's Moss	Jägermoos
+Two Roads	Zwei Wege
+Table for Two	Tisch für zwei
+SURPRISE ME	ÜBERRASCH MICH
+Something from everything you own.	Irgendetwas aus allem, was dir gehört.
+KEEP THIS	MERKEN
+An empty hook. What you wear now goes on it.	Ein leerer Haken. Was du jetzt trägst, kommt daran.
+WEAR IT	ANZIEHEN
+Press %s to hang up what you wear now instead.	%s drücken, um stattdessen das Jetzige aufzuhängen.
+Drag to turn, scroll to look closer.	Ziehen dreht, Mausrad holt näher heran.
+Drag to turn.	Ziehen dreht.
+Right stick: turn, and look closer.	Rechter Stick: drehen und näher heran.
+OUTFITS	AUFZÜGE
+RANDOM	ZUFALL
+EMPTY	LEER
+A seventh weapon, The Long Bow. The throwing needle is gone, and its button with it.	Eine siebte Waffe: der Bogen. Die Wurfnadel ist weg, und ihre Taste auch.
+Roads run together: rooms of your last road turn up on the next.	Wege laufen ineinander: Räume deines letzten Wegs tauchen auf dem nächsten auf.
+In the Daily Scroll your best run walks beside you. And everyone has a voice now.	In der Tagesrolle läuft dein bester Lauf neben dir her. Und alle haben jetzt eine Stimme.
+The chest holds 21 new pieces and three outfits. Turn the preview with your hand.	In der Truhe: 21 neue Stücke und drei Aufzüge. Die Vorschau drehst du selbst.
+Play with your fingers on phones and tablets. The browser version loads faster.	Auf Handy und Tablet spielst du mit den Fingern. Die Browserfassung lädt schneller.

@@ -7,7 +7,7 @@ func _teil(n: String, zu: Node3D, f: Vector3) -> MeshInstance3D:
 func zeige(a: String, f: String) -> void:
 	if a == art and f == farbe: return
 	art = a; farbe = f; for k in T: k.queue_free()
-	T.clear(); P.clear(); o_ = Vector3.INF; var c: Vector3 = Werk.SCHALE[f][1]; var n: int = {"blaetter": 12, "falter": 3, "irrlicht": 2, "zettel": 5, "spatz": 1, "koi": 1, "kranich": 3}.get(a, 0)
+	T.clear(); P.clear(); o_ = Vector3.INF; var c: Vector3 = Werk.SCHALE[f][1]; var n: int = {"blaetter": 12, "falter": 3, "irrlicht": 2, "zettel": 5, "spatz": 1, "koi": 1, "kranich": 3, "glueh": 9, "klingen": 3}.get(a, 0)
 	for i in n:
 		var k := Node3D.new(); add_child(k); T.append(k); P.append(Vector3.ZERO)
 		match a:
@@ -15,6 +15,8 @@ func zeige(a: String, f: String) -> void:
 			"falter": for s in 2: _teil("ge_falter", k, c.lerp(Vector3.ONE, .2 * i))
 			"irrlicht": _teil("ge_licht", k, c); k.scale = Vector3.ONE * (1.5 if i == 0 else 1.05)
 			"zettel": _teil("ge_zettel", k, c)
+			"glueh": _teil("ge_licht", k, c.lerp(Vector3.ONE, .15 * (i % 3)) * 1.5); k.scale = Vector3.ONE * .6
+			"klingen": var kl := _teil("katana", k, c); kl.set_instance_shader_parameter("tarn", .35); k.scale = Vector3.ONE * .72
 			"kranich": _teil("ge_kranich", k, c); for s in 2: _teil("ge_schwinge", k, c)
 			"spatz":
 				for m: String in ["vg_leib", "vg_fluegel", "vg_fluegel"]: _teil(m, k, c)
@@ -30,6 +32,8 @@ func folge(o: Vector3, yaw: float, v: Vector3, dt: float, kopf := Vector3.INF) -
 			"falter": var a := zeit * (.9 + .2 * i) + w; z += Vector3(cos(a) * (.5 + .15 * sin(zeit * 1.3 + i)), 1.55 + .28 * sin(zeit * 1.9 + w), sin(a * 1.2) * .5) + hinter; e = 1. - exp(-dt * (5. + i))
 			"irrlicht": var a := zeit * 1.1 + w; z += Vector3(cos(a) * .62, 1.2 + .3 * sin(zeit * .9 + w), sin(a) * .62) + hinter * 1.4; e = 1. - exp(-dt * (6. - 2. * i))
 			"kranich": var a := zeit * .8 + w; z += Vector3(cos(a) * (.8 + .1 * i), 1.5 + .22 * sin(zeit * 1.1 + w * 2.) + .12 * i, sin(a) * (.8 + .1 * i)) + hinter * 1.2; e = 1. - exp(-dt * (7. - i))
+			"glueh": var a := w * 1.7 + zeit * (.35 + .07 * (i % 4)) * (1 if i % 2 else -1); z += Vector3(cos(a) * (.45 + .1 * (i % 4)), .5 + .28 * (i % 5) + .2 * sin(zeit * (.7 + .1 * i) + w * 3.), sin(a) * (.45 + .1 * (i % 4))) + hinter * (.6 + .2 * (i % 3)); e = 1. - exp(-dt * (2.5 + i % 4))
+			"klingen": var a := w + zeit * .7; z += Vector3(cos(a) * .78, 1.25 + .1 * sin(zeit * 1.4 + w), sin(a) * .78) + hinter * .8; e = 1. - exp(-dt * 11.)
 			"koi": var a := zeit * 1.25; z += Vector3(cos(a) * .82, .95 + .28 * sin(zeit * .8), sin(a) * .82) + hinter; e = 1. - exp(-dt * 7.)
 			"blaetter": var a := w * 2.4 + zeit * (.5 + .05 * (i % 4)) * (1. + tempo * .2); var h := .1 + fposmod(i * .37 + zeit * .12, 1.) * .35 + minf(tempo, 6.) * .16 * (.5 + .5 * sin(zeit * 2. + i)); z += Vector3(cos(a) * (.4 + .05 * (i % 5)), h, sin(a) * (.4 + .05 * (i % 5))) + hinter * (1. + .25 * (i % 4)); e = 1. - exp(-dt * (3.5 + i % 4))
 			"spatz":
@@ -45,6 +49,8 @@ func folge(o: Vector3, yaw: float, v: Vector3, dt: float, kopf := Vector3.INF) -
 			"kranich":
 				if d.length() > .0005: k.rotation.y = lerp_angle(k.rotation.y, Ninja.winkel(d), 1. - exp(-dt * 6.))
 				var f := .25 + .5 * sin(zeit * 6. + i * 2.); k.rotation.z = .15 * sin(zeit * 1.4 + w); (k.get_child(1) as Node3D).rotation.z = f; (k.get_child(2) as Node3D).rotation.z = PI - f
+			"glueh": k.scale = Vector3.ONE * (.2 + .6 * pow(maxf(0., sin(zeit * 1.3 + i * 2.1)), 1.5))
+			"klingen": k.rotation = Vector3(PI * .5 + .1 * sin(zeit * 1.9 + w) + .03 * tempo, -(w + zeit * .7), 0)
 			"irrlicht": k.rotation = Vector3(clampf(-v.z * .1, -.9, .9), 0, clampf(v.x * .1, -.9, .9)); k.scale = Vector3(1., 1. + .18 * sin(zeit * 9. + i * 2.), 1.) * (1.5 if i == 0 else 1.05)
 			"koi":
 				if d.length() > .0005: k.rotation.y = lerp_angle(k.rotation.y, Ninja.winkel(-d), 1. - exp(-dt * 7.))

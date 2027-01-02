@@ -3,7 +3,7 @@ class_name Schal extends MeshInstance3D
 const M := 15
 var o: Array[PackedVector3Array] = []; var a: Array[PackedVector3Array] = []; var im := ImmediateMesh.new(); var rot := 0.; var zeit := 0.; var laenge := [1.95, 1.5]; var fuss := Vector3.INF; var haar := false; var kahl := false; var art := "lang"
 # Schnitte: Laengen der Enden
-const FORM := {"lang": [1.95, 1.5], "kurz": [.85, .62], "kein": [], "zopf": [1.5, 1.25], "breit": [1.3], "papier": [.95, .7, 1.1, .8], "koi": [1.55], "flamme": [1.7, 1.25, 1.45], "banner": [2.9]}
+const FORM := {"lang": [1.95, 1.5], "kurz": [.85, .62], "kein": [], "zopf": [1.5, 1.25], "breit": [1.3], "papier": [.95, .7, 1.1, .8], "koi": [1.55], "flamme": [1.7, 1.25, 1.45], "banner": [2.9], "baender": [1.15, 1.45, 1.7, 1.35, 1.05], "perlen": [1.35, 1.1], "schwinge": [1.25, 1.25]}
 func schneide(n: String) -> void:
 	if n == art: return
 	art = n; laenge = FORM[n].duplicate(); fuss = Vector3.INF; im.clear_surfaces()
@@ -18,7 +18,7 @@ func folge(anker: Transform3D, ziel: float, dt: float) -> void:
 	fuss = hk; var n := clampi(ceili(dt / .008), 1, 6); var d := dt / n; im.clear_surfaces()
 	var weht := .3 if art == "breit" else 1.; var hinten := anker.basis.z.normalized()
 	for s in laenge.size():
-		var p := o[s]; var q := a[s]; var l: float = laenge[s] / (M - 1); var fu := anker * (Vector3(-.03 + .06 * s, .0, .12) if art != "breit" else Vector3(0, -.05, .15))
+		var p := o[s]; var q := a[s]; var l: float = laenge[s] / (M - 1); var fu := anker * (Vector3((-.03 + .06 * s) if art != "baender" else .045 * (s - 2), .0, .12) if art != "breit" else Vector3(0, -.05, .15))
 		for k in n:
 			var w := Vector3(3.2 + sin(zeit * 1.7 + s) * 2.2, .9 + sin(zeit * 2.9 + s * 2.) * 1.9, -.8 + sin(zeit * 2.3 + s * 1.3) * 2.6)
 			for i in range(1, M):
@@ -45,6 +45,9 @@ func _breite(i: int, u: float, s: int) -> float:
 		"papier": return .045
 		"koi": return (.075 + .055 * sin(PI * u / .74)) if u < .74 else .05 + .1 * smoothstep(.78, 1., u)
 		"flamme": return .012 + .1 * pow(1. - u, .6) * (.72 + .28 * sin(u * 19. - zeit * 8. + s * 2.)) * minf(1., .3 + u * 5.)
+		"baender": return .032 * (1. if i < M - 1 else .4)
+		"perlen": return [.014, .05][i % 2] if i < M - 2 else [.07, .02][i - M + 2]
+		"schwinge": return (.05 + .15 * sin(PI * pow(u, .7))) * (1. if i < M - 1 else .1)
 		"banner": return .06 + .09 * minf(u * 3., 1.)
 	return .1
 # Ein breites Tuch aus sechs Spalten: oben an den Schultern gerafft, unten weit, die Falten laufen nach unten durch

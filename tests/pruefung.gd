@@ -85,6 +85,11 @@ func _process(_d: float) -> void:
 				else: sp.bogen.spannTest = true; sp.ninja.druecke("hieb")
 			if n >= 60 and sp.argumente.has("laeuft"): _lauf_hin(Vector3(1, 0, -.3), 1.)
 			if n == 60 + int(sp.argumente.get("los", "40")): sp.bogen.spannTest = false
+		"schrank":     # Garderobe: kleid=… hut=… schnitt=… stoff=… geist=… farbe=…, reihe=N, von=Grad, nah=0..1
+			if n == 70: Tracht.saetze = [Tracht.jetzt(), {"kleid": "pelz", "hut": "sonne", "schnitt": "baender", "stoff": "monde", "farbe": "rosa", "geist": "kein"}, {}]; Werk.pigment = 80; sp.anzeige.kleider.auf()
+			if n == 72: var G := sp.anzeige.kleider; for tg: String in Tracht.TEILE: if sp.argumente.has(tg): G.schau[tg] = sp.argumente[tg]
+			if n == 73: var G := sp.anzeige.kleider; Tracht.kleide(G.puppe, G.schal, G.haar, G.schau); G.reihe = int(sp.argumente.get("reihe", 0))
+			if n > 73: var G := sp.anzeige.kleider; G.selbst = sp.argumente.has("von"); G.nah = float(sp.argumente.get("nah", 0)); if G.selbst: G.dreh = deg_to_rad(float(sp.argumente["von"]))
 		"finger":      # Touch im Kampf, seite=… im Menue
 			if n == 3: Tasten.ohnePad = false; Tasten.bau(); sp.neu(); sp.unsterblich = true
 			if n == 60: for x: Array in [[0, Vector2(300, 800)], [1, sp.anzeige.finger._ort("hieb")]]: var e := InputEventScreenTouch.new(); e.index = x[0]; e.position = x[1]; e.pressed = true; Input.parse_input_event(e)
@@ -315,7 +320,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "bogen", "duo", "jagd", "misch", "schatten", "kehle", "finger", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "bogen", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -347,6 +352,7 @@ func _eingabe() -> void:
 			"schatten": await _schatten_pruefen()
 			"kehle": await _kehle_pruefen()
 			"finger": await _finger_pruefen()
+			"kleider": await _kleider_pruefen()
 			"woche": await _woche_pruefen()
 			"alltag": await _alltag_pruefen()
 			"gedenken": await _gedenken_pruefen()
@@ -384,7 +390,7 @@ func _nahschuss() -> void:
 	const AB := [.45, .7, 1., 1.6, 3., 5.]; if n == 2: sp.frei_wellen = false; sp.anzeige.hinweis = 0.; for g in sp.gegner: g.process_mode = Node.PROCESS_MODE_DISABLED; g.queue_free()
 	if n == 2: sp.gegner.clear()
 	if n < 260: return
-	var k := (n - 260) / 50; var j := (n - 260) % 50; if k >= AB.size() * 2: print("ERGEBNIS fertig"); get_tree().quit(); return
+	var k := AB.size() + (n - 260) / 50; var j := (n - 260) % 50; if k >= AB.size() * 2: print("ERGEBNIS fertig"); get_tree().quit(); return
 	var ab: float = AB[k % AB.size()]; var pfeil := k >= AB.size(); var N_ := sp.ninja
 	if j == 0: sp.argumente["typ"] = "B" if pfeil else ""; sp._spawne()
 	if j == 0: _g = sp.gegner[-1]
@@ -393,7 +399,6 @@ func _nahschuss() -> void:
 	_g.warte = 99.; if j > 6 and not pfeil and (_g.leben < _zt["leben"] or _g.innen > _zt["innen"] or _g.haltung < _zt["h"]): _zt["ja"] = true
 	if j == 5: _zt = {"leben": _g.leben, "innen": _g.innen, "h": _g.haltung}
 	if j == 6 and pfeil: (_g as Krieger).schiesse(_g.global_position + Vector3(0, 1.2, 0) + Vector3.LEFT * .7, Vector3.LEFT, 17., "pfeil")
-	if j == 6 and not pfeil: sp.wirf(N_, Vector3.RIGHT)
 	if sp.argumente.has("laut") and j in [6, 7, 8, 10]: print("ERGEBNIS ", ab, " j ", j, " g ", _g.global_position, " z ", _g.zustand, " lebt ", _g.lebt(), " n ", N_.global_position, " leben ", N_.leben, " unv ", N_.unverwundbar, " nz ", N_.zustand, " wuerfe ", sp.wuerfe.size(), " ges ", (_g as Krieger).geschosse.size() if pfeil else 0, " h %.2f i %.2f l %.2f" % [_g.haltung, _g.innen, _g.leben], " zt ", _zt, " ges ", (_g as Krieger).geschosse if pfeil else "")
 	if j == 40: _ok("%s aus %.2f m trifft" % ["Pfeil" if pfeil else "Nadel", ab], N_.leben < N_.maxLeben if pfeil else _zt.has("ja")); _g.queue_free(); sp.gegner.clear()
 # Wie lange haelt ein Zerteilen das Bild auf? einmal am Stueck, einmal haeppchenweise wie im Browser
@@ -815,9 +820,9 @@ func _studio_pruefen() -> void:
 	_ok("Jedes Stueck hat Tat, Modell und Portraet" + fehlt, fehlt == ""); for k: String in Schal.FORM: N_.schal.schneide(k); await _warte(6)
 	_ok("Vorschaukameras meiden die Ebene des Kantenbilds im Browser", ([G.raum] + W.bilder).all(func(v: SubViewport) -> bool: return v.get_camera_3d().cull_mask & (1 << 19) == 0))
 	for k: String in Tracht.STUECKE["geist"]:
-		N_.geist.zeige(k, "jade"); await _warte(40); var zahl: int = {"kein": 0, "blaetter": 12, "falter": 3, "irrlicht": 2, "zettel": 5, "spatz": 1, "koi": 1, "kranich": 3}[k]; if N_.geist.T.size() != zahl or not N_.geist.T.all(func(x: Node3D) -> bool: return x.is_inside_tree() and x.global_position.distance_to(N_.global_position) < 3.): _ok("Begleiter %s" % k, false)
-	_ok("Alle Begleiter bleiben beim Ninja", N_.geist.T.size() == 1); N_.geist.zeige("kein", "jade"); _ok("Bewegte Stoffe haben je eine Nummer", Tracht.STUECKE["stoff"].keys().all(func(k: String) -> bool: return Tracht.STOFF.has(k)) and Tracht.STOFF.size() == 11)
-	_ok("Alle Schalschnitte laufen", N_.schal.im.get_surface_count() == 1); Tracht.lies(null); N_.farbe(); Werk.pigment = pg; await _warte(4)
+		N_.geist.zeige(k, "jade"); await _warte(40); var zahl: int = {"kein": 0, "blaetter": 12, "falter": 3, "irrlicht": 2, "zettel": 5, "spatz": 1, "koi": 1, "kranich": 3, "glueh": 9, "klingen": 3}[k]; if N_.geist.T.size() != zahl or not N_.geist.T.all(func(x: Node3D) -> bool: return x.is_inside_tree() and x.global_position.distance_to(N_.global_position) < 3.): _ok("Begleiter %s" % k, false)
+	_ok("Alle Begleiter bleiben beim Ninja", N_.geist.T.size() == 3); N_.geist.zeige("kein", "jade"); _ok("Bewegte Stoffe haben je eine Nummer", Tracht.STUECKE["stoff"].keys().all(func(k: String) -> bool: return Tracht.STOFF.has(k)) and Tracht.STOFF.size() == 15)
+	_ok("Alle Schalschnitte laufen", N_.schal.im.get_surface_count() == 2); Tracht.lies(null); N_.farbe(); Werk.pigment = pg; await _warte(4)
 	for w: String in Werk.WAFFEN:
 		var u := 0; for id: String in Lauf.GABEN: u += int(Lauf.GABEN[id][0] == Lauf.UMBAU and Lauf.GABEN[id].size() > 5 and Lauf.GABEN[id][5] == w)
 		_ok("%s: %d Umbauten passen auf die Seite" % [w, u], u > 0 and u <= 5)
@@ -918,7 +923,7 @@ func _profil_pruefen() -> void:
 	for i in 20: c.set_value("werk", "pigment", 200 + i); c.save(S); Sicherung.merke()
 	for i in 20: var t := ConfigFile.new(); t.set_value("werk", "pigment", i); t.save(D + "/k/sumi_2026-11-%02d_10-00-00.sumi" % (i + 1))
 	c.set_value("werk", "pigment", 999); c.save(S); Sicherung.merke(); var L := Sicherung.liste(); _ok("Hoechstens zwoelf, die neuesten zuerst (%d)" % L.size(), L.size() == 12 and Sicherung.inhalt(L[0]).contains("999") and L[-1].contains("2026-11")); var aus := Sicherung.ausgabe(D + "/aus"); _ok("Datei zum Mitnehmen", aus != "" and Sicherung.inhalt(aus).contains("999"))
-	var A := sp.anzeige; A.menue(true, "einst"); await _warte(3); A.m._druck(6); await _warte(3); _ok("Seite Profil", A.m.seite_ == "profil" and A.m.eintraege.size() == 10); A.m.knopf[3].pressed.emit(); await _warte(2); _ok("Einspielen fragt nach", A.m.seite_ == "profil" and A.sicher == Sicherung.liste()[1]); await _druck(_taste(KEY_ESCAPE)); await _los(_taste(KEY_ESCAPE)); _ok("Esc: zurueck zu den Einstellungen", A.m.seite_ == "einst"); A.menue(false)
+	var A := sp.anzeige; A.menue(true, "einst"); await _warte(3); A.m._druck(7); await _warte(3); _ok("Seite Profil", A.m.seite_ == "profil" and A.m.eintraege.size() == 10); A.m.knopf[3].pressed.emit(); await _warte(2); _ok("Einspielen fragt nach", A.m.seite_ == "profil" and A.sicher == Sicherung.liste()[1]); await _druck(_taste(KEY_ESCAPE)); await _los(_taste(KEY_ESCAPE)); _ok("Esc: zurueck zu den Einstellungen", A.m.seite_ == "einst"); A.menue(false)
 	# Austausch: eine Probe-Exe in einem Ordner, das Paket kommt von Hand
 	var X := Auffrischung; _ok("Fassungen vergleichen", X.neuer("3.1.1", "3.1.0") and X.neuer("v3.10", "3.9.9") and not X.neuer("3.1", "3.1.0") and not X.neuer("3.0.9", "3.1.0")); var F := sp.frisch; F.ordner = D + "/neu"; F.programm = D + "/Sumi.exe"; F.startet = false; DirAccess.make_dir_recursive_absolute(F.ordner); var alt := FileAccess.open(F.programm, FileAccess.WRITE); alt.store_string("alt"); alt.close()
 	var exe := PackedByteArray(); exe.resize(1200000); exe[0] = 77; exe[1] = 90; exe[9] = 5; var z := ZIPPacker.new(); var zp := F.ordner + "/" + X.PAKET; var packe := func() -> void: z.open(zp); z.start_file("Sumi.exe"); z.write_file(exe); z.close_file(); z.close()
@@ -1009,7 +1014,7 @@ func _begleiter_pruefen() -> void:
 	# Helfen macht Freunde, und die Seite im Studio kennt sie alle
 	_stelle([]); Werk.freunde = {"keiner": 1}; Werk.begleiter = ""; for i in 4: Begleiter.hilf(sp, "wolf")
 	_ok("Viermal geholfen: Band III und er geht mit", Begleiter.stufe("wolf") == 3 and Werk.begleiter == "wolf"); L.modus = "tag"; _ok("Nicht in der Tagesrolle", not B.gilt()); L.modus = ""; _ok("The Shade nach zwei Siegen", Begleiter.stufe("schatten") == 0 and (func() -> bool: Stimmen.gewonnen["schatten"] = 2; return Begleiter.stufe("schatten") == 1).call())
-	sp.ins_atelier(); await _warte(110); _ok("Die niedrige Tuer ist da, und der Wolf wartet", L.orte.any(func(x: Dictionary) -> bool: return (x["o"] as Vector3) == Lauf.TUER) and is_instance_valid(L.fremdweg)); _ok("Tuer erreichbar", sp.halte(Lauf.TUER, .4).distance_to(Lauf.TUER) < 1.1)
+	sp.ins_atelier(); await _warte(110); _ok("Die niedrige Tuer ist da, und der Wolf wartet", L.orte.any(func(x: Dictionary) -> bool: return (x["o"] as Vector3) == Lauf.TUER) and is_instance_valid(L.gast)); _ok("Tuer erreichbar", sp.halte(Lauf.TUER, .4).distance_to(Lauf.TUER) < 1.1)
 	sp.anzeige.menue(true, "freunde"); await _warte(12); _ok("Seite: jeder Eintrag im Bild", sp.anzeige.m.visible and sp.anzeige.m.knopf.all(func(k: Button) -> bool: return k.position.y + k.size.y < 1000.)); sp.anzeige.menue(false); sp.anzeige.menue(true, "tasten"); await _warte(12); _ok("Tasten: jeder Eintrag im Bild", sp.anzeige.m.knopf.all(func(k: Button) -> bool: return k.position.y + k.size.y < 1010.)); sp.anzeige.menue(false); Werk.freunde = {}; Werk.begleiter = ""; Stimmen.gewonnen.erase("schatten")
 # The Brush und die zweite Haltung jeder Waffe
 func _formen_pruefen() -> void:
@@ -2107,3 +2112,21 @@ func _finger_pruefen() -> void:
 		var P := []; for kn: String in Finger.KNOEPFE: var q: Vector2 = Finger.KNOEPFE[kn][1]; P.append([Vector2(q.x if q.x > 0. else L.x + q.x, q.y if q.y > 0. else L.y + q.y), float(Finger.KNOEPFE[kn][2])])
 		var eng := 99.; for i in P.size(): for j in i: eng = minf(eng, (P[i][0] as Vector2).distance_to(P[j][0]) - P[i][1] - P[j][1])
 		_ok("Knoepfe ueberlappen nicht bei %d" % L.x, eng > 8.)
+
+# Garderobe: Vorschau drehen und naeher holen, lange Reihen, gemerkte Aufzuege
+func _kleider_pruefen() -> void:
+	var G := sp.anzeige.kleider; var pg := Werk.pigment; Tracht.lies(null); Werk.pigment = 500; G.auf(); await _warte(20); var d := G.dreh; await _warte(20); _ok("Von allein dreht sie sich", G.dreh > d + .05 and not G.selbst)
+	var b := _maus(1) as InputEventMouseButton; b.position = G._blatt().get_center(); await _druck(b); var mm := InputEventMouseMotion.new(); mm.position = b.position; mm.relative = Vector2(120, 30); d = G.dreh; await _druck(mm); _ok("Ziehen dreht", G.dreh > d + .9 and G.neig > .05)
+	await _los(b); d = G.dreh; await _warte(10); _ok("Schwung nach dem Loslassen", G.dreh > d + .05); await _warte(200); d = G.dreh; await _warte(30); _ok("Dann steht sie still", absf(G.dreh - d) < .02)
+	var w := _maus(MOUSE_BUTTON_WHEEL_UP) as InputEventMouseButton; w.position = b.position; var st := G.stueck(); for i in 7: await _druck(w); await _warte(1)
+	_ok("Rad ueber der Figur holt sie heran", G.nah > .95 and G.kam.size < 1.1 and G.stueck() == st); var j := InputEventJoypadMotion.new(); j.axis = JOY_AXIS_RIGHT_X; j.axis_value = -1.; d = G.dreh; await _druck(j); await _warte(20); _ok("Rechter Stick dreht", G.dreh < d - .5); j = j.duplicate(); j.axis_value = 0.; await _druck(j)
+	d = G.dreh; await _druck(_taste(KEY_R)); await _warte(15); await _los(_taste(KEY_R)); _ok("Taste R dreht", G.dreh > d + .3)
+	for r in Tracht.TEILE.size():
+		var L := Tracht.liste(Tracht.TEILE[r]); var ok := true; for i in L.size(): G._waehle(r, L[i]); var f := G._feld(r, i); ok = ok and f.size.x > 0. and G._zeile(r).encloses(f)
+		_ok("Reihe %s: jedes Stueck ist zu sehen" % Tracht.TEILE[r], ok)
+	G.schau = Tracht.jetzt(); G._waehle(0, "pelz"); G.nimm(); _ok("Neues Stueck gekauft", Tracht.an["kleid"] == "pelz" and Werk.pigment == 435); G.reihe = 6; G.satz = 0; G.nimm(); _ok("Aufzug gemerkt", Tracht.saetze[0]["kleid"] == "pelz"); G._waehle(0, "ninja"); G.reihe = 6; _ok("  umgezogen", Tracht.an["kleid"] == "ninja"); G.nimm(); _ok("  und wieder angezogen", Tracht.an["kleid"] == "pelz")
+	var A := sp.anzeige; var zg := A.zeiger(); G.zu(); await _warte(3); var ohne := not A.zeiger(); for x: Array in [[A.heft, "Uebungsheft"], [A.waffen, "Waffenwahl"], [A.chronik, "Chronik"]]: x[0].auf(); await _warte(3); _ok("Mauszeiger im %s" % x[1], A.zeiger()); x[0].zu(); await _warte(3); ohne = ohne and not A.zeiger()
+	_ok("Mauszeiger in der Garderobe, im Kampf keiner", zg and ohne); G.auf(); await _warte(12); G.reihe = 6
+	G.satz = 3; for i in 12: G.nimm()
+	_ok("Zufall: nur Eigenes", Tracht.TEILE.all(func(t: String) -> bool: return Tracht.frei(t, Tracht.traegt(t))))
+	var cf := ConfigFile.new(); Tracht.schreib(cf); Tracht.lies(null); _ok("Haken leer", Tracht.saetze[0].is_empty()); Tracht.lies(cf); _ok("Aufzug wird gespeichert", Tracht.saetze[0].get("kleid", "") == "pelz"); await _tipp(_taste(KEY_ESCAPE)); await _warte(5); _ok("Zu", not G.offen and not get_tree().paused); Tracht.lies(null); Werk.pigment = pg; sp.ninja.farbe()

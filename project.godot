@@ -3,7 +3,7 @@ config_version=5
 [application]
 
 config/name="Sumi"
-config/version="4.1.0"
+config/version="4.2.0"
 run/main_scene="res://spiel.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 boot_splash/bg_color=Color(0.93, 0.925, 0.91, 1)

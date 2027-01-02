@@ -120,6 +120,16 @@ Begegnungen mit Entscheidung (`ereignis.gd`), Raumziele (`auftrag.gd`), der Dieb
 
 **Progression (3.4):** `scripts/oeffnung.gd` enthält in `ALLE`, was ab welcher Stufe oder nach welchem Meister offen ist. `Atelier.messe()` schneidet die begehbaren Flächen zu, davor hängen Seile (`sperre`). Gilt nur für den normalen Lauf. Spielstände mit Läufen aus älteren Fassungen haben alles offen, in Prüfungen ist ebenfalls alles offen. Ansehen: `szene=ort werk=1 offen=3 vorher=1`. Test: Teil `oeffnung`.
 
+**Garderobe (4.2):** Lange Reihen zeigen zehn Felder auf einmal (`_ab()`). Ziehen, Q/R oder der rechte Stick drehen die Figur, das Rad holt sie heran. Unterste Reihe: drei gemerkte Aufzüge (`Tracht.saetze`) und der Zufall. Ansehen: `szene=schrank kleid=kimono hut=krabbe von=-25`. Test: Teil `kleider`.
+
+**Touch (4.2):** `scripts/finger.gd` legt einen gedachten Controller auf den Bildschirm und schickt dieselben Ereignisse wie ein echter. Im Kampf ist die Maus aus Berührungen abgeschaltet, in Menüs tippt man direkt. Auf kleinen Geräten beginnt das Spiel mit großer Schrift. Test: Teil `finger`.
+
+**Zeiger (4.2):** `zeiger()` in `anzeige.gd` entscheidet, ob der echte Mauszeiger oder das Fadenkreuz zu sehen ist. Neue Seiten dort eintragen.
+
+**Musik als Ogg (4.2):** Schleifen liegen als wav in `klang/roh` (Godot sieht den Ordner nicht), `python -X utf8 werkzeug/ogg.py` macht daraus `klang/*.ogg`. Nach `musik.py` oder `klang.py` laufen lassen.
+
+**Duelle, Jäger, Mischung, Schatten, Stimmen (4.2):** `scripts/paar.gd`, `jagd.gd`, `mischung.gd`, `mitlauf.gd`, `stimme.gd`. Tests: Teile `duo`, `jagd`, `misch`, `schatten`, `kehle`. Patchnotes: `scripts/neues.gd`.
+
 **Spirit (3.4):** `scripts/gefolge.gd` bewegt die kleinen Begleiter aus der Kleidertruhe, Modelle `ge_*` aus `werkzeug/funde.py`.
 
 **Spielstand:** Windows `%APPDATA%\Godot\app_userdata\Sumi\sumi.cfg`, Sicherungen daneben in `sicherung`. Im Browser liegt er in der IndexedDB der Seite.
