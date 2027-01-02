@@ -220,6 +220,7 @@ func eingabe() -> Vector3:
 # Womit wird gerade gespielt? Danach richten sich Zielen und Tastennamen
 var ps := false; var geraetNr := -1
 func geraet(e: InputEvent) -> void:
+	if Finger.an and e.device in [Finger.GERAET, InputEvent.DEVICE_ID_EMULATION]: stick = true; return
 	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf((e as InputEventJoypadMotion).axis_value) > .3):
 		if stick and e.device == geraetNr: return
 		stick = true; geraetNr = e.device; var n := Input.get_joy_name(e.device).to_lower()

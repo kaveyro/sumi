@@ -53,5 +53,5 @@
     let frei = false; const lausche = () => { if (window.DRIN) return; const an = PADS().some(p => p && p.connected && p.mapping === 'standard' && (p.buttons[0]?.pressed || p.buttons[9]?.pressed)); if (!an) frei = true; else if (frei) return los.click(); requestAnimationFrame(lausche); }; lausche();
   };
   const start = () => lade().catch(e => { console.error(e); stand('Loading failed: ' + (e && e.message || e)); });
-  if (finger) { stand(`${Math.round(summe / 1e6)} MB. Needs a controller or a keyboard.`); const b = $('los'); b.firstElementChild.textContent = 'Load anyway'; b.hidden = false; b.onclick = () => { b.firstElementChild.textContent = 'Play'; start(); }; } else start();
+  if (finger) { stand(`${Math.round(summe / 1e6)} MB. You can play with your fingers, a controller works too.`); const b = $('los'); b.firstElementChild.textContent = 'Load'; b.hidden = false; b.onclick = () => { b.firstElementChild.textContent = 'Play'; start(); }; } else start();
 })();

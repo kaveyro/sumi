@@ -5,6 +5,8 @@ static var w := VOR.duplicate(); static var fest := false
 static func lade(sp: Spiel) -> void:
 	fest = sp.pruefung; var c := ConfigFile.new()
 	if not fest and c.load(DATEI) == OK: for k: String in VOR: w[k] = c.get_value("e", k, VOR[k])
+	if not fest and not c.has_section_key("e", "schrift") and Finger.klein(): w["schrift"] = 2
+	if not fest and not c.has_section_key("e", "bildstufe") and sp.einfach and Finger.hand(): sp.guete = .66
 	abgleich(); Tasten.bau()
 	anwenden(sp, not fest); Guete.setze(sp)
 	# Noch nichts gewaehlt: die Sprache des Rechners

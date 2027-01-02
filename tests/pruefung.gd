@@ -85,6 +85,12 @@ func _process(_d: float) -> void:
 				else: sp.bogen.spannTest = true; sp.ninja.druecke("hieb")
 			if n >= 60 and sp.argumente.has("laeuft"): _lauf_hin(Vector3(1, 0, -.3), 1.)
 			if n == 60 + int(sp.argumente.get("los", "40")): sp.bogen.spannTest = false
+		"finger":      # Touch im Kampf, seite=… im Menue
+			if n == 3: Tasten.ohnePad = false; Tasten.bau(); sp.neu(); sp.unsterblich = true
+			if n == 60: for x: Array in [[0, Vector2(300, 800)], [1, sp.anzeige.finger._ort("hieb")]]: var e := InputEventScreenTouch.new(); e.index = x[0]; e.position = x[1]; e.pressed = true; Input.parse_input_event(e)
+			if n == 64: var e := InputEventScreenDrag.new(); e.index = 0; e.position = Vector2(370, 740); Input.parse_input_event(e)
+			if n == 120 and sp.argumente.has("seite"): for i in 2: var e := InputEventScreenTouch.new(); e.index = i; e.pressed = false; Input.parse_input_event(e)
+			if n == 126 and sp.argumente.has("seite"): sp.anzeige.menue(true, sp.argumente["seite"])
 		"mitlauf":      # Tagesrolle: erst selbst laufen, dann mit dem Schatten
 			if n == 3: Mitlauf.datei = "user://pruef_m%d.bin" % OS.get_process_id(); Mitlauf.halb = Mitlauf.datei + "h"; sp.frei_wellen = true; sp.unsterblich = true; sp.beginne(false, Lauf.LAENGE, "tag")
 			if n > 60 and n < 300: sp.ninja.position = Vector3(sin(n * .03) * 3., 0, cos(n * .021) * 2.); sp.ninja.yaw = n * .03; if n % 30 == 0: sp.ninja.druecke("hieb")
@@ -309,7 +315,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "bogen", "duo", "jagd", "misch", "schatten", "kehle", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "bogen", "duo", "jagd", "misch", "schatten", "kehle", "finger", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -340,6 +346,7 @@ func _eingabe() -> void:
 			"misch": await _misch_pruefen()
 			"schatten": await _schatten_pruefen()
 			"kehle": await _kehle_pruefen()
+			"finger": await _finger_pruefen()
 			"woche": await _woche_pruefen()
 			"alltag": await _alltag_pruefen()
 			"gedenken": await _gedenken_pruefen()
@@ -467,7 +474,7 @@ func _pad_pruefen() -> void:
 		var n_ := "X" if b == JOY_BUTTON_X else "A"; var tipp := func(k: int) -> void: var e := _pad(k); e.device = geraet; await _druck(e); await _los(e); await _warte(6)
 		sp.neu(); await _warte(30); await tipp.call(JOY_BUTTON_START); await tipp.call(b); _ok("Controller %s: Resume" % n_, not M.visible and not get_tree().paused and sp.ninja.zustand == Ninja.FREI)
 		await tipp.call(JOY_BUTTON_START); for i in 3: await tipp.call(JOY_BUTTON_DPAD_DOWN)
-		await tipp.call(b); _ok("Controller %s: Settings" % n_, M.visible and M.seite_ == "einst"); for i in 3: await tipp.call(JOY_BUTTON_DPAD_DOWN)
+		await tipp.call(b); _ok("Controller %s: Settings" % n_, M.visible and M.seite_ == "einst"); for i in 4: await tipp.call(JOY_BUTTON_DPAD_DOWN)
 		var bl: bool = Einst.w["blitze"]; await tipp.call(b); _ok("Controller %s: Schalter umlegen" % n_, Einst.w["blitze"] != bl); await tipp.call(b); await tipp.call(JOY_BUTTON_B); await tipp.call(JOY_BUTTON_B); _ok("Controller B fuehrt zurueck", not M.visible)
 		sp.zum_titel(); await _warte(60); for i in 3: await tipp.call(JOY_BUTTON_DPAD_DOWN)
 		await tipp.call(b); _ok("Controller %s: Einstellungen vom Titelbild" % n_, M.visible and M.seite_ == "einst"); await tipp.call(JOY_BUTTON_B); for i in 3: await tipp.call(JOY_BUTTON_DPAD_UP)
@@ -2080,3 +2087,23 @@ func _kehle_pruefen() -> void:
 		var z := Stimme.gesagt - v; _ok("Rang %d: %s, %d Laute in sieben Sekunden" % [r, W, z], z <= 9 and (z >= 1 or r == 0))
 	_ok("Zehn Meister, zehn Stimmen (%d)" % K.size(), K.size() >= 11); var v2 := Stimme.gesagt; var R := sp.anzeige.rede; R.auf("gate", PackedStringArray(["This is a long sentence, so that somebody has enough to say?"])); await _warte(70); _ok("Im Gespraech: %d Silben" % (Stimme.gesagt - v2), Stimme.gesagt - v2 >= 3 and Stimme.gesagt - v2 <= 8); R.leere()
 	Einst.w["stimmen"] = 0; v2 = Stimme.gesagt; Stimme.laut(sp.gegner[0], "r"); R.auf("gate", PackedStringArray(["This is a long sentence."])); await _warte(30); R.leere(); _ok("Abgeschaltet: still", Stimme.gesagt == v2); Einst.w["stimmen"] = 7; sp.unsterblich = false
+
+# Touch: Stick, Knoepfe, mehrere Finger zugleich, Menues durch Antippen, nichts bleibt haengen
+func _fingertipp(i: int, o: Vector2, an: bool) -> void: var e := InputEventScreenTouch.new(); e.index = i; e.position = get_viewport().get_screen_transform() * o; e.pressed = an; Input.parse_input_event(e); await _warte(3)
+func _fingerzug(i: int, o: Vector2) -> void: var e := InputEventScreenDrag.new(); e.index = i; e.position = get_viewport().get_screen_transform() * o; Input.parse_input_event(e); await _warte(3)
+func _finger_pruefen() -> void:
+	var A := sp.anzeige; var F := A.finger; var N_ := sp.ninja; sp.neu(); await _warte(40); sp.unsterblich = true; for g in sp.gegner: g.queue_free()
+	sp.gegner.clear(); _ok("Ohne Finger nichts zu sehen", not F.visible); await _fingertipp(0, Vector2(300, 400), true); await _fingertipp(0, Vector2(300, 400), false); await _warte(5); _ok("Der erste Tipp schaltet um", Finger.an and F.visible and sp.stick and not Input.emulate_mouse_from_touch)
+	await _warte(40); var vor := N_.position; var h := N_.hiebe; await _fingertipp(0, Vector2(320, 800), true); await _fingerzug(0, Vector2(430, 800)); await _warte(25); _ok("Stick nach rechts: er laeuft", N_.position.x > vor.x + .8 and absf(N_.position.z - vor.z) < .3); _ok("  und schlaegt dabei nicht", N_.hiebe == h)
+	await _fingertipp(1, F._ort("hieb"), true); await _warte(8); _ok("Zweiter Finger: Hieb beim Laufen", N_.hiebe > h); await _fingertipp(1, F._ort("hieb"), false); await _warte(50); vor = N_.position; await _fingertipp(1, F._ort("sprung"), true); await _warte(2); _ok("Dash", N_.zustand == Ninja.SPRUNG); await _fingertipp(1, F._ort("sprung"), false); await _warte(40)
+	await _fingertipp(1, F._ort("wache"), true); await _warte(3); _ok("Deckung haelt, solange der Finger liegt", sp.haelt()); await _fingertipp(1, F._ort("wache"), false); _ok("  und faellt danach", not sp.haelt()); await _fingertipp(0, Vector2(430, 800), false); await _warte(25); vor = N_.position; await _warte(10); _ok("Losgelassen: er steht", N_.position.distance_to(vor) < .05 and sp.eingabe() == Vector3.ZERO)
+	await _fingertipp(0, Vector2(320, 800), true); await _fingerzug(0, Vector2(320, 700)); await _fingertipp(1, F._ort("pause"), true); await _warte(4); _ok("Pause", A.m.visible); await _fingertipp(1, F._ort("pause"), false); await _fingertipp(0, Vector2(320, 700), false); await _warte(4); _ok("Nichts haengt", F.halt.is_empty() and F.stick < 0 and Input.emulate_mouse_from_touch)
+	var k: Control = A.m.knopf[3]; var o := k.get_global_transform_with_canvas() * (k.size * .5); await _fingertipp(0, o, true); await _fingertipp(0, o, false); await _warte(6); _ok("Antippen oeffnet die Einstellungen", A.m.seite_ == "einst"); await _fingertipp(0, F._zurueck(), true); await _fingertipp(0, F._zurueck(), false); await _fingertipp(0, F._zurueck(), true); await _fingertipp(0, F._zurueck(), false); await _warte(6); _ok("Zweimal Zurueck: weiter", not A.m.visible and not get_tree().paused); await _warte(20)
+	await _fingertipp(1, F._ort("rolle"), true); await _fingertipp(1, F._ort("rolle"), false); await _warte(30); _ok("Karte auf", A.rolle.offen); await _fingertipp(0, F._zurueck(), true); await _fingertipp(0, F._zurueck(), false); await _warte(40); _ok("Karte zu", not A.rolle.offen)
+	A.wahl.auf(["schaerfe", "eile", "herz"] as Array[String]); sp.lauf.phase = Lauf.WAHL; await _warte(50); var r: Rect2 = Rect2(Vector2(A.wahl.size.x * .5 - 10., 480.), Vector2(20, 20)); await _fingertipp(0, r.get_center(), true); await _fingertipp(0, r.get_center(), false); await _warte(6); _ok("Karte antippen nimmt sie", A.wahl.genommen >= 0); await _warte(120)
+	A.rede.auf("gate", PackedStringArray(["One.", "Two."])); await _warte(20); for i in 4: await _fingertipp(0, Vector2(900, 500), true); await _fingertipp(0, Vector2(900, 500), false); await _warte(16)
+	_ok("Gespraech weitertippen", not A.rede.offen); await _druck(_taste(KEY_W)); await _los(_taste(KEY_W)); await _warte(3); _ok("Tastatur schaltet zurueck", not Finger.an and not F.visible and not sp.stick and Input.emulate_mouse_from_touch); sp.unsterblich = false
+	for L: Vector2 in [Vector2(1920, 1080), Vector2(2340, 1080), Vector2(1440, 1080)]:
+		var P := []; for kn: String in Finger.KNOEPFE: var q: Vector2 = Finger.KNOEPFE[kn][1]; P.append([Vector2(q.x if q.x > 0. else L.x + q.x, q.y if q.y > 0. else L.y + q.y), float(Finger.KNOEPFE[kn][2])])
+		var eng := 99.; for i in P.size(): for j in i: eng = minf(eng, (P[i][0] as Vector2).distance_to(P[j][0]) - P[i][1] - P[j][1])
+		_ok("Knoepfe ueberlappen nicht bei %d" % L.x, eng > 8.)

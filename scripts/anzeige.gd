@@ -12,6 +12,7 @@ func _ready() -> void:
 func _balken(r: Rect2, saat: float) -> ColorRect: var c := ColorRect.new(); c.position = r.position; c.size = r.size; c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.material = Bilder.stoff("balken", 0, {"pinsel": Bilder.hol("pinsel"), "saat": saat}); add_child(c); return c
 
 var rede := Gespraech.new(); var gesicht := Gesicht.new(); var ausklang := Ausklang.new(); var rolle := Rolle.new(); var chronik := Chronik.new(); var waffen := Waffenwahl.new(); var kleider := Garderobe.new(); var heft := Uebungsheft.new()
+var finger := Finger.new()
 func redet() -> bool: return rede.offen or gesicht.offen or ausklang.offen or chronik.offen or waffen.offen or kleider.offen or heft.offen
 
 # Banner quer ueber die Seite: Boss (gross, gold) und Raumname (kleiner, Farbe des Schauplatzes)
@@ -321,7 +322,7 @@ func _process(dt: float) -> void:
 	elif not sp.lauf.nah.is_empty(): za = 0.
 	elif sp.lauf.phase == Lauf.TORE or sp.lauf.phase == Lauf.ORT: neu_ = [_t("laufen", "walk through a gate" if sp.lauf.phase == Lauf.TORE else "look around, then take the gate")]
 	else:
-		neu_ = _lehre(); if neu_.is_empty() and hinweis > 0. and sp.ninja.zustand != Ninja.SZENE: neu_ = [_t("laufen", "move"), _t("hieb", "strike"), _t("wache", "guard"), _t("sprung", "dash"), _t("iai", "seal"), _t("trank", "drink")] + ([_t("ruf", "call")] if sp.begleiter.gilt() else []); za = hinweis
+		neu_ = _lehre(); if neu_.is_empty() and hinweis > 0. and not Finger.an and sp.ninja.zustand != Ninja.SZENE: neu_ = [_t("laufen", "move"), _t("hieb", "strike"), _t("wache", "guard"), _t("sprung", "dash"), _t("iai", "seal"), _t("trank", "drink")] + ([_t("ruf", "call")] if sp.begleiter.gilt() else []); za = hinweis
 	if neu_.is_empty(): za = 0.
 	elif zeilA < .05 or neu_.size() == zeilen.size(): zeilen = neu_
 	else: za = 0.
@@ -400,6 +401,7 @@ func _menue_bau() -> void:
 	(m.seiten["tasten"] as Array).insert(12, ["Button symbols", art, func() -> String: return ["automatic", "PlayStation", "Xbox"][int(Einst.w["knoepfe"])], art, "Steam can pass a PS5 controller off as an Xbox one. Pick yours here."])
 	if OS.has_feature("web"):      # Quit gibt es im Browser nicht, dafuer die Freigabe fuer PS5-Controller, siehe web/quelle/ps5.js
 		(m.seiten["pause"] as Array).pop_back(); (m.seiten["tasten"] as Array).insert(13, ["PS5 controller", func() -> void: JavaScriptBridge.eval("window.PS5()"), func() -> String: return "connect", Callable(), "If yours does not respond over Bluetooth. Chrome and Edge only."])
+	var cf := CanvasLayer.new(); cf.layer = 6; cf.process_mode = Node.PROCESS_MODE_ALWAYS; add_child(cf); finger.sp = sp; cf.add_child(finger)
 	var c := CanvasLayer.new(); c.layer = 5; add_child(c); c.add_child(m)
 func _schleife(w: String) -> void:
 	sp.klang.spiel("bruch" if Werk.kaufe(w) else "leer", Vector3.ZERO, -5.); if sp.lauf.modus == "werk": sp.ninja.ruestung(Werk.waffe); sp.lauf._werkorte()
@@ -449,6 +451,7 @@ func menue(auf: bool, blatt_ := "pause") -> void:
 	if auf: Einst.abgleich()
 	get_tree().paused = auf; visible = not auf and not sp.titelbild; titelseite.visible = not auf and titelseite.offen; m.visible = auf; if auf: m.auf(blatt_); sp.klang.spiel("zieh", Vector3.ZERO, -9.)
 func _input(e: InputEvent) -> void:
+	if finger.ereignis(e): get_viewport().set_input_as_handled(); return
 	sp.geraet(e)
 	if foto.offen: foto.ereignis(e); get_viewport().set_input_as_handled(); return
 	if waffen.offen: waffen.ereignis(e); get_viewport().set_input_as_handled(); return

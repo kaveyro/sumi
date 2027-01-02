@@ -2374,3 +2374,6 @@ Your shadow was faster	Dein Schatten war schneller
 %.1f seconds in this room, %.1f so far.	%.1f Sekunden in diesem Raum, %.1f bisher.
 Voices	Stimmen
 Calls, gasps and wordless talk. Nobody here speaks a language.	Rufe, Atem und Reden ohne Worte. Hier spricht niemand eine Sprache.
+Call	Rufen
+Pause	Pause
+Map	Karte
