@@ -51,7 +51,7 @@ func stimmung() -> void:
 	for v: ShaderMaterial in M: if v != nass: v.set_shader_parameter("licht_ton", A[1]); v.set_shader_parameter("schatten_ton", A[2]); v.set_shader_parameter("feuer", A[4])
 	sp.arenaM.material_override.set_shader_parameter("laub_ton", A[3]); sp.laubM.material_override.set_shader_parameter("laub_ton", A[3]); sp.blatt.set_shader_parameter("nacht", 1. if Werk.laune == 3 else 0.); sp.blatt.set_shader_parameter("dunstig", 0.)
 func wende() -> bool:
-	Werk.laune = (Werk.laune + 1) % LAUNEN.size(); Werk.sichere(); stimmung(); sp.klang.spiel("gong", SONNE, -5., [1.2, 1.35, 1., .8][Werk.laune]); sp.druckwelle(SONNE, 5., Vector3(.9, .1, .08), .9, true); sp.lauf.neue_orte(); return false
+	Werk.laune = (Werk.laune + 1) % LAUNEN.size(); Werk.sichere(); stimmung(); sp.ninja.gebaerde("wisch", SONNE + Vector3(0, 0, 3.)); sp.klang.spiel("gong", SONNE, -5., [1.2, 1.35, 1., .8][Werk.laune]); sp.druckwelle(SONNE, 5., Vector3(.9, .1, .08), .9, true); sp.lauf.neue_orte(); return false
 func baue() -> void:
 	bild = _malgrund(0, Vector3(0, .05, 0), Vector2(12., 12.5)); blatt = _malgrund(1, Vector3(0, -.035, 37.), Vector2(36., 17.)); zeichne()
 	schirm = (sp.laubM.material_override as ShaderMaterial).duplicate(); var su := _netz("st_schirm", Vector3(-10.2, -.06, 33.2)); su.rotation.y = .2; su.material_override = schirm; sp.verdeck.append(schirm)
@@ -59,7 +59,8 @@ func baue() -> void:
 	var i := 0; for w: String in Werk.WAFFEN: _waffe(w, Vector3(Lauf.WAFFENPLATZ[i].x, 1.27, WAFFEN_Z)); i += 1
 	for o: Vector3 in PUPPEN: var p := Strohmann.new(); p.sp = sp; p.ort_ = o; add_child(p); p.global_position = o; p.yaw = PI; p.zustand = Samurai.NAH; puppen.append(p)
 	for M: Array in MEISTER: if besiegt(M[0]): _statue(M)
-	_stationen()
+	_stationen(); for k: String in Fund.ALLE: if Fund.da(k): stelle_hin(k)
+	_leben()
 	for k: String in AUSBAU:
 		if Werk.studio.has(k): _errichte(k)
 		else: entwurf[k] = _netz("st_plan", (AUSBAU[k][4] as Vector3) + Vector3(0, 0, -.95)); (entwurf[k] as MeshInstance3D).material_override = sp.arenaM.material_override
@@ -84,12 +85,14 @@ func frisch() -> void:      # Schalfarbe, angefangener Lauf und gefundene Bilder
 		var q := PlaneMesh.new(); q.size = Vector2(1., .5625); var s := StandardMaterial3D.new(); s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; s.albedo_texture = Bildrolle.textur(i); s.albedo_color = Color(.92, .9, .87); q.material = s; var m := MeshInstance3D.new(); m.mesh = q; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); m.global_position = Vector3(14.27 + 1.18 * (i % 8), .652, -.41 + .8 * (i / 8)); rahmen[i] = m
 # Die heisse Quelle: wer zuhoert, erfaehrt, was noch fehlt
 func lausche() -> bool:
-	var n := sp.ninja; sp.klang.spiel("laut_tropf", QUELLE, -4., .8); n.leben = n.maxLeben; var H := winke(); rat = (rat + 1) % H.size(); sp.anzeige.meldung("The Hot Spring", H[rat], true); return false
+	var n := sp.ninja; n.gebaerde("schoepf", Vector3(-9.5, 0, 40.4)); sp.klang.spiel("laut_tropf", QUELLE, -4., .8); n.leben = n.maxLeben; var H := winke(); rat = (rat + 1) % H.size(); sp.anzeige.meldung("The Hot Spring", H[rat], true); return false
 var rat := -1
 static func winke() -> Array[String]:
 	var H: Array[String] = []; var wo := {}; for B: Array in Bildrolle.ALLE: if not Werk.bilder.has(B[0]): wo[B[3]] = int(wo.get(B[3], 0)) + 1
 	for M: Array in MEISTER: if not besiegt(M[0]): H.append("%s has not met you yet, or not for long enough." % M[1]); break
 	for g: String in wo: H.append("%d picture%s still hidden in %s. Break things there." % [wo[g], " is" if wo[g] == 1 else "s are", g])
+	for k: String in Fund.ALLE: if int(Fund.stand.get(k, 0)) == 1: H.append("%s is waiting for what you carry in your sleeve." % Stimmen.LEUTE[Fund.ALLE[k][1]][0]); break
+	for k: String in Fund.ALLE: if not Fund.stand.has(k): H.append("%s misses something. It lies in %s." % [Stimmen.LEUTE[Fund.ALLE[k][1]][0], Fund.ORTE[Fund.ALLE[k][2]]]); break
 	for w: String in Werk.WAFFEN:
 		if not Werk.darf(w): H.append("The %s is not yours yet. The Arms Book knows the price." % Werk.WAFFEN[w]["name"]); break
 	for w: String in Werk.WAFFEN:
@@ -123,9 +126,25 @@ func lied() -> bool:
 	var L: Array = [""] + LIEDER.keys().filter(func(x: String) -> bool: return besiegt(LIEDER[x][0])); var i := (L.find(sp.klang.platte) + 1) % L.size(); sp.klang.platte = L[i]
 	if L.size() == 1: sp.anzeige.meldung("The Koto", "It knows no songs yet. Beat a master, and it learns theirs.")
 	else: sp.anzeige.meldung("The Koto", "Only the wind." if L[i] == "" else "The theme of %s." % LIEDER[L[i]][1])
-	sp.lauf.neue_orte(); return false
+	sp.ninja.gebaerde("koto", AUSBAU["koto"][6]); sp.lauf.neue_orte(); return false
 # ---- Der Teich. Jeder Koi hat seinen eigenen Ort und Kurs und lenkt von da, wo er gerade ist. So springt keiner, auch wenn zweimal gefuettert wird
 const WELLE := Vector3(.3, .62, .74); const TEICH := Vector3(-7., -.33, 19.); const FUTTER := Vector3(-4.9, -.27, 19.1); var brocken: Array[Dictionary] = []; static var _kugel: SphereMesh
+# ---- Lost Things: was zurueckgebracht ist, steht auf einem Tischchen neben dem, dem es gehoert
+var tischchen := {}
+func stelle_hin(k: String, neu := false) -> void:
+	if tischchen.has(k): return
+	var F: Array = Fund.ALLE[k]; var o: Vector3 = F[4]; var t := _netz("fd_tisch", o); t.rotation.y = F[5]; var d := _netz(Fund.netz(k), o + Vector3(0, .345, 0)); d.rotation.y = F[5]; for m: MeshInstance3D in [t, d]: m.set_instance_shader_parameter("akzent", Fund.farbe(k)); m.set_instance_shader_parameter("glut", Vector3(1., .74, .3))
+	tischchen[k] = d; sp.kreise.append([o.x, o.z, .42]); if neu: sp.druckwelle(o, 1.8, Spiel.GOLD, .8, true); sp.blut.stoss(o + Vector3(0, .6, 0), Vector3.ZERO, 1.6, false, .5); sp.klang.spiel("gong", o, -8., 1.5)
+# ---- Kleines Leben: Spatzen im Garten, abends Gluehwuermchen
+var spatzen: Voegel; var glueh: MultiMeshInstance3D
+func _leben() -> void:
+	spatzen = Voegel.new(sp, [Vector3(2.6, 0, 16.4), Vector3(3.2, 0, 16.9), Vector3(2.1, 0, 17.2), Vector3(-12.6, 0, 18.6), Vector3(-13.3, 0, 19.2), Vector3(-12.4, 0, 19.6), Vector3(4.6, 0, 24.4), Vector3(5.2, 0, 24.)] as Array[Vector3], true); add_child(spatzen)
+	var q := QuadMesh.new(); q.size = Vector2(.3, .3); var s := StandardMaterial3D.new(); s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; s.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED; s.vertex_color_use_as_albedo = true; s.albedo_texture = (((dampf.multimesh.mesh as QuadMesh).material) as StandardMaterial3D).albedo_texture; q.material = s
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.mesh = q; mm.instance_count = 36; glueh = MultiMeshInstance3D.new(); glueh.multimesh = mm; glueh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(glueh)
+func _gluehe() -> void:
+	glueh.visible = Werk.laune >= 2; if not glueh.visible: return
+	for i in glueh.multimesh.instance_count:
+		var a := i * 2.4; var o := Vector3(-16. + 32. * fposmod(i * .618, 1.) + sin(zeit * .31 + a) * 1.4, .7 + .5 * sin(zeit * .5 + a * 1.7), 12.6 + 13. * fposmod(i * .387, 1.) + cos(zeit * .27 + a * 1.3) * 1.3); var h := pow(maxf(0., sin(zeit * .9 + a * 3.1)), 2.); glueh.multimesh.set_instance_transform(i, Transform3D(Basis(), o)); glueh.multimesh.set_instance_color(i, Color(1., .92, .38, h))
 func fuettere() -> bool:
 	if sp.ninja.geste != "futter": sp.ninja.gebaerde("futter", TEICH)
 	return false
@@ -189,7 +208,7 @@ func _process(dt: float) -> void:
 		elif not nah and p in sp.gegner: sp.gegner.erase(p)
 	var g := gebiet(n); if g != war:
 		war = g; if da and g != "" and not gesehen.has(g): gesehen[g] = true; sp.anzeige.raum(0, GEBIETE[g][0], GEBIETE[g][1], Color(.5, .85, .7))
-	_teich(dt)
+	_teich(dt); _gluehe(); if is_instance_valid(sp.lauf.katze): for x in sp.lauf.orte: if x["titel"] == "The Cat": x["o"] = sp.lauf.katze.global_position; break
 	if dampf != null:
 		for i in dampf.multimesh.instance_count:
 			var k := fposmod(zeit * .16 + i * .083, 1.); var w := i * 2.4; var gr := .7 + 1.5 * k; dampf.multimesh.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * gr), Vector3(-9.5 + cos(w) * 1.1 + .5 * k + .15 * sin(zeit + i), .2 + 1.9 * k, 40.4 + sin(w) * .7))); dampf.multimesh.set_instance_color(i, Color(1, 1, 1, .3 * sin(k * PI)))

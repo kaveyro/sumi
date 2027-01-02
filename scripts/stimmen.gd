@@ -1,7 +1,7 @@
 class_name Stimmen
 # Wer wann was sagt. Die Texte stehen in texte/stimmen.txt, hier liegen Auswahl und Gedaechtnis.
 # Ein Gespraech kommt genau einmal, das mit dem hoechsten Vorrang zuerst. Ist keines offen, folgt ein kurzer Satz, und zwar der am laengsten nicht gehoerte.
-const PFAD := "res://texte/stimmen.txt"; const ANLAESSE := ["gabe", "studio", "ankunft", "vor", "nach", "begegnung", "strich", "gemalt"]
+const PFAD := "res://texte/stimmen.txt"; const ANLAESSE := ["gabe", "studio", "ankunft", "vor", "nach", "begegnung", "strich", "gemalt", "fund"]
 # Name, Bild, Rahmenfarbe, Klang, Tonhoehe, Schriftzeichen
 const LEUTE := {
 	"inkstone": ["The Inkstone", "tuschstein", Color(.42, .62, .74), "laut_stein", .8, 29], "seller": ["The Ink Seller", "haendler", Color(.95, .66, .3), "laut_papier", 1.1, 32], "heron": ["The Heron", "reiher", Color(.86, .5, .62), "laut_glas", 1., 30],
@@ -50,7 +50,7 @@ static func _gilt(w: Array, f: Dictionary) -> bool:
 	return true
 # Alles, worauf sich eine Bedingung beziehen kann
 static func fakten(sp: Spiel, im_lauf: bool) -> Dictionary:
-	var n := sp.ninja; var f := {"tode": tode, "enden": enden, "striche": striche.size(), "raum": sp.lauf.stufe if im_lauf else raum, "leben": n.leben, "mit": n.waffe, "schwur": Werk.schwur.size(), "letzter": letzter, "fassung": 1 if sp.fassung != "" or sp.gegner.any(func(g: Variant) -> bool: return is_instance_valid(g) and g.fass != null) else 0, "verflucht": 1 if sp.lauf.verflucht() else 0}
+	var n := sp.ninja; var f := {"tode": tode, "enden": enden, "striche": striche.size(), "funde": Fund.zahl(), "raum": sp.lauf.stufe if im_lauf else raum, "leben": n.leben, "mit": n.waffe, "schwur": Werk.schwur.size(), "letzter": letzter, "fassung": 1 if sp.fassung != "" or sp.gegner.any(func(g: Variant) -> bool: return is_instance_valid(g) and g.fass != null) else 0, "verflucht": 1 if sp.lauf.verflucht() else 0}
 	for k: String in LEUTE: f["treffen_" + k] = treffen.get(k, 0)
 	for k: String in ["reiher", "tor", "glocke", "weiss", "spieler", "schatten", "shogun", "maler", "vollendet", "offen", "weiter"]: f["t_" + k] = verloren.get(k, 0); f["s_" + k] = gewonnen.get(k, 0)
 	return f

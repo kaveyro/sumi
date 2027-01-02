@@ -2,7 +2,7 @@ class_name Chronik extends Control
 # Das Buch im Studio: links die letzten zwanzig Laeufe, rechts der gewaehlte mit Waffe, Gaben und Ende. Zweites Blatt: die gefundenen Bilder
 const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const ROT := Color(.8, .02, .04); const GRAU := Color(.42, .41, .4); const REIHEN := 10; const MERKT := 20
 const WEGE := ["The Drowned Village", "The White Pass", "The Shadow Theatre"]
-var sp: Spiel; var offen := false; var t := 0.; var wahl := 0; var blatt := 0; var bild := 0; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var _halt := false; var maus := Vector2.ZERO
+var sp: Spiel; var offen := false; var t := 0.; var wahl := 0; var blatt := 0; var bild := 0; var fund := 0; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var _halt := false; var maus := Vector2.ZERO
 func _ready() -> void: set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; visible = false; z_index = 6
 func auf(b := 0) -> void: offen = true; visible = true; t = 0.; wahl = 0; blatt = b; get_tree().paused = true; maus = get_local_mouse_position(); sp.klang.spiel("zieh", Vector3.ZERO, -9., .8)
 func zu() -> void: if offen: offen = false; visible = false; get_tree().paused = false; sp.klang.spiel("blink", Vector3.ZERO, -14.)
@@ -35,21 +35,23 @@ static func ende(x: Dictionary) -> String:
 	return "Fell to %s" % x["durch"] if str(x["durch"]) != "" else "Fell"
 
 # ---- Bedienung
-func _zahl() -> int: return Werk.chronik.size() if blatt == 0 else Bildrolle.ALLE.size()
+func _zahl() -> int: return Werk.chronik.size() if blatt == 0 else Bildrolle.ALLE.size() if blatt == 1 else Fund.ALLE.size()
 func _ruecke(d: int) -> void:
 	if blatt == 1: bild = posmod(bild + d, _zahl())
+	elif blatt == 2: fund = posmod(fund + d, _zahl())
 	elif _zahl() > 0: wahl = posmod(wahl + d, _zahl())
 	sp.klang.spiel("blink", Vector3.ZERO, -13.)
-func _blaettere() -> void: blatt = 1 - blatt; t = minf(t, .1); sp.klang.spiel("zieh", Vector3.ZERO, -14., 1.3)
+func _blaettere(d := 1) -> void: blatt = posmod(blatt + d, 3); t = minf(t, .1); sp.klang.spiel("zieh", Vector3.ZERO, -14., 1.3)
 func ereignis(e: InputEvent) -> void:
 	if t < .15: return
 	if e.is_action_pressed("pause"): zu(); return
 	if e is InputEventJoypadButton and e.is_pressed():
 		match (e as InputEventJoypadButton).button_index:
 			JOY_BUTTON_B: zu()
-			JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_X, JOY_BUTTON_A, JOY_BUTTON_Y: _blaettere()
-			JOY_BUTTON_DPAD_UP: _ruecke(-1 if blatt == 0 else -4)
-			JOY_BUTTON_DPAD_DOWN: _ruecke(1 if blatt == 0 else 4)
+			JOY_BUTTON_LEFT_SHOULDER: _blaettere(-1)
+			JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_X, JOY_BUTTON_A, JOY_BUTTON_Y: _blaettere()
+			JOY_BUTTON_DPAD_UP: _ruecke(-1 if blatt != 1 else -4)
+			JOY_BUTTON_DPAD_DOWN: _ruecke(1 if blatt != 1 else 4)
 			JOY_BUTTON_DPAD_LEFT: _ruecke(-1)
 			JOY_BUTTON_DPAD_RIGHT: _ruecke(1)
 		return
@@ -64,35 +66,38 @@ func ereignis(e: InputEvent) -> void:
 		if b in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: _ruecke(-1 if b == MOUSE_BUTTON_WHEEL_UP else 1)
 		elif b == MOUSE_BUTTON_LEFT:
 			var p := (e as InputEventMouseButton).position
-			for i in 2: if _lasche(i).has_point(p) and i != blatt: _blaettere(); return
+			for i in 3: if _lasche(i).has_point(p) and i != blatt: _blaettere(i - blatt); return
 			_zeigt(p)
 		return
 	if e is InputEventKey and (e as InputEventKey).pressed:
 		match (e as InputEventKey).physical_keycode:
 			KEY_TAB, KEY_ENTER, KEY_SPACE, KEY_E: if not e.is_echo(): _blaettere()
-			KEY_UP, KEY_W: _ruecke(-1 if blatt == 0 else -4)
-			KEY_DOWN, KEY_S: _ruecke(1 if blatt == 0 else 4)
+			KEY_UP, KEY_W: _ruecke(-1 if blatt != 1 else -4)
+			KEY_DOWN, KEY_S: _ruecke(1 if blatt != 1 else 4)
 			KEY_LEFT, KEY_A: _ruecke(-1)
 			KEY_RIGHT, KEY_D: _ruecke(1)
-func _lasche(i: int) -> Rect2: return Rect2(96. + i * 372., 62., 352., 62.)
+func _lasche(i: int) -> Rect2: return Rect2(96. + i * 356., 62., 336., 62.)
 func _zeile(i: int) -> Rect2: return Rect2(96., 176. + (i - _ab()) * 76., size.x * .42, 68.)
 func _feld(i: int) -> Rect2: var b := (size.x * .5 - 96.) / 4.; return Rect2(96. + (i % 4) * b, 172. + (i / 4) * b * .74, b - 14., b * .74 - 14.)
 func _ab() -> int: return clampi(wahl - REIHEN / 2, 0, maxi(0, Werk.chronik.size() - REIHEN))
 func _zeigt(p: Vector2) -> void:
 	for i in _zahl():
 		if blatt == 0 and i >= _ab() and i < _ab() + REIHEN and _zeile(i).has_point(p): if i != wahl: wahl = i; sp.klang.spiel("blink", Vector3.ZERO, -14.); return
+		if blatt == 2 and _fzeile(i).has_point(p) and i != fund: fund = i; sp.klang.spiel("blink", Vector3.ZERO, -14.); return
 		if blatt == 1 and _feld(i).has_point(p) and i != bild: bild = i; sp.klang.spiel("blink", Vector3.ZERO, -14.); return
 func _process(dt: float) -> void: if offen: t += minf(dt / maxf(Engine.time_scale, .001), .05); queue_redraw()
 
 func _glyph(nr: int, o: Vector2, g: float, f: Color) -> void: draw_circle(o, g * .6, SCHWARZ); draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(o - Vector2(g, g) * .5, Vector2(g, g)), Rect2((nr % 4) * 256, (nr / 4) * 256, 256, 256), f)
 func _s(f: Font, o: Vector2, s: String, g: int, c: Color, lage := HORIZONTAL_ALIGNMENT_LEFT, b := -1.) -> void: draw_string(f, o, s, lage, b, g, c)
 func _draw() -> void:
+	scheibe.visible = false
 	if not offen: return
 	var a := 1. - pow(1. - clampf(t / .2, 0., 1.), 3.); draw_rect(Rect2(Vector2.ZERO, size), Color(SCHWARZ, .93))
-	for i in 2: var r := _lasche(i); Bilder.kasten(self, r, HELL if i == blatt else Color(.17, .17, .17), 3. if i == blatt else 0., ROT, .2); _s(laut, r.position + Vector2(26., 43.), ["THE LAST RUNS", "FOUND PICTURES"][i], 34, SCHWARZ if i == blatt else Color(.62, .61, .6))
-	var z := "%d of %d" % [Werk.bilder.size(), Bildrolle.ALLE.size()] if blatt == 1 else "%d kept" % Werk.chronik.size(); _s(wort, Vector2(860., 104.), z, 26, Color(.7, .69, .67))
+	for i in 3: var r := _lasche(i); Bilder.kasten(self, r, HELL if i == blatt else Color(.17, .17, .17), 3. if i == blatt else 0., ROT, .2); _s(laut, r.position + Vector2(26., 43.), ["THE LAST RUNS", "FOUND PICTURES", "LOST THINGS"][i], 34, SCHWARZ if i == blatt else Color(.62, .61, .6))
+	var z := "%d of %d" % [Werk.bilder.size(), Bildrolle.ALLE.size()] if blatt == 1 else "%d of %d returned" % [Fund.zahl(), Fund.ALLE.size()] if blatt == 2 else "%d kept" % Werk.chronik.size(); _s(wort, Vector2(1180., 104.), z, 26, Color(.7, .69, .67))
 	if blatt == 0: _laeufe(a)
-	else: _bilder(a)
+	elif blatt == 1: _bilder(a)
+	else: _funde(a)
 	sp.anzeige.tasten(self, [["D-pad" if sp.stick else "W  S", "choose"], [sp.anzeige.pad("RB") if sp.stick else "Tab", "other page"], [sp.anzeige.pad("B") if sp.stick else "Esc", "close"]], Vector2(size.x * .5, size.y - 46.), a)
 func _laeufe(a: float) -> void:
 	var C := Werk.chronik; if C.is_empty(): _s(wort, Vector2(110., 250.), "Nothing is written here yet. Go and give it something to write.", 30, HELL); return
@@ -128,3 +133,24 @@ func _bilder(a: float) -> void:
 	# Unten der Satz, den alle Bilder dieses Gebiets zusammen ergeben
 	var ge := Raetsel.gebiet(bild); var voll := Raetsel.ganz(ge); var u := P.end.y - 172.; draw_rect(Rect2(Vector2(o.x, u), Vector2(br, 3.)), SCHWARZ); _s(wort, Vector2(o.x, u + 32.), ("solved: " + str(Lauf.GABEN[Raetsel.ALLE[ge][1]][1]) if Werk.geloest.has(ge) else "on the back, across all pictures of %s" % B[3]), 21, ROT if voll else GRAU)
 	draw_multiline_string(wort, Vector2(o.x, u + 68.), Raetsel.satz(ge), HORIZONTAL_ALIGNMENT_LEFT, br, 26, 3, SCHWARZ)
+func _fzeile(i: int) -> Rect2: return Rect2(96., 172. + i * 78., size.x * .42, 70.)
+# Das Ding selbst, langsam gedreht, in einer eigenen kleinen Welt
+var vitrine: SubViewport; var stueck: MeshInstance3D; var gelenk := Node3D.new(); var scheibe := Control.new(); var steht := ""
+func _stell_aus(k: String, o: Vector2, g: float) -> void:
+	if vitrine == null:
+		vitrine = SubViewport.new(); vitrine.own_world_3d = true; vitrine.transparent_bg = true; vitrine.size = Vector2i(700, 700); vitrine.msaa_3d = Viewport.MSAA_4X; add_child(vitrine); var c := Camera3D.new(); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 2.3; c.cull_mask = 0x7ffff; vitrine.add_child(c); c.position = Vector3(0, 3., 2.6); c.rotation.x = -.857; var l := DirectionalLight3D.new(); l.rotation = Vector3(-.9, .6, 0); vitrine.add_child(l)
+		stueck = MeshInstance3D.new(); stueck.material_override = Koerper.material(); gelenk.add_child(stueck); vitrine.add_child(gelenk); scheibe.material = Bilder.stoff("waffenbild"); scheibe.mouse_filter = MOUSE_FILTER_IGNORE; add_child(scheibe); scheibe.draw.connect(func() -> void: scheibe.draw_texture_rect(vitrine.get_texture(), Rect2(Vector2.ZERO, scheibe.size), false))
+	if steht != k: steht = k; var n := Fund.netz(k); stueck.mesh = Modell.netz(n, Modell.lade(n)); var a := stueck.mesh.get_aabb(); var s := 1.75 / a.size.length() * 1.15; stueck.scale = Vector3.ONE * s; stueck.position = -(a.position + a.size * .5) * s; stueck.set_instance_shader_parameter("akzent", Fund.farbe(k)); stueck.set_instance_shader_parameter("glut", Vector3(1., .74, .3))
+	gelenk.rotation.y = .5 * sin(t * .8); vitrine.render_target_update_mode = SubViewport.UPDATE_ONCE; scheibe.position = o - Vector2(g, g) * .5; scheibe.size = Vector2(g, g); scheibe.visible = true; scheibe.queue_redraw()
+# Was den Leuten im Studio fehlt, wem es gehoert und wo es zuletzt war
+func _funde(a: float) -> void:
+	var K: Array = Fund.ALLE.keys()
+	for i in K.size():
+		var F: Array = Fund.ALLE[K[i]]; var s := int(Fund.stand.get(K[i], 0)); var r := _fzeile(i); r.position.x -= (1. - a) * 700.; var an := i == fund; var c := SCHWARZ if an else HELL; if an: Bilder.kasten(self, r, HELL, 4., ROT, .16)
+		else: draw_rect(r, Color(.11, .11, .11))
+		var L: Array = Stimmen.LEUTE[F[1]]; _glyph(L[5], r.position + Vector2(42., 35.), 48., L[2] if s > 0 else Color(.4, .4, .4)); _s(laut, r.position + Vector2(84., 33.), (str(F[0]) if s > 0 else "Something of %s's" % L[0]).to_upper(), 26, c); _s(wort, r.position + Vector2(84., 58.), ["somewhere in %s" % Fund.ORTE[F[2]], "in your sleeve. Take it to %s" % L[0], "returned to %s" % L[0]][s], 21, [c if an else Color(.62, .61, .59), ROT if an else Color(1., .72, .25), c if an else Color(.5, .85, .7)][s])
+	var k: String = K[fund]; var F: Array = Fund.ALLE[k]; var s := int(Fund.stand.get(k, 0)); var L: Array = Stimmen.LEUTE[F[1]]; var P := Rect2(size.x * .42 + 150. + (1. - a) * 900., 150., size.x * .58 - 230., size.y - 260.); Bilder.kasten(self, P, HELL, 6., ROT, .05); var br := P.size.x - 110.; var o := P.position + Vector2(55., 0.)
+	if s > 0: _stell_aus(k, P.get_center() - Vector2(0., 165.), 330.)
+	else: draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(P.get_center() - Vector2(110., 270.), Vector2(220., 220.)), Rect2((int(L[5]) % 4) * 256, (int(L[5]) / 4) * 256, 256, 256), Color(.72, .71, .69))
+	_s(laut, Vector2(o.x, P.get_center().y + 50.), (str(F[0]) if s > 0 else "Not found yet").to_upper(), 42, SCHWARZ, HORIZONTAL_ALIGNMENT_CENTER, br)
+	draw_multiline_string(wort, Vector2(o.x, P.get_center().y + 104.), F[3] if s > 0 else "%s is missing something. When a room in %s falls quiet, look for a golden sign on the ground." % [L[0], Fund.ORTE[F[2]]], HORIZONTAL_ALIGNMENT_CENTER, br, 27, 3, Color(.16, .16, .16)); if s == 2: draw_rect(Rect2(P.get_center().x - 60., P.get_center().y + 190., 120., 3.), ROT); draw_multiline_string(wort, Vector2(o.x, P.get_center().y + 238.), F[6], HORIZONTAL_ALIGNMENT_CENTER, br, 27, 3, SCHWARZ)

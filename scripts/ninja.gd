@@ -167,11 +167,12 @@ func _geste(dt: float, q: PackedFloat32Array) -> PackedFloat32Array:
 	if geste == "":
 		if stehtT < naechste: return q
 		if naechste > 0. and sp.gegner.any(func(g: Variant) -> bool: return is_instance_valid(g) and g.global_position.distance_to(global_position) < 11.): stehtT = 0.; return q
-		geste = "ab" if naechste < 0. else "sitz" if stehtT > 15. else ["hut", "nacken", "schulter"].pick_random(); gesteT = 0.; geste = sp.argumente.get("geste", geste); naechste = stehtT + 6. if naechste > 0. else 4.
+		geste = "ab" if naechste < 0. else "sitz" if stehtT > 15. else ["hut", "nacken", "schulter"].pick_random(); gesteT = 0.; blick_ = Vector3.ZERO; geste = sp.argumente.get("geste", geste); naechste = stehtT + 6. if naechste > 0. else 4.
 	var vor := gesteT; gesteT += dt; var G: Array = Posen.gesten[geste]
 	if geste == "ab" and vor < .24 and gesteT >= .24: sp.klang.spiel("blink", global_position, -14., .7); if sp.lauf.modus != "werk": sp.blut.spritz(global_transform * (griff + klinge * .9), richt(yaw).rotated(Vector3.UP, -1.2), .35)
+	if blick_ != Vector3.ZERO and gesteT < float(G[0]) * .8: yaw = lerp_angle(yaw, winkel(blick_), 1. - exp(-dt * 7.))
+	if geste == "koto": for k in 7: if vor < .9 + .4 * k and gesteT >= .9 + .4 * k: sp.klang.spiel("ting", global_position, -19., [1., 1.2, 1.5, 1.35, 1.2, 1.5, 2.][k])
 	if geste == "futter":
-		yaw = lerp_angle(yaw, winkel(blick_), 1. - exp(-dt * 7.))
 		for s: float in Posen.STREU: if vor < s and gesteT >= s and is_instance_valid(sp.lauf.atelier): sp.lauf.atelier.streue(global_transform * D[HANDL].origin)
 	if gesteT > float(G[0]): geste = ""; return q
 	return Posen.misch(q, Posen.ablauf(q, G[1], gesteT), 1. - smoothstep(float(G[0]) - .4, float(G[0]), gesteT))

@@ -50,6 +50,7 @@ const TATEN := {
 	"tausend": ["A Thousand Strokes", "Slay a thousand foes in all."], "katana": ["Plain Steel", "Win a boss duel with the Katana."], "pinsel": ["In Your Own Hand", "Win a boss duel with The Brush."], "nodachi": ["Heavy Hand", "Win a boss duel with the Nodachi."], "kodachi": ["Two Hands", "Win a boss duel with the Twin Kodachi."], "kusarigama": ["Long Arm", "Win a boss duel with the Kusarigama."], "faecher": ["Fresh Air", "Win a boss duel with the War Fan."], "dreiwege": ["Every Road", "Defeat the masters of all three roads."], "beide": ["Both Roads", "Silence the Bell and the Pale Twin."], "schwur": ["Oathkeeper", "Defeat the Gatekeeper with three vows."],
 	"alle": ["Six Oaths", "Defeat the Gatekeeper with six vows."], "fassungen": ["Old Faces, New Ink", "Defeat six masters in their second guise."], "sprosse3": ["A Promise", "Win a run with three vows."], "sprosse6": ["A Burden", "Win a run with six vows."], "sprosse10": ["A Penance", "Win a run with ten vows."], "sprosse14": ["Nothing Left to Swear", "Win a run with all fourteen vows."], "reich": ["Heavy Purse", "Carry 150 mon at once."], "fluch": ["Black Ink", "Beat a boss while cursed."], "pfeil": ["Return to Sender", "Slay a foe with their own arrow."],
 	"bosse": ["Three Doors", "Finish the Trial of Masters."], "tag": ["Today's Page", "Finish a Daily Scroll."], "weit": ["Past the Edge", "Reach room 20 of the Long Scroll."], "auftrag": ["More Than Killing", "Fulfil four room tasks in one run."], "rollen": ["The Collector", "Find eight hidden pictures."], "rueckseite": ["The Other Side", "Find a way behind the paper."],
+	"fund": ["Lost and Found", "Bring somebody in the Studio what they are missing."], "allefunde": ["Everything in Its Place", "Return all ten lost things."],
 	"freund": ["Good Company", "Help somebody on the road."], "freunde": ["Nobody Walks Alone", "Win the friendship of all six companions."],
 	"raetsel": ["Read the Back", "Understand one of his sentences, and do as it says."], "alleraetsel": ["Every Word of It", "Solve all five picture riddles."],
 	"trocken": ["Dry Lips", "Defeat the Gatekeeper without a drink."]}
@@ -68,7 +69,7 @@ static func erinnere(gaben: Dictionary) -> void:
 	letzte = {}; for k: String in gaben: var s: int = Lauf.GABEN[k][0]; s = Lauf.LICHT if s == Lauf.SIEGELART else s; if s in Lauf.SCHULEN: letzte[s] = int(letzte.get(s, 0)) + int(gaben[k])
 
 static func lade(pruefung: bool) -> void:
-	fest = pruefung; pigment = 0; hat = {}; taten = {}; schwur = {}; waffe = "katana"; formen = {}; freunde = {}; begleiter = ""; geloest = {}; schal = "jade"; angefangen = {}; tee = ""; siegel = 29; laune = 0; Aushang.lies(null); Tracht.lies(null); frisch = []; letzte = {}; chronik = []; bilder = {}; Netsuke.raeume = {}; Netsuke.haengt = ""; if fest: return
+	fest = pruefung; pigment = 0; hat = {}; taten = {}; schwur = {}; waffe = "katana"; formen = {}; freunde = {}; begleiter = ""; geloest = {}; schal = "jade"; angefangen = {}; tee = ""; siegel = 29; laune = 0; Aushang.lies(null); Tracht.lies(null); Fund.lies(null); frisch = []; letzte = {}; chronik = []; bilder = {}; Netsuke.raeume = {}; Netsuke.haengt = ""; if fest: return
 	var c := ConfigFile.new(); if c.load(DATEI) != OK: return
 	pigment = int(c.get_value("werk", "pigment", 0)); waffe = str(c.get_value("werk", "waffe", "katana")); schal = str(c.get_value("werk", "schal", "jade"))
 	for x: String in c.get_value("werk", "hat", []): if WERKE.has(x): hat[x] = true
@@ -89,11 +90,11 @@ static func lade(pruefung: bool) -> void:
 	studio = {}; for x: String in c.get_value("werk", "studio", []): if Atelier.AUSBAU.has(x): studio[x] = true
 	for x: String in c.get_value("werk", "formen", []): if WAFFEN.has(x): formen[x] = true
 	if not SCHALE.has(schal) or not traegt(schal): schal = "jade"
-	Tracht.lies(c)
+	Tracht.lies(c); Fund.lies(c)
 static func sichere() -> void:
 	if fest: return
 	var c := ConfigFile.new(); c.load(DATEI); c.set_value("werk", "pigment", pigment); c.set_value("werk", "waffe", waffe); c.set_value("werk", "formen", formen.keys()); c.set_value("werk", "freunde", freunde); c.set_value("werk", "studio", studio.keys()); c.set_value("werk", "angefangen", angefangen); c.set_value("werk", "tee", tee); c.set_value("werk", "siegel", siegel); c.set_value("werk", "laune", laune); c.set_value("werk", "aushang", Aushang.haengt); c.set_value("werk", "begleiter", begleiter); c.set_value("werk", "geloest", geloest.keys()); c.set_value("werk", "schal", schal); c.set_value("werk", "hat", hat.keys()); c.set_value("werk", "taten", taten.keys()); c.set_value("werk", "schwur", schwur.keys())
-	Tracht.schreib(c); c.set_value("werk", "letzte", letzte); c.set_value("netsuke", "raeume", Netsuke.raeume); c.set_value("netsuke", "haengt", Netsuke.haengt)
+	Tracht.schreib(c); c.set_value("werk", "funde", Fund.stand); c.set_value("werk", "letzte", letzte); c.set_value("netsuke", "raeume", Netsuke.raeume); c.set_value("netsuke", "haengt", Netsuke.haengt)
 	c.set_value("chronik", "laeufe", chronik); c.set_value("chronik", "bilder", bilder.keys())
 	for k: String in summe: c.set_value("summe", k, summe[k])
 	for k: String in beste: c.set_value("beste", k, beste[k])

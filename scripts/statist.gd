@@ -11,6 +11,21 @@ func richte(leib: String, kopf: String, waffe: String) -> void:
 	Posen.bereite(); bau(leib, kopf, waffe if waffe != "" else "katana"); schwert.visible = waffe != ""; setze("da", 1.); setze("akzent", Vector3(.93, .6, .34)); setze("glut", Vector3(1., .72, .3)); scale = Vector3.ONE * .96; stelle(_haltung(0.))
 func werde(wer: String) -> void:
 	var W: Array = WER[wer]; art = W[6]; richte(W[0], W[1], W[2]); hoehe = 3.6 * float(W[5]); scale = Vector3.ONE * float(W[5]); var a: Vector3 = {"heron": Reiherin.TON, "gate": Waechter.ZIER}.get(wer, W[3]); var g: Vector3 = {"heron": Reiherin.AUGEN_, "gate": Waechter.AUGEN}.get(wer, W[4]); setze("akzent", a); setze("glut", g)
+# Kleine Gesten zwischendurch, je Haltung: [Dauer, [[Zeit, was sich aendert, Schwung]...]]
+const GESTEN := {
+	"": [[4., [[.5, {"GW": -6, "GR": .46, "GH": -.34, "BN": 26, "KN": -8}, .8], [1., {"GW": 16, "GR": .5, "GH": -.34, "BN": 26, "KN": -8}, 1.], [1.5, {"GW": -8, "GR": .4, "GH": -.34, "BN": 27, "KN": -6}, 1.], [2., {"GW": 16, "GR": .5, "GH": -.34, "BN": 26, "KN": -8}, 1.], [2.5, {"GW": -8, "GR": .4, "GH": -.34, "BN": 27, "KN": -6}, 1.], [3.1, {"GW": 12, "GR": .5, "GH": -.32, "BN": 26}, 1.], [4., {}, 1.]]],
+		[2.8, [[.5, {"LX": -.06, "LY": .4, "LZ": .18, "KN": -8, "KW": 14}, .8], [.8, {"LX": -.1, "LY": .46, "LZ": .14, "KN": -8, "KW": 16}, 1.], [1.1, {"LX": -.06, "LY": .4, "LZ": .18, "KN": -8, "KW": 14}, 1.], [1.4, {"LX": -.1, "LY": .46, "LZ": .14, "KN": -8, "KW": 16}, 1.], [1.9, {"LX": -.06, "LY": .4, "LZ": .18, "KW": 14}, 1.], [2.8, {}, 1.]]]],
+	"reiher": [[4.4, [[.6, {"LX": -.18, "LY": .48, "LZ": .1, "KW": 22, "KN": 6}, .8], [1.3, {"LX": -.24, "LY": .16, "LZ": .08, "KW": 24, "KN": 8}, 1.2], [1.7, {"LX": -.18, "LY": .48, "LZ": .1, "KW": 22}, .8], [2.4, {"LX": -.24, "LY": .16, "LZ": .08, "KW": 24, "KN": 8}, 1.2], [2.8, {"LX": -.18, "LY": .48, "LZ": .1, "KW": 22}, .8], [3.5, {"LX": -.24, "LY": .14, "LZ": .08, "KW": 20}, 1.2], [4.4, {}, 1.]]],
+		[4., [[.8, {"KN": -26, "BN": -6}, .8], [3., {"KN": -28, "BN": -6, "KW": 12}, 1.], [4., {}, 1.]]], [5., [[.7, {"FRY": .34, "FRZ": .1, "FRN": -20}, .8], [4.2, {"FRY": .34, "FRZ": .1, "FRN": -20}, 1.], [5., {}, 1.]]]],
+	"tor": [[3., [[.35, {"GW": 4, "GR": .24, "GH": .4, "BN": -8, "KN": -6, "HY": .02}, .6], [1.9, {"GW": 4, "GR": .24, "GH": .4, "BN": -8, "KN": -6, "HY": .02}, 1.], [3., {}, 1.]]], [4.6, [[.7, {"KW": 52}, .8], [1.7, {"KW": 52}, 1.], [2.5, {"KW": -52}, .9], [3.6, {"KW": -52}, 1.], [4.6, {}, 1.]]]],
+	"schatten": [[5.4, [[.6, {"GW": 24, "GR": .27, "GH": -.04, "LX": .1, "LY": -.1, "LZ": .26, "KW": -34, "BN": 0}, .8], [4.4, {"GW": 24, "GR": .27, "GH": -.04, "LX": .1, "LY": -.1, "LZ": .26, "KW": -26, "BN": 2}, 1.], [5.4, {}, 1.]]], [2.4, [[.4, {"LX": -.1, "LY": .44, "LZ": .2, "KN": 12}, .8], [1.5, {"LX": -.08, "LY": .43, "LZ": .22, "KN": 18}, 1.], [2.4, {}, 1.]]]]}
+var geste: Array = []; var gT := 0.; var gAb := randf_range(2., 9.)
+func _mit(q: PackedFloat32Array, dt: float) -> PackedFloat32Array:
+	gAb -= dt; if geste.is_empty():
+		if gAb < 0. and GESTEN.has(art) and redeT < 0.: geste = (GESTEN[art] as Array).pick_random(); gT = 0.
+		return q
+	gT += dt; if gT >= float(geste[0]): geste = []; gAb = randf_range(5., 13.); return q
+	return Posen.ablauf(q, (geste[1] as Array).map(func(k: Array) -> Array: return [k[0], Posen.h(q, k[1]), k[2]]), gT)
 func sage(s: String) -> void: rede = s; redeT = 5.5
 func _haltung(t: float) -> PackedFloat32Array:
 	var a := sin(t * 1.7 + saat)
@@ -22,4 +37,4 @@ func _haltung(t: float) -> PackedFloat32Array:
 	return Posen.h(Posen.sam["ruhe"], {"HY": -.2 + a * .012, "HN": 20, "BN": 20. + a * 2., "KN": -20, "HW": sin(t * .4) * 5., "KW": sin(t * .5 + 1.) * 12., "ZH": 0, "GW": -28, "GR": .3, "GH": -.3 + a * .01, "LX": -.12, "LY": -.32, "LZ": .28, "FRX": .16, "FRZ": .1, "FLX": -.17, "FLZ": -.12, "FLW": 14})
 func _process(dt: float) -> void:
 	redeT -= dt; var z := (schaut if schaut != Vector3.INF else sp.ninja.global_position) - global_position; z.y = 0.; if z.length() > .3: yaw = lerp_angle(yaw, Ninja.winkel(z), 1. - exp(-dt * 2.5))
-	rotation.y = yaw; folge(_haltung(sp.zeit), dt, 1., Vector3.ZERO, false)
+	rotation.y = yaw; folge(_mit(_haltung(sp.zeit), dt), dt, 1., Vector3.ZERO, false)

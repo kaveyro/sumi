@@ -852,3 +852,106 @@ Fold us up again. Gently. Some of us were nearly you.
 [fassung=1] Today I am held as well.
 + shade | vor
 [fassung=1] Count us. Then count again.
+
+# ================= LOST THINGS: was ihnen gehoerte, siehe scripts/funde.gd. Kennung = fund_<ding> =================
+= fund_kamm | heron | fund | 100
+That is mine. No. It is hers.
+There was a woman in the room while he drew me. She combed her hair by the window, and he drew the line of her neck. That is my neck.
+He said, hold still. She laughed. I have never laughed, but I know exactly how it goes.
+One tooth is gone. She threw it at him. Good.
+I have no hair. I am going to wear it anyway.
+= fund_feder | heron | fund | 100
+White. And nobody painted it. It is from a real one.
+They stood in the river behind the house. He went out at four in the morning, forty mornings, to see how they wait.
+So that is what I am. A woman's neck and a bird's patience.
+I used to wonder which part of it was me.
+I think it is the part that wonders.
+= fund_tusche | inkstone | fund | 100
+Where did you find this. Give it here. Careful. Careful!
+Pine soot, from the first winter. We made the Heron out of this. I was a young stone. I did not even have a hollow yet.
+It is broken because she stepped on it. She cried. He said, good, now there are two.
+He used up the one half on all of you. This half he was saving. I asked him for what. He said, for the end.
+And when the end came he could not find it. He looked everywhere. Then he looked at his hands.
+It was lying in the grass the whole time.
+= fund_napf | inkstone | fund | 100
+Oh. That is her bowl.
+There was a real one. Black, rude, slept on wet paper. She died in autumn, and he began to draw her the same evening.
+He got as far as the hips. Then he put the brush down. He said he could not do the part that walks away.
+Put some water in that. I still have a little ink, and you have hands. I think we know enough about walking, you and I.
+There.
+There she goes. Do not call her. She has never once come when she was called.
+= fund_schluessel | gate | fund | 100
+A key.
+To the gate. My gate. There was a key.
+It was in the water. On their side. Any of them could have opened it and walked out.
+They did not know. I did not know. I stood on one side with an order, and they stood on the other side with a key.
+I am going to hang it where it can be seen. From both directions.
+= fund_kreisel | gate | fund | 100
+This is a toy. I am not equipped for a toy.
+There is a name cut into it. A child did this. It is my name.
+He did not invent a guard. He had a boy who stood in the doorway with a stick and said, nobody passes.
+And he let him. Every evening. He knocked, and he asked, and he was refused. Then he went around by the garden.
+On the back of the order it says please. I did not understand please.
+It spins. It spins for a very long time.
+= fund_maske | shade | fund | 100
+Half. Naturally.
+It is the first one. Before the hat, before you. He cut it out of the good paper, and it tore, and he said, well.
+You do not have the other half. You have a whole one. He traced it off this.
+Hold it up. Next to yours. Go on.
+Huh.
+It fits.
+= fund_skizze | shade | fund | 100
+Do not read it out. I know you cannot read it out. Still.
+It is not your face. It is not mine either. It is him. He is twenty, and he looks terrified.
+There is a line under it. First attempt at somebody brave.
+So that is what was behind the cupboard. Not a bad you. A good him.
+Nobody paints over this one. You hear me? Nobody.
+= fund_lampe | seller | fund | 100
+Now what is that. Oh, look at that. There is a hook. For a hand about so big.
+That belongs to a puppet. A very small merchant with a very small stall. I had a show! Nobody ever told me I had a show.
+What did he sell, do you think? Did they laugh?
+You are right not to answer. But nod. Yes. Thank you.
+If it is lit, I am open. If it is not lit, I am also open.
+= fund_buch | seller | fund | 100
+My book! No. His book.
+Rice, owed. Paper, owed. Rent, owed. One candle, paid.
+And here, every spring. One merchant, cheerful. Crossed out. And the next spring the same again.
+I thought he painted over me eleven times because I was bad at it.
+He owed money to the whole street. I think he wanted one of them to be friendly.
+I will leave it open at the candle. That is a good page.
+= fund_alle | inkstone | studio | 97 | funde>=10
+Ten. Did you count? I counted.
+A woman who threw combs. A boy with a stick. A cat. And a man who went around by the garden every evening, so that his son could win.
+He never told any of us. He put their things into the pictures, one at a time. And then he was old, and could not find them any more.
+We always thought we were what he made instead of a life.
+We were only where he kept it.
+Sit down for a while. The road can wait. It is only drawn.
+= mal_funde | painter | vor | 79 | funde>=10
+You found the comb. I looked everywhere for that comb.
+Is he still standing in the door? Did you ask him nicely?
+No. No, do not tell me. I have to finish. Hold still.
+= her_kamm | heron | vor | 77 | kennt:fund_kamm
+I am wearing it. You may look. Then please mind it while you try to cut my head off.
+= gat_kreis | gate | vor | 77 | kennt:fund_kreisel
+Nobody passes.
+Ask me. Go on. You have to ask, and then I refuse, and then it is done properly.
+You did not ask. You never ask. Very well.
+= sha_maske | shade | vor | 77 | kennt:fund_maske
+I have been practising with half a face. It helps with yours. I only watch the side that is mine.
++ inkstone | studio
+[kennt:fund_napf] She slept in me last night. In me. I had to hold very still.
+[kennt:fund_napf] There are paw prints on the third courtyard. I have decided that they were always there.
+[kennt:fund_tusche] I will not grind it. I just like to know that there is some left.
++ seller | studio
+[kennt:fund_lampe] I lit the small lamp. Sit in front of it and your shadow looks almost wealthy.
+[kennt:fund_buch] I wrote something in his book. One customer, no face, pays on time.
+[kennt:fund_napf] The cat has paid. In mice. They are also painted. I gave her change.
++ heron | studio
+[kennt:fund_kamm] It keeps falling out. I keep putting it back.
+[kennt:fund_feder] I held it next to my sleeve. His white is warmer. Do not tell the bird.
++ gate | studio
+[kennt:fund_schluessel] I have tried the key. It works. I locked it again. It was very satisfying.
+[kennt:fund_kreisel] Current record: two minutes and eleven seconds. I have reported it.
++ shade | studio
+[kennt:fund_maske] You have a smudge. Left side. My side.
+[kennt:fund_skizze] He had terrible ears. I looked for it on purpose.

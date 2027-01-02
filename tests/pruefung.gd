@@ -21,6 +21,10 @@ func _process(_d: float) -> void:
 		var F := sp.frisch; sp.zum_titel(); F.neu = "3.4.0"; F.groesse = 178471558; F.grund = "the download stopped"; F.adresse = "x"; F.neues = Auffrischung.schlagzeilen("**A chest full of clothes**\n**The Studio**\n**Fights**\n**Fixed**"); F.zustand = {"neu": Auffrischung.NEU, "laedt": Auffrischung.LAEDT, "fehler": Auffrischung.NEU}[sp.argumente["angebot"]]
 	if n == 200 and sp.argumente.has("angebot"): if sp.argumente["angebot"] == "fehler": sp.frisch.zustand = Auffrischung.FEHLER
 	if n == 200 and sp.argumente.get("angebot", "") == "laedt": sp.anzeige.titelseite.angebot.auf()
+	if sp.argumente.has("geste_") and n == 150: sp.ninja.gebaerde(sp.argumente["geste_"], sp.ninja.global_position + Vector3(0, 0, 1.2))
+	if sp.argumente.has("katzen") and n == 120: var K := sp.lauf.katze; K.global_position = sp.ninja.global_position + Vector3(1.3, 0, .5); K.yaw = 1.2; K.zustand = int(sp.argumente["katzen"]); K.t = 2.6; K.dauer = 30.; K.ziel = Vector3(9., 0, K.global_position.z)
+	if sp.argumente.has("fundort") and n == 120: var L_ := sp.lauf; Fund.stand = {}; Fund.sicher = true; L_.modus = ""; L_.orte.clear(); L_.stufe = 3; L_.art = 16; L_.gefunden_in = []; L_._fund(); if not L_.orte.is_empty(): sp.ninja.global_position = L_.orte[0]["o"] + Vector3(.9, 0, .5)
+	if sp.argumente.has("bringt") and n == 100: Stimmen.stumm = false; sp.lauf._bringe(Fund.ALLE[sp.argumente["bringt"]][1], sp.argumente["bringt"])
 	if sp.argumente.has("fuettern") and n in [150, 440]: sp.lauf.atelier.fuettere()
 	if sp.argumente.has("pad"): sp.stick = true; sp.ps = sp.argumente["pad"] == "ps"
 	# fort=1: ein angefangener Lauf liegt bereit;  herzen=11: so viel Leben;  kopien=1: Profilseite mit langen Werten
@@ -42,6 +46,7 @@ func _process(_d: float) -> void:
 			if n == 3 and sp.argumente.has("voll"): for k: String in ["reiher", "tor", "glocke", "weiss", "spieler", "schatten", "shogun", "maler"]: Stimmen.gewonnen[k] = 2
 			if n == 3 and sp.argumente.has("voll"): for k: String in Begleiter.WER: Werk.freunde[k] = 2
 			if n == 3 and sp.argumente.has("voll"): for B: Array in Bildrolle.ALLE.slice(0, 11): Werk.bilder[B[0]] = true
+			if n == 3 and sp.argumente.has("funde"): for k: String in Fund.ALLE: Fund.stand[k] = int(sp.argumente["funde"])
 			if n == 3: sp.neu()
 			if n == 3 and not sp.argumente.has("werk"): sp.lauf.stufe = int(sp.argumente.get("ab", "4")) - 1; sp.lauf.route.resize(sp.lauf.stufe); sp.lauf.gaben = {"schaerfe": 1, "bersten": 1, "donner": 1, "eile": 1}; sp.lauf.mon = 170; sp.lauf.betrete(int(sp.argumente.get("art", "32")), sp.argumente.get("raum", ""))
 			if n == 2 and sp.argumente.has("raetsel"): sp.raetsel.offen = int(sp.argumente["raetsel"])
@@ -259,7 +264,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -284,6 +289,7 @@ func _eingabe() -> void:
 			"profil": await _profil_pruefen()
 			"phasen": await _phasen_pruefen()
 			"studio": await _studio_pruefen()
+			"funde": await _funde_pruefen()
 			"fort": await _fort_pruefen()
 		print("ERGEBNIS Eingabe %d/%d" % [gut, soll]); get_tree().quit(); return
 	sp.frei_wellen = false; var N_ := sp.ninja
@@ -525,7 +531,7 @@ func _stimmen_pruefen() -> void:
 		zeilen += (Stimmen.K[k] as Array).size()
 		if not (Stimmen.K[k] as Array).any(func(x: Array) -> bool: return (x[0] as Array).is_empty()): fehler.append("nur bedingte Saetze: " + k)
 		for x: Array in Stimmen.K[k]:
-			for w: Array in x[0]: if not f0.has(w[0]): fehler.append("Bedingung %s in %s" % [w, k])
+			for w: Array in x[0]: if (w[1] == ":" and not ids.has(w[2])) or (w[1] != ":" and not f0.has(w[0])): fehler.append("Bedingung %s in %s" % [w, k])
 			if k.ends_with("|gabe") and Bilder.schrift("wort").get_string_size(x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x > 1500.: fehler.append("zu lang: " + x[1])
 	for x in Stimmen.G: for z: String in x["zeilen"]: if z.length() > 230: fehler.append("zu lang: " + z)
 	print("ERGEBNIS %d Gespraeche, %d Zeilen  %s" % [Stimmen.G.size(), zeilen, fehler]); _ok("Texte sind in Ordnung", fehler.is_empty() and zeilen >= 380)
@@ -566,11 +572,11 @@ func _stimmen_pruefen() -> void:
 		sp.gegner.clear(); L.phase = Lauf.FERTIG; L.warteT = 99.; L._tore_auf(); await _warte(5); if L.orte.size() > 0: da = true; break
 	_ok("The Shade wartet am Rand", da)
 	if da: sp.ninja.position = L.orte[0]["o"]; await _warte(8); await _tipp(_taste(KEY_E)); await _warte(4); _ok("The Shade spricht", R.offen and R.wer == "shade"); for i in 9: if R.offen: await _tipp(_taste(KEY_SPACE)); await _warte(14)
-	_ok("und verschwindet, das Tor bleibt", L.orte.is_empty() and L.extra.is_empty() and L.tore.size() > 0 and L.phase == Lauf.TORE)
+	_ok("und verschwindet, das Tor bleibt", L.orte.is_empty() and not L.extra.any(func(x: Node) -> bool: return x is Statist) and L.tore.size() > 0 and L.phase == Lauf.TORE)
 func _tipp(e: InputEvent) -> void: await _druck(e); await _los(e)
 # Ein Spielerleben im Zeitraffer, ohne Bild: 30 Laeufe mit wachsendem Koennen. Liefert alle gehoerten Gespraeche
 func _leben_spielen(saat: int) -> Array[String]:
-	var z := RandomNumberGenerator.new(); z.seed = saat; var aus: Array[String] = []; Stimmen.leere(); var w: Array = Werk.WAFFEN.keys()
+	var z := RandomNumberGenerator.new(); z.seed = saat; var aus: Array[String] = []; Stimmen.leere(); Fund.stand = {}; var w: Array = Werk.WAFFEN.keys()
 	var hoere := func(wer: String, anlass: String, mehr: Dictionary) -> bool:
 		var f := Stimmen.fakten(sp, false); f.merge(mehr, true); var x := Stimmen.gespraech(wer, anlass, f); if x.is_empty(): return false
 		Stimmen.kennt[x["id"]] = true; aus.append(x["id"]); return true
@@ -590,11 +596,15 @@ func _leben_spielen(saat: int) -> Array[String]:
 						Stimmen.raum = tiefe[0]; Stimmen.gewonnen[tiefe[1]] = int(Stimmen.gewonnen.get(tiefe[1], 0)) + 1; hoere.call(tiefe[2], "nach", m)
 						if tiefe[0] == 19: var en: String = ["vollendet", "offen", "weiter"][z.randi() % 3]; Stimmen.gewonnen[en] = int(Stimmen.gewonnen.get(en, 0)) + 1
 		if Stimmen.raum == 0 or Stimmen.letzter == "": Stimmen.raum = maxi(Stimmen.raum, 1)
+		var gb := [0]; if Stimmen.raum >= 11 or Stimmen.letzter == "": gb.append(1 + [lauf % 3, 0, 1, 2, z.randi() % 3][saat % 5])      # Lost Things: je Gebiet hoechstens eins
+		if Stimmen.raum >= 18 or Stimmen.letzter == "": gb.append(4)
+		for g: int in gb: var da := Fund.fehlt(g); if not da.is_empty() and z.randf() < .7: Fund.stand[da[z.randi() % da.size()]] = 1
+		for wer: String in Lauf.WOHNT: if sp.lauf._da(wer): var k := Fund.traegt(wer); if k != "": Fund.stand[k] = 2; Stimmen.kennt["fund_" + k] = true; aus.append("fund_" + k)
 		var n_ := {"mit": m["mit"], "schwur": m["schwur"], "raum": Stimmen.raum}; hoere.call("inkstone", "ankunft", n_)
 		while Stimmen.strich_offen(): hoere.call("inkstone", "strich", n_); Stimmen.striche.append(0); hoere.call("inkstone", "gemalt", n_)
 		for wer: String in Lauf.WOHNT: if sp.lauf._da(wer): hoere.call(wer, "studio", n_); Stimmen.traf(wer)
 		Stimmen.raum = 0
-	return aus
+	Fund.stand = {}; return aus
 # Tageslauf, Boss-Rush, endlose Rolle und die drei Uebungen
 # Chronik, Uebungsraum und was nach 2.3 dazukam
 func _neues_pruefen() -> void:
@@ -1527,3 +1537,23 @@ func _neu() -> void:
 	elif _g.zustand == Samurai.NAH: _g.warte = 9.
 	if sp.argumente.has("wo") and n % 10 == 0: print("ERGEBNIS ", n, " ", _g.schlagart, " zust ", _g.zustand, " t %.2f" % _g.t, " g ", _g.global_position.snapped(Vector3.ONE * .1), " n ", sp.ninja.global_position.snapped(Vector3.ONE * .1), " haltung %.1f leben %.1f" % [_g.haltung, _g.leben])
 	if sp.argumente.has("wehr"): sp.wacheTest = false; if _g.rest() < .1 and sp.ninja.wacheT > .15: sp.ninja.letzter = -9.; sp.ninja.druecke("wache")
+
+# ---- Lost Things, die ganze Katze, Spatzen, Gesten
+func _funde_pruefen() -> void:
+	var L := sp.lauf; var N_ := sp.ninja; Fund.stand = {}; Stimmen.lies(); var ids := Stimmen.G.map(func(x: Dictionary) -> String: return x["id"])
+	_ok("Zehn Dinge, je zwei pro Gebiet, jedes mit Modell und Geschichte", Fund.ALLE.size() == 10 and range(5).all(func(g: int) -> bool: return Fund.fehlt(g).size() == 2) and Fund.ALLE.keys().all(func(k: String) -> bool: return Modell.gibt(Fund.netz(k)) and ("fund_" + k) in ids and Lauf.WOHNT.has(Fund.ALLE[k][1])))
+	Fund.sicher = true; sp.beginne(false); await _warte(60); L.orte.clear(); L.art = 16; L.stufe = 3; L.gefunden_in = []; L._tore_auf(); await _warte(5); var da := L.orte.filter(func(x: Dictionary) -> bool: return x["taste"] == "pick up")
+	_ok("Im leeren Raum liegt etwas", da.size() == 1); if da.is_empty(): return
+	_ok("und steht frei von den Toren", L.tore.all(func(t: Dictionary) -> bool: return (t["o"] as Vector3).distance_to(da[0]["o"]) > 3.)); N_.global_position = da[0]["o"] + Vector3(.5, 0, 0); N_.v = Vector3.ZERO; L._orte_lauf(0.); L.benutze(); _ok("Aufgehoben, mit Geste", Fund.stand.size() == 1 and N_.geste == "heb" and L.orte.is_empty())
+	await _warte(60); L._fund(); _ok("Nur eins je Gebiet und Lauf", L.orte.is_empty()); Fund.sicher = false
+	Fund.stand = {"kamm": 1, "napf": 1}; Stimmen.gewonnen = {"reiher": 1}; Werk.pigment = 0; sp.ins_atelier(); await _warte(130); var S := L.atelier; _ok("Erst die halbe Katze", is_instance_valid(L.halbe) and not is_instance_valid(L.katze)); _ok("Wer etwas vermisst, sagt es", L.orte.any(func(x: Dictionary) -> bool: return x["titel"] == "The Heron" and "theirs" in x["zeile"]))
+	L._sprich("heron"); _ok("Geschichte laeuft", sp.anzeige.rede.offen and sp.anzeige.rede.wer == "heron" and Fund.da("kamm")); sp.anzeige.rede.zu(); await _warte(5); _ok("Kamm steht auf dem Tischchen, Lohn ist da", S.tischchen.has("kamm") and Werk.pigment >= Fund.LOHN and Werk.taten.has("fund"))
+	L._sprich("inkstone"); sp.anzeige.rede.zu(); await _warte(10); _ok("Die Katze ist fertig", is_instance_valid(L.katze) and not is_instance_valid(L.halbe)); var K := L.katze; K.zustand = Katze.GEHT; K.ziel = Vector3(0, 0, 4.4); K.treu = 0.; var vor := K.global_position; await _warte(150); _ok("und geht: %.1f m" % vor.distance_to(K.global_position), vor.distance_to(K.global_position) > 1.)
+	_ok("Ihr Schild geht mit", L.orte.any(func(x: Dictionary) -> bool: return x["titel"] == "The Cat" and (x["o"] as Vector3).distance_to(K.global_position) < .3)); N_.global_position = sp.halte(K.global_position + Vector3(0, 0, 1.), .4); N_.v = Vector3.ZERO; L._streichle(); _ok("Streicheln: beide machen mit", N_.geste == "streichel" and K.treu > 20.); await _warte(30); _ok("und sie bleibt dabei", K.zustand != Katze.GEHT)
+	var V_ := S.spatzen; N_.global_position = Vector3(0, 0, 4.); await _warte(20); _ok("Acht Spatzen im Garten", V_.V_.size() == 8 and V_.fliegen() == 0); N_.global_position = Vector3(2.6, 0, 15.2); await _warte(25); _ok("Sie fliegen auf: %d" % V_.fliegen(), V_.fliegen() >= 3)
+	for g: String in Posen.gesten: N_.v = Vector3.ZERO; N_.gebaerde(g, N_.global_position + Vector3.BACK); await _warte(12); if N_.geste != g: _ok("Geste %s laeuft" % g, false)
+	N_.geste = ""; for k: String in Fund.ALLE: Fund.stand[k] = 2; S.stelle_hin(k)
+	var eng := L.orte.filter(func(x: Dictionary) -> bool: return sp.halte(x["o"], .35).distance_to(x["o"]) > .6).map(func(x: Dictionary) -> String: return x["titel"]); _ok("Kein Tischchen versperrt eine Station " + str(eng), eng.is_empty()); _ok("Alle zehn stehen", S.tischchen.size() == 10 and Stimmen.fakten(sp, false)["funde"] == 10)
+	var C := sp.anzeige.chronik; C.auf(2); await _warte(4); _ok("Logbuch zeigt das Ding", is_instance_valid(C.stueck) and C.stueck.mesh != null); for i in 10: C._ruecke(1)
+	_ok("Logbuch: drei Blaetter", C.blatt == 2 and C.fund == 0); C._blaettere(); _ok("rundherum", C.blatt == 0); C.zu()
+	var c := ConfigFile.new(); c.set_value("werk", "funde", {"kamm": 2, "quatsch": 1, "napf": 7}); Fund.lies(c); _ok("Spielstand wird geprueft gelesen", Fund.stand == {"kamm": 2, "napf": 2}); Fund.stand = {}
