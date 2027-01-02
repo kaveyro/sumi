@@ -557,11 +557,11 @@ You may lean.
 [raum>=10] I am wet through. It is all right. It is all right.
 [tode>=15] You always come back to the same crease.
 
-# ================= THE BINDING NEEDLE: Needle =================
+# ================= THE BINDING NEEDLE: Thread =================
 = nee_1 | needle | gabe | 90 | treffen_needle=0
 Boo.
 I am the Needle! I did the back. Nobody ever looks at the back. It is ALL holding together because of me.
-You throw little sharp things at people. We are going to be best friends.
+You poke little holes in people. We are going to be best friends.
 = nee_2 | needle | gabe | 70 | treffen_needle>=1,tode>=2
 You died, but I had a thread on you, so it was fine. You did not notice? That is how good I am.
 = nee_3 | needle | gabe | 66 | treffen_needle>=2,kennt:ink_5
@@ -580,7 +580,7 @@ The Paper says it does not hurt. The Paper says that about everything.
 + needle | gabe
 Poke!
 In, out, in, out, done.
-I counted your needles. You dropped one. I have got it. You cannot have it.
+I counted your buttons. You dropped one. I have got it. You cannot have it.
 Everything is just holes and string.
 Pin them, then win them. I made that up.
 [leben<=2] You are coming undone! Stay there! Stay THERE!

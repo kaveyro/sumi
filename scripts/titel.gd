@@ -70,5 +70,15 @@ func _male() -> void:
 		if eintraege[i][0] == "Continue": var z: String = eintraege[i][1]; var zb := wort.get_string_size(Deutsch.t(z), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x; var zo := o + Vector2(b + 100., 14.); Bilder.kasten(text, Rect2(zo, Vector2(zb + 32., 42.)), HELL, 3., SCHWARZ); text.draw_string(wort, zo + Vector2(16., 29.), Deutsch.t(z), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, SCHWARZ)
 		if a < 1.: text.draw_string_outline(laut, p, Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 46, 14, Color(HELL, 1. - a))
 		text.draw_string(laut, p, Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 46, HELL if a > .5 else SCHWARZ)
-	var L := sp.lauf.rekord; var k := "Runs %d     Won %d     Furthest room %d     Most slain %d     Deeds %d of %d" % [L["laeufe"], L["siege"], L["raum"], L["tote"], Werk.taten.size(), Werk.TATEN.size()]
-	if int(L["laeufe"]) > 0: var q := Vector2(LINKS + 20. - 900. * _ein(1.6), size.y - 88.); text.draw_string_outline(wort, q, Deutsch.t(k), HORIZONTAL_ALIGNMENT_LEFT, -1, 23, 10, HELL); text.draw_string(wort, q, Deutsch.t(k), HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color(.2, .2, .2))
+	_bilanz()
+# Die Bilanz unten rechts: ein Streifen mit grossen Zahlen, weit weg von den Eintraegen, damit auch ein Update-Eintrag Platz hat
+func _bilanz() -> void:
+	var L := sp.lauf.rekord; if int(L["laeufe"]) < 1: return
+	var S := [["Runs", str(L["laeufe"])], ["Won", str(L["siege"])], ["Furthest room", str(L["raum"])], ["Most slain", str(L["tote"])], ["Deeds", "%d / %d" % [Werk.taten.size(), Werk.TATEN.size()]]]; var B: Array[float] = []; var ganz := 0.
+	for x: Array in S: var b := maxf(wort.get_string_size(Deutsch.t(x[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x, laut.get_string_size(x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x) + 44.; B.append(b); ganz += b
+	bilanz = Rect2(size.x - 52. - ganz + 900. * _ein(1.6), size.y - 112., ganz, 78.); Bilder.kasten(text, bilanz, SCHWARZ, 4., HELL, .14); var x0 := bilanz.position.x
+	for i in S.size():
+		var z: String = S[i][1]; var w: String = Deutsch.t(S[i][0]); var m := x0 + B[i] * .5; text.draw_string(laut, Vector2(m - laut.get_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x * .5, bilanz.position.y + 40.), z, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, HELL); text.draw_string(wort, Vector2(m - wort.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x * .5, bilanz.position.y + 66.), w, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(.78, .77, .75))
+		if i > 0: text.draw_line(Vector2(x0 + 4., bilanz.position.y + 16.), Vector2(x0 - 4., bilanz.position.y + 62.), ROT, 3., true)
+		x0 += B[i]
+var bilanz := Rect2()

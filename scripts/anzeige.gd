@@ -105,12 +105,12 @@ func _leiden() -> void:
 			var x: Array = Platz.LEID[L[i]]; var o := p + Vector2(i * 34., 0.); schilder.draw_circle(o, 17., Color(.96, .955, .945)); schilder.draw_circle(o, 14.5, Color(.03, .03, .03)); _schild(int(x[0]), o, 21., (Stimmen.LEUTE[x[1]][2] as Color).lightened(.3))
 			if L[i] == "wund": for k in g.wund: schilder.draw_circle(o + Vector2((k - (g.wund - 1) * .5) * 9., -21.), 3.6, Color(.85, .03, .06))
 func _schild(nr: int, o: Vector2, g: float, f: Color) -> void: schilder.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(o - Vector2(g, g) * .5, Vector2(g, g)), Rect2((nr % 4) * 256, (nr / 4) * 256, 256, 256), f)
-# Die fuenf Plaetze unten links. Davor der Papierschild, wenn einer gefaltet ist
+# Die vier Plaetze unten links. Davor der Papierschild, wenn einer gefaltet ist
 func _plaetze() -> void:
 	if sp.lauf.modus in ["werk", "lehre", "erinnerung"] or sp.titelbild or eT >= 0. or wahl.offen or sp.kamF > .5: return
 	var hell := Color(.96, .955, .945); var schwarz := Color(.03, .03, .03); var y := schilder.size.y - 62.; var f := Bilder.schrift("laut"); var voll := false
-	for i in 5: voll = voll or sp.platz.auf(i) != ""
-	if voll: for i in 5:
+	for i in 4: voll = voll or sp.platz.auf(i) != ""
+	if voll: for i in 4:
 		var id := sp.platz.auf(i); var o := Vector2(66. + i * 74., y); schilder.draw_circle(o, 25., hell); schilder.draw_circle(o, 22., schwarz if id != "" else Color(.8, .79, .77))
 		if id != "": _schild(int(Lauf.GABEN[id][0]), o, 31., Rolle.ton(Lauf.GABEN[id][0]).lightened(.3)); for k in sp.lauf.hat(id): Bilder.raute(schilder, o + Vector2((k - (sp.lauf.hat(id) - 1) * .5) * 13., -27.), 6., true, schwarz, hell)
 		var s: String = Platz.NAMEN[i]; var b := f.get_string_size(Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x; schilder.draw_string_outline(f, o + Vector2(-b * .5, 42.), Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 7, hell); schilder.draw_string(f, o + Vector2(-b * .5, 42.), Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, schwarz)
@@ -224,9 +224,8 @@ func _lehre() -> Array:
 		if int(kann.get("finisher", 0)) < 2 and g.zustand == Samurai.OFFEN: return [_t("hieb", "finish them")]
 		if g.zustand in [Samurai.AUS, Samurai.SCHLAG]:
 			if g is Krieger and (g as Krieger).schildDa and int(kann.get("schild", 0)) < 200: gelernt("schild"); return [_t("iai", "shields only guard the front: seal through")]
-			if g is Krieger and g.schlagart == "pfeil" and int(kann.get("wurf", 0)) < 1 and sp.ninja.nadeln > 0 and g.global_position.distance_to(sp.ninja.global_position) > 4.: return [_t("wurf", "a needle breaks their draw")]
 			if g is Krieger and g.schlagart == "pfeil" and int(kann.get("pfeil", 0)) < 2: return [_t("wache", "deflect the arrow and it flies back")]
-			if g is Moench and g.schlagart == "segen" and int(kann.get("moench", 0)) < 260: gelernt("moench"); return [_t("wurf", "the monk wakes the others: hit him, it breaks the prayer")]
+			if g is Moench and g.schlagart == "segen" and int(kann.get("moench", 0)) < 260: gelernt("moench"); return [_t("hieb", "the monk wakes the others: hit him, it breaks the prayer")]
 			if g.schlagart in ["ring", "laeuten"] and int(kann.get("ring", 0)) < 300: gelernt("ring"); return [_t("sprung", "the golden ring: dash through it")]
 			if g.schlagart == "beuge" and int(kann.get("beuge", 0)) < 300: gelernt("beuge"); return [_t("laufen", "the bow is a trap: keep your blade still until it ends")]
 			if g.schlagart == "teilung" and int(kann.get("teilung", 0)) < 300: gelernt("teilung"); return [_t("laufen", "one side burns, then the other: cross the line, then cross back")]
@@ -264,13 +263,11 @@ func _flaschen(schwarz: Color, hell: Color) -> void:
 		for x: Array in [[4., hell], [0., schwarz], [-3.5, hell]]:
 			if x[0] < 0. and voll: continue
 			var d: float = x[0]; schilder.draw_circle(o + Vector2(0, 8), 13. + d, x[1]); schilder.draw_circle(o + Vector2(0, -9), 8.5 + d, x[1]); if d >= 0.: schilder.draw_rect(Rect2(o + Vector2(-3 - d, -23 - d), Vector2(6 + d * 2., 9 + d)), x[1])
-	# Wurfnadeln daneben, dann Mon oder in der Werkstatt Pigment
+	# Daneben der Begleiter, dann Mon oder in der Werkstatt Pigment
 	var x0 := 82. + sp.ninja.maxFlaschen * 40. + 4.
-	for i in sp.ninja.maxNadeln:
-		var o := Vector2(x0 + i * 21., 168.); for z: Array in [[1.42, hell], [1., schwarz], [.62, hell if i >= sp.ninja.nadeln else schwarz]]: var m: float = z[0]; schilder.draw_colored_polygon(PackedVector2Array([o + Vector2(5, -19) * m, o + Vector2(7, 3) * m, o + Vector2(-2, 21) * m, o + Vector2(-5, 2) * m]), z[1])
 	if sp.begleiter.gilt():      # wer gerufen werden kann: voll = bereit
-		x0 += sp.ninja.maxNadeln * 21. + 16.; var B := sp.begleiter; var c := Vector2(x0, 166.); schilder.draw_circle(c, 23., hell); schilder.draw_circle(c, 19., schwarz if B.bereit else Color(.62, .62, .6)); schilder.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(c - Vector2(15, 15), Vector2(30, 30)), Rect2((int(Begleiter.WER[Werk.begleiter][2]) % 4) * 256, (int(Begleiter.WER[Werk.begleiter][2]) / 4) * 256, 256, 256), Color(.4, 1., .78) if B.bereit else hell); x0 += 34. - sp.ninja.maxNadeln * 21. - 22. + 4.
-	x0 += sp.ninja.maxNadeln * 21. + 22.; var werk := sp.lauf.modus == "werk"; var soll := float(Werk.pigment if werk else sp.lauf.mon); monZ = move_toward(monZ, soll, maxf(absf(soll - monZ) * .12, .5)); var s := str(roundi(monZ)); var f := Bilder.schrift("laut"); var p := Vector2(x0, 168.); if soll < 1. and not werk and monZ < 1.: return
+		x0 += 16.; var B := sp.begleiter; var c := Vector2(x0, 166.); schilder.draw_circle(c, 23., hell); schilder.draw_circle(c, 19., schwarz if B.bereit else Color(.62, .62, .6)); schilder.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(c - Vector2(15, 15), Vector2(30, 30)), Rect2((int(Begleiter.WER[Werk.begleiter][2]) % 4) * 256, (int(Begleiter.WER[Werk.begleiter][2]) / 4) * 256, 256, 256), Color(.4, 1., .78) if B.bereit else hell); x0 += 16.
+	x0 += 22.; var werk := sp.lauf.modus == "werk"; var soll := float(Werk.pigment if werk else sp.lauf.mon); monZ = move_toward(monZ, soll, maxf(absf(soll - monZ) * .12, .5)); var s := str(roundi(monZ)); var f := Bilder.schrift("laut"); var p := Vector2(x0, 168.); if soll < 1. and not werk and monZ < 1.: return
 	schilder.draw_circle(p + Vector2(12, 0), 20., hell); schilder.draw_circle(p + Vector2(12, 0), 16., Color(.86, .56, .1) if not werk else Color(.8, .02, .04)); schilder.draw_rect(Rect2(p + Vector2(7, -5), Vector2(10, 10)), hell); schilder.draw_string_outline(f, p + Vector2(42, 12), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 33, 12, hell); schilder.draw_string(f, p + Vector2(42, 12), Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 33, schwarz)
 var monZ := 0.
 # Leiste fuer Gegner mit Rang: Name, Leben, Haltung und offene Vollstreckungen
@@ -317,7 +314,7 @@ func _process(dt: float) -> void:
 	elif not sp.lauf.nah.is_empty(): za = 0.
 	elif sp.lauf.phase == Lauf.TORE or sp.lauf.phase == Lauf.ORT: neu_ = [_t("laufen", "walk through a gate" if sp.lauf.phase == Lauf.TORE else "look around, then take the gate")]
 	else:
-		neu_ = _lehre(); if neu_.is_empty() and hinweis > 0. and sp.ninja.zustand != Ninja.SZENE: neu_ = [_t("laufen", "move"), _t("hieb", "strike"), _t("wache", "guard"), _t("sprung", "dash"), _t("iai", "seal"), _t("wurf", "needle"), _t("trank", "drink")] + ([_t("ruf", "call")] if sp.begleiter.gilt() else []); za = hinweis
+		neu_ = _lehre(); if neu_.is_empty() and hinweis > 0. and sp.ninja.zustand != Ninja.SZENE: neu_ = [_t("laufen", "move"), _t("hieb", "strike"), _t("wache", "guard"), _t("sprung", "dash"), _t("iai", "seal"), _t("trank", "drink")] + ([_t("ruf", "call")] if sp.begleiter.gilt() else []); za = hinweis
 	if neu_.is_empty(): za = 0.
 	elif zeilA < .05 or neu_.size() == zeilen.size(): zeilen = neu_
 	else: za = 0.
@@ -382,7 +379,7 @@ func _menue_bau() -> void:
 	for a: String in Tasten.NAMEN: L.append([Tasten.NAMEN[a], func() -> void: m.hoert = a, func() -> String: return "..." if m.hoert == a else Tasten.name(a, 0) + "\t{%s}" % pad(Tasten.name(a, 1)), Callable(), "Press the key, mouse button or controller button you want. Esc keeps the old one." if Tasten.STICK.has(a) == false else "Press the key you want. The left stick always works too. Esc keeps the old one."])
 	m.seiten["tasten"] = L + [["Reset", func() -> void: Einst.setze(sp, "tasten", {}); Tasten.bau(), Callable(), Callable(), "Everything back to how it was."], ein]
 	L = []
-	for x: Array in [["Foe", "gegner"], ["Guise", "fassung"], ["How many", "zahl"], ["Only this blow", "hieb"], ["Weapon", "waffe"], ["Stance", "form"], ["Reforging", "umbau"], ["Seal", "siegel"], ["On your strike", "p0"], ["On your deflect", "p1"], ["On your dash", "p2"], ["On your seal", "p3"], ["On your needle", "p4"], ["Speed", "tempo"], ["Wounds", "wund"]]: L.append([x[0], Uebung.dreh.bind(x[1], 1), Uebung.wert.bind(x[1]), func(d: int) -> void: Uebung.dreh(x[1], d), Uebung.satz.bind(x[1])])
+	for x: Array in [["Foe", "gegner"], ["Guise", "fassung"], ["How many", "zahl"], ["Only this blow", "hieb"], ["Weapon", "waffe"], ["Stance", "form"], ["Reforging", "umbau"], ["Seal", "siegel"], ["On your strike", "p0"], ["On your deflect", "p1"], ["On your dash", "p2"], ["On your seal", "p3"], ["Speed", "tempo"], ["Wounds", "wund"]]: L.append([x[0], Uebung.dreh.bind(x[1], 1), Uebung.wert.bind(x[1]), func(d: int) -> void: Uebung.dreh(x[1], d), Uebung.satz.bind(x[1])])
 	m.seiten["ring"] = [["Begin", func() -> void: menue(false); sp.beginne(true, 99, "ring"), Callable(), Callable(), "Step out. Pause to change your mind or go home."]] + L + [zu]
 	_profil_bau()
 	m.seiten["hilfen"] = [["Game speed", stufe.call("hilf_tempo", 4), func() -> String: return ["100%", "90%", "80%", "70%"][int(Einst.w["hilf_tempo"])], stufe.call("hilf_tempo", 4), "How fast fights run, for you and for them."],

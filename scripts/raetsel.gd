@@ -4,7 +4,7 @@ class_name Raetsel extends RefCounted
 const ALLE := [
 	[["Nothing falls in her garden", "while nobody moves.", "Stand there when it is quiet,", "until the leaves forget you."], "g_still", "The Garden", "still"],
 	[["It tolled three times", "and nobody answered.", "Raise your blade once for each."], "g_antwort", "The Bell Tower", "wache"],
-	[["The second fox ran north.", "There is no one there to hit.", "Throw a needle after it anyway."], "g_fuchs", "The Den", "nadel"],
+	[["The second fox ran north.", "There is no one there to hit.", "Cut after it anyway, three times."], "g_fuchs", "The Den", "hieb"],
 	[["One lamp, one hand, a hundred shadows.", "Out, and back, and out again,", "three quick steps before the light can follow."], "g_lampe", "The Lamp Room", "dash"],
 	[["The black ran out before he did.", "You carry some. You are not even hurt.", "Give him a drink."], "g_rot", "The Dry Well", "trank"],
 	[["Everything is kept here.", "Somebody left the lamps burning.", "Put one out before you go."], "g_asche", "The Cold Stove", "lampe"],
@@ -47,7 +47,10 @@ func _schritt(soll: int) -> void:
 	folge.append(0.); _ton(folge.size()); if folge.size() >= soll: _loese()
 # Gemeldet, wenn es wirklich geschieht
 func lampe() -> void: if gilt() and art() == "lampe": _loese()
-func wurf(d: Vector3) -> void: if gilt() and art() == "nadel" and d.normalized().z < -.8: _loese()
+func hieb(d: Vector3) -> void:
+	if not gilt() or art() != "hieb": return
+	if d.normalized().z < -.8: _schritt(3)
+	else: folge.clear()
 func dash(d: Vector3) -> void:
 	if not gilt() or art() != "dash": return
 	if not folge.is_empty() and d.dot(richt) > -.5: folge.clear()

@@ -4,7 +4,7 @@ const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); con
 # Farbe je Schule, dieselbe wie der Rahmen ihres Meisters
 const REIHE := [Lauf.UMBAU, Lauf.SIEGELART, Lauf.KLINGE, Lauf.WIND, Lauf.LICHT, Lauf.BLUT, Lauf.HERZ, Lauf.NADEL, Lauf.PAAR, Lauf.MEISTER, Lauf.HAENDLER, Lauf.FUND, Lauf.FLUCH]
 const VON := {Lauf.SIEGELART: "stamp", Lauf.LICHT: "stamp", Lauf.KLINGE: "knife", Lauf.WIND: "brush", Lauf.BLUT: "cinnabar", Lauf.HERZ: "paper", Lauf.NADEL: "needle", Lauf.HAENDLER: "seller", Lauf.UMBAU: "inkstone"}
-const KURZ := {Lauf.KLINGE: "Blade", Lauf.WIND: "Wind", Lauf.LICHT: "Seal", Lauf.BLUT: "Blood", Lauf.HERZ: "Heart", Lauf.NADEL: "Needle", Lauf.ONI: "Oni", Lauf.RAST: "Rest", Lauf.KOENIG: "The Gate", Lauf.KRANICH: "The Heron", Lauf.HAENDLER: "Ink Seller", Lauf.DUELL: "Duel", Lauf.FLUCH: "Shrine", Lauf.GLOCKE: "The Bell", Lauf.DORF: "Village", Lauf.SCHNEE: "White Pass", Lauf.WEISS: "The Twin", Lauf.THEATER: "Theatre", Lauf.SPIELER: "Puppeteer", Lauf.BRAND: "Library", Lauf.ARCHIV: "Archivist", Lauf.HOF: "Court", Lauf.THRON: "The Regent", Lauf.UNGEMALT: "Unpainted", Lauf.SHOGUN: "The Shogun", Lauf.MALER: "The Painter", Lauf.FREMDER: "Someone"}
+const KURZ := {Lauf.KLINGE: "Blade", Lauf.WIND: "Wind", Lauf.LICHT: "Seal", Lauf.BLUT: "Blood", Lauf.HERZ: "Heart", Lauf.NADEL: "Thread", Lauf.ONI: "Oni", Lauf.RAST: "Rest", Lauf.KOENIG: "The Gate", Lauf.KRANICH: "The Heron", Lauf.HAENDLER: "Ink Seller", Lauf.DUELL: "Duel", Lauf.FLUCH: "Shrine", Lauf.GLOCKE: "The Bell", Lauf.DORF: "Village", Lauf.SCHNEE: "White Pass", Lauf.WEISS: "The Twin", Lauf.THEATER: "Theatre", Lauf.SPIELER: "Puppeteer", Lauf.BRAND: "Library", Lauf.ARCHIV: "Archivist", Lauf.HOF: "Court", Lauf.THRON: "The Regent", Lauf.UNGEMALT: "Unpainted", Lauf.SHOGUN: "The Shogun", Lauf.MALER: "The Painter", Lauf.FREMDER: "Someone"}
 var sp: Spiel; var offen := false; var t := 0.; var seite := 0; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var _halt := false; var _stand := false
 func _ready() -> void: set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; visible = false; z_index = 6
 func darf() -> bool: return not sp.titelbild and not sp.vorbei and not sp.anzeige.redet() and sp.lauf.modus not in ["werk", "lehre", "erinnerung"] and sp.lauf.phase not in [Lauf.WECHSEL, Lauf.ENDE, Lauf.TITEL, Lauf.REDE]
@@ -19,7 +19,7 @@ func ereignis(e: InputEvent) -> void:
 # Erst die fuenf Plaetze, auch die leeren ("_0" bis "_4"), dann alles andere nach Schule
 func _ids() -> Array:
 	var r := []; if sp.lauf.gaben.is_empty(): return r
-	for i in 5: var k := sp.platz.auf(i); r.append(k if k != "" else "_%d" % i)
+	for i in 4: var k := sp.platz.auf(i); r.append(k if k != "" else "_%d" % i)
 	var R: Array = sp.lauf.gaben.keys().filter(func(k: String) -> bool: return not Platz.WO.has(k)); R.sort_custom(func(x: String, y: String) -> bool: return REIHE.find(Lauf.GABEN[x][0]) < REIHE.find(Lauf.GABEN[y][0])); return r + R
 func _seiten() -> int: return maxi(1, ceili(float(_ids().size()) / (SPALTEN * REIHEN)))
 func _blaettere(d: int) -> void: if _seiten() > 1: seite = posmod(seite + d, _seiten()); sp.klang.spiel("blink", Vector3.ZERO, -12.)

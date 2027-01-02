@@ -24,7 +24,6 @@ const WERKE := {
 	"kusarigama": ["Kusarigama", "A fourth weapon: a sickle on a long chain that drags foes in.", 80, "kodachi"],
 	"faecher": ["War Fan", "A fifth weapon: an iron fan that sends arrows home.", 100, "kusarigama"],
 	"pinsel": ["The Brush", "A sixth weapon: what you paint stays standing in the air.", 120, "maler"],
-	"nadeln": ["Folded Steel", "Five more gifts for your throwing needles enter the scroll.", 25, ""],
 	"paare": ["Paired Arts", "Gifts born from two schools at once enter the scroll.", 45, ""],
 	"blick": ["Second Glance", "Once per region, redraw the cards you are offered.", 35, ""],
 	"laden": ["The Long Shelf", "The Ink Seller lays out two more wares.", 30, ""],
@@ -58,7 +57,7 @@ const TATEN := {
 
 static var pigment := 0; static var hat := {}; static var taten := {}; static var schwur := {}; static var waffe := "katana"; static var formen := {}; static var freunde := {}; static var begleiter := ""; static var geloest := {}; static var schal := "jade"; static var summe := {"tote": 0, "paraden": 0, "finisher": 0}; static var beste := {"tag": "", "tagRaum": 0, "rolle": 0, "bosse": 0., "schwur": 0, "woche": "", "wocheRaum": 0, "wochen": 0, "wocheSieg": ""}; static var fest := false; static var frisch: Array[String] = []; static var chronik: Array[Dictionary] = []; static var bilder := {}; static var letzte := {}      # Schulen und Raenge des letzten Laufs, damit kommt The Pale Twin zurueck
 static var tee := ""; static var siegel := 29; static var laune := 0      # Studio: bestellter Tee, eigenes Siegel, Tageszeit
-const TEE := {"eisen": ["Iron Tea", 18, "One more life, for the next run."], "kupfer": ["Copper Tea", 12, "Sixty mon in your sleeve, for the next run."], "russ": ["Soot Tea", 14, "One more needle and a full inkwell, for the next run."], "kuerbis": ["A Second Cup", 16, "One more gourd, for the next run."]}
+const TEE := {"eisen": ["Iron Tea", 18, "One more life, for the next run."], "kupfer": ["Copper Tea", 12, "Sixty mon in your sleeve, for the next run."], "russ": ["Soot Tea", 14, "Your brush holds one more ink and starts full, for the next run."], "kuerbis": ["A Second Cup", 16, "One more gourd, for the next run."]}
 const SIEGEL := {29: "Ink", 16: "Blade", 17: "Wind", 18: "Light", 19: "Blood", 20: "Heart", 21: "Demon", 30: "Bird"}
 static func bestelle(k: String) -> bool:
 	if tee == k: pigment += int(TEE[k][1]); tee = ""; sichere(); return true      # abbestellt, Geld zurueck
@@ -74,6 +73,7 @@ static func lade(pruefung: bool) -> void:
 	var c := ConfigFile.new(); if c.load(DATEI) != OK: return
 	pigment = int(c.get_value("werk", "pigment", 0)); waffe = str(c.get_value("werk", "waffe", "katana")); schal = str(c.get_value("werk", "schal", "jade"))
 	for x: String in c.get_value("werk", "hat", []): if WERKE.has(x): hat[x] = true
+	if "nadeln" in c.get_value("werk", "hat", []): pigment += 25      # Folded Steel gibt es nicht mehr, das Pigment kommt zurueck
 	for x: String in c.get_value("werk", "taten", []): if TATEN.has(x): taten[x] = true
 	for x: String in c.get_value("werk", "schwur", []): if SCHWUERE.has(x) and schwoerbar(x): schwur[x] = true
 	var nr: Dictionary = c.get_value("netsuke", "raeume", {}); for x: String in nr: if Netsuke.WERT.has(x): Netsuke.raeume[x] = int(nr[x])

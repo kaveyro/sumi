@@ -4,7 +4,9 @@ class_name Fortgang
 const ARTEN := {"": "", "tag": "Daily Scroll", "woche": "Weekly Scroll", "rolle": "The Long Scroll", "bosse": "Trial of Masters"}
 const LAUF := ["stufe", "art", "gaben", "route", "beutel", "raum", "weg", "tief", "mon", "monGesamt", "blicke", "getrunken", "redeStufe", "traf", "begegnet", "folgen", "geloest", "zeit", "tagName", "heil", "regeln"]
 const SPAETER := {"regeln": []}      # kam erst mit einer neueren Fassung dazu: aeltere Laeufe bekommen die Vorgabe, statt verloren zu gehen
-const NINJA := ["waffe", "leben", "maxLeben", "tinte", "maxTinte", "flaschen", "maxFlaschen", "maxNadeln", "innen", "paraden", "finisher", "erlitten", "geblockt_n", "hiebe"]
+# Gaben, die es nicht mehr gibt (Wurfnadeln, bis 4.1): ein alter Lauf geht ohne sie weiter
+const FORT := ["k_nadel", "w_nadel", "l_nadel", "b_nadel", "h_nadel", "splitter", "koecher", "durchstich", "gift", "rueckkehr", "nagel"]
+const NINJA := ["waffe", "leben", "maxLeben", "tinte", "maxTinte", "flaschen", "maxFlaschen", "innen", "paraden", "finisher", "erlitten", "geblockt_n", "hiebe"]
 static func _alle(o: Object, K: Array) -> Dictionary:
 	var d := {}; for k: String in K: var v: Variant = o.get(k); d[k] = Array(v as Array, TYPE_NIL, &"", null) if v is Array else (v as Dictionary).duplicate(true) if v is Dictionary else v
 	return d
@@ -37,7 +39,7 @@ static func kleide(m: String) -> void:
 	Werk.schwur = {}; for x: String in W[2]: Werk.schwur[x] = true
 	Werk.begleiter = W[3]; Netsuke.haengt = d["netsuke"][0]
 static func hole(L: Lauf, d: Dictionary) -> void:
-	var sp := L.sp; _setze(L, LAUF, d["lauf"]); sp.ninja.ruestung(d["ninja"]["waffe"]); _setze(sp.ninja, NINJA, d["ninja"]); sp.ninja.nadeln = sp.ninja.maxNadeln; L.wurf.seed = d["wurf"][0]; L.wurf.state = d["wurf"][1]; sp.getoetet_n = d["tote"]; sp.besteKombo = d["kette"]
+	var sp := L.sp; _setze(L, LAUF, d["lauf"]); sp.ninja.ruestung(d["ninja"]["waffe"]); _setze(sp.ninja, NINJA, d["ninja"]); L.wurf.seed = d["wurf"][0]; L.wurf.state = d["wurf"][1]; sp.getoetet_n = d["tote"]; sp.besteKombo = d["kette"]
 	sp.raetsel.gelaufen.assign(d["raetsel"][0]); sp.raetsel.offen = d["raetsel"][1]; var N_: Array = d["netsuke"]; Netsuke.auf_ = N_[1]; Netsuke.doppelt = N_[2]; Netsuke.blicke = N_[3]; L.gehalten = true
 	if int(d["hin"]) >= 0: L.betrete(d["hin"]); return
 	L._tore_weg(); L.erlittenVor = sp.ninja.erlitten; L.hinten = false; L.noch = 0; L.wellen.clear(); L.geheim = -1; L.geheimweg = Vector3.INF; L.erschuettert = false; sp.raum(L.raum); L.phase = Lauf.TORE; sp.klang.ziel = .2
@@ -51,7 +53,7 @@ static func _gleich(d: Variant, K: Array, o: Object) -> bool:
 static func _zahlen(a: Variant, n := -1) -> bool: return a is Array and (n < 0 or (a as Array).size() == n) and (a as Array).all(func(x: Variant) -> bool: return x is int)
 static func stimmt(m: Variant, x: Variant, sp: Spiel) -> bool:
 	if not m is String or not ARTEN.has(m) or not x is Dictionary: return false
-	var d: Dictionary = x; if d.get("lauf") is Dictionary: (d["lauf"] as Dictionary).merge(SPAETER.duplicate(true))
+	var d: Dictionary = x; if d.get("lauf") is Dictionary: (d["lauf"] as Dictionary).merge(SPAETER.duplicate(true)); if d["lauf"].get("gaben") is Dictionary: for k: String in FORT: (d["lauf"]["gaben"] as Dictionary).erase(k)
 	if not d.has_all(["wann", "hin", "tore", "lauf", "ninja", "wurf", "tote", "kette", "raetsel", "netsuke", "werk"]) or not _gleich(d["lauf"], LAUF, sp.lauf) or not _gleich(d["ninja"], NINJA, sp.ninja): return false
 	if not (d["wann"] is float and d["hin"] is int and d["tote"] is int and d["kette"] is int and _zahlen(d["wurf"], 2) and d["tore"] is Array): return false
 	var l: Dictionary = d["lauf"]; var n: Dictionary = d["ninja"]; for k: Variant in l["gaben"]: if not Lauf.GABEN.has(k) or not l["gaben"][k] is int: return false

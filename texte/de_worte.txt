@@ -12,7 +12,6 @@ not enough:  %d %s	zu wenig:  %d %s
 call %s, once per room	ruf %s, einmal pro Raum
 finish them	vollende sie
 shields only guard the front: seal through	Schilde decken nur vorn: mit dem Siegel hindurch
-a needle breaks their draw	eine Nadel stört den Schuss
 deflect the arrow and it flies back	pariere den Pfeil, und er fliegt zurück
 the monk wakes the others: hit him, it breaks the prayer	der Mönch weckt die anderen: triff ihn, das bricht das Gebet
 the golden ring: dash through it	der goldene Ring: spring hindurch
@@ -113,7 +112,6 @@ On your strike	Auf deinem Hieb
 On your deflect	Auf deiner Parade
 On your dash	Auf deinem Sprung
 On your seal	Auf deinem Siegel
-On your needle	Auf deiner Nadel
 Speed	Tempo
 Wounds	Wunden
 Begin	Beginnen
@@ -218,7 +216,6 @@ someone answers. Beat them, and a gift counts twice.	jemand antwortet. Besieg ih
 Reach In	Hineingreifen
 a gift grows one rank. You fall one hit sooner.	eine Gabe wächst um einen Rang. Du fällst einen Treffer früher.
 Break It	Zerschlagen
-two more needles for this run, and one wound	zwei Nadeln mehr für diesen Lauf und eine Wunde
 Look Away	Wegsehen
 a full brush, and a full gourd	ein voller Pinsel und eine volle Flasche
 Sweep the Leaves	Das Laub fegen
@@ -238,8 +235,6 @@ And then what happened? No. Do not say. I will make it up.	Und was ist dann pass
 Two Gifts, One Thread	Zwei Gaben, ein Faden
 a paired art, for two wounds	eine Doppelkunst für zwei Wunden
 a gift of double weight, for two wounds	eine Gabe von doppeltem Gewicht für zwei Wunden
-A Handful of Needles	Eine Handvoll Nadeln
-two more needles for this run	zwei Nadeln mehr für diesen Lauf
 Mind the wet end.	Vorsicht am nassen Ende.
 Be Sewn Up	Sich zunähen lassen
 all your wounds close. You fall one hit sooner.	alle Wunden schließen sich. Du fällst einen Treffer früher.
@@ -326,8 +321,6 @@ THE WHITE PASS	DER WEISSE PASS
 the road goes up	der Weg führt hinauf
 THE SUMMIT	DER GIPFEL
 nothing is painted here	hier ist nichts gemalt
-NEEDLE	NADEL
-threads and pins	Fäden und Nadeln
 MASTER	MEISTER
 PAIRED ART	DOPPELKUNST
 REFORGED	UMGESCHMIEDET
@@ -396,8 +389,6 @@ Parting Cut	Abschiedsschnitt
 Your dash ends in a full turn of the blade. Foes it meets are Torn.	Dein Sprung endet in einer vollen Drehung der Klinge. Wen sie trifft, der ist zerrissen.
 Crossed Out	Durchgestrichen
 A bursting seal cuts a great cross through everyone near it.	Ein berstendes Siegel schneidet ein großes Kreuz durch alle in der Nähe.
-Glancing Steel	Querschläger
-Your needles glance off and fly on to the next foe.	Deine Nadeln prallen ab und fliegen weiter zum nächsten Gegner.
 Long Stroke	Langer Strich
 Your strikes carry you to foes further away and leave them Smudged.	Deine Hiebe tragen dich zu ferneren Gegnern, und die sind danach verwischt.
 Behind You	Hinter dir
@@ -406,8 +397,6 @@ Left Behind	Zurückgelassen
 Your dash leaves a shadow that strikes a moment later and Smudges.	Dein Sprung lässt einen Schatten da, der kurz darauf zuschlägt und verwischt.
 Loose Wrist	Lockeres Handgelenk
 Planting a seal gives your dash back. You run and strike faster for a while.	Ein gesetztes Siegel gibt dir den Sprung zurück. Du läufst und schlägst eine Weile schneller.
-Return Stroke	Rückstrich
-Needles fly back to your hand and cut again on the way.	Nadeln fliegen in deine Hand zurück und schneiden unterwegs noch einmal.
 Initials	Initialen
 Every third strike on a foe leaves them Marked.	Jeder dritte Hieb auf einen Gegner macht ihn markiert.
 Countersigned	Gegengezeichnet
@@ -416,8 +405,6 @@ Wet Signature	Nasse Unterschrift
 Everyone you dash past is Marked.	An wem du vorbeispringst, der ist markiert.
 Carbon Copy	Durchschlag
 Your seal leaps to every Marked foe. Its burst marks those beside it.	Dein Siegel springt zu jedem markierten Gegner. Birst es, markiert es die daneben.
-Postage	Porto
-Every needle plants a small seal.	Jede Nadel setzt ein kleines Siegel.
 Open Vein	Offene Ader
 Each open wound makes you hit harder. Two hits from death, strikes cause Bleeding.	Mit jeder offenen Wunde triffst du härter. Zwei Treffer vor dem Tod lassen deine Hiebe Gegner bluten.
 Clotting	Gerinnung
@@ -426,8 +413,6 @@ Undercurrent	Unterströmung
 Foes you dash through are Bleeding. Over blood you dash further.	Gegner, durch die du springst, bluten. Über Blut springst du weiter.
 Paid in Red	In Rot bezahlt
 Every 4th seal that bursts closes a wound. Each rank needs one less.	Jedes 4. berstende Siegel schließt eine Wunde. Jeder Rang braucht eins weniger.
-Leech	Blutegel
-Your needles leave foes Bleeding. Each rank opens one more wound.	Deine Nadeln lassen Gegner bluten. Jeder Rang öffnet eine Wunde mehr.
 Layer by Layer	Schicht um Schicht
 Every 20 strikes fold you a paper shield against one blow. Each rank needs fewer.	Alle 20 Hiebe falten dir einen Papierschild gegen einen Hieb. Jeder Rang braucht weniger.
 You have half again as long to deflect. Those you turn away are Folded.	Du hast anderthalbmal so lange Zeit zum Parieren. Wen du abwehrst, der ist gefaltet.
@@ -435,18 +420,12 @@ Turned Page	Umgeblättert
 You stay untouchable a little after every dash. Foes in your way are Folded.	Nach jedem Sprung bleibst du kurz unberührbar. Gegner im Weg sind gefaltet.
 Pressed Flat	Plattgedrückt
 A bursting seal holds its foe still and leaves everyone near it Folded.	Ein berstendes Siegel hält seinen Gegner fest, und alle in der Nähe sind gefaltet.
-Paper Screen	Papierschirm
-Needles pluck arrows from the air and leave foes Folded.	Nadeln pflücken Pfeile aus der Luft, und getroffene Gegner sind gefaltet.
 Loose Threads	Lose Fäden
-Every 5th strike pulls a needle back into your sleeve. Each rank needs one less.	Jeder 5. Hieb zieht eine Nadel in deinen Ärmel zurück. Jeder Rang braucht einen weniger.
 Quick Stitch	Schneller Stich
-Every deflection throws a needle by itself. Each rank adds one.	Jede Parade wirft von selbst eine Nadel. Jeder Rang bringt eine mehr.
 Dropped Pins	Verlorene Stecknadeln
 Your dash scatters caltrops. Whoever steps on them is Pinned.	Dein Sprung streut Krähenfüße. Wer darauf tritt, ist festgesteckt.
 Gathered Hem	Geraffter Saum
 A bursting seal drags everyone close together and Pins them.	Ein berstendes Siegel zieht alle in der Nähe zusammen, und sie sind festgesteckt.
-Splitting Steel	Gespaltener Stahl
-You throw three needles in a fan. Each rank adds one.	Du wirfst drei Nadeln als Fächer. Jeder Rang bringt eine mehr.
 Long Edge	Lange Schneide
 Your blade reaches 15% further.	Deine Klinge reicht 15% weiter.
 Whetstone	Wetzstein
@@ -510,15 +489,6 @@ Wax Coat	Wachsmantel
 The first wound in every room is only ink.	Die erste Wunde in jedem Raum ist nur Tusche.
 Clear Spring	Klare Quelle
 A drink also fills your brush.	Ein Schluck füllt auch deinen Pinsel.
-Carry two more needles.	Trag zwei Nadeln mehr bei dir.
-Through and Through	Durch und durch
-Needles fly on through every foe in their way.	Nadeln fliegen durch jeden Gegner in ihrem Weg.
-Black Lacquer	Schwarzer Lack
-Needles do twice the internal damage.	Nadeln richten doppelten inneren Schaden an.
-Caught Again	Wieder gefangen
-A finisher returns every needle you have thrown.	Ein Finisher bringt dir jede geworfene Nadel zurück.
-Nailed Shadow	Genagelter Schatten
-A needle in the back holds a foe still for a second.	Eine Nadel in den Rücken hält einen Gegner eine Sekunde fest.
 Signed Steel	Signierter Stahl
 The last strike of your chain plants a seal.	Der letzte Hieb deiner Kette setzt ein Siegel.
 Crimson Gale	Blutroter Sturm
@@ -534,19 +504,15 @@ A deflection clears all your internal damage.	Eine Parade tilgt deinen ganzen in
 Clean Exit	Sauberer Abgang
 Dashing out of a strike cuts everyone you leave behind.	Springst du aus einem Hieb, schneidet es alle, die du zurücklässt.
 Hammer and Nail	Hammer und Nagel
-Your next strike on a foe your needle hit deals double damage.	Traf deine Nadel einen Gegner, richtet dein nächster Hieb doppelten Schaden an.
 Paper Crane	Papierkranich
 A perfect dodge folds you a paper shield. It needs ten seconds to fold another.	Perfektes Ausweichen faltet dir einen Papierschild. Der nächste braucht zehn Sekunden.
 Running Stitch	Laufstich
-Your dash throws a needle at the nearest foe, for free.	Dein Sprung wirft eine Nadel auf den nächsten Gegner, umsonst.
 Sealing Wax	Siegelwachs
 Seals leave everyone near Bleeding, and burst half again as hard on those who bleed.	Siegel lassen alle in der Nähe bluten und bersten bei Blutenden anderthalbmal so hart.
 Pin and Stamp	Nadel und Stempel
-A needle sets off a planted seal at once, half again as hard.	Eine Nadel löst ein gesetztes Siegel sofort aus, anderthalbmal so hart.
 Scar Tissue	Narbengewebe
 Finish a foe within six seconds of a wound, and it closes.	Ein Finisher binnen sechs Sekunden nach einer Wunde, und sie schließt sich.
 Red Thread	Roter Faden
-When a Bleeding foe dies, three needles fly from them to the others.	Stirbt ein blutender Gegner, fliegen drei Nadeln aus ihm zu den anderen.
 Bookbinding	Buchbinderei
 Whoever strikes your guard is Pinned for a moment.	Wer auf deine Deckung schlägt, ist kurz festgesteckt.
 Wet Ink	Nasse Tusche
@@ -575,7 +541,6 @@ Folded Twice	Zweimal gefaltet
 Your chain has a fourth strike and ends in two wide turns.	Deine Kette hat einen vierten Hieb und endet in zwei weiten Drehungen.
 Meeting Steel	Stahl trifft Stahl
 Strike into a blow as it lands, and you deflect it.	Schlag in einen Hieb, während er landet, und du parierst ihn.
-Needle Point	Nadelspitze
 Striking out of a dash becomes a long thrust through everyone ahead.	Ein Hieb aus dem Sprung wird zum langen Stoß durch alle vor dir.
 Thrown Moon	Geworfener Mond
 Your last strike lets the blade fly. It circles out and comes back to your hand.	Dein letzter Hieb lässt die Klinge fliegen. Sie kreist und kehrt zurück.
@@ -819,8 +784,6 @@ A third weapon: five fast cuts from close range.	Eine dritte Waffe: fünf schnel
 A fourth weapon: a sickle on a long chain that drags foes in.	Eine vierte Waffe: eine Sichel an langer Kette, die Gegner heranzieht.
 A fifth weapon: an iron fan that sends arrows home.	Eine fünfte Waffe: ein eiserner Fächer, der Pfeile heimschickt.
 A sixth weapon: what you paint stays standing in the air.	Eine sechste Waffe: Was du malst, bleibt in der Luft stehen.
-Folded Steel	Gefalteter Stahl
-Five more gifts for your throwing needles enter the scroll.	Fünf weitere Gaben für deine Wurfnadeln kommen in die Rolle.
 Paired Arts	Doppelkünste
 Gifts born from two schools at once enter the scroll.	Gaben aus zwei Schulen zugleich kommen in die Rolle.
 Second Glance	Zweiter Blick
@@ -967,7 +930,6 @@ One more life, for the next run.	Ein Leben mehr, für den nächsten Lauf.
 Copper Tea	Kupfertee
 Sixty mon in your sleeve, for the next run.	Sechzig Mon im Ärmel, für den nächsten Lauf.
 Soot Tea	Rußtee
-One more needle and a full inkwell, for the next run.	Eine Nadel mehr und ein volles Tuschefass, für den nächsten Lauf.
 A Second Cup	Eine zweite Tasse
 One more gourd, for the next run.	Eine Flasche mehr, für den nächsten Lauf.
 Ink	Tusche
@@ -1162,7 +1124,6 @@ Rings once. Every foe loses their footing, and lesser ones forget what they were
 Win the wager of the monk and his student without a scratch.	Gewinn die Wette des Mönchs und seines Schülers ohne einen Kratzer.
 Listen.	Hör hin.
 The Paper Child	Das Papierkind
-Throws folded needles at everyone and fills your sleeve again.	Wirft gefaltete Nadeln auf alle und füllt dir den Ärmel wieder auf.
 Tell the paper child a story.	Erzähl dem Papierkind eine Geschichte.
 Is this the story? Am I in it?	Ist das die Geschichte? Komme ich darin vor?
 Wasps! I brought wasps!	Wespen! Ich hab Wespen mitgebracht!
@@ -1589,8 +1550,6 @@ Wet Brush	Nasser Pinsel
 You enter every room with %d third%s of an ink more.	Du betrittst jeden Raum mit mehr Tusche. Drittelstriche: %d%s.
 Heavy Seal	Schweres Siegel
 Your talismans burst %d%% harder.	Deine Siegel platzen %d%% stärker.
-Needle Case	Nadeletui
-You carry %d more throwing needle%s.	Zusätzliche Wurfnadeln im Ärmel: %d%s.
 Deep Well	Tiefer Brunnen
 You can hold %d more ink.	Du fasst %d Tusche mehr.
 Nothing Wasted	Nichts verschwendet
@@ -1718,7 +1677,6 @@ Raise your blade once for each.	Heb für jedes Mal einmal die Klinge.
 The Bell Tower	Der Glockenturm
 The second fox ran north.	Der zweite Fuchs lief nach Norden.
 There is no one there to hit.	Da ist niemand, den du treffen könntest.
-Throw a needle after it anyway.	Wirf ihm trotzdem eine Nadel nach.
 The Den	Der Bau
 One lamp, one hand, a hundred shadows.	Eine Lampe, eine Hand, hundert Schatten.
 Out, and back, and out again,	Hinaus, zurück und wieder hinaus,
@@ -1738,7 +1696,6 @@ She only strikes what moves.	Sie schlägt nur, was sich bewegt.
 Blade	Klinge
 Blood	Blut
 Heart	Herz
-Needle	Nadel
 Rest	Rast
 The Gate	Das Tor
 Ink Seller	Tuschehändler
@@ -1830,7 +1787,6 @@ Continue	Weiter
 Update to %s	Update auf %s
 Update failed: 	Update gescheitert: 
 A ninja, a brush of blood, fourteen gates	Ein Ninja, ein Pinsel voll Blut, vierzehn Tore
-Runs %d     Won %d     Furthest room %d     Most slain %d     Deeds %d of %d	Läufe %d     Gewonnen %d     Weitester Raum %d     Meiste Gegner %d     Taten %d von %d
 GARMENT	GEWAND
 HEADGEAR	KOPFPUTZ
 SCARF	SCHAL
@@ -2061,8 +2017,6 @@ room %d, %s, %d of %d life, %d gift	Raum %d, %s, %d von %d Leben, %d Gabe
 room %d, %s, %d of %d life, %d gifts	Raum %d, %s, %d von %d Leben, %d Gaben
 You enter every room with %d third of an ink more.	Du betrittst jeden Raum mit %d Drittel Strich Tusche mehr.
 You enter every room with %d thirds of an ink more.	Du betrittst jeden Raum mit %d Dritteln Strich Tusche mehr.
-You carry %d more throwing needle.	Du trägst %d Wurfnadel mehr.
-You carry %d more throwing needles.	Du trägst %d Wurfnadeln mehr.
 level %d, %d point to spend	Stufe %d, %d Punkt zu vergeben
 level %d, %d points to spend	Stufe %d, %d Punkte zu vergeben
 %d point to spend	%d Punkt zu vergeben
@@ -2071,7 +2025,6 @@ Spend %d more point in %s to open this.	Noch %d Punkt in %s, dann ist das offen.
 Spend %d more points in %s to open this.	Noch %d Punkte in %s, dann ist das offen.
 strike	Hieb
 seal	Siegel
-needle	Nadel
 move	laufen
 guard	Deckung
 drink	trinken
@@ -2250,3 +2203,31 @@ one side burns, then the other: cross the line, then cross back	erst brennt die 
 walk over the fallen mask to wear it, before they do	lauf über die gefallene Maske und trag sie, bevor sie es tun
 Practice the Regent	Regent üben
 Straight to the empty throne. Never strike into a bow.	Direkt zum leeren Thron. Schlag nie in eine Verbeugung.
+your brush holds one more ink, and one wound	dein Pinsel fasst eine Tusche mehr, und eine Wunde
+A Wet Spool	Eine nasse Spule
+your brush holds one more ink for this run	dein Pinsel fasst für diesen Lauf eine Tusche mehr
+THREAD	FADEN
+knots and pins	Knoten und Nadeln
+Thread	Faden
+Every 5th strike ties the foe down: Pinned. Each rank needs one less.	Jeder 5. Hieb bindet den Gegner fest: festgesteckt. Jeder Rang braucht einen weniger.
+Every deflection pulls a cutting thread through the nearest foe. Each rank reaches one more.	Jede Parade zieht einen schneidenden Faden durch den nächsten Gegner. Jeder Rang erreicht einen mehr.
+Double Knot	Doppelter Knoten
+Whoever you Pin stays Pinned a third longer.	Wen du feststeckst, der bleibt ein Drittel länger festgesteckt.
+Pulled Tight	Festgezurrt
+Your blade deals 25% more to foes who are Pinned.	Deine Klinge trifft festgesteckte Gegner 25 % härter.
+Basting Stitch	Heftstich
+A finisher leaves everyone close by Pinned.	Ein Finisher steckt alle in der Nähe fest.
+Your next strike on a foe you Pinned deals double damage.	Dein nächster Hieb auf einen festgesteckten Gegner richtet doppelten Schaden an.
+Your dash pulls a thread through the nearest foe and leaves them Pinned.	Dein Sprung zieht einen Faden durch den nächsten Gegner und steckt ihn fest.
+Planting a seal leaves the foe Pinned, and it bursts half again as hard.	Ein gesetztes Siegel steckt den Gegner fest und platzt anderthalbmal so hart.
+When a Bleeding foe dies, threads run from them through three others.	Stirbt ein blutender Gegner, laufen Fäden aus ihm durch drei andere.
+Long Point	Lange Spitze
+Your brush holds one more ink and starts full, for the next run.	Dein Pinsel fasst eine Tusche mehr und ist zu Beginn voll, für den nächsten Lauf.
+Throws paper darts at everyone and hands you an ink.	Wirft Papierpfeile auf alle und reicht dir eine Tusche.
+Steady Drip	Steter Tropfen
+Deflections put %d%% more ink on your brush.	Paraden geben dir %d%% mehr Tusche.
+Cut after it anyway, three times.	Schlag ihm trotzdem nach, dreimal.
+Runs	Läufe
+Furthest room	Weitester Raum
+Most slain	Meiste Gegner
+Deeds	Taten

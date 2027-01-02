@@ -1,7 +1,7 @@
 class_name Ninja extends Koerper
-enum {FREI, HIEB, SPRUNG, IAI, WEH, TOT, PARADE, FINAL, WACHE, WANK, TRINK, WURF, SZENE}
-const LAUF := 5.3; const LEBEN := 5; const TINTE := 3.; const FENSTER := .2; const FLASCHEN := 3; const NADELN := 3
-var waffe := "katana"; var form := 0; var W: Dictionary = Werk.WAFFEN["katana"]; var links := MeshInstance3D.new(); var nadeln := NADELN; var maxNadeln := NADELN; var wachs := false; var rauschT := 0.; var ausDash := false; var geworfen := false; var sturm := false; var dashF := 1.; var linksB := Basis(); var strang := Strang.new()
+enum {FREI, HIEB, SPRUNG, IAI, WEH, TOT, PARADE, FINAL, WACHE, WANK, TRINK, SZENE}
+const LAUF := 5.3; const LEBEN := 5; const TINTE := 3.; const FENSTER := .2; const FLASCHEN := 3
+var waffe := "katana"; var form := 0; var W: Dictionary = Werk.WAFFEN["katana"]; var links := MeshInstance3D.new(); var wachs := false; var rauschT := 0.; var ausDash := false; var sturm := false; var dashF := 1.; var linksB := Basis(); var strang := Strang.new()
 var innen := 0.; var innenT := 0.; var wacheT := 9.; var fenster := FENSTER; var gelungen := false; var ladung := 0; var flaschen := FLASCHEN; var maxFlaschen := FLASCHEN; var getrunken := false; var geblockt_n := 0
 var sp: Spiel; var zustand := FREI; var t := 0.; var v := Vector3.ZERO; var yaw := 0.; var phase := 0.; var lauf := 0.; var start := PackedFloat32Array(); var schlag := {}; var kombo := 0; var getroffen := false
 var puffer := ""; var pufferT := 0.; var ziel := Vector3.FORWARD; var leben := LEBEN; var tinte := 1.; var unverwundbar := 0.; var sperre := 0.; var schal := Schal.new(); var haar := Schal.new(); var geister: Array[Dictionary] = []; var geistT := 0.; var fussp := 0; var nassT := 0.; var mische := 0.; var iaiVon := Vector3.ZERO; var iaiZu := Vector3.ZERO; var iaiG: Samurai; var iaiS := 0.; var hiebe := 0; var dashs := 0; var dashRuhe := 0.; var dashHit: Array = []; var maxLeben := LEBEN; var maxTinte := TINTE; var geladen := false; var tempo := 1.; var erlitten := 0
@@ -19,7 +19,7 @@ func setze(n: String, w: Variant) -> void: super(n, w); if links.mesh != null: l
 func ruestung(w: String) -> void: waffe = w; form = 0 if sp == null else (int(sp.argumente["form"]) if sp.argumente.has("form") else (int(Uebung.w["form"]) if sp.uebung and sp.lauf != null and sp.lauf.ring != null else (0 if sp.lauf != null and sp.lauf.modus in ["tag", "woche"] else Werk.form(w)))); W = sp.umbau.werte(w) if sp != null else Werk.WAFFEN[w]; schwert.mesh = Modell.netz(_netz_n(), Modell.lade(_netz_n())); links.mesh = schwert.mesh if W["zwei"] else null; links.visible = W["zwei"]; farbe(); setze("glut", Vector3(.05, 1., .62) if kostuem.is_empty() else kostuem[5]); kombo = 0
 func _netz_n() -> String: return W["netz"] if Modell.gibt(W["netz"]) else "katana"
 func schluss() -> bool: return kombo == (W["folge"] as Array).size()
-func neu_anfang() -> void: kostuem = []; zustand = FREI; maxLeben = LEBEN; maxTinte = TINTE; leben = LEBEN; tinte = 1.; geladen = false; visible = true; position = Vector3.ZERO; dashs = 0; v = Vector3.ZERO; yaw = 0; kombo = 0; schal.rot = 0; schal.fuss = Vector3.INF; setze("blut", 0.); unverwundbar = 1.; puffer = ""; opfer = null; paraden = 0; finisher = 0; innen = 0.; innenT = 0.; wacheT = 9.; gelungen = false; maxFlaschen = 1 if Woche.schwur(sp.lauf, "durst") else FLASCHEN; flaschen = maxFlaschen; geblockt_n = 0; maxNadeln = NADELN; nadeln = NADELN; wachs = false; rauschT = 0.; ausDash = false; ruestung(Werk.waffe if not sp.pruefung else sp.argumente.get("waffe", "katana"))
+func neu_anfang() -> void: kostuem = []; zustand = FREI; maxLeben = LEBEN; maxTinte = TINTE; leben = LEBEN; tinte = 1.; geladen = false; visible = true; position = Vector3.ZERO; dashs = 0; v = Vector3.ZERO; yaw = 0; kombo = 0; schal.rot = 0; schal.fuss = Vector3.INF; setze("blut", 0.); unverwundbar = 1.; puffer = ""; opfer = null; paraden = 0; finisher = 0; innen = 0.; innenT = 0.; wacheT = 9.; gelungen = false; maxFlaschen = 1 if Woche.schwur(sp.lauf, "durst") else FLASCHEN; flaschen = maxFlaschen; geblockt_n = 0; wachs = false; rauschT = 0.; ausDash = false; ruestung(Werk.waffe if not sp.pruefung else sp.argumente.get("waffe", "katana"))
 static func richt(w: float) -> Vector3: return Vector3(-sin(w), 0, -cos(w))
 static func winkel(r: Vector3) -> float: return atan2(-r.x, -r.z)
 
@@ -113,10 +113,6 @@ func _process(dt: float) -> void:
 			v = v.lerp(e * LAUF * .3, 1. - exp(-dt * 10.)); if t > .5 and not getrunken: getrunken = true; flaschen -= 1; sp.anzeige.gelernt("trank"); leben = mini(leben + 2, maxLeben); sp.lauf.getrunken = true; if sp.hat("quelle") > 0: tinte = maxTinte
 			if t > .5 and t - dt <= .5: setze("blut", .55 * (1. - float(leben) / maxLeben)); sp.klang.spiel("platsch", global_position, -8., 1.5); sp.klang.spiel("ting", global_position, -6., .8)
 			if t > .8: _frei()
-		WURF:
-			v = v.lerp(e * LAUF * .5, 1. - exp(-dt * 12.)); yaw = lerp_angle(yaw, winkel(ziel), 1. - exp(-dt * 40.)); if t > .07 and not geworfen: geworfen = true; sp.wirf(self, ziel); sp.raetsel.wurf(ziel)
-			if t > .17: _puffer(e)
-			if zustand == WURF and t > .3: _frei()
 		SPRUNG:
 			var u := t / .25; v = ziel * (15. * dashF * (1. - u * u * .8)); geistT -= dt
 			if geistT <= 0: geistT = .028; _geist()
@@ -170,7 +166,6 @@ func _process(dt: float) -> void:
 		WACHE:
 			q = Posen.misch(start, P["par_" + parArt], clampf(t / .05, 0, 1)); var te := v.length(); if te > .3 and Bewegung.an: q = Bewegung.geh(q, phase, (Basis(Vector3.UP, -yaw) * v).normalized(), smoothstep(.2, 1.4, te))
 		WANK: q = Posen.misch(start, P["wank"], 1. - (1. - clampf(t / .14, 0, 1)) ** 2); q[Posen.HR] += sin(t * 7.) * 6. * (1. - t); q[Posen.BN] += sin(t * 9.) * 3.
-		WURF: q = Posen.misch(start, P["wurf0"], smoothstep(0., .06, t)) if t < .07 else Posen.misch(P["wurf0"], P["wurf1"], 1. - (1. - clampf((t - .07) / .07, 0., 1.)) ** 2); if t > .2: q = Posen.misch(q, gang_, smoothstep(.2, .3, t))
 		TRINK: q = Posen.misch(start, P["trink"], smoothstep(0., .22, t)); q = Posen.misch(q, gang_, smoothstep(.6, .8, t))
 		PARADE: q = Posen.misch(P["par_" + parArt], P["ab_" + parArt], 1. - (1. - clampf(t / .12, 0, 1)) ** 2)
 		FINAL: q = Posen.ablauf(start, fin["N"], t)
@@ -178,7 +173,7 @@ func _process(dt: float) -> void:
 		TOT: q = Posen.misch(start, P["tot"], ease(clampf(t / .7, 0, 1), .5))
 		_: mische = maxf(0., mische - dt / .16); q = (Bewegung.misch(gang_, start, mische * mische) if Bewegung.an else Posen.misch(gang_, start, mische * mische)) if mische > 0 else gang_
 	var echt := Bewegung.an and zustand in [HIEB, IAI, WEH, TOT]; kreis = Bewegung.an      # Aufnahmen bringen ihr Nachschwingen mit, die Federn folgen dichter
-	if W["zwei"] and zustand not in [FINAL, TRINK, TOT, WURF, SZENE]: _zwei(q)
+	if W["zwei"] and zustand not in [FINAL, TRINK, TOT, SZENE]: _zwei(q)
 	folge(q, dt, (1. if not Bewegung.an else 1. + 2.2 * lauf) if zustand == FREI else 4.2 if echt else (2.7 if zustand in [HIEB, IAI, PARADE, FINAL, WACHE, SZENE] else 1.7), v if zustand != FINAL else Vector3.ZERO, (zustand == FREI and lauf > .15) or echt); schwert.visible = not (zustand == IAI and t < .16) and (kostuem.is_empty() or kostuem[2] != "") and sp.umbau.klinge.is_empty(); if W["zwei"]: _links(dt)
 	strang.folge(self, dt, sp.umbau.kreist())
 	tuch(dt)
@@ -214,7 +209,7 @@ func _zwei(q: PackedFloat32Array) -> void:
 	var P := Posen; var w := deg_to_rad(q[P.GW] - (q[P.HW] + q[P.BW]) * .0); var c := Vector3(sin(w) * q[P.GR], q[P.GH], -cos(w) * q[P.GR]); c = eb(q[P.HW], q[P.HN], q[P.HR]).slerp(eb(q[P.BW], q[P.BN], q[P.BR]), .7).inverse() * c
 	q[P.ZH] = 0.; q[P.LX] = clampf(c.x, -.62, .3) - .06; q[P.LY] = clampf(c.y, -.6, .5); q[P.LZ] = clampf(-c.z, -.35, .6)
 func _links(dt: float) -> void:
-	links.visible = schwert.visible; var dr := Basis(Vector3.UP, deg_to_rad(p[Posen.DR])); var l := dr.inverse() * klinge; var y := dr * Vector3(-l.x, l.y, l.z); if zustand in [FINAL, TRINK, WURF, SZENE]: y = D[HANDL].basis * Vector3(0, 0, 1)
+	links.visible = schwert.visible; var dr := Basis(Vector3.UP, deg_to_rad(p[Posen.DR])); var l := dr.inverse() * klinge; var y := dr * Vector3(-l.x, l.y, l.z); if zustand in [FINAL, TRINK, SZENE]: y = D[HANDL].basis * Vector3(0, 0, 1)
 	var z := dr * Vector3(0, .3, 1); var x := y.cross(z).normalized(); var B := Basis(x, y, x.cross(y)); linksB = linksB.orthonormalized().slerp(B.orthonormalized(), 1. - exp(-dt * 40.)); links.transform = Transform3D(linksB, D[HANDL].origin)
 
 func _frei() -> void:
@@ -240,7 +235,7 @@ func _puffer(e: Vector3) -> void:
 			schlag["schaden"] = float(schlag["schaden"]) * float(W["schaden"]); schlag["wucht"] = float(schlag["wucht"]) * float(W["wucht"]); if ausDash: schlag["schritt"] = 2.1; schlag["schaden"] = float(schlag["schaden"]) * 1.4 * (1. + .5 * sp.hat("stoss")); schlag["wucht"] = float(schlag["wucht"]) * 1.4
 			if waffe == "kusarigama" and not ausDash and tk == "": schlag["schritt"] = float(schlag["schritt"]) * .22      # die Kette geht hin, nicht der Ninja
 			schlag["schaden"] = float(schlag["schaden"]) * sp.umbau.staerke(ausDash) * Koennen.schaden(self); schlag["wucht"] = float(schlag["wucht"]) * (1. + .01 * Koennen.w(sp.lauf, "gewicht")); if ausDash and sp.hat("u_stoss") > 0: schlag["schritt"] = 2.9
-			zustand = HIEB; t = 0; getroffen = false; hiebe += 1; ziel = sp.zielrichtung(self, e); var b := Basis(Vector3.UP, winkel(ziel)) * Basis(Vector3.BACK, deg_to_rad(float(schlag["kipp"])))
+			zustand = HIEB; t = 0; getroffen = false; hiebe += 1; ziel = sp.zielrichtung(self, e); sp.raetsel.hieb(ziel); var b := Basis(Vector3.UP, winkel(ziel)) * Basis(Vector3.BACK, deg_to_rad(float(schlag["kipp"])))
 			sp.klang.spiel("wirbel" if schluss() or ausDash else "hieb%d" % (randi() % 3), global_position, -4., {"katana": 1., "nodachi": .76, "kodachi": 1.25, "kusarigama": .9, "faecher": 1.45, "pinsel": .7}[waffe]); var rw := sp.reichweite(); sp.nach((float(schlag["treffer"]) - .035) / tempo, func() -> void: if zustand == HIEB: sp.strich = Hieb.neu(sp, self, b, float(schlag["hoehe"]), float(schlag["w0"]), float(schlag["w1"]), float(schlag["radius"]) * rw, float(schlag["breite"]) * .6, .38 if schluss() else .28, float(schlag.get("gerade", 0.)) * rw); if ausDash: sp.strich.faerbe(Vector3(.75, .9, 1.)))
 		"sprung":
 			if dashs >= 1 + int(Woche.hat(sp.lauf, "glocken")) + sp.hat("schritt") + sp.hat("m_wind") + Koennen.w(sp.lauf, "luft"): puffer = a; return      # erst Luft holen
@@ -248,9 +243,6 @@ func _puffer(e: Vector3) -> void:
 			_merke(); zustand = SPRUNG; t = 0; ziel = e.normalized() if e.length() > .2 else richt(yaw); yaw = winkel(ziel); sp.raetsel.dash(ziel); unverwundbar = .26 * (1. + .01 * Koennen.w(sp.lauf, "schatten")) + sp.platz.dash_schutz(); geistT = 0; kombo = 0; sp.klang.spiel("sprung", global_position, -5.); for i in 9: sp.blut.tropfen(global_position + Vector3(0, .1, 0), -ziel * randf_range(1, 5) + Blut.zufall() * 1.2 + Vector3.UP * 1.5, randf_range(.03, .08), false)
 			sp.blut.fleck(global_position, Vector2(1.5, .9), 4 + randi() % 4, atan2(-ziel.z, -ziel.x), .42, 0., false)
 		"wache": _wache()
-		"wurf":
-			if nadeln < 1: sp.klang.spiel("leer", global_position, -10., 1.3); return
-			nadeln -= 1; _merke(); zustand = WURF; t = 0; geworfen = false; kombo = 0; ziel = sp.zielrichtung(self, e, 11.); yaw = winkel(ziel); sp.anzeige.gelernt("wurf")
 		"trank":
 			if flaschen < 1 or leben >= maxLeben: sp.klang.spiel("leer", global_position, -10.); return
 			_merke(); zustand = TRINK; t = 0; getrunken = false; kombo = 0; sp.trinkt()

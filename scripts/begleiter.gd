@@ -5,7 +5,7 @@ const WER := {
 	"wolf": ["The Wolf", "Leaps at your strongest foe three times and holds them down.", 33, ["samurai_wolf", "kopf_wolf", "kralle", Vector3(.5, .56, .66), Vector3(1., .75, .2), 1.], "Bind the wound of a wolf you meet on the road.", ["I smelled ink.", "Hold still. Not you.", "You called. I was close."]],
 	"schirm": ["The Umbrella Maker", "Opens an umbrella over you. For six seconds nothing flies through it, and it turns two blows.", 50, ["samurai_ronin", "kopf_ronin", "", Vector3(.36, .5, .92), Vector3(.35, .65, 1.), 1.], "Accept an umbrella from the man who makes them.", ["Stay under. It is new.", "Twelve ribs. Mind the drip."]],
 	"moench": ["The Silent Monk", "Rings once. Every foe loses their footing, and lesser ones forget what they were doing.", 35, ["samurai_moench", "kopf_moench", "wanderstab", Vector3(.36, .5, .86), Vector3(.7, .85, 1.), 1.], "Win the wager of the monk and his student without a scratch.", ["...", "Listen."]],
-	"kind": ["The Paper Child", "Throws folded needles at everyone and fills your sleeve again.", 41, ["samurai_alte", "kopf_papierne", "", Vector3(.84, .68, .42), Vector3(1., .9, .6), .66], "Tell the paper child a story.", ["Is this the story? Am I in it?", "Wasps! I brought wasps!"]],
+	"kind": ["The Paper Child", "Throws paper darts at everyone and hands you an ink.", 41, ["samurai_alte", "kopf_papierne", "", Vector3(.84, .68, .42), Vector3(1., .9, .6), .66], "Tell the paper child a story.", ["Is this the story? Am I in it?", "Wasps! I brought wasps!"]],
 	"puppe": ["A Puppet Without Strings", "Dances. Everyone turns to watch it, and their backs to you. Then it bursts.", 45, ["samurai_puppe", "kopf_puppe", "", Vector3(.85, .08, .1), Vector3(1., .8, .5), 1.], "Defeat The Puppeteer.", ["Look at me. Look at me. Look at me.", "I do this one by myself now."]],
 	"schatten": ["The Shade", "Fights beside you for a few breaths: six cuts, each through somebody else.", 31, ["samurai_schatten", "kopf_schatten", "kodachi", Vector3(.78, .3, .7), Vector3(1., .4, .85), 1.02], "Defeat The Shade twice.", ["Left is mine.", "I know how you move. I was you.", "Do not get used to it."]]}
 static func stufe(k: String) -> int:
@@ -50,7 +50,7 @@ func _komm() -> bool:
 	f.global_position = o; f.yaw = Ninja.winkel(d); von = o; zu = o; sp.blut.stoss(o + Vector3(0, 1., 0), Vector3.ZERO, 2.8, false, .6); sp.druckwelle(o, 2., F[4], .45, true); sp.klang.spiel("einzug", o, -5., 1.3); sp.zeichen(o + Vector3(0, 2.4, 0), W[2]); f.sage((W[5] as Array).pick_random()); sp.anzeige.gelernt("ruf"); n.unverwundbar = maxf(n.unverwundbar, .25)
 	match wer:
 		"schirm": schild = 2; n.wachs = true; if Modell.gibt("schirm"): schirmM = MeshInstance3D.new(); schirmM.mesh = Modell.netz("schirm", Modell.lade("schirm")); schirmM.material_override = Koerper.material(); sp.add_child(schirmM)
-		"kind": n.nadeln = n.maxNadeln; sp.klang.spiel("muenze", o, -6., 1.5)
+		"kind": n.tinte = minf(n.tinte + 1., n.maxTinte); sp.klang.spiel("muenze", o, -6., 1.5)
 	Stimmen.treffen["ruf"] = int(Stimmen.treffen.get("ruf", 0)) + 1; return true
 func _bei(x: float) -> bool: return altT < x and t >= x
 func takt(dt: float) -> void:

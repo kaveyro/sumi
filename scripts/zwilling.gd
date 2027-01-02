@@ -4,9 +4,9 @@ const ABLAUF_Z := [
 	[[["quer", .5], ["quer", .36], ["hoch", .5]], [["zug", .84], ["quer", .44]], [["federn", .74]], [["sturz", 1.2]], [["quer", .46], ["zug", .6]], [["tanz", .8]], [["stich", .98]]],
 	[[["zug", .7], ["zug", .44], ["zug", .44]], [["federn", .6], ["federn", .44], ["zug", .56]], [["quer", .42], ["quer", .3], ["quer", .3], ["stich", .9]], [["sturz", 1.05], ["tanz", .6]], [["sturm", .85]], [["tanz", .66], ["zug", .6]]],
 	[[["zug", .6], ["zug", .38], ["zug", .38], ["stich", .8]], [["sturm", .75], ["sturz", .95]], [["quer", .38], ["quer", .27], ["quer", .27], ["quer", .27], ["hoch", .46]], [["federn", .5], ["zug", .44], ["federn", .44]], [["tanz", .58], ["sturz", .9]]]]
-const KURZ := {Lauf.KLINGE: "Blade", Lauf.WIND: "Wind", Lauf.LICHT: "Seal", Lauf.BLUT: "Blood", Lauf.HERZ: "Heart", Lauf.NADEL: "Needle"}
+const KURZ := {Lauf.KLINGE: "Blade", Lauf.WIND: "Wind", Lauf.LICHT: "Seal", Lauf.BLUT: "Blood", Lauf.HERZ: "Heart", Lauf.NADEL: "Thread"}
 var schulen: Array[int] = []; var tarn := 0.; var papier := 0; var traegt := ""
-# Die zwei staerksten Schulen des letzten Laufs. Ohne letzten Lauf: Klinge und Nadel
+# Die zwei staerksten Schulen des letzten Laufs. Ohne letzten Lauf: Klinge und Faden
 static func erbe() -> Array[int]:
 	var S: Array[int] = []; var K: Array = Werk.letzte.keys(); K.sort_custom(func(a: int, b: int) -> bool: return int(Werk.letzte[a]) > int(Werk.letzte[b]) if int(Werk.letzte[a]) != int(Werk.letzte[b]) else a < b)
 	for k: int in K: if KURZ.has(k) and S.size() < 2: S.append(k)

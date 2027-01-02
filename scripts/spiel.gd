@@ -239,7 +239,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	for a: String in ["hieb", "sprung", "iai", "wache", "trank"]:
 		if not e.is_action(a): continue
 		var da := e.is_action_pressed(a); if e is InputEventJoypadMotion: var vor_: bool = abzug.get(a, false); abzug[a] = da; da = da and not vor_      # ein Abzug meldet sich bei jeder Bewegung
-		if da: wacheAn = a == "wache" and not wacheAn; ninja.druecke(a)      # die Nadel kommt aus _process: ein Trigger meldet sich mehrfach
+		if da: wacheAn = a == "wache" and not wacheAn; ninja.druecke(a)
 
 # ---- Parade und Finisher
 var wacheTest := false; var ohneTreffer := 0
@@ -279,7 +279,7 @@ func parade(n: Ninja, g: Samurai, kraft := 2.2) -> void:
 	var o := n.global_position + (g.global_position - n.global_position).limit_length(1.8) * .5 + Vector3(0, 1.45 if g.art["kipp"] > 45. else 1.2, 0); var d := (g.global_position - n.global_position).normalized(); g.abgeprallt(d, kraft * (1. + .01 * Koennen.w(lauf, "hart"))); druckwelle(n.global_position, 1.1, JADE, .28, true); var stark := g.haltung <= 0. or kraft > 3.; funke(o, 2. if stark else 1.6, JADE); blut.stoss(o, Vector3.ZERO, 1., false, .2); klang.spiel("parade", o, 1.)
 	for i in 26: blut.tropfen(o, Blut.zufall() * 4.2 + Vector3.UP * 1.5 - d * 1.5, randf_range(.012, .035), false)
 	stopp = maxf(stopp, .12 if stark else .07); ruettel = minf(ruettel + (.45 if stark else .3), .9); ruck -= d * .3; zoom = maxf(zoom, .8 if stark else .45); if stark: lahm = maxf(lahm, .24); lahmF = .4
-	n.tinte = minf(n.tinte + (1. if kraft < 3. else 2.), n.maxTinte); anzeige.ladung(); treffer_gezaehlt(1); anzeige.gelernt("parade")
+	n.tinte = minf(n.tinte + (1. if kraft < 3. else 2.) * (1. + .01 * Koennen.w(lauf, "tropfen")), n.maxTinte); anzeige.ladung(); treffer_gezaehlt(1); anzeige.gelernt("parade")
 	if hat("f_blind") > 0 and is_instance_valid(g) and g.lebt(): g.haltung -= kraft; if g.haltung <= 0. and g.zustand not in [Samurai.PRALL, Samurai.OFFEN]: g.brich()
 	if hat("p_ruhe") > 0: n.innen = 0.
 	if hat("spiegel") > 0 and randf() < .25 * hat("spiegel") and is_instance_valid(g) and g.lebt() and g.siegel == 0: _siegle(g, 1, .5)
@@ -349,7 +349,6 @@ func _vollendet(g: Samurai, F: Dictionary, orte: Array, d: Vector3) -> void:
 		druckwelle(o, 4., Vector3(1., .5, .1), .5, true); klang.spiel("zuend", o, -2.)
 		for x in platz.nahe(o, 4.2): wucht.zuende(x)
 	if hat("g_rot") > 0 and ninja.leben == 1: ninja.leben = mini(2, ninja.maxLeben); klang.spiel("ting", o, -5., .7)
-	if hat("rueckkehr") > 0: ninja.nadeln = ninja.maxNadeln
 	if hat("f_duerre") > 0 and ninja.finisher % 2 == 0 and ninja.leben > 0: ninja.leben = mini(ninja.leben + 1, ninja.maxLeben); klang.spiel("ting", o, -6., .8)
 	if hat("henker") > 0 and ninja.finisher % (5 - hat("henker")) == 0 and ninja.leben > 0: ninja.leben = mini(ninja.leben + 1, ninja.maxLeben); klang.spiel("ting", o, -6., .8)
 	platz.vollendet(o)
@@ -415,7 +414,7 @@ func getoetet(g: Samurai) -> void:
 	for m in zeichenpool: if m.has_meta("an") and m.get_meta("an") == g: m.visible = false
 	if lauf.auftrag != null: lauf.auftrag.gefallen(g)
 	Waffenprobe.zaehl(self, "tote"); getoetet_n += 1; if hat("g_larve") > 0 and not g is Hoefling and getoetet_n % 5 == 0: hof.wirf(g.global_position + Vector3(0, 1.5, 0), Hof.ARTEN.pick_random(), (g.global_position - ninja.global_position).normalized())
-	platz.getoetet(g); gegner.erase(g); _praege(g); ninja.nadeln = mini(ninja.nadeln + 1, ninja.maxNadeln)
+	platz.getoetet(g); gegner.erase(g); _praege(g)
 	if hat("m_blut") > 0 and getoetet_n % 4 == 0 and ninja.leben > 0: ninja.leben = mini(ninja.leben + 1, ninja.maxLeben)
 	for x in gegner: x.erschrick(g.global_position)
 	if Woche.schwur(lauf, "atem") and not g.boss and not gegner.is_empty(): var oa := g.global_position; nach(.45, func() -> void: ring(oa, 5.2, 7.); klang.spiel("gong", oa, -12., 1.5))
@@ -470,13 +469,10 @@ func _faden(g: Samurai, k: int, st: int) -> void:
 		return
 	for x: Samurai in L.slice(0, 1 + st):
 		var d := x.global_position - o; d.y = 0.; var l := maxf(d.length(), .1); var h := Hieb.neu(self, ninja, Basis(Vector3.UP, Ninja.winkel(d)), 1.1, 0, 0, 1, .3, .5, l); h.wer = null; h.faerbe(JADE); h.global_position = o + Vector3(0, 1.1, 0); x.siegel = k; x.siegelT = .4; x.geerbt = true; zeichen(x.global_position + Vector3(0, 2.4, 0), 14, .5, .5, false).set_meta("an", x)
-# ---- Wurfnadeln: wenig Schaden, viel innerer Schaden, holen Schuetzen aus dem Zug
-func wirf(n: Ninja, d: Vector3, W_ := [], echt := true) -> void:
-	klang.spiel("nadel", n.global_position, 0.); if W_.is_empty(): W_ = [[0.], [0., .2, -.2], [-.27, -.09, .09, .27], [0., .17, -.17, .34, -.34]][hat("splitter")]
-	for i in W_.size(): var r := d.rotated(Vector3.UP, float(W_[i])); flug(n.global_position + Vector3(0, 1.15, 0) + r * .6, r, {"echt": echt and i == 0, "vor": n.global_position})
+# ---- Papierpfeile des Begleiters: wenig Schaden, viel innerer Schaden, holen Schuetzen aus dem Zug
 func flug(o: Vector3, r: Vector3, mit: Dictionary) -> void:
 	var m := MeshInstance3D.new(); var na := "kunai" if Modell.gibt("kunai") else "pfeil"; m.mesh = Modell.netz(na, Modell.lade(na)); m.material_override = Koerper.material(); add_child(m); m.set_instance_shader_parameter("akzent", Werk.SCHALE[Werk.schal][1])
-	var s := MeshInstance3D.new(); s.mesh = Samurai._kq; s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; s.extra_cull_margin = 3.; add_child(s); s.visible = Samurai._kq != null; var x := {"m": m, "s": s, "o": o, "d": r, "t": 0., "g": [], "fest": -1., "vor": o, "echt": false, "heim": false}; x.merge(mit, true); wuerfe.append(x)
+	var s := MeshInstance3D.new(); s.mesh = Samurai._kq; s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; s.extra_cull_margin = 3.; add_child(s); s.visible = Samurai._kq != null; var x := {"m": m, "s": s, "o": o, "d": r, "t": 0., "g": [], "fest": -1., "vor": o}; x.merge(mit, true); wuerfe.append(x)
 func _wuerfe_weg() -> void:
 	for x in wuerfe: (x["m"] as Node).queue_free(); (x["s"] as Node).queue_free()
 	for x in ringe: (x["m"] as Node).queue_free()
@@ -489,28 +485,23 @@ func _wuerfe_lauf(dt: float) -> void:
 		var x := wuerfe[i]; var d: Vector3 = x["d"]; x["t"] += dt; var o: Vector3 = x["o"]; var fort := false; var m: MeshInstance3D = x["m"]
 		if float(x["fest"]) >= 0.: x["fest"] += dt; m.set_instance_shader_parameter("da", 1. - smoothstep(.9, 1.4, x["fest"])); if x["fest"] > 1.4: m.queue_free(); (x["s"] as Node).queue_free(); wuerfe.remove_at(i); 
 		if float(x["fest"]) >= 0.: continue
-		if x["heim"]: d = ninja.global_position + Vector3(0, 1.15, 0) - o; d.y = 0.; var rest := d.length(); d = d.normalized() if rest > .01 else Vector3.FORWARD; x["d"] = d; if rest < .9: ninja.nadeln = mini(ninja.nadeln + 1, ninja.maxNadeln); klang.spiel("muenze", o, -9., 1.6); m.queue_free(); (x["s"] as Node).queue_free(); wuerfe.remove_at(i); continue
-		var vor: Vector3 = x["vor"]; o += d * 25. * dt; platz.fange(vor, o); x["o"] = o; if lauf.auftrag != null: lauf.auftrag.bahn(vor, o, .3)
+		var vor: Vector3 = x["vor"]; o += d * 25. * dt; x["o"] = o; if lauf.auftrag != null: lauf.auftrag.bahn(vor, o, .3)
 		x["vor"] = o; var q := d.cross(Vector3.UP).normalized(); m.global_transform = Transform3D(Basis(q, d, q.cross(d)).rotated(d, float(x["t"]) * 20.).scaled_local(Vector3.ONE * 1.5), o)
 		var st: MeshInstance3D = x["s"]; var y := d * minf(2.4, float(x["t"]) * 25.); st.global_transform = Transform3D(Basis(q, y, q.cross(d)), o - y * .5); st.set_instance_shader_parameter("t", 1.); st.set_instance_shader_parameter("breite", .13); st.set_instance_shader_parameter("ton", Vector3(.7, .85, 1.))
 		for g: Samurai in gegner.duplicate():
 			if not is_instance_valid(g) or not g.lebt() or g in x["g"] or not streift(vor, o, g.global_position, .55 + g.dick * .6) or (g.global_position - vor).dot(d) < -.35: continue
-			(x["g"] as Array).append(g); _nadel_trifft(g, d, x); if hat("durchstich") == 0 and not x["heim"]: fort = true; break
-		if float(x["t"]) > (.8 if not x["heim"] else 2.5): fort = true
-		if fort and x["echt"] and not x["heim"] and hat("w_nadel") > 0: x["heim"] = true; x["t"] = 0.; x["g"] = []; x["prall"] = 9; continue
+			(x["g"] as Array).append(g); _wurf_trifft(g, d); fort = true; break
+		if float(x["t"]) > .8: fort = true
 		if fort: m.queue_free(); st.queue_free(); wuerfe.remove_at(i); continue
-		for k: Array in kreise: if not x["heim"] and Vector2(o.x - float(k[0]), o.z - float(k[1])).length() < float(k[2]): x["fest"] = 0.; st.visible = false; klang.spiel("schritt2", o, -5., 1.8); break
-func _nadel_trifft(g: Samurai, d: Vector3, x: Dictionary) -> void:
-	var o := g.global_position + Vector3(0, 1.2, 0); var hinten := Ninja.richt(g.yaw).dot(d) > .3; var gi := 1.3 * (1. + hat("gift")); funke(o - d * .4, 1., Vector3(.7, .85, 1.)); stopp = maxf(stopp, .03); var hf := .4 + .25 * hat("w_nadel") if x["heim"] else 1.; gi *= hf
+		for k: Array in kreise: if Vector2(o.x - float(k[0]), o.z - float(k[1])).length() < float(k[2]): x["fest"] = 0.; st.visible = false; klang.spiel("schritt2", o, -5., 1.8); break
+func _wurf_trifft(g: Samurai, d: Vector3) -> void:
+	var o := g.global_position + Vector3(0, 1.2, 0); var hinten := Ninja.richt(g.yaw).dot(d) > .3; var gi := 1.3; funke(o - d * .4, 1., Vector3(.7, .85, 1.)); stopp = maxf(stopp, .03)
 	if g.riss <= 0. and not hof.bricht() and g.deckt(g.global_position - d):
 		klang.spiel("parade", o, -8., 1.5); g.haltung -= gi * .5; g.haltungT = 1.8
 		if g.haltung <= 0.: g.brich()
-		platz.nadel(g, x, false)
 	else:
-		klang.spiel("stich", o, -3., 1.4); treffer_gezaehlt(1); var zog := g is Krieger and (g as Krieger).typ == Krieger.BOGEN and g.zustand == Samurai.AUS and g.rang == 0; g.innen = minf(g.innen + gi, g.leben); g.treffer(.8 * hf * macht() * (1.5 if hinten else 1.), d, d.cross(Vector3.UP), Basis(Vector3.UP, Ninja.winkel(d)), 1.2, .5)
+		klang.spiel("stich", o, -3., 1.4); treffer_gezaehlt(1); var zog := g is Krieger and (g as Krieger).typ == Krieger.BOGEN and g.zustand == Samurai.AUS and g.rang == 0; g.innen = minf(g.innen + gi, g.leben); g.treffer(.8 * macht() * (1.5 if hinten else 1.), d, d.cross(Vector3.UP), Basis(Vector3.UP, Ninja.winkel(d)), 1.2, .5)
 		if is_instance_valid(g) and g.lebt(): if zog: g.eigen = false; g.marke = false; g.kette = []; g.start = g.p.duplicate(); g.start[Posen.DR] = 0.; g.zustand = Samurai.WEH; g.t = -.2; g.weh = 0
-		if is_instance_valid(g) and g.lebt() and hinten and hat("nagel") > 0: g.banne(1.)
-		platz.nadel(g, x, true)
 # ---- Mon: springt aus Gefallenen und rollt zum Ninja. Gezaehlt wird sofort
 func _praege(g: Samurai) -> void:
 	if uebung or lauf.modus in ["werk", "bosse"]: return
@@ -723,7 +714,6 @@ func _process(dt: float) -> void:
 			if pause <= 0 and (lauf.auftrag == null or not lauf.auftrag.allein()): lauf.naechste_welle()
 		if zuSpawnen > 0:
 			spawnT -= dt; if spawnT <= 0 and gegner.size() < 11: spawnT = .28; zuSpawnen -= 1; _spawne()
-	if Input.is_action_just_pressed("wurf") and not vorbei and not titelbild and not _steht(): ninja.druecke("wurf")
 	if Input.is_action_just_pressed("ruf") and not vorbei and not titelbild and not _steht(): begleiter.ruf()
 	film.takt(); begleiter.takt(dt); raetsel.takt(dt); platz.takt(dt); umbau.takt(dt); wucht.takt(dt); glut.takt(dt); hof.takt(dt); _wuerfe_lauf(dt); _ringe_lauf(dt); _muenzen_lauf(echt)
 	for i in range(sicheln.size() - 1, -1, -1):

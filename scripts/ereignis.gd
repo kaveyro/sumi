@@ -25,7 +25,7 @@ static func waehle(L_: Lauf) -> String:
 	var g := L_.gebiet(); var K: Array = ALLE.keys().filter(func(k: String) -> bool: return g in ALLE[k][3] and not k in L_.begegnet and (not k in ["wette", "tausch"] or _eigene(L_).size() > 0)); if K.is_empty(): K = ["grab"]
 	return K[L_.wurf.randi_range(0, K.size() - 1)]
 # Gaben, die man verwetten oder tauschen kann
-static func _eigene(L_: Lauf) -> Array: return L_.gaben.keys().filter(func(k: String) -> bool: return Lauf.GABEN[k][0] in Lauf.SCHULEN and k not in ["herz", "kuerbis", "tinte", "koecher"])
+static func _eigene(L_: Lauf) -> Array: return L_.gaben.keys().filter(func(k: String) -> bool: return Lauf.GABEN[k][0] in Lauf.SCHULEN and k not in ["herz", "kuerbis", "tinte"])
 func beginne(k: String) -> void:
 	id = k; L.begegnet.append(k); L._tore_auf(); var A: Array = ALLE[k]; ort = Vector3(0, 0, -1.); for o: Vector3 in [Vector3(0, 0, -1.2), Vector3(-2.4, 0, -.6), Vector3(2.4, 0, -.6), Vector3(0, 0, 1.6)]: ort = o; if L.frei(o, 1.1): break
 	if A[2] is Array: figur = L._figur(A[2][0], A[2][1], A[2][2], ort, Vector3.INF); figur.setze("akzent", A[2][3]); figur.setze("glut", A[2][4]); figur.scale = Vector3.ONE * .96 * float(A[2][5]); figur.hoehe = 3.5 * float(A[2][5]); figur.yaw = 0.
@@ -48,10 +48,10 @@ func _wahl() -> Array:
 		"tausch": var k := _einsatz(); return [[54, "Turn One Over", "%s becomes a gift of another school, same rank" % Lauf.GABEN[k][1], "turn", _w_tausch.bind(k), 0], [Lauf.FLUCH, "Turn Three Over", "three gifts change at once, each one rank higher", "turn", _w_alles, 45]]
 		"faehre": return [[42, "Cross With Him", "the next gates: a shop, a rest, and whatever he likes", "cross", _w_faehre, 25], [Lauf.WIND, "Row Yourself", "a Wind gift, and blisters: one wound", "row", _w_rudern, 0]]
 		"glocke": return [[35, "Ring It Once", "your next foes arrive already shaken", "ring", _w_einmal, 0], [Lauf.ONI, "Ring It Three Times", "someone answers. Beat them, and a gift counts twice.", "ring", _w_dreimal, 0]]
-		"spiegel": return [[26, "Reach In", "a gift grows one rank. You fall one hit sooner.", "reach", _w_spiegel, 0], [25, "Break It", "two more needles for this run, and one wound", "break", _w_bruch, 0], [Lauf.LICHT, "Look Away", "a full brush, and a full gourd", "turn", func() -> bool: n.tinte = n.maxTinte; n.flaschen = n.maxFlaschen; return true, 0]]
+		"spiegel": return [[26, "Reach In", "a gift grows one rank. You fall one hit sooner.", "reach", _w_spiegel, 0], [25, "Break It", "your brush holds one more ink, and one wound", "break", _w_bruch, 0], [Lauf.LICHT, "Look Away", "a full brush, and a full gourd", "turn", func() -> bool: n.tinte = n.maxTinte; n.flaschen = n.maxFlaschen; return true, 0]]
 		"grab": return [[Lauf.HERZ, "Sweep the Leaves", "two wounds close", "sweep", func() -> bool: _heile(2); return true, 0], [32, "Take the Offerings", "55 mon. The one below will want a word.", "take", _w_raub, 0], [20, "Leave a Name", "once, a killing blow leaves you standing" if L.hat("atem") == 0 else "you take one more hit before you fall", "write", _w_name, 40]]
 		"kind": return [[0, "The Left Hand", "a gift, or a wasp", "choose", _w_hand.bind(0), 0], [1, "The Right Hand", "a wasp, or a gift", "choose", _w_hand.bind(1), 0], [20, "Tell a Story", "a story for 25 mon. It pays in buttons.", "tell", func() -> bool: Begleiter.hilf(sp, "kind"); _mon(25); return _sagt("And then what happened? No. Do not say. I will make it up."), 0]]
-		"faden": return [[46, "Two Gifts, One Thread", "a paired art, for two wounds" if _paar() != "" else "a gift of double weight, for two wounds", "bleed", _w_naht, 0], [37, "A Handful of Needles", "two more needles for this run", "buy", func() -> bool: n.maxNadeln += 2; n.nadeln += 2; return _sagt("Mind the wet end."), 25], [Lauf.BLUT, "Be Sewn Up", "all your wounds close. You fall one hit sooner.", "lie down", _w_naehen, 0]]
+		"faden": return [[46, "Two Gifts, One Thread", "a paired art, for two wounds" if _paar() != "" else "a gift of double weight, for two wounds", "bleed", _w_naht, 0], [37, "A Wet Spool", "your brush holds one more ink for this run", "buy", func() -> bool: n.maxTinte += 1.; n.tinte += 1.; return _sagt("Mind the wet end."), 25], [Lauf.BLUT, "Be Sewn Up", "all your wounds close. You fall one hit sooner.", "lie down", _w_naehen, 0]]
 		"schirm": return [[50, "Take the Umbrella", "turns one blow in each of the next three rooms", "take", func() -> bool: L.folgen["schirm"] = 3; Begleiter.hilf(sp, "schirm"); return _sagt("Do not run with it open. Everyone runs with it open."), 0], [Lauf.KLINGE, "Take the Ribs", "your strikes deal 12% more damage", "take", func() -> bool: L.gib("schliff"); return _sagt("They were happy as ribs. They will adjust."), 0]]
 	return []
 func _orte() -> void:
@@ -73,7 +73,7 @@ func _mon(z: int) -> void: L.mon += z; L.monGesamt += z; sp.klang.spiel("muenze"
 func _karten(a: int, doppelt := false) -> void: L.art = a; L.noch = 1; L.doppelt = doppelt; L._wahl()
 func _einsatz() -> String: var K := _eigene(L); K.sort(); return K[hash(L.stufe * 7 + L.begegnet.size()) % K.size()]
 func _kampf(wellen: Array[int], folge: String, danach: Callable) -> void:
-	_fertig(); L._tore_weg(); L.wellen = wellen; L.folge = folge; L.eigenEnde = danach; L.phase = Lauf.KAMPF; sp.welle = 0; sp.pause = .7; sp.ninja.nadeln = sp.ninja.maxNadeln; sp.klang.ziel = .7
+	_fertig(); L._tore_weg(); L.wellen = wellen; L.folge = folge; L.eigenEnde = danach; L.phase = Lauf.KAMPF; sp.welle = 0; sp.pause = .7; sp.klang.ziel = .7
 func _wieder_auf() -> void: L._tore_auf()
 
 # ---- Was geschieht
@@ -88,7 +88,7 @@ func _duell(gewonnen: Callable, verloren: Callable) -> bool:
 func _w_wette(k: String) -> bool: return _duell(func() -> void: L.hoch(k); L.hoch(k); sp.anzeige.meldung("The Silent Wager", "%s grows." % Lauf.GABEN[k][1]), func() -> void: L.verliere(k); sp.anzeige.meldung("The Silent Wager", "%s is gone." % Lauf.GABEN[k][1]))
 func _w_mon() -> bool: return _duell(func() -> void: _mon(90), func() -> void: pass)
 func _andere(k: String) -> String:
-	var s: int = Lauf.GABEN[k][0]; var K: Array = Lauf.GABEN.keys().filter(func(x: String) -> bool: return Lauf.GABEN[x][0] in Lauf.SCHULEN and Lauf.GABEN[x][0] != s and L.hat(x) == 0 and L._offen(x) and L.ersetzt(x) == "" and x not in ["herz", "kuerbis", "tinte", "koecher"]); if K.is_empty(): return ""
+	var s: int = Lauf.GABEN[k][0]; var K: Array = Lauf.GABEN.keys().filter(func(x: String) -> bool: return Lauf.GABEN[x][0] in Lauf.SCHULEN and Lauf.GABEN[x][0] != s and L.hat(x) == 0 and L._offen(x) and L.ersetzt(x) == "" and x not in ["herz", "kuerbis", "tinte"]); if K.is_empty(): return ""
 	return K[L.wurf.randi_range(0, K.size() - 1)]
 func _wende(k: String, mehr: int) -> String:
 	var r := L.hat(k); L.verliere(k); var x := _andere(k); if x == "": L.gaben[k] = r; return k
@@ -108,7 +108,7 @@ func _w_spiegel() -> bool:
 	var n := sp.ninja; n.maxLeben = maxi(2, n.maxLeben - 1); n.leben = mini(n.leben, n.maxLeben); var K := L.gaben.keys().filter(func(k: String) -> bool: return Lauf.GABEN[k][0] in Lauf.SCHULEN + [Lauf.SIEGELART] and L._nochmal(k)); sp.klang.spiel("einzug", ort, -2.)
 	if K.is_empty(): _karten(Lauf.LICHT); return true
 	var k: String = K[L.wurf.randi_range(0, K.size() - 1)]; L.hoch(k); sp.anzeige.meldung(str(Lauf.GABEN[k][1]) + " " + Lauf.roem(L.hat(k)), "The one in the mirror wears a face."); return true
-func _w_bruch() -> bool: _wunde(); sp.ninja.maxNadeln += 2; sp.ninja.nadeln += 2; sp.klang.spiel("bruch", ort, 1., 1.2); sp.ruettel = .6; sp.funke(ort + Vector3(0, 1.1, 0), 2.4); return true
+func _w_bruch() -> bool: _wunde(); sp.ninja.maxTinte += 1.; sp.ninja.tinte += 1.; sp.klang.spiel("bruch", ort, 1., 1.2); sp.ruettel = .6; sp.funke(ort + Vector3(0, 1.1, 0), 2.4); return true
 func _w_raub() -> bool: _mon(55); _kampf([Lauf.HAUPTMANN] as Array[int], "", _wieder_auf); return true
 func _w_name() -> bool: L.gib("atem" if L.hat("atem") == 0 else "leben"); return true
 func _w_hand(h: int) -> bool:

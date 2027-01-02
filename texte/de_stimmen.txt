@@ -557,11 +557,11 @@ Lehn dich ruhig an.
 [raum>=10] Ich bin nass bis auf die Fasern. Das macht nichts. Das macht nichts.
 [tode>=15] Du kommst immer zur selben Falte zurück.
 
-# ================= THE BINDING NEEDLE: Needle =================
+# ================= THE BINDING NEEDLE: Thread =================
 = nee_1 | needle | gabe | 90 | treffen_needle=0
 Buh.
 Ich bin die Nadel! Die Rückseite ist von mir. Die schaut sich nie einer an. Dabei hält das ALLES nur wegen mir!
-Du wirfst kleine spitze Sachen auf Leute. Wir werden allerbeste Freunde.
+Du machst kleine Löcher in Leute. Wir werden allerbeste Freunde.
 = nee_2 | needle | gabe | 70 | treffen_needle>=1,tode>=2
 Du warst tot, aber ich hatte einen Faden an dir, also halb so wild. Nicht gemerkt? So gut bin ich.
 = nee_3 | needle | gabe | 66 | treffen_needle>=2,kennt:ink_5
@@ -580,7 +580,7 @@ Das Papier sagt, es tut nicht weh. Das sagt das Papier bei allem.
 + needle | gabe
 Piks!
 Rein, raus, rein, raus, fertig.
-Ich hab deine Nadeln gezählt. Eine hast du verloren. Ich hab sie. Du kriegst sie nicht.
+Ich hab deine Knöpfe gezählt. Einen hast du verloren. Ich hab ihn. Du kriegst ihn nicht.
 Alles besteht bloß aus Löchern und Faden.
 Erst stecken, dann niederstrecken. Hab ich mir ausgedacht.
 [leben<=2] Du gehst ja auf! Bleib da! Bleib DA!

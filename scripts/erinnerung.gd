@@ -41,7 +41,7 @@ func _ready() -> void:
 	feld.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); feld.mouse_filter = Control.MOUSE_FILTER_IGNORE; feld.draw.connect(_male); sp.anzeige.schilder.add_sibling(feld); tree_exiting.connect(feld.queue_free); var N_ := sp.ninja; aufgabe = A[7]
 	if A[4] is Array: _gestalt(A[4])
 	else: N_.visible = false; katze = Katze.new(sp); katze.an = N_; add_child(katze); katze.global_position = N_.position
-	N_.nadeln = 0; N_.maxNadeln = 0; N_.flaschen = 0; N_.maxFlaschen = 0; if not kampf(): N_.tinte = 0.
+	N_.flaschen = 0; N_.maxFlaschen = 0; if not kampf(): N_.tinte = 0.
 	match id:
 		"kamm":
 			N_.position = STUHL; N_.yaw = Ninja.winkel(MALT - STUHL); _ding("fd_tisch", KAMMTISCH, 0.); _ding("fd_kamm", KAMMTISCH + Vector3(0, .62, 0), .5, 1.5); maler = _person("maler", MALT, STUHL); maler.art = "kniet"; _ding("fd_skizze", MALT + Vector3(-1.2, .04, .2), 1.4, 2.4); soll = 3
@@ -80,7 +80,7 @@ func heim() -> void: sp.ins_atelier()
 # Was die Tasten tun. true = hier erledigt, der Ninja macht nichts
 func druck(a: String) -> bool:
 	if not laeuft or schluss: return true
-	if a in ["iai", "trank", "wurf"]: return not kampf()
+	if a in ["iai", "trank"]: return not kampf()
 	match id:
 		"kamm":
 			if a == "hieb" and hat_kamm and pfote <= 0.: pfote = .5; sp.ninja.gebaerde("wisch", MALT); _wirf()
@@ -174,7 +174,7 @@ func _tuer(dt: float) -> void:
 	if teil == 1 and maler.pfad.is_empty() and maler.global_position.z < 15. and N_.zustand == Ninja.FREI: _fertig()
 # ---- Somebody Brave: er faellt, er zeichnet sich neu
 func _mut(dt: float) -> void:
-	var N_ := sp.ninja; schautT -= dt; N_.nadeln = 0
+	var N_ := sp.ninja; schautT -= dt
 	if N_.leben <= 2 or N_.zustand == Ninja.TOT:
 		for g in sp.gegner: if is_instance_valid(g): sp.blut.stoss(g.global_position + Vector3(0, .8, 0), Vector3.ZERO, 3., false, .8); g.queue_free()
 		sp.gegner.clear(); N_.leben = N_.maxLeben; N_.zustand = Ninja.FREI; N_.unverwundbar = 1.5; teil = 0; schautT = 1.6; durch += 1; sp.gemalt.leere(N_.position, 3.); sp.anzeige.meldung("Again", "He crumples the sheet and takes another.", false); sp.klang.spiel("bruch", N_.position, -4., 1.6); return

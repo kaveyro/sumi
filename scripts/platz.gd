@@ -1,12 +1,11 @@
 class_name Platz extends RefCounted
-# Die fuenf Plaetze: Schlag, Parade, Dash, Siegel, Nadel. Jeder Meister hat fuer jeden genau eine Gabe, jeder Platz fasst nur eine.
+# Die vier Plaetze: Schlag, Parade, Dash, Siegel. Jeder Meister hat fuer jeden genau eine Gabe, jeder Platz fasst nur eine.
 # Dazu die Zustaende, die jeder Meister an Gegnern hinterlaesst, und die Paar-Gaben, die darauf bauen
-const NAMEN := ["STRIKE", "DEFLECT", "DASH", "SEAL", "NEEDLE"]
+const NAMEN := ["STRIKE", "DEFLECT", "DASH", "SEAL"]
 const WO := {"wucht": 0, "w_hieb": 0, "l_hieb": 0, "opfer": 0, "h_hieb": 0, "n_hieb": 0,
 	"konter": 1, "w_parade": 1, "l_parade": 1, "b_parade": 1, "geduld": 1, "n_parade": 1,
 	"k_dash": 2, "schatten": 2, "l_dash": 2, "b_dash": 2, "h_dash": 2, "n_dash": 2,
-	"k_siegel": 3, "w_siegel": 3, "l_siegel": 3, "b_siegel": 3, "h_siegel": 3, "n_siegel": 3,
-	"k_nadel": 4, "w_nadel": 4, "l_nadel": 4, "b_nadel": 4, "h_nadel": 4, "splitter": 4}
+	"k_siegel": 3, "w_siegel": 3, "l_siegel": 3, "b_siegel": 3, "h_siegel": 3, "n_siegel": 3}
 # Zustand: [Schriftzeichen, wessen Farbe]
 const LEID := {"riss": [Lauf.KLINGE, "knife"], "wisch": [Lauf.WIND, "brush"], "tusch": [Lauf.LICHT, "stamp"], "wund": [Lauf.BLUT, "cinnabar"], "falt": [Lauf.HERZ, "paper"], "fest": [Lauf.NADEL, "needle"]}
 # Was die Woerter auf den Karten bedeuten
@@ -49,7 +48,7 @@ func tusch(g: Samurai, n: int) -> void:
 # Festgenadelt: danach eine Weile sicher davor, sonst kommt niemand mehr zum Zug
 func stecke(g: Samurai, d: float) -> bool:
 	if not _da(g) or g.festT > 0. or g.zustand in [Samurai.PRALL, Samurai.OFFEN]: return false
-	g.banne(d * _lang(g)); g.festT = d + (4. if g.rang > 0 else 2.); sp.klang.spiel("stich", g.global_position, -8., 1.5); return true
+	d *= 1. + .35 * hat("n_knoten"); g.banne(d * _lang(g)); g.nagelT = 5.; g.festT = d + (4. if g.rang > 0 else 2.); sp.klang.spiel("stich", g.global_position, -8., 1.5); return true
 # Gesetzte Marke geht hoch. Davor schuetzt keine Deckung
 func zuende(g: Samurai) -> void:
 	if not _da(g) or g.tusch < 1: return
@@ -86,6 +85,7 @@ func takt(dt: float) -> void:
 # ---- Schlag
 func hiebfaktor(g: Samurai) -> float:
 	var f := 1.15 if g.riss > 0. else 1.
+	if g.bann > 0. and g.zustand == Samurai.WEH: f *= 1. + .25 * hat("n_stramm")
 	if g.nagelT > 0. and hat("p_keil") > 0: f *= 2.; g.nagelT = 0.; sp.klang.spiel("stich", g.global_position, -2., .8)
 	if ruecken > 0. and hat("w_parade") > 0: f *= 1.15 + .2 * hat("w_parade")
 	return f
@@ -96,7 +96,7 @@ func hieb(n: Ninja, g: Samurai, letzt: bool) -> void:
 	if hat("l_hieb") > 0: g.zaehl += 1; if g.zaehl >= 3: g.zaehl = 0; tusch(g, hat("l_hieb"))
 	if hat("opfer") > 0 and n.leben <= 2: wund(g, 1)
 	if hat("h_hieb") > 0 and not n.wachs: fadenN += 1; if fadenN >= [99, 20, 16, 12][hat("h_hieb")]: fadenN = 0; schild()
-	if hat("n_hieb") > 0 and hiebN % (6 - hat("n_hieb")) == 0 and n.nadeln < n.maxNadeln: n.nadeln += 1; sp.klang.spiel("muenze", g.global_position, -9., 1.6)
+	if hat("n_hieb") > 0 and hiebN % (6 - hat("n_hieb")) == 0 and stecke(g, .8): _strich(n.global_position, g.global_position, ton("needle"), .3)
 func schild() -> void: var n := sp.ninja; n.wachs = true; sp.klang.spiel("zieh", n.global_position, -10., 1.5); sp.druckwelle(n.global_position + Vector3(0, 1.1, 0), 1., ton("paper"), .35)
 # Je weniger Leben, desto haerter
 func opfer() -> float: return 1. + (.06 + .06 * hat("opfer")) * clampi(sp.ninja.maxLeben - sp.ninja.leben, 0, 4) if hat("opfer") > 0 else 1.
@@ -110,8 +110,10 @@ func parade(n: Ninja, g: Samurai) -> void:
 		tusch(g, s)
 	if hat("b_parade") > 0: n.innen = maxf(0., n.innen - .5 - .6 * hat("b_parade")); wund(g, 1)
 	if hat("geduld") > 0: falt(g, 2. + hat("geduld"))
-	if hat("n_parade") > 0: var s := hat("n_parade"); sp.nach(.08, func() -> void: if is_instance_valid(g) and not sp.vorbei: sp.wirf(n, _hin(n.global_position, g.global_position), [[], [0.], [-.12, .12], [-.2, 0., .2]][s], false))
+	if hat("n_parade") > 0: var s := hat("n_parade"); sp.nach(.08, func() -> void: if is_instance_valid(g) and not sp.vorbei: for x in nahe(n.global_position, 7.).slice(0, s): _naeh(n.global_position, x, .9))
 	if hat("w_parade") > 0 and is_instance_valid(g) and g.lebt() and g.global_position.distance_to(n.global_position) < 3.6: _wechsel(n, g)
+# Ein Faden von a durch x hindurch
+func _naeh(a: Vector3, x: Samurai, s: float) -> void: var d := _hin(a, x.global_position); _strich(a, x.global_position + d * 1.2, ton("needle"), .4); sp.klang.spiel("stich", x.global_position, -5., 1.4); _stoss(x, s, d, .4)
 func _hin(a: Vector3, b: Vector3) -> Vector3: var d := b - a; d.y = 0.; return d.normalized() if d.length() > .01 else Ninja.richt(sp.ninja.yaw)
 # Hinter den Gegner: seine Klinge geht ins Leere
 func _wechsel(n: Ninja, g: Samurai) -> void:
@@ -127,7 +129,7 @@ func dash_beginn(n: Ninja) -> void:
 	if hat("schatten") + hat("m_wind") > 0: var sc := hat("schatten") + hat("m_wind"); sp.nach(.42, func() -> void: if not sp.vorbei: for g in sp.rundhieb(o, 2.1, .9 * sc): if hat("schatten") > 0: wisch(g, 2.5))
 	if hat("p_blatt") > 0 and n.zustand == Ninja.HIEB: sp.nach(.02, func() -> void: if not sp.vorbei: for g in sp.rundhieb(o, 2.7, 1.3): riss(g, 2.); wisch(g, 2.))
 	if hat("n_dash") > 0: for i in 2 + hat("n_dash"): var w := TAU * i / 5. + randf(); _kralle(o + Vector3(cos(w), 0, sin(w)) * (.35 + .25 * i))
-	if hat("p_naht") > 0 and naht <= 0.: var L := nahe(o, 8.); if not L.is_empty(): naht = .9; sp.wirf(n, _hin(o, L[0].global_position), [0.], false)
+	if hat("p_naht") > 0 and naht <= 0.: var L := nahe(o, 8.); if not L.is_empty(): naht = .9; stecke(L[0], .7); _naeh(o, L[0], 1.)
 func dash_bahn(n: Ninja) -> void:
 	var l := hat("l_dash"); var b := hat("b_dash"); var h := hat("h_dash"); if l + b + h < 1: return
 	for g in nahe(n.global_position, 1.9):
@@ -143,10 +145,11 @@ func _kralle(o: Vector3) -> void:
 
 # ---- Siegel
 func siegel_gesetzt(n: Ninja, opfer_: Samurai) -> void:
+	if hat("p_stempel") > 0 and is_instance_valid(opfer_): stecke(opfer_, 1.)
 	if hat("w_siegel") > 0: wind = 1.5 + hat("w_siegel"); n.dashs = 0; n.dashRuhe = 0.
 	if hat("l_siegel") > 0:
 		for g in nahe(n.global_position, 12., opfer_): if g.tusch > 0 and g.siegel == 0: g.tusch = 0; _strich(opfer_.global_position if is_instance_valid(opfer_) else n.global_position, g.global_position, Spiel.JADE); sp._siegle(g, mini(hat("l_siegel"), maxi(1, n.ladung)), .7)
-func sprengfaktor(g: Samurai) -> float: return 1.5 if hat("p_lack") > 0 and g.wund > 0 else 1.
+func sprengfaktor(g: Samurai) -> float: return (1.5 if hat("p_lack") > 0 and g.wund > 0 else 1.) * (1.5 if hat("p_stempel") > 0 and g.festT > 0. else 1.)
 func gesprengt(g: Samurai, geerbt: bool) -> void:
 	var o := g.global_position; var s := hat("k_siegel"); zuende(g); for x in nahe(o, 5., g): zuende(x)
 	if s > 0:
@@ -168,26 +171,11 @@ func _naehe(g: Samurai, o: Vector3) -> void:
 		var d := o - x.global_position; d.y = 0.; _strich(x.global_position, o, ton("needle")); if stecke(x, .5 + .25 * s) and not x.boss: x.v = d.normalized() * maxf(0., d.length() - 1.3) * 5.
 	stecke(g, .5 + .25 * s)
 
-# ---- Nadel
-func nadel(g: Samurai, x: Dictionary, sitzt: bool) -> void:
-	var o := g.global_position; var s := hat("k_nadel")
-	if s > 0 and int(x.get("prall", 0)) < s: var L := nahe(o, 7., g).filter(func(y: Samurai) -> bool: return not y in (x["g"] as Array)); if not L.is_empty(): var z: Samurai = L[0]; sp.flug(o + Vector3(0, 1.15, 0), _hin(o, z.global_position), {"prall": int(x.get("prall", 0)) + 1, "g": (x["g"] as Array).duplicate(), "echt": false}); sp.klang.spiel("parade", o, -11., 1.7)
-	if not sitzt or not _da(g): return
-	if hat("p_keil") > 0: g.nagelT = 5.
-	if g.siegel > 0 and hat("p_stempel") > 0: g.siegelF *= 1.5; g.siegelT = 0.
-	elif hat("l_nadel") > 0 and g.siegel == 0 and g.zustand != Samurai.FINAL: sp._siegle(g, 1, .8); g.siegelF = .25 + .15 * hat("l_nadel")
-	if hat("b_nadel") > 0: wund(g, hat("b_nadel"))
-	if hat("h_nadel") > 0: falt(g, 2. + hat("h_nadel"))
-# Papierschirm: die Nadel holt Pfeile aus der Luft
-func fange(a: Vector3, b: Vector3) -> void:
-	if hat("h_nadel") < 1: return
-	for g in sp.gegner:
-		if g is Krieger and is_instance_valid(g): for x in (g as Krieger).geschosse:
-			if not x["zurueck"] and float(x["t"]) < 50. and Spiel.streift(a, b, x["o"], .5 + .35 * hat("h_nadel")): x["t"] = 99.; sp.funke(x["o"], 1.2); sp.klang.spiel("parade", x["o"], -5., 1.4); if hat("h_nadel") > 1: sp.ninja.nadeln = mini(sp.ninja.nadeln + 1, sp.ninja.maxNadeln)
-
 # ---- Folgen
 func verletzt() -> void: if hat("p_rache") > 0: rache = 6.
-func vollendet(o: Vector3) -> void: if rache > 0.: rache = 0.; _heile(o)
+func vollendet(o: Vector3) -> void:
+	if rache > 0.: rache = 0.; _heile(o)
+	if hat("n_saum") > 0: for x in nahe(o, 5.): if stecke(x, 1.2): _strich(o, x.global_position, ton("needle"), .3)
 func getoetet(g: Samurai) -> void:
 	if hat("p_faden") < 1 or g.wund < 1: return
-	var o := g.global_position; for x: Samurai in nahe(o, 9., g).slice(0, 3): sp.flug(o + Vector3(0, 1.15, 0), _hin(o, x.global_position), {"g": [g], "echt": false, "prall": 9})
+	var o := g.global_position; for x: Samurai in nahe(o, 9., g).slice(0, 3): _naeh(o, x, 1.2)

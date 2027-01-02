@@ -3,7 +3,7 @@ class_name Uebung
 const GEGNER := [["Samurai", 0, "."], ["Spearman", 0, "S"], ["Archer", 0, "B"], ["Gate Shield", 0, "D"], ["Drowned", 0, "E"], ["Bell Monk", 0, "M"], ["Snow Runner", 0, "L"], ["Wolf", 0, "W"], ["Avalanche Bearer", 0, "A"], ["Puppet", 0, "P"], ["Fan Dancer", 0, "T"], ["Reader", 0, "Q", "spieler"], ["Ash Hound", 0, "G", "spieler"], ["Oni Captain", 1, ""], ["The Heron", 3, "", "reiher"], ["The Gatekeeper", 2, "", "tor"], ["The Shade", 4, "", "schatten"], ["The Landslide", 7, "", "weiss"], ["The Drowned Bell", 5, "", "glocke"], ["The Pale Twin", 6, "", "weiss"], ["The Understudy", 8, "", "spieler"], ["The Puppeteer", 9, "", "spieler"], ["The Last Reader", 12, "", "archivar"], ["The Archivist", 13, "", "archivar"], ["Courtier", 0, "I", "archivar"], ["Empty Robe", 0, "F", "archivar"], ["The Chamberlain", 14, "", "regent"], ["The Faceless Regent", 15, "", "regent"], ["Draft", 0, "U", "shogun"], ["The Shogun", 10, "", "shogun"], ["The Painter", 11, "", "maler"]]
 const HIEBE := [["anything", ""], ["overhead", "hoch"], ["side cut", "quer"], ["sweep", "feger"], ["thrust", "stich"]]
 const TEMPO := [["100%", 1.], ["70%", .7], ["50%", .5], ["30%", .3], ["slow before each blow", 1.]]
-static var w := {"gegner": 0, "fassung": 0, "zahl": 0, "hieb": 0, "waffe": "", "form": 0, "umbau": 0, "siegel": 0, "p0": 0, "p1": 0, "p2": 0, "p3": 0, "p4": 0, "tempo": 0, "wund": 0}
+static var w := {"gegner": 0, "fassung": 0, "zahl": 0, "hieb": 0, "waffe": "", "form": 0, "umbau": 0, "siegel": 0, "p0": 0, "p1": 0, "p2": 0, "p3": 0, "tempo": 0, "wund": 0}
 static func siegel() -> Array: return ["", "bersten", "bannen", "faden"]
 static func platz(nr: int) -> Array: return [""] + Platz.WO.keys().filter(func(k: String) -> bool: return Platz.WO[k] == nr)
 static func umbauten() -> Array: return [""] + Lauf.GABEN.keys().filter(func(k: String) -> bool: return Lauf.GABEN[k][0] == Lauf.UMBAU and Lauf.GABEN[k][5] == waffe())
@@ -52,7 +52,7 @@ static func satz(k: String) -> String:
 var sp: Spiel; var kommtT := .8; var wann := -9.; var marken: Array[Dictionary] = []
 func _init(s: Spiel) -> void: sp = s
 func bereite(L: Lauf) -> void:
-	var n := sp.ninja; n.ruestung(waffe()); L.gaben = {}; for k: String in ["umbau", "siegel", "p0", "p1", "p2", "p3", "p4"]: var id := _id(k); if id != "": L.gaben[id] = mini(2, int(Lauf.GABEN[id][2]))
+	var n := sp.ninja; n.ruestung(waffe()); L.gaben = {}; for k: String in ["umbau", "siegel", "p0", "p1", "p2", "p3"]: var id := _id(k); if id != "": L.gaben[id] = mini(2, int(Lauf.GABEN[id][2]))
 	n.ruestung(n.waffe); n.maxTinte = maxf(n.maxTinte, 3.); n.tinte = n.maxTinte; L.raum = "arena"; L.stufe = 6; L.art = 0; L.route.assign([0, 0, 0, 0, 0, 0]); sp.raum("arena"); n.position = Vector3(0, 0, 3.); sp.kamZiel = n.position; L.phase = Lauf.KAMPF; L.wellen.clear(); L.folge = ""; sp.anzeige.raum(6, "The Empty Court", "Nothing here counts. Try everything.", Color(.5, .85, .7))
 func _id(k: String) -> String: return {"umbau": umbauten, "siegel": siegel}.get(k, platz.bind(int(k.substr(1)))).call()[w[k]]
 func takt(echt: float) -> void:
@@ -61,7 +61,7 @@ func takt(echt: float) -> void:
 	if wann > 0. and sp.uhr - wann > .45: wann = -9.; _marke("no guard", 2)
 	if sp.vorbei or not sp.gegner.is_empty(): return
 	kommtT -= echt; if kommtT > 0.: return
-	kommtT = 1.6; var n := sp.ninja; n.leben = n.maxLeben; n.innen = 0.; n.nadeln = n.maxNadeln; n.tinte = n.maxTinte; n.flaschen = n.maxFlaschen; var G: Array = GEGNER[w["gegner"]]; sp.welle += 1
+	kommtT = 1.6; var n := sp.ninja; n.leben = n.maxLeben; n.innen = 0.; n.tinte = n.maxTinte; n.flaschen = n.maxFlaschen; var G: Array = GEGNER[w["gegner"]]; sp.welle += 1
 	for i in (1 if int(G[1]) > 0 else 1 + int(w["zahl"])): sp.naechsterRang = int(G[1]); sp.lauf.folge = str(G[2]); sp._spawne(); if str(G[2]) == ".": (sp.gegner.back() as Samurai).probe = HIEBE[w["hieb"]][1]
 func tempo() -> float:
 	var x := float(TEMPO[w["tempo"]][1]); if int(w["tempo"]) == 4 and sp.drohend(sp.ninja, .42) != null: x = .28

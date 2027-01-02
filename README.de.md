@@ -17,7 +17,6 @@ Start aus dem Quelltext: `Sumi starten.bat` (Godot 4.8 unter C:/Godot), nach dem
 | Wache: tippen = Parade, halten = Block | rechte Maustaste, Strg, I | LB |
 | Dash, kurz unverwundbar | Leertaste, Umschalt, K | A, B |
 | Siegel: Dash durch den Gegner, verbraucht alle Tusche | E, L, mittlere Maustaste | Y |
-| Wurfnadel | F | RT |
 | Kaufen, Niederknien, Auswählen | E | Y |
 | Trinken, heilt 2 Leben | R, Q | Steuerkreuz hoch |
 | Karte und Gaben dieses Laufs | Tab, M | View / Create |
@@ -41,10 +40,10 @@ Start aus dem Quelltext: `Sumi starten.bat` (Godot 4.8 unter C:/Godot), nach dem
 ## Ertrunkener und Glockenmönch
 Ab Raum 9 (`scripts/ertrunkener.gd`, `scripts/moench.gd`).
 - **Ertrunkener:** deckt nie, taucht unter und steigt golden unter dem Ninja auf.
-- **Glockenmönch:** macht die anderen schneller und heilt sie. Jeder Treffer, auch eine Nadel, bricht das Gebet. Allein schickt er einen goldenen Ring über den Boden: hindurchdashen (`ring()` in `spiel.gd`).
+- **Glockenmönch:** macht die anderen schneller und heilt sie. Jeder Treffer bricht das Gebet. Allein schickt er einen goldenen Ring über den Boden: hindurchdashen (`ring()` in `spiel.gd`).
 
 ## Waffen
-`waffe` in `ninja.gd`: **Katana** (ausgewogen), **Nodachi** (langsam, weit, bricht Deckung), **Twin Kodachi** (fünf schnelle Schnitte). Dazu drei Wurfnadeln je Raum und der Hieb aus dem Dash. Geschosse prüfen den ganzen Weg ab der Körpermitte (`streift()` in `spiel.gd`), damit sie auch aus nächster Nähe treffen.
+`waffe` in `ninja.gd`: **Katana** (ausgewogen), **Nodachi** (langsam, weit, bricht Deckung), **Twin Kodachi** (fünf schnelle Schnitte). Dazu der Hieb aus dem Dash. Geschosse prüfen den ganzen Weg ab der Körpermitte (`streift()` in `spiel.gd`), damit sie auch aus nächster Nähe treffen.
 
 ## Siegelarten
 Die erste Wahl nach Raum 1: **Bursting** (sprengt schneller und trifft Umstehende), **Binding** (hält den Gegner fest), **Linked** (springt weiter). `siegelart()` in `lauf.gd`, `sprengen()` und `_faden()` in `spiel.gd`.
@@ -67,7 +66,7 @@ Werte: `LEBEN_`, `REIHEN` (Ketten je Phase), `NAH_` (Abstand, ab dem er angreift
 ## The White Pass (2.3)
 - **Weg:** Nach Raum 8 stehen zwei Tore offen, `weg` in `lauf.gd` (0 Dorf, 1 Pass). Räume `hang`, `kloster`, `eissee`, Gipfel `gipfel`, gebaut von `werkzeug/schnee.py`, Figuren und Waffen von `werkzeug/weisse.py`. Flocken: `schnee.gdshader`, Boden ab `ort` 11 in `tusche.gdshader`.
 - **Schneeläufer** (`laeufer.gd`): unsichtbar, solange er schleicht, nur Schatten und Spuren verraten ihn (`tarn`). **Wolfskrieger** (`wolf.gd`): springen im Rudel, fällt einer, hetzen die anderen. **Lawinenträger** (`traeger.gd`): Schlegel und Lawine; als The Landslide mit mehr Leben das Duell in Raum 11.
-- **The Pale Twin** (`zwilling.gd`), Raum 14: erbt von The Shade und trägt die zwei stärksten Schulen des letzten Laufs (`Werk.letzte`): Klinge wirft Sicheln, Wind stürmt nach, Seal legt Siegel, Blood heilt, Heart fängt Hiebe ab, Needle wirft öfter. Probe: `S=40 bash tests/ort.sh <<< "name=x szene=durchlauf ab=14 weg=1 bilder=200"`.
+- **The Pale Twin** (`zwilling.gd`), Raum 14: erbt von The Shade und trägt die zwei stärksten Schulen des letzten Laufs (`Werk.letzte`): Klinge wirft Sicheln, Wind stürmt nach, Seal legt Siegel, Blood heilt, Heart fängt Hiebe ab, Thread wirft öfter. Probe: `S=40 bash tests/ort.sh <<< "name=x szene=durchlauf ab=14 weg=1 bilder=200"`.
 - **Kusarigama:** Kette in `strang.gd`, Zug und Umbauten in `umbau.gd` (`_zieh`). Der letzte Hieb greift um die Deckung herum.
 
 ## The Shadow Theatre (3.0)
@@ -139,7 +138,7 @@ Raum leeren, eine von drei Gaben wählen (Klick, 1 bis 3 oder Stick und Schlag),
 
 **Gespräche (2.1):** Alle Zeilen stehen in `texte/stimmen.txt`, der Aufbau ist oben in der Datei erklärt. `scripts/stimmen.gd` liest sie und merkt sich, was war (Abschnitt „stimmen“ im Spielstand), `gespraech.gd` zeigt sie, `gesicht.gd` malt die Striche. `tests/… teil=stimmen` spielt viele Spielerleben im Zeitraffer und meldet jede Zeile, die niemand zu hören bekäme.
 
-**Fünf Plätze (2.2):** Schlag, Parade, Dash, Siegel und Nadel fassen je eine Gabe. Jeder der sechs Meister hat für jeden Platz eine (`Platz.WO`), eine neue tauscht die alte aus und behält deren Rang. Jeder Meister hinterlässt einen Zustand: Torn, Smudged, Marked, Bleeding, Folded, Pinned. Dazu 15 Paar-Gaben, eine je Meisterpaar. Wirkungen in `scripts/platz.gd`, Vergleich im Dauerkampf: `bash tests/mess.sh "1 2 3" - wucht:2 l_nadel:2`, einzelne Prüfung: `bash tests/teil.sh platz`.
+**Vier Plätze (2.2, seit 4.2 ohne Wurfnadel):** Schlag, Parade, Dash und Siegel fassen je eine Gabe. Jeder der sechs Meister hat für jeden Platz eine (`Platz.WO`), eine neue tauscht die alte aus und behält deren Rang. Jeder Meister hinterlässt einen Zustand: Torn, Smudged, Marked, Bleeding, Folded, Pinned. Dazu 15 Paar-Gaben, eine je Meisterpaar. Wirkungen in `scripts/platz.gd`, Vergleich im Dauerkampf: `bash tests/mess.sh "1 2 3" - wucht:2 l_nadel:2`, einzelne Prüfung: `bash tests/teil.sh platz`.
 
 **Umbauten (2.2):** Nach The Heron und The Shade gilt die letzte Wahl der Waffe, höchstens zwei je Lauf, fünf Möglichkeiten je Waffe. Wirkungen in `scripts/umbau.gd`, Vergleich: `WAFFE=nodachi bash tests/mess.sh "1 2 3" - u_wurf:1`, Prüfung: `bash tests/teil.sh umbau`.
 

@@ -1,5 +1,5 @@
 class_name Moench extends Krieger
-# Der Moench mit der Handglocke: haelt sich hinten und laeutet die anderen wach. Ein Treffer oder eine Nadel unterbricht ihn
+# Der Moench mit der Handglocke: haelt sich hinten und laeutet die anderen wach. Ein Treffer unterbricht ihn
 var ruf := 0.
 func _gestalt() -> void:
 	S_ = Posen.moench; satz = Posen.moench; typ = SPEER; auf = false; wer = 11; punkte = 1; griffweite = .5; spitze = 1.25; lebenMax = (7. + sp.lauf.st() * .8) * zf(); leben = lebenMax; fern = randf_range(5.4, 6.4); sicht = 12.; tempo_ = 4.2; halt = 1.8; blockMax = 2

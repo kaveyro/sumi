@@ -19,7 +19,7 @@ const KLINGE := 16; const WIND := 17; const LICHT := 18; const BLUT := 19; const
 const HAENDLER := 32; const DUELL := 33; const FLUCH := 34; const GLOCKE := 35; const DORF := 36; const NADEL := 37; const MEISTER := 38; const PAAR := 39; const WERKSTATT := 40; const AUFBRUCH := 44; const SCHNEE := 48; const WEISS := 50; const FREMDER := 52; const RUECKSEITE := 53; const THEATER := 43; const SPIELER := 55; const BRAND := 64; const ARCHIV := 65; const HOF := 66; const THRON := 67; const SHOGUN := 56; const UNGEMALT := 57; const MALER := 58; const TIEF := 19; const UMBAU := 900; const FUND := 901
 const SCHULEN := [KLINGE, WIND, LICHT, BLUT, HERZ, NADEL]
 const SCHILD := {KLINGE: ["BLADE", "reach, edge and steel"], WIND: ["WIND", "dash and shadow"], LICHT: ["SEAL", "ink and thunder"], BLUT: ["BLOOD", "wounds that pay"], HERZ: ["HEART", "patience and paper"], ONI: ["ONI", "a captain waits, two gifts"], RAST: ["REST", "heal and breathe"], KOENIG: ["THE KEEP", "the Gatekeeper waits"], KRANICH: ["THE HERON", "she waits on one leg"], SIEGELART: ["SEAL ART", ""],
-	HAENDLER: ["INK SELLER", "spend your mon"], DUELL: ["DUEL", "one foe, a gift of double weight"], FLUCH: ["BLACK SHRINE", "power, at a price"], GLOCKE: ["THE BELL", "it tolls under water"], DORF: ["THE VILLAGE", "the road goes under"], SCHNEE: ["THE WHITE PASS", "the road goes up"], WEISS: ["THE SUMMIT", "nothing is painted here"], NADEL: ["NEEDLE", "threads and pins"], MEISTER: ["MASTER", ""], PAAR: ["PAIRED ART", ""], UMBAU: ["REFORGED", ""], FUND: ["BEHIND THE PAPER", ""], AUFBRUCH: ["THE ROAD", "begin a run"], FREMDER: ["SOMEONE", "waits, and not for a fight"], RUECKSEITE: ["THE OTHER SIDE", "behind the paper"], THEATER: ["THE THEATRE", "the road goes inside"], SPIELER: ["THE LAST STAGE", "someone holds the strings"], BRAND: ["THE LIBRARY", "the road goes through fire"], ARCHIV: ["THE LAST SHELF", "he keeps everything"], HOF: ["THE COURT", "the road goes behind a face"], THRON: ["THE THRONE", "nobody sits on it"], UNGEMALT: ["THE UNPAINTED", "the white past the last room"], WERKSTATT: ["THE STUDIO", "go home, this run is won"], SHOGUN: ["THE SHOGUN", "he has understood"], MALER: ["THE DESK", "someone is still painting"]}
+	HAENDLER: ["INK SELLER", "spend your mon"], DUELL: ["DUEL", "one foe, a gift of double weight"], FLUCH: ["BLACK SHRINE", "power, at a price"], GLOCKE: ["THE BELL", "it tolls under water"], DORF: ["THE VILLAGE", "the road goes under"], SCHNEE: ["THE WHITE PASS", "the road goes up"], WEISS: ["THE SUMMIT", "nothing is painted here"], NADEL: ["THREAD", "knots and pins"], MEISTER: ["MASTER", ""], PAAR: ["PAIRED ART", ""], UMBAU: ["REFORGED", ""], FUND: ["BEHIND THE PAPER", ""], AUFBRUCH: ["THE ROAD", "begin a run"], FREMDER: ["SOMEONE", "waits, and not for a fight"], RUECKSEITE: ["THE OTHER SIDE", "behind the paper"], THEATER: ["THE THEATRE", "the road goes inside"], SPIELER: ["THE LAST STAGE", "someone holds the strings"], BRAND: ["THE LIBRARY", "the road goes through fire"], ARCHIV: ["THE LAST SHELF", "he keeps everything"], HOF: ["THE COURT", "the road goes behind a face"], THRON: ["THE THRONE", "nobody sits on it"], UNGEMALT: ["THE UNPAINTED", "the white past the last room"], WERKSTATT: ["THE STUDIO", "go home, this run is won"], SHOGUN: ["THE SHOGUN", "he has understood"], MALER: ["THE DESK", "someone is still painting"]}
 const SPRUCH := {"arena": "They broke their bows here.", "hain": "Listen before you cut.", "graeber": "No one lies deep.", "garten": "Leave only red footprints.", "burg": "One gate left.", "mond": "Do not move first.", "gasse": "The river came in and stayed.", "steg": "No boat left in time.", "schrein": "They prayed until it reached their lips.", "glocke": "It has not stopped tolling.", "hang": "Watch the shadows, not the snow.", "kloster": "They swore not to speak. No one is left to break it.", "eissee": "The one below walks when you walk.", "gipfel": "Paper, all the way down.", "werkstatt": "The brush is still wet.", "rueckseite": "He tried his colours here.", "saal": "Every seat is taken. No one is breathing.", "kulissen": "Not every shadow here belongs to someone.", "schnuerboden": "Look up before you look ahead.", "buehne": "Somebody is holding all of this.", "regale": "Every shelf leans toward the fire.", "lesesaal": "Quiet, please. It is listening.", "zettelkasten": "You are filed under something.", "archiv": "What he cannot keep, he burns.", "maskengang": "Every face here is looking for someone.", "innenhof": "Bow, or be made to.", "ankleide": "The clothes are already moving.", "thronsaal": "It was never built for anyone.", "skizze": "It is only here because you are.", "linien": "He measured everything twice and drew it never.", "zelt": "One man down here read the picture to the end.", "pult": "There is a lamp. There is snow on the window."}
 # Wenige Gegner, dafuer Duelle. Zahl = so viele auf einmal, negativ = einer von Rang
 const HAUPTMANN := -1; const GENERAL := -2; const REIHER := -3; const SCHATTEN := -4; const TIEFE := -5; const LEERE := -6; const LAWINE := -7; const ZWEITE := -8; const FAEDEN := -9; const HERR := -10; const HAND := -11; const LESER := -12; const BUCH := -13; const KAMMER := -14; const REGENT := -15
@@ -38,37 +38,31 @@ const GABEN := {
 	"bersten": [SIEGELART, "Bursting Seal", 3, "Your seal bursts sooner and harder, and tears at everyone close by.", 25],
 	"bannen": [SIEGELART, "Binding Seal", 3, "Your seal holds a foe still before it bursts. Strike freely.", 31],
 	"faden": [SIEGELART, "Linked Seal", 3, "Your seal leaps on to the next foe. If there is none, it bursts twice.", 14],
-	# Platzgaben: je Meister eine fuer Schlag, Parade, Dash, Siegel und Nadel (Platz.WO)
+	# Platzgaben: je Meister eine fuer Schlag, Parade, Dash und Siegel (Platz.WO)
 	"wucht": [KLINGE, "Heavy Close", 3, "The last strike of your chain breaks any guard and leaves the foe Torn."],
 	"konter": [KLINGE, "Answering Steel", 3, "Deflecting cuts everyone around you. The one you turned away is Torn."],
 	"k_dash": [KLINGE, "Parting Cut", 3, "Your dash ends in a full turn of the blade. Foes it meets are Torn."],
 	"k_siegel": [KLINGE, "Crossed Out", 3, "A bursting seal cuts a great cross through everyone near it."],
-	"k_nadel": [KLINGE, "Glancing Steel", 3, "Your needles glance off and fly on to the next foe."],
 	"w_hieb": [WIND, "Long Stroke", 3, "Your strikes carry you to foes further away and leave them Smudged."],
 	"w_parade": [WIND, "Behind You", 3, "Deflecting puts you behind your foe. Your next strikes hit harder."],
 	"schatten": [WIND, "Left Behind", 3, "Your dash leaves a shadow that strikes a moment later and Smudges."],
 	"w_siegel": [WIND, "Loose Wrist", 3, "Planting a seal gives your dash back. You run and strike faster for a while."],
-	"w_nadel": [WIND, "Return Stroke", 3, "Needles fly back to your hand and cut again on the way."],
 	"l_hieb": [LICHT, "Initials", 3, "Every third strike on a foe leaves them Marked."],
 	"l_parade": [LICHT, "Countersigned", 3, "Deflecting sets off every mark nearby and leaves a new one."],
 	"l_dash": [LICHT, "Wet Signature", 3, "Everyone you dash past is Marked."],
 	"l_siegel": [LICHT, "Carbon Copy", 3, "Your seal leaps to every Marked foe. Its burst marks those beside it."],
-	"l_nadel": [LICHT, "Postage", 3, "Every needle plants a small seal."],
 	"opfer": [BLUT, "Open Vein", 3, "Each open wound makes you hit harder. Two hits from death, strikes cause Bleeding."],
 	"b_parade": [BLUT, "Clotting", 3, "Deflecting heals internal damage and leaves the foe Bleeding."],
 	"b_dash": [BLUT, "Undercurrent", 3, "Foes you dash through are Bleeding. Over blood you dash further."],
 	"b_siegel": [BLUT, "Paid in Red", 3, "Every 4th seal that bursts closes a wound. Each rank needs one less."],
-	"b_nadel": [BLUT, "Leech", 3, "Your needles leave foes Bleeding. Each rank opens one more wound."],
 	"h_hieb": [HERZ, "Layer by Layer", 3, "Every 20 strikes fold you a paper shield against one blow. Each rank needs fewer."],
 	"geduld": [HERZ, "Steady Hand", 3, "You have half again as long to deflect. Those you turn away are Folded."],
 	"h_dash": [HERZ, "Turned Page", 3, "You stay untouchable a little after every dash. Foes in your way are Folded."],
 	"h_siegel": [HERZ, "Pressed Flat", 3, "A bursting seal holds its foe still and leaves everyone near it Folded."],
-	"h_nadel": [HERZ, "Paper Screen", 2, "Needles pluck arrows from the air and leave foes Folded."],
-	"n_hieb": [NADEL, "Loose Threads", 3, "Every 5th strike pulls a needle back into your sleeve. Each rank needs one less."],
-	"n_parade": [NADEL, "Quick Stitch", 3, "Every deflection throws a needle by itself. Each rank adds one."],
+	"n_hieb": [NADEL, "Loose Threads", 3, "Every 5th strike ties the foe down: Pinned. Each rank needs one less."],
+	"n_parade": [NADEL, "Quick Stitch", 3, "Every deflection pulls a cutting thread through the nearest foe. Each rank reaches one more."],
 	"n_dash": [NADEL, "Dropped Pins", 3, "Your dash scatters caltrops. Whoever steps on them is Pinned."],
 	"n_siegel": [NADEL, "Gathered Hem", 3, "A bursting seal drags everyone close together and Pins them."],
-	"splitter": [NADEL, "Splitting Steel", 3, "You throw three needles in a fan. Each rank adds one."],
 	"laenge": [KLINGE, "Long Edge", 3, "Your blade reaches 15% further."],
 	"schaerfe": [KLINGE, "Whetstone", 3, "Your strikes deal 30% more damage."],
 	"eile": [KLINGE, "Quick Hands", 3, "You strike 12% faster."],
@@ -102,11 +96,9 @@ const GABEN := {
 	"glueck": [HERZ, "Lucky Coin", 2, "Foes drop half again as many mon."],
 	"zaeh": [HERZ, "Wax Coat", 1, "The first wound in every room is only ink."],
 	"quelle": [HERZ, "Clear Spring", 1, "A drink also fills your brush."],
-	"koecher": [NADEL, "Deep Sleeve", 2, "Carry two more needles."],
-	"durchstich": [NADEL, "Through and Through", 1, "Needles fly on through every foe in their way."],
-	"gift": [NADEL, "Black Lacquer", 2, "Needles do twice the internal damage."],
-	"rueckkehr": [NADEL, "Caught Again", 1, "A finisher returns every needle you have thrown."],
-	"nagel": [NADEL, "Nailed Shadow", 1, "A needle in the back holds a foe still for a second."],
+	"n_knoten": [NADEL, "Double Knot", 2, "Whoever you Pin stays Pinned a third longer."],
+	"n_stramm": [NADEL, "Pulled Tight", 3, "Your blade deals 25% more to foes who are Pinned."],
+	"n_saum": [NADEL, "Basting Stitch", 1, "A finisher leaves everyone close by Pinned."],
 	"p_stahl": [PAAR, "Signed Steel", 1, "The last strike of your chain plants a seal.", 28, [KLINGE, LICHT]],
 	"p_sturm": [PAAR, "Crimson Gale", 1, "Dashing over blood sends a crescent ahead of you.", 17, [WIND, BLUT]],
 	"p_donner": [PAAR, "Thunder Step", 1, "Your dash bursts where it began.", 14, [WIND, LICHT]],
@@ -114,13 +106,13 @@ const GABEN := {
 	"p_herz": [PAAR, "Paper Heart", 1, "When you are hit, everyone close by is sealed.", 20, [LICHT, HERZ]],
 	"p_ruhe": [PAAR, "Unbroken", 1, "A deflection clears all your internal damage.", 24, [KLINGE, HERZ]],
 	"p_blatt": [PAAR, "Clean Exit", 1, "Dashing out of a strike cuts everyone you leave behind.", 13, [KLINGE, WIND]],
-	"p_keil": [PAAR, "Hammer and Nail", 1, "Your next strike on a foe your needle hit deals double damage.", 27, [KLINGE, NADEL]],
+	"p_keil": [PAAR, "Hammer and Nail", 1, "Your next strike on a foe you Pinned deals double damage.", 27, [KLINGE, NADEL]],
 	"p_falter": [PAAR, "Paper Crane", 1, "A perfect dodge folds you a paper shield. It needs ten seconds to fold another.", 30, [WIND, HERZ]],
-	"p_naht": [PAAR, "Running Stitch", 1, "Your dash throws a needle at the nearest foe, for free.", 41, [WIND, NADEL]],
+	"p_naht": [PAAR, "Running Stitch", 1, "Your dash pulls a thread through the nearest foe and leaves them Pinned.", 41, [WIND, NADEL]],
 	"p_lack": [PAAR, "Sealing Wax", 1, "Seals leave everyone near Bleeding, and burst half again as hard on those who bleed.", 29, [LICHT, BLUT]],
-	"p_stempel": [PAAR, "Pin and Stamp", 1, "A needle sets off a planted seal at once, half again as hard.", 43, [LICHT, NADEL]],
+	"p_stempel": [PAAR, "Pin and Stamp", 1, "Planting a seal leaves the foe Pinned, and it bursts half again as hard.", 43, [LICHT, NADEL]],
 	"p_rache": [PAAR, "Scar Tissue", 1, "Finish a foe within six seconds of a wound, and it closes.", 26, [BLUT, HERZ]],
-	"p_faden": [PAAR, "Red Thread", 1, "When a Bleeding foe dies, three needles fly from them to the others.", 15, [BLUT, NADEL]],
+	"p_faden": [PAAR, "Red Thread", 1, "When a Bleeding foe dies, threads run from them through three others.", 15, [BLUT, NADEL]],
 	"p_buch": [PAAR, "Bookbinding", 1, "Whoever strikes your guard is Pinned for a moment.", 31, [HERZ, NADEL]],
 	"u_nass": [UMBAU, "Wet Ink", 1, "Your strokes stand twice as long, and more of them at once.", 10, "pinsel"],
 	"u_enso": [UMBAU, "Enso", 1, "Your last stroke closes a circle around you.", 14, "pinsel"],
@@ -140,7 +132,7 @@ const GABEN := {
 	"u_spiegel": [UMBAU, "Mirror Polish", 1, "After a deflection, your next strike is the last of your chain.", 26, "katana"],
 	"u_vier": [UMBAU, "Folded Twice", 1, "Your chain has a fourth strike and ends in two wide turns.", 3, "katana"],
 	"u_stahl": [UMBAU, "Meeting Steel", 1, "Strike into a blow as it lands, and you deflect it.", 12, "katana"],
-	"u_stoss": [UMBAU, "Needle Point", 1, "Striking out of a dash becomes a long thrust through everyone ahead.", 27, "katana"],
+	"u_stoss": [UMBAU, "Long Point", 1, "Striking out of a dash becomes a long thrust through everyone ahead.", 27, "katana"],
 	"u_wurf": [UMBAU, "Thrown Moon", 1, "Your last strike lets the blade fly. It circles out and comes back to your hand.", 41, "nodachi"],
 	"u_beben": [UMBAU, "Falling Mountain", 1, "Your last strike shakes the ground and breaks the stance of everyone near.", 25, "nodachi"],
 	"u_fels": [UMBAU, "Rooted", 1, "While you strike, blows cannot stop you. They only cost internal damage.", 31, "nodachi"],
@@ -245,7 +237,7 @@ func _tee() -> void:
 	var n := sp.ninja; match Werk.tee:
 		"eisen": n.maxLeben += 1; n.leben += 1
 		"kupfer": mon += 60
-		"russ": n.maxNadeln += 1; n.nadeln += 1; n.tinte = n.maxTinte
+		"russ": n.maxTinte += 1.; n.tinte = n.maxTinte
 		"kuerbis": n.maxFlaschen += 1; n.flaschen += 1
 	sp.anzeige.meldung(Werk.TEE[Werk.tee][0], "Still warm."); Werk.tee = ""; Werk.sichere()
 func auf(k: String) -> bool: return Oeffnung.auf_weg(k, modus)
@@ -274,7 +266,7 @@ func betrete(a: int, name := "") -> void:
 				if beutel.is_empty(): beutel = (GEBIETE[gebiet()][3] as Array).duplicate() if modus != "rolle" else GEBIETE[0][3] + GEBIETE[1][3] + GEBIETE[2][3] + GEBIETE[3][3] + GEBIETE[5][3] + GEBIETE[6][3]; mische(beutel); _ohne_harke(); if beutel[0] == raum: beutel.push_back(beutel.pop_front())
 				name = beutel.pop_front()
 	raum = name; sp.raum(name); _spatzen(a); wellen.clear(); var n := sp.ninja; n.tinte = n.maxTinte if hat("tau") > 0 else 0. if Woche.schwur(self, "leer") and modus not in ["werk", "ring"] else minf(n.tinte + Netsuke.wert(self, "inkstone") + Koennen.w(self, "nass") / 3., n.maxTinte); Koennen.raum()
-	n.nadeln = n.maxNadeln; n.wachs = hat("zaeh") > 0
+	n.wachs = hat("zaeh") > 0
 	if a == RAST: phase = FERTIG; warteT = 1.3; n.leben = mini(n.leben + 3, n.maxLeben); n.flaschen = n.maxFlaschen; sp.klang.ziel = 0.
 	elif a in [HAENDLER, FLUCH, WERKSTATT, FREMDER, RUECKSEITE]: phase = ORT; sp.klang.ziel = 0.; sp.nach(.2, {HAENDLER: _laden, FLUCH: _schrein, WERKSTATT: _werkstatt, FREMDER: _fremder, RUECKSEITE: _rueckseite}[a])
 	else:
@@ -406,7 +398,6 @@ func _offen(k: String) -> bool:
 	var G: Array = GABEN[k]; if hat(k) >= int(G[2]): return false
 	match int(G[0]):
 		SIEGELART: return hat(k) > 0
-		NADEL: return Platz.WO.has(k) or Werk.hat.has("nadeln")
 		PAAR: return Werk.hat.has("paare") and (G[5] as Array).all(func(x: int) -> bool: return traegt(x) > 0)
 		MEISTER, FLUCH, HAENDLER, UMBAU, FUND: return false
 	return k != "kuerbis" or hat("f_duerre") == 0
@@ -446,7 +437,6 @@ func gib(id: String) -> void:
 		"herz", "leben": n.maxLeben += 1; n.leben += 1
 		"kuerbis": n.maxFlaschen += 1; n.flaschen += 1
 		"tinte": n.maxTinte += 1.; n.tinte += 1.
-		"koecher": n.maxNadeln += 2; n.nadeln += 2
 		"f_glas": n.maxLeben = maxi(2, n.maxLeben - 2); n.leben = mini(n.leben, n.maxLeben)
 		"f_duerre": n.maxFlaschen = 0; n.flaschen = 0
 	sp.druckwelle(n.global_position, 1.8, Vector3(.9, .02, .05) if GABEN[id][0] == FLUCH else Spiel.JADE, .6, true)
