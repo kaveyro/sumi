@@ -716,6 +716,7 @@ func _process(dt: float) -> void:
 	if lauf.ring != null and not vorbei: lauf.ring.takt(dt)
 	if lauf.paar != null and not vorbei: lauf.paar.takt(dt)
 	if lauf.jagd != null and not vorbei: lauf.jagd.takt(dt)
+	if lauf.mitlauf != null and not vorbei: lauf.mitlauf.takt(dt)
 	if kombo > 0 and not vorbei: komboT -= dt; if komboT <= 0: kombo = 0
 	if vorbei: vorbeiT += echt
 	elif frei_wellen and lauf.phase == Lauf.KAMPF and lauf.modus not in ["lehre", "ring", "erinnerung", "duo"]:

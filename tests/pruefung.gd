@@ -85,6 +85,11 @@ func _process(_d: float) -> void:
 				else: sp.bogen.spannTest = true; sp.ninja.druecke("hieb")
 			if n >= 60 and sp.argumente.has("laeuft"): _lauf_hin(Vector3(1, 0, -.3), 1.)
 			if n == 60 + int(sp.argumente.get("los", "40")): sp.bogen.spannTest = false
+		"mitlauf":      # Tagesrolle: erst selbst laufen, dann mit dem Schatten
+			if n == 3: Mitlauf.datei = "user://pruef_m%d.bin" % OS.get_process_id(); Mitlauf.halb = Mitlauf.datei + "h"; sp.frei_wellen = true; sp.unsterblich = true; sp.beginne(false, Lauf.LAENGE, "tag")
+			if n > 60 and n < 300: sp.ninja.position = Vector3(sin(n * .03) * 3., 0, cos(n * .021) * 2.); sp.ninja.yaw = n * .03; if n % 30 == 0: sp.ninja.druecke("hieb")
+			if n == 300: sp.lauf.mitlauf.ende(); sp.beginne(false, Lauf.LAENGE, "tag")
+			if n == 430: DirAccess.remove_absolute(Mitlauf.datei)
 		"misch":      # gast=0..4 in raum=…
 			if n == 3: sp.frei_wellen = true; sp.unsterblich = true; sp.neu(); sp.lauf.weg = int(sp.argumente.get("weg", "2")); sp.lauf.stufe = 11; sp.lauf.betrete(Lauf.SCHULEN[1], sp.argumente.get("raum", "saal"))
 		"jagd":      # Der Jaeger kommt an, wer=3|4|6
@@ -304,7 +309,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "bogen", "duo", "jagd", "misch", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "bogen", "duo", "jagd", "misch", "schatten", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -333,6 +338,7 @@ func _eingabe() -> void:
 			"duo": await _duo_pruefen()
 			"jagd": await _jagd_pruefen()
 			"misch": await _misch_pruefen()
+			"schatten": await _schatten_pruefen()
 			"woche": await _woche_pruefen()
 			"alltag": await _alltag_pruefen()
 			"gedenken": await _gedenken_pruefen()
@@ -2045,3 +2051,18 @@ func _misch_pruefen() -> void:
 		var mon := L.mon; L.wellen.clear(); for g in sp.gegner: g.queue_free()
 		sp.gegner.clear(); L.raum_fertig(); _ok("Weg %d: Lohn" % i, L.mon == mon + 30); L.stufe = 10; L.betrete(Lauf.SCHULEN[1], wo[i]); _ok("  Raum 11 nicht", L.fremdweg == -1); L.stufe = 11; L.betrete(Lauf.SCHULEN[1], wo[i]); _ok("  Raum 12 noch einmal", L.fremdweg == i); L.stufe = 12; L.betrete(Lauf.SCHULEN[1], wo[i]); _ok("  dann nicht mehr", L.fremdweg == -1)
 	_ok("Alle fuenf: Tat", Werk.taten.has("misch5")); L.sieg = false; L.stufe = 11; L.weg = 3; L.modus = ""; Mischung.merke(L); _ok("Der Lauf hinterlaesst seine Spur", int(Werk.beste["gast"]["weg"]) == 3 and not Werk.beste["gast"]["sieg"]); Werk.beste["gast"] = alt; sp.argumente.erase("misch"); sp.unsterblich = false
+
+# Tagesrolle mit Schatten: aufnehmen, speichern, wiederfinden, vergleichen
+func _schatten_pruefen() -> void:
+	var L := sp.lauf; var N_ := sp.ninja; Mitlauf.datei = "user://pruef_s%d.bin" % OS.get_process_id(); Mitlauf.halb = Mitlauf.datei + "h"; sp.frei_wellen = true; sp.unsterblich = true; var raus := func() -> void: L.wellen.clear(); for g in sp.gegner: g.queue_free()
+	var leer := func() -> void: raus.call(); sp.gegner.clear(); L.raum_fertig(); await _warte(3)
+	sp.beginne(false, Lauf.LAENGE, "tag"); await _warte(60); _ok("Beim ersten Mal allein", L.mitlauf != null and L.mitlauf.k == null); var weg := PackedVector3Array()
+	for i in 240: N_.position = Vector3(sin(i * .03) * 3., 0, cos(i * .02) * 2.); weg.append(N_.position); await _warte(1)
+	var wf := N_.waffe; await leer.call(); _ok("Raum 1 ist aufgenommen", (L.mitlauf.neu["raeume"] as Dictionary).has(1)); _ok("Der halbe Lauf liegt auf der Platte", not Mitlauf.lies(Mitlauf.halb, L.tagName).is_empty()); L.stufe = 3; L.mitlauf.ende(); var gr := FileAccess.get_file_as_bytes(Mitlauf.datei).size(); _ok("Datei klein: %d Byte" % gr, gr > 200 and gr < 60000); _ok("Der halbe ist weg", not FileAccess.file_exists(Mitlauf.halb))
+	sp.beginne(false, Lauf.LAENGE, "tag"); await _warte(60); _ok("Beim zweiten Mal laeuft er mit, dieselbe Waffe", L.mitlauf.k != null and str(L.mitlauf.alt["waffe"]) == wf); var nah := 99.; await _warte(60)
+	for x in weg: nah = minf(nah, x.distance_to(L.mitlauf.k.global_position)); 
+	_ok("auf dem alten Weg (%.2f m daneben)" % nah, nah < .3); _ok("und ist zu sehen, ohne Gegner zu sein", L.mitlauf.k.visible and L.mitlauf.da > .9); await leer.call(); _ok("Schneller als er: %.1f s" % L.mitlauf.vorsprung, L.mitlauf.vorsprung > 1. and L.mitlauf.verglichen == 1); await _warte(60); _ok("dann geht er", L.mitlauf.k == null)
+	L.stufe = 2; L.mitlauf.ende(); _ok("Ein schlechterer Lauf ersetzt ihn nicht", int(Mitlauf.lies(Mitlauf.datei, L.tagName)["stufe"]) == 3); sp.beginne(false, Lauf.LAENGE, "tag"); await _warte(60); L.stufe = 0; L.betrete(Lauf.SCHULEN[2], "garten" if L.raum != "garten" else "hain"); _ok("Anderes Tor, kein Schatten", L.mitlauf.k == null)
+	_ok("Gestern gilt nicht", Mitlauf.lies(Mitlauf.datei, "2020-01-01").is_empty()); var f := FileAccess.open(Mitlauf.datei, FileAccess.WRITE); f.store_string("kaputt und noch mehr"); f.close(); _ok("Kaputte Datei stoert nicht", Mitlauf.lies(Mitlauf.datei, L.tagName).is_empty()); sp.beginne(false, Lauf.LAENGE, "rolle"); await _warte(60); _ok("Sonst nirgends", L.mitlauf == null)
+	for p: String in [Mitlauf.datei, Mitlauf.halb]: if FileAccess.file_exists(p): DirAccess.remove_absolute(p)
+	sp.unsterblich = false

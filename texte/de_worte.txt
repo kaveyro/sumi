@@ -2368,3 +2368,7 @@ Wet Paint	Frisch gestrichen
 Clear a room where two roads have run together.	Räume einen Raum, in dem zwei Wege ineinanderlaufen.
 One Big Puddle	Eine große Pfütze
 See every road turn up on another.	Sieh jeden Weg auf einem anderen auftauchen.
+The same gates, gifts and weapon for everyone, new every day. Your best try runs beside you as a shadow.	Für alle dieselben Tore, Gaben und dieselbe Waffe, jeden Tag neu. Dein bester Versuch läuft als Schatten mit.
+Ahead of your shadow	Schneller als dein Schatten
+Your shadow was faster	Dein Schatten war schneller
+%.1f seconds in this room, %.1f so far.	%.1f Sekunden in diesem Raum, %.1f bisher.

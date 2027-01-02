@@ -204,16 +204,18 @@ func st() -> float:
 	if modus == "bosse": return 3. + stufe
 	var x := stufe * .8 if modus == "rolle" else float(stufe); return minf(x - 1., 7.) + maxf(0., x - 8.) * .5
 var auftrag: Auftrag; var geloest := 0; var begegnet: Array[String] = []; var folgen := {}; var eigenEnde := Callable(); var erschuettert := false; var ereignis: Ereignis; var geheim := -1; var geheimT := 0.; var geheimweg := Vector3.INF; var hinten := false
-var regeln: Array = []; var gedenken: Erinnerung; var gedenkt := ""; var lehre: Schule; var ring: Uebung; var paar: Paar; var jagd: Jagd; var fremdweg := -1; var ausgang := ""
+var regeln: Array = []; var gedenken: Erinnerung; var gedenkt := ""; var lehre: Schule; var ring: Uebung; var paar: Paar; var jagd: Jagd; var mitlauf: Mitlauf; var fremdweg := -1; var ausgang := ""
 func neu() -> void:
 	gefunden_in = []; gehalten = false; heil = 0; stufe = 0; weg = 0; tief = false; gaben = {}; sp.ninja.ruestung(sp.ninja.waffe); route.clear(); sieg = false; atemWeg = false; zeit = 0.; mon = 0; monGesamt = 0; lohn = 0; blicke = 0; vorab = false; doppelt = false; getrunken = false; redeStufe = -9; traf = 0; begegnet = []; folgen = {}; geloest = 0; eigenEnde = Callable(); _auftrag_weg(); _orte_weg()
 	if modus == "tag": var d := Time.get_date_dict_from_system(); tagName = "%04d-%02d-%02d" % [d["year"], d["month"], d["day"]]; wurf.seed = hash("sumi" + tagName)
 	elif modus == "woche": tagName = Woche.jetzt(); regeln = Woche.regeln(); wurf.seed = hash("sumi" + tagName)
 	elif sp.pruefung and sp.argumente.has("saat"): wurf.seed = int(sp.argumente["saat"])
 	else: wurf.randomize()
+	if mitlauf != null: mitlauf.queue_free(); mitlauf = null
 	beutel = ["hain", "graeber", "garten"]; mische(beutel); _ohne_harke(); var n := sp.ninja; Netsuke.neu(self); ring = null; paar = null; jagd = null; fremdweg = -1; ausgang = ""
 	if not wieder.is_empty():
 		var w := wieder; wieder = {}; if lehre != null: lehre.queue_free(); lehre = null
+		if modus == "tag": mitlauf = Mitlauf.new(self); mitlauf.wieder(); add_child(mitlauf)
 		Fortgang.hole(self, w); return
 	if gedenken != null: gedenken.queue_free(); gedenken = null
 	if modus == "ring": ring = Uebung.new(sp); ring.bereite(self); return
@@ -222,6 +224,7 @@ func neu() -> void:
 	if modus == "erinnerung": raum = Erinnerung.ALLE[gedenkt][3]; stufe = 1; art = 0; route.append(0); wellen.clear(); folge = ""; phase = KAMPF; sp.raum(raum); sp.anzeige.hinweis = 0.; gedenken = Erinnerung.new(sp, gedenkt); add_child(gedenken); return
 	if modus == "werk": stufe = -1; betrete(WERKSTATT, "werkstatt"); return
 	if modus in ["tag", "woche"]: n.ruestung(Werk.WAFFEN.keys()[wurf.randi_range(0, Werk.WAFFEN.size() - 1)])
+	if modus == "tag": mitlauf = Mitlauf.new(self); add_child(mitlauf)
 	if modus == "duo": paar = Paar.new(sp); paar.bereite(self); return
 	if modus == "bosse": gaben = {"bersten": 1, "schaerfe": 1, "herz": 1}; n.maxLeben += 1; n.leben += 1; betrete(KRANICH); return
 	if sp.uebung and sp.uebungRaum == MITTE: stufe = MITTE - 1; route.assign([0, KLINGE, WIND, RAST]); gaben = {"bersten": 1, "schaerfe": 1, "herz": 1}; n.maxLeben += 1; n.leben += 1; betrete(KRANICH); return
@@ -300,6 +303,7 @@ func betrete(a: int, name := "") -> void:
 		if Jagd.raum(self, a): pass
 		elif modus in ["", "tag", "woche", "rolle"] and not sp.uebung and (not sp.pruefung or Auftrag.zwang != "" or sp.argumente.has("auftrag")): _beigaben(a)
 	var ft: Vector3 = Spiel.FARBEN[name][3]; var z: String = SPRUCH[name]; if a in [RAST, HAENDLER, FLUCH, FREMDER]: z = {FREMDER: "No blades drawn. For once.", RAST: "Quiet. Drink, and choose.", HAENDLER: "Ink, steel and bad advice.", FLUCH: "Something here is still hungry."}[a]
+	if mitlauf != null: mitlauf.raum()
 	if fremdweg >= 0: z = Mischung.WIE[fremdweg][0]
 	sp.anzeige.raum(stufe, RAEUME[name][1], z, Color(ft.x, ft.y, ft.z).linear_to_srgb())
 func _pass() -> bool: return raum in GEBIETE[2][3]
@@ -817,7 +821,7 @@ func _merke() -> void:
 	if Einst.w["hilf_haut"] and not sieg: Einst.setze(sp, "hilf_tode", int(Einst.w["hilf_tode"]) + 1)
 	if int(Werk.summe["tote"]) >= 100: sp.tat("hundert")
 	if int(Werk.summe["tote"]) >= 1000: sp.tat("tausend")
-	Mischung.merke(self)
+	Mischung.merke(self); if mitlauf != null: mitlauf.ende()
 	match modus:
 		"tag": if Werk.beste["tag"] != tagName or stufe > int(Werk.beste["tagRaum"]): neu_rekord = Werk.beste["tag"] == tagName; Werk.beste["tag"] = tagName; Werk.beste["tagRaum"] = stufe
 		"woche": Woche.ende(self)
