@@ -94,7 +94,7 @@ func baue() -> void:
 	for o: Vector3 in PUPPEN: var p := Strohmann.new(); p.sp = sp; p.ort_ = o; add_child(p); p.global_position = o; p.yaw = PI; p.zustand = Samurai.NAH; puppen.append(p)
 	for M: Array in MEISTER: if besiegt(M[0]): _statue(M)
 	_stationen(); for k: String in Fund.ALLE: if Fund.da(k): stelle_hin(k)
-	_leben(); _spanne()
+	_wandschirm(); _leben(); _spanne()
 	for k: String in AUSBAU:
 		if Werk.studio.has(k): _errichte(k)
 		else: entwurf[k] = _netz("st_plan", (AUSBAU[k][4] as Vector3) + Vector3(0, 0, -.95)); (entwurf[k] as MeshInstance3D).material_override = sp.arenaM.material_override
@@ -103,6 +103,15 @@ func baue() -> void:
 		var F: Array = Begleiter.WER[k][3]; var f := Statist.new(); f.sp = sp; add_child(f); f.richte(F[0], F[1], F[2]); f.global_position = GARTEN[k]; f.setze("akzent", F[3]); f.setze("glut", F[4]); f.scale = Vector3.ONE * .96 * float(F[5]); f.hoehe = 3.5 * float(F[5]); bewohner[k] = f
 # ---- Was an den Stationen steht und sich mit dem Spielstand aendert. Alles Feste steckt im Raum selbst (werkzeug/arena.py _stationen)
 var entwurf := {}; var farben := {}; var tuch: ShaderMaterial; var marke: MeshInstance3D; var rahmen := {}; var dampf: MultiMeshInstance3D
+# The Folding Screen: sechs Felder, auf jedem erscheint, wer in der Erinnerung gespielt wird
+func _wandschirm() -> void:
+	var o := Lauf.WANDSCHIRM + Vector3(0, 0, -1.5); _netz("er_schirm", o); for x in [-1.7, 0., 1.7]: sp.kreise.append([o.x + x, o.z, .55])
+	var i := -1
+	for k: String in Erinnerung.ALLE:
+		i += 1; if not Erinnerung.gespielt.has(k): continue
+		var s := Sprite3D.new(); var b: String = Erinnerung.ALLE[k][6]; s.texture = load("res://texturen/gesicht_%s.png" % b) if b != "katze" else Bilder.hol("zeichen"); add_child(s); s.pixel_size = .82 / maxf(s.texture.get_width(), s.texture.get_height()); s.shaded = false; s.double_sided = false
+		if b == "katze": s.region_enabled = true; s.region_rect = Rect2(0, 5 * 256, 256, 256); s.pixel_size = .5 / 256.; s.material_override = null
+		s.global_position = o + Vector3((i - 2.5) * .74, 1.0, .045); s.rotation.y = .3 * (1. if i % 2 == 0 else -1.); s.modulate = Color(1, 1, 1) if Erinnerung.gespielt.has(k) else Color(1, 1, 1, .25)
 func _farbig(n: String, o: Vector3, dreh: float, f: Vector3) -> MeshInstance3D:      # alles mit Wind 1 im Modell nimmt die Farbe an
 	var s := (sp.laubM.material_override as ShaderMaterial).duplicate() as ShaderMaterial; var m := _netz(n, o); m.rotation.y = dreh; m.material_override = s; sp.verdeck.append(s); farben[s] = f; return m
 func _stationen() -> void:

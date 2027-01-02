@@ -200,7 +200,7 @@ func st() -> float:
 	if modus == "bosse": return 3. + stufe
 	var x := stufe * .8 if modus == "rolle" else float(stufe); return minf(x - 1., 7.) + maxf(0., x - 8.) * .5
 var auftrag: Auftrag; var geloest := 0; var begegnet: Array[String] = []; var folgen := {}; var eigenEnde := Callable(); var erschuettert := false; var ereignis: Ereignis; var geheim := -1; var geheimT := 0.; var geheimweg := Vector3.INF; var hinten := false
-var regeln: Array = []; var lehre: Schule; var ring: Uebung; var ausgang := ""
+var regeln: Array = []; var gedenken: Erinnerung; var gedenkt := ""; var lehre: Schule; var ring: Uebung; var ausgang := ""
 func neu() -> void:
 	gefunden_in = []; gehalten = false; heil = 0; stufe = 0; weg = 0; tief = false; gaben = {}; sp.ninja.ruestung(sp.ninja.waffe); route.clear(); sieg = false; atemWeg = false; zeit = 0.; mon = 0; monGesamt = 0; lohn = 0; blicke = 0; vorab = false; doppelt = false; getrunken = false; redeStufe = -9; traf = 0; begegnet = []; folgen = {}; geloest = 0; eigenEnde = Callable(); _auftrag_weg(); _orte_weg()
 	if modus == "tag": var d := Time.get_date_dict_from_system(); tagName = "%04d-%02d-%02d" % [d["year"], d["month"], d["day"]]; wurf.seed = hash("sumi" + tagName)
@@ -211,9 +211,11 @@ func neu() -> void:
 	if not wieder.is_empty():
 		var w := wieder; wieder = {}; if lehre != null: lehre.queue_free(); lehre = null
 		Fortgang.hole(self, w); return
+	if gedenken != null: gedenken.queue_free(); gedenken = null
 	if modus == "ring": ring = Uebung.new(sp); ring.bereite(self); return
 	if lehre != null: lehre.queue_free(); lehre = null
 	if modus == "lehre": raum = "arena"; stufe = 1; art = 0; route.append(0); wellen.clear(); folge = ""; sp.raum(raum); phase = KAMPF; sp.anzeige.hinweis = 0.; lehre = Schule.new(); lehre.sp = sp; add_child(lehre); sp.nach(.9, lehre.los, lehre); return
+	if modus == "erinnerung": raum = Erinnerung.ALLE[gedenkt][3]; stufe = 1; art = 0; route.append(0); wellen.clear(); folge = ""; phase = KAMPF; sp.raum(raum); sp.anzeige.hinweis = 0.; gedenken = Erinnerung.new(sp, gedenkt); add_child(gedenken); return
 	if modus == "werk": stufe = -1; betrete(WERKSTATT, "werkstatt"); return
 	if modus in ["tag", "woche"]: n.ruestung(Werk.WAFFEN.keys()[wurf.randi_range(0, Werk.WAFFEN.size() - 1)])
 	if modus == "bosse": gaben = {"bersten": 1, "schaerfe": 1, "herz": 1}; n.maxLeben += 1; n.leben += 1; betrete(KRANICH); return
@@ -739,11 +741,13 @@ func _werkorte() -> void:
 	if Werk.angefangen.has(""): ort(ZURUECK, 46, "Where You Left Off", Fortgang.zeile(""), "continue", func() -> bool: sp.setze_fort(""); return false, 0, {"still": true, "ton": Spiel.GOLD * 1.1})
 	var nh := Netsuke.haengt; ort(KORDEL, 51, "The Cord Box", "nothing hangs from your belt" if nh == "" else "%s %s hangs from your belt" % [Netsuke.WERT[nh][0], roem(Netsuke.stufe(nh))], "open", _oeffne.bind("netsuke", KORDEL), 0, {"still": true, "sperre": "kordel", "ton": Spiel.JADE * 1.1 if nh != "" else Vector3.ONE * .95})
 	var kp := Koennen.punkte(); ort(PULT, 46, "The Copybook", "level %d, %d point%s to spend" % [Koennen.stufe(), kp, "" if kp == 1 else "s"] if kp > 0 else "level %d, practice makes the line" % Koennen.stufe(), "practice", _oeffne.bind("koennen", PULT), 0, {"still": true, "ton": Spiel.GOLD * 1.1 if kp > 0 else Vector3.ONE * .95})
+	if Erinnerung.zahl() > 0: var nn := Erinnerung.neue(); ort(WANDSCHIRM, 57, "The Folding Screen", "%d of %d memories open%s" % [Erinnerung.zahl(), Erinnerung.ALLE.size(), ", %d not played yet" % nn if nn > 0 else ""], "remember", _oeffne.bind("erinnerungen", WANDSCHIRM), 0, {"still": true, "ton": Spiel.GOLD * 1.1 if nn > 0 else Vector3.ONE * .95})
+	else: ort(WANDSCHIRM, 57, "The Folding Screen", "six empty panels. Bring somebody a Lost Thing", "", func() -> bool: return false, 0, {"still": true, "ton": Vector3.ONE * .6})
 	ort(SPIEGEL, 26, "The Mirror", "look under the mask", "look", func() -> bool: sp.anzeige.gesicht.auf(Callable(), true); return false, 0, {"still": true})
 	if is_instance_valid(atelier): atelier.orte(self)
 	if is_instance_valid(katze): ort(katze.global_position, 20, "The Cat", "finished, and not grateful", "pet", _streichle, 0, {"still": true, "ton": Vector3.ONE * .7})
 	elif Modell.gibt("katze"): ort(KATZE + Vector3(0, 0, .5), 20, "Half a Cat", "the rest was never painted", "pet", _streichle, 0, {"still": true, "ton": Vector3.ONE * .7})
-const WAFFENBUCH := Vector3(-14.4, 0, -3.1); const SPIEGEL := Vector3(7.7, 0, 8.6); const PULT := Vector3(2.4, 0, 7.4)
+const WANDSCHIRM := Vector3(-22.4, 0, 5.9); const WAFFENBUCH := Vector3(-14.4, 0, -3.1); const SPIEGEL := Vector3(7.7, 0, 8.6); const PULT := Vector3(2.4, 0, 7.4)
 const WAFFENPLATZ := [Vector3(-14.2, 0, -5.9), Vector3(-16.7, 0, -5.9), Vector3(-19.2, 0, -5.9), Vector3(-21.7, 0, -5.9), Vector3(-24.2, 0, -5.9), Vector3(-26.5, 0, -5.9)]
 const WERKPLATZ := [Vector3(-5.6, 0, 3.4), Vector3(6.1, 0, -6.8), Vector3(7.3, 0, 2.9), Vector3(16.1, 0, 4.6), Vector3(15.4, 0, 18.6), Vector3(23., 0, 3.8)]
 

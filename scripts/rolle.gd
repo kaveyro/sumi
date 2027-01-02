@@ -7,7 +7,7 @@ const VON := {Lauf.SIEGELART: "stamp", Lauf.LICHT: "stamp", Lauf.KLINGE: "knife"
 const KURZ := {Lauf.KLINGE: "Blade", Lauf.WIND: "Wind", Lauf.LICHT: "Seal", Lauf.BLUT: "Blood", Lauf.HERZ: "Heart", Lauf.NADEL: "Needle", Lauf.ONI: "Oni", Lauf.RAST: "Rest", Lauf.KOENIG: "The Gate", Lauf.KRANICH: "The Heron", Lauf.HAENDLER: "Ink Seller", Lauf.DUELL: "Duel", Lauf.FLUCH: "Shrine", Lauf.GLOCKE: "The Bell", Lauf.DORF: "Village", Lauf.SCHNEE: "White Pass", Lauf.WEISS: "The Twin", Lauf.THEATER: "Theatre", Lauf.SPIELER: "Puppeteer", Lauf.UNGEMALT: "Unpainted", Lauf.SHOGUN: "The Shogun", Lauf.MALER: "The Painter", Lauf.FREMDER: "Someone"}
 var sp: Spiel; var offen := false; var t := 0.; var seite := 0; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var _halt := false; var _stand := false
 func _ready() -> void: set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; visible = false; z_index = 6
-func darf() -> bool: return not sp.titelbild and not sp.vorbei and not sp.anzeige.redet() and sp.lauf.modus not in ["werk", "lehre"] and sp.lauf.phase not in [Lauf.WECHSEL, Lauf.ENDE, Lauf.TITEL, Lauf.REDE]
+func darf() -> bool: return not sp.titelbild and not sp.vorbei and not sp.anzeige.redet() and sp.lauf.modus not in ["werk", "lehre", "erinnerung"] and sp.lauf.phase not in [Lauf.WECHSEL, Lauf.ENDE, Lauf.TITEL, Lauf.REDE]
 func auf() -> void: offen = true; visible = true; t = 0.; seite = 0; _stand = get_tree().paused; get_tree().paused = true; sp.klang.spiel("zieh", Vector3.ZERO, -9., .8)
 func zu() -> void: if offen: offen = false; visible = false; get_tree().paused = _stand; sp.klang.spiel("blink", Vector3.ZERO, -14.)
 func ereignis(e: InputEvent) -> void:

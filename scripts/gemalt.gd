@@ -5,9 +5,13 @@ var sp: Spiel; var an := false; var karte := PackedByteArray(); var bild: Image;
 func _init(s: Spiel) -> void: sp = s
 func raum(name: String) -> void:
 	an = name in RAEUME; if not an: return
-	karte.resize(N * N); karte.fill(0); t = 0.; voll = -1.; if tex == null: bild = Image.create(N, N, false, Image.FORMAT_R8); tex = ImageTexture.create_from_image(bild)
-	for v: ShaderMaterial in sp.verdeck: v.set_shader_parameter("gemalt", tex)
+	karte.resize(N * N); karte.fill(0); t = 0.; voll = -1.; _bereite()
 	male(Vector3(0, 0, 5.6), 3.4, 255.); _zeige()
+# Erinnerungen: auch ein gewoehnlicher Raum faengt leer an
+func _bereite() -> void:
+	if tex == null: bild = Image.create(N, N, false, Image.FORMAT_R8); tex = ImageTexture.create_from_image(bild)
+	for v: ShaderMaterial in sp.verdeck: v.set_shader_parameter("gemalt", tex)
+func leere(o: Vector3, r: float) -> void: an = true; _bereite(); karte.resize(N * N); karte.fill(0); t = 0.; voll = -1.; male(o, r, 255.); _zeige()
 # stark = wie viel in diesem Schritt dazukommt, 255 auf einmal
 func male(o: Vector3, r: float, stark: float) -> void:
 	if not an: return

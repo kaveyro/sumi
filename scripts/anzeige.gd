@@ -33,6 +33,12 @@ func _technik() -> void:
 	Bilder.kasten(schilder, r, Color(.03, .03, .03), 4., Color(.95, .72, .2), .2); schilder.draw_string(f, r.position + Vector2(22., 31.), tkS, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(.96, .955, .945))
 func kombo_an() -> void: kT = 0; dreh = randf_range(-.05, .05)
 func raum(n: int, name: String, zeile := "", ton := Color.WHITE) -> void: bT = 0.; bName = name.to_upper(); bZeile = zeile; bTon = ton; bG = 84; bVor = {"werk": "BETWEEN RUNS", "rolle": "ROOM %d" % n, "ring": "PRACTICE", "bosse": "MASTER %d OF 3" % n}.get(sp.lauf.modus, "ROOM %d OF %d" % [n, maxi(sp.lauf.ziel(), 1)])
+# Ein einzelner ruhiger Satz unten in der Mitte
+var satz_ := ""; var satzT := 9.
+func zeile(s: String) -> void: satz_ = s; satzT = 0.
+func _satz() -> void:
+	satzT += get_process_delta_time(); if satz_ == "" or satzT > 4.6: return
+	var g := Bilder.schrift("wort"); var b := g.get_string_size(satz_, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x; var a := smoothstep(0., .5, satzT) * (1. - smoothstep(4., 4.6, satzT)); Bilder.kasten(schilder, Rect2(schilder.size.x * .5 - b * .5 - 28., schilder.size.y - 158., b + 56., 48.), Color(.03, .03, .03, .9 * a), 0., Color(0, 0, 0, 0), 0.); schilder.draw_string(g, Vector2(schilder.size.x * .5 - b * .5, schilder.size.y - 125.), satz_, HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color(.96, .955, .945, a))
 # Kurze Nachricht rechts oben: Taten und Hinweise
 var post: Array[Dictionary] = []
 func meldung(titel: String, text: String, tat := false) -> void: if post.size() < 6 and not post.any(func(x: Dictionary) -> bool: return x["titel"] == titel): post.append({"titel": titel.to_upper(), "text": text, "tat": tat, "t": 0.})
@@ -71,6 +77,7 @@ func _schilder() -> void:
 	if not stempel_.is_empty(): stempel_.clear(); zeichen_.queue_redraw()
 	if redet() or rolle.offen or chronik.offen: return
 	_leiden(); _plaetze(); _technik()
+	if sp.lauf.gedenken != null and not sp.lauf.gedenken.kampf(): _rede(); _post(schilder.size); _satz(); return
 	if sp.kamF * 1.6 < .6 or sp.kamSoll < .5: _flaschen(Color(.03, .03, .03), Color(.96, .955, .945)); _gross(schilder.size)
 	if sp.lauf.modus == "werk": _gegend(); _puppen(); _siegel(); _rede(); _post(schilder.size); _bildfund(schilder.size); return
 	if bT < 2.8: _banner(schilder.size)
@@ -100,7 +107,7 @@ func _leiden() -> void:
 func _schild(nr: int, o: Vector2, g: float, f: Color) -> void: schilder.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(o - Vector2(g, g) * .5, Vector2(g, g)), Rect2((nr % 4) * 256, (nr / 4) * 256, 256, 256), f)
 # Die fuenf Plaetze unten links. Davor der Papierschild, wenn einer gefaltet ist
 func _plaetze() -> void:
-	if sp.lauf.modus in ["werk", "lehre"] or sp.titelbild or eT >= 0. or wahl.offen or sp.kamF > .5: return
+	if sp.lauf.modus in ["werk", "lehre", "erinnerung"] or sp.titelbild or eT >= 0. or wahl.offen or sp.kamF > .5: return
 	var hell := Color(.96, .955, .945); var schwarz := Color(.03, .03, .03); var y := schilder.size.y - 62.; var f := Bilder.schrift("laut"); var voll := false
 	for i in 5: voll = voll or sp.platz.auf(i) != ""
 	if voll: for i in 5:
@@ -190,7 +197,7 @@ func _orte() -> void:
 	tasten(schilder, [[_t("iai", "")[0], tu if not arm else "not enough:  %d %s" % [pr, "pigment" if n["pigment"] else "mon"]]], Vector2(p.x, p.y + 28.))
 # Der Weg durch den Lauf, oben rechts
 func _weg(gr: Vector2, schwarz: Color, hell: Color) -> void:
-	if sp.lauf.modus in ["lehre", "ring"]: return
+	if sp.lauf.modus in ["lehre", "ring", "erinnerung"]: return
 	var L := sp.lauf; var n := mini(L.ziel(), Lauf.LAENGE); var ab := 0; if L.modus == "rolle": n = 10; ab = maxi(0, L.stufe - 8)
 	elif L.tief: n = Lauf.TIEF - Lauf.TOR1; ab = Lauf.TOR1
 	var w := 62. if n < 9 else 45.; var gg := 1. if n < 9 else .8; var kommt := {Lauf.MITTE - 1: Lauf.KRANICH, Lauf.TOR1 - 1: Lauf.KOENIG, Lauf.MITTE2 - 1: Lauf.DUELL, Lauf.LAENGE - 1: L.ende() if L.stufe > Lauf.TOR1 else 0, Lauf.TIEF - 2: Lauf.SHOGUN, Lauf.TIEF - 1: Lauf.MALER} if L.modus in ["", "tag", "woche"] else ({0: Lauf.KRANICH, 1: Lauf.KOENIG, 2: Lauf.GLOCKE} if L.modus == "bosse" else {})
@@ -210,7 +217,7 @@ func gelernt(w: String) -> void: kann[w] = int(kann.get(w, 0)) + 1
 var zeilen: Array = []; var zeilA := 0.; 
 func _t(a: String, s: String) -> Array: return [pad("Stick" if a == "laufen" else Tasten.name(a, 1)) if sp.stick else (Tasten.wege() if a == "laufen" else Tasten.name(a, 0)), s]
 func _lehre() -> Array:
-	if sp.lauf.modus == "lehre": return []
+	if sp.lauf.modus in ["lehre", "erinnerung"]: return []
 	if sp.begleiter.gilt() and sp.begleiter.bereit and int(kann.get("ruf", 0)) < 2 and sp.gegner.size() > 1 and sp.lauf.zeit > 20.: return [_t("ruf", "call %s, once per room" % str(Begleiter.WER[Werk.begleiter][0]).trim_prefix("The ").trim_prefix("A ").to_lower().insert(0, "the "))]
 	for g in sp.gegner:
 		if not is_instance_valid(g): continue
@@ -318,6 +325,7 @@ func _process(dt: float) -> void:
 	if foto.offen:
 		for c in tropfen_: c.visible = false
 		return
+	if sp.lauf.gedenken != null and not sp.lauf.gedenken.kampf(): still = 0.; for c in tropfen_: c.visible = false
 	blatt.self_modulate.a = still; bl.visible = still > .4
 	for c in rahmen: c.visible = still > .4
 	for c in tropfen_: c.visible = c.visible and still > .4
@@ -359,6 +367,8 @@ func _menue_bau() -> void:
 	for w: String in Begleiter.WER: L.append([Begleiter.WER[w][0], func() -> void: sp.klang.spiel("zieh" if Begleiter.waehle(w) else "leer", sp.ninja.global_position, -6.); sp.lauf.neue_orte(), func() -> String: return ("walks with you    " if Werk.begleiter == w else "") + Lauf.roem(Begleiter.stufe(w)) if Begleiter.stufe(w) > 0 else "unknown", Callable(), Begleiter.zeile.bind(w)])
 	m.seiten["freunde"] = L + [zu]; m.seiten["taten"] = [["Turn the page", func() -> void: m.blatt = (m.blatt + 1) % m.blaetter(), func() -> String: return "%d / %d" % [m.blatt + 1, m.blaetter()], func(d: int) -> void: m.blatt = posmod(m.blatt + d, m.blaetter()), ""], zu]
 	var los := func(ueb: bool, wo: int, modus: String) -> Callable: return func() -> void: menue(false); sp.beginne(ueb, wo, modus)
+	m.seiten["erinnerungen"] = []; for k: String in Erinnerung.ALLE: (m.seiten["erinnerungen"] as Array).append([Erinnerung.ALLE[k][0], _gedenke.bind(k), func() -> String: return ("played" if Erinnerung.gespielt.has(k) else "new") if Erinnerung.offen(k) else "sealed", Callable(), str(Erinnerung.ALLE[k][1]) if Erinnerung.offen(k) else Erinnerung.braucht(k).capitalize().substr(0, 1) + Erinnerung.braucht(k).substr(1) + "."])
+	(m.seiten["erinnerungen"] as Array).append(zu)
 	m.seiten["proben"] = [["Daily Scroll", los.call(false, Lauf.LAENGE, "tag"), func() -> String: return "best room %d" % Werk.beste["tagRaum"] if Werk.beste["tag"] == Time.get_date_string_from_system() else "not tried today", Callable(), "The same gates, gifts and weapon for everyone, new every day."],
 		["Weekly Scroll", los.call(false, Lauf.LAENGE, "woche"), func() -> String: return ("finished, best room %d" if Werk.beste["wocheSieg"] == Woche.jetzt() else "best room %d") % Werk.beste["wocheRaum"] if Werk.beste["woche"] == Woche.jetzt() else Woche.zeile(), Callable(), "%s %s %d day%s left. Finishing it fills the Clothes Chest." % [Woche.REGELN[Woche.regeln()[0]][1], Woche.REGELN[Woche.regeln()[1]][1], Woche.rest(), "" if Woche.rest() == 1 else "s"]],
 		["Trial of Masters", los.call(false, 3, "bosse"), func() -> String: return Endseite.uhr(Werk.beste["bosse"]) if float(Werk.beste["bosse"]) > 0. else "-", Callable(), "The Heron, the Gatekeeper and the Bell, one after the other."],
@@ -422,6 +432,9 @@ func _zurueck() -> void:
 	if sp.titelbild: menue(false)
 	else: m.zeige("pause", 3)
 # Solange die Menueseite offen ist, verschwindet die uebrige Anzeige, damit das angehaltene Bild sauber ist
+func _gedenke(k: String) -> void:
+	if not Erinnerung.offen(k): sp.klang.spiel("leer", Vector3.ZERO, -4.); return
+	menue(false); sp.lauf.gedenkt = k; sp.beginne(true, 1, "erinnerung")
 func menue(auf: bool, blatt_ := "pause") -> void:
 	if auf: Einst.abgleich()
 	get_tree().paused = auf; visible = not auf and not sp.titelbild; titelseite.visible = not auf and titelseite.offen; m.visible = auf; if auf: m.auf(blatt_); sp.klang.spiel("zieh", Vector3.ZERO, -9.)
@@ -439,6 +452,7 @@ func _input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled(); return
 	if rolle.offen and not m.visible: rolle.ereignis(e); get_viewport().set_input_as_handled(); return
 	if not m.visible and not redet() and not wisch.visible and e.is_action_pressed("rolle") and sp.lauf.lehre != null: sp.lauf.lehre.ueberspringe(); get_viewport().set_input_as_handled(); return
+	if not m.visible and not redet() and not wisch.visible and e.is_action_pressed("rolle") and sp.lauf.gedenken != null: sp.lauf.gedenken.heim(); get_viewport().set_input_as_handled(); return
 	if not m.visible and e.is_action_pressed("rolle") and rolle.darf(): rolle.auf(); get_viewport().set_input_as_handled(); return
 	if not m.visible: return
 	if m.hoert != "": m.hoere(e); get_viewport().set_input_as_handled(); return

@@ -21,13 +21,13 @@ static func schreib(c: ConfigFile) -> void: c.set_value("werk", "proben", stand)
 static func zahl(w: String, i: int) -> int: return mini(int((stand.get(w, {}) as Dictionary).get(ALLE[w][i][3], 0)), int(ALLE[w][i][4]))
 static func frei(w: String, i: int) -> bool: return zahl(w, i) >= int(ALLE[w][i][4])
 static func zaehl(sp: Spiel, was: String, n := 1) -> void:
-	if sp.uebung or sp.lauf.ring != null or sp.lauf.modus in ["werk", "lehre"]: return
+	if sp.uebung or sp.lauf.ring != null or sp.lauf.modus in ["werk", "lehre", "erinnerung"]: return
 	var w := sp.ninja.waffe; var vor := [frei(w, 0), frei(w, 1), frei(w, 2)]; if not stand.has(w): stand[w] = {}
 	stand[w][was] = mini(int(stand[w].get(was, 0)) + n, 999)
 	for i in 3: if not vor[i] and frei(w, i): sp.anzeige.meldung(ALLE[w][i][0], "New strike: %s." % WANN[ALLE[w][i][2]], true); sp.klang.spiel("gong", sp.ninja.global_position, -6., 1.3); Werk.sichere()
 # Welcher besondere Schlag liegt gerade bereit? -1 keiner
 static func bereit(n: Ninja, wann: String) -> int:
-	if n.sp.lauf.modus in ["tag", "woche"] or n.sp.uhr < float(_bereit.get(wann, -9.)) or (n.sp.lauf.modus == "lehre" and not n.sp.argumente.has("technik")): return -1
+	if n.sp.lauf.modus in ["tag", "woche", "erinnerung"] or n.sp.uhr < float(_bereit.get(wann, -9.)) or (n.sp.lauf.modus == "lehre" and not n.sp.argumente.has("technik")): return -1
 	for i in 3: if ALLE[n.waffe][i][2] == wann and (frei(n.waffe, i) or n.sp.argumente.has("technik")): return i
 	return -1
 # Aus dem Zustand vor dem Hieb: Name des Schlags oder leer

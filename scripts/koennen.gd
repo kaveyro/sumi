@@ -35,7 +35,7 @@ static func vergiss() -> void: stand = {}; Werk.sichere()
 static func satz(k: String, r: int) -> String: var s: String = BAUM[k][6]; var w := r * int(BAUM[k][4]); return s % [w, "" if w == 1 else "s"] if s.count("%s") > 0 else s % w
 # Was ein Lauf bringt: Raeume, Gegner, Paraden, Finisher und besiegte Meister. Auch ein kurzer Lauf zaehlt
 static func verdient(L: Lauf) -> int:
-	if L.sp.uebung or L.modus in ["werk", "lehre", "ring"]: return 0
+	if L.sp.uebung or L.modus in ["werk", "lehre", "ring", "erinnerung"]: return 0
 	var r := L.stufe if L.sieg else L.stufe - 1; var x := 10 * r + 2 * L.sp.getoetet_n + L.sp.ninja.paraden + 3 * L.sp.ninja.finisher
 	for a in L.route.slice(0, r): x += {Lauf.KRANICH: 30, Lauf.KOENIG: 45, Lauf.GLOCKE: 70, Lauf.WEISS: 70, Lauf.SPIELER: 70, Lauf.SHOGUN: 90, Lauf.MALER: 140}.get(a, 0)
 	return maxi(5, roundi(x * (1. + .05 * Werk.schwur.size())))

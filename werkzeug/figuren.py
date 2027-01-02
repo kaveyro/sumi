@@ -369,6 +369,14 @@ def ninja(B, J, kleid="ninja"):
                 f = lambda u, v, h=0.: V(0, 0, z - L_ * u) + ri * (r0 + .012 + (.13 * l / .5) * u ** 1.3 + h) + t * v * .036 + V(0, 0, .01 * v); B.teil(platte([[f(u, v) for v in (-1, 0, 1)] for u in np.linspace(0, 1, 5)], .006), (.97, .9, .94)[(i + reihe) % 3], .1, 0, K_, winkel=20)
                 for a_, b_, br_ in ((.3, .42, .5), (.48, .56, .7), (.64, .8, .18), (.84, .9, .5)): B.teil(platte([[f(u, v, .006) for v in (-br_, br_)] for u in (a_, b_)], .003), .5 if (i + reihe) % 4 == 0 else .06, .9 if (i + reihe) % 4 == 0 else 0, 0, K_, winkel=20)
         seil(B, 1.01, (.18, .15), .022, .2, W)
+    elif kleid == "kittel":      # Arbeitskittel des Malers: lang, hell, vorn offen, voller Tuschflecken, Schuerze mit Pinseln
+        for wo, d, br, r1, z1 in (("H", -.42, .9, .34, .36), ("H", .42, .9, .34, .36), ("R", 0, 1.05, .31, .38), ("L", 0, 1.05, .31, .38), ("V", -.72, .5, .26, .4), ("V", .72, .5, .26, .4)): bahn(B, .9, wo, d, .155, r1, 1.05, z1, br, .01, .0, dick=.014, saum=.08, welle=.014)
+        bahn(B, .3, "V", 0, .17, .24, 1.06, .5, .95, .0, .0, dick=.014, saum=.55, welle=.006)
+        for s in (1, -1): P = [[V(x * s + d, VORN(x, z) + .026, z) for d in (-.045, .045)] for x, z in ((.05, .98), (.08, 1.15), (.1, 1.28), (.1, 1.42))]; B.teil(platte(P, .016), .93, 0, 0, W, winkel=30)
+        P = [[V(x, -abs(.12 * math.sqrt(max(0, 1 - (x / .2) ** 2))) - .03, z) for x in np.linspace(-.14, .14, 9)] for z in (1.06, 1.2, 1.38)]; B.teil(platte(P, .014), .92, 0, 0, W, winkel=30)
+        for i in range(9): w = 2.4 * i; x = .11 * cos(w); z = 1.1 + .28 * ((i * .618) % 1); y = -abs(.12 * math.sqrt(max(0, 1 - (x / .2) ** 2))) - .046 if i % 2 else VORN(x, z) + .046; B.teil(kugel((x, y, z), (.018 + .014 * (i % 3), .004, .02 + .012 * (i % 2)), 10, 6), .04, 0, 0, W)
+        for i, x in enumerate((-.05, -.015, .02, .055)): B.teil(rohr([V(x, VORN(x, 1.1) + .05, 1.02), V(x + .006 * (i - 1), VORN(x, 1.1) + .065, 1.2 + .03 * (i % 2))], [.007, .006], 6), .5 if i % 2 else .8, .55 if i % 2 else 0, 0, W); B.teil(rohr([V(x + .006 * (i - 1), VORN(x, 1.1) + .065, 1.2 + .03 * (i % 2)), V(x + .008 * (i - 1), VORN(x, 1.1) + .068, 1.25 + .03 * (i % 2))], [.011, .002], 6), .05, 0, 0, W)
+        seil(B, 1.03, (.165, .137), .024, .2, W)
     elif kleid == "platte":      # volle Ruestung: geschuppter Panzer, Rockplatten, beide Schultern, Goldraender
         for z in (1.08, 1.14, 1.2, 1.26, 1.32, 1.38): r_ = (float(np.interp(z, [1.06, 1.34, 1.4], [.15, .212, .2])), float(np.interp(z, [1.06, 1.34, 1.4], [.126, .158, .15]))); bandring(B, z, r_, .056, .14, W, rau=.0); bandring(B, z - .027, (r_[0] + .005, r_[1] + .005), .012, .62, W)
         for wo in "VRHL":
@@ -380,7 +388,7 @@ def ninja(B, J, kleid="ninja"):
     scheide(B, [V(-.145, .15, 1.03), V(-.165, .0, 1.0), V(-.19, -.25, .955), V(-.205, -.45, .935), V(-.21, -.6, .935)], .16, .93)
     a, b = V(.17, -.155, 1.06), V(-.2, -.175, 1.0); B.teil(rohr([a, (a + b) / 2, b], [(.02, .014)] * 2 + [(.012, .01)], 8, seite=(0, 0, 1)), .2, 0, 0, fest("bauch")); B.teil(rohr([a + V(.012, 0, .002), a + V(.13, .012, .022)], [.012, .014], 8), .9, 0, 0, fest("bauch"))      # kurze Klinge quer
     for n, s in SEITEN:
-        aermel(B, J, n, s, dk, (.05, .078, .07, .062, .056, .05, .044) if kleid not in ("mantel", "moench", "happi") else (.05, .085, .085, .085, .09, .105, .12) if kleid != "happi" else (.055, .09, .1, .11, .125, .14, .15), .5 if kleid not in ("mantel", "moench", "happi") else .78 if kleid != "happi" else .62, .07); e, h = J["unter" + n], J["hand" + n]; wickel(B, e, h, .2, 1.0, .05, .034, .9, GR["arm" + n], fest("unter" + n), 6); faust(B, J, n, s, .12, .86)
+        aermel(B, J, n, s, dk, (.05, .078, .07, .062, .056, .05, .044) if kleid not in ("mantel", "moench", "happi", "kittel") else (.05, .085, .085, .085, .09, .105, .12) if kleid != "happi" else (.055, .09, .1, .11, .125, .14, .15), .5 if kleid not in ("mantel", "moench", "happi") else .78 if kleid != "happi" else .62, .07); e, h = J["unter" + n], J["hand" + n]; wickel(B, e, h, .2, 1.0, .05, .034, .9, GR["arm" + n], fest("unter" + n), 6); faust(B, J, n, s, .12, .86)
         q = np.cross(AR * V(s, 1, 1), V(0, 1, 0)) * -s; P = [[e + (h - e) * (.22 + .66 * u) + (q * cos(w) + V(0, 1, 0) * sin(w)) * (.062 - .016 * u) for w in np.linspace(-.8, .8, 7)] for u in (0, .5, 1)]; B.teil(platte(P, .01), .2, 0, GR["arm" + n], fest("unter" + n), winkel=25)
     if kleid == "hakama": [sode(B, J, n, s, .16, .9, .26, 3, .09, .0) for n, s in SEITEN]
     if kleid == "platte": [sode(B, J, n, s, .15, .62, .3, 4, .11, .12) for n, s in SEITEN]
@@ -481,7 +489,7 @@ def schwert(name, L, griff):
 WAS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv and os.path.basename(sys.argv[sys.argv.index("-P") + 1] if "-P" in sys.argv else "") == "figuren.py" else []
 def alles():
     ex = lambda J: {"knochen": KN, "gelenke": {k: [v[0], v[2], -v[1]] for k, v in J.items()}}
-    for kleid in ("ninja", "mantel", "hakama", "moench", "feder", "mino", "happi", "zettel", "platte") if not WAS else [w[5:] for w in WAS if w.startswith("leib_")]: J = gelenke(.19); B = Bau(KN); ninja(B, J, kleid); B.schreib("leib_" + kleid, ex(J))
+    for kleid in ("ninja", "mantel", "hakama", "moench", "feder", "mino", "happi", "zettel", "platte", "kittel") if not WAS else [w[5:] for w in WAS if w.startswith("leib_")]: J = gelenke(.19); B = Bau(KN); ninja(B, J, kleid); B.schreib("leib_" + kleid, ex(J))
     for hut in ("kasa", "fuchs", "kapuze", "horn", "korb", "bluete", "reiher", "kabuto", "laterne", "krone") if not WAS else [w[4:] for w in WAS if w.startswith("hut_")]: B = Bau(KN); fuchskopf(B, J, hut); B.schreib("hut_" + hut, ex(J))
     if WAS: return
     for name, bau, sch in (("samurai_oni", oni, .205), ("samurai_ronin", ronin, .205), ("samurai_tengu", tengu, .205)): J = gelenke(sch); B = Bau(KN); bau(B, J); B.schreib(name, ex(J))

@@ -127,6 +127,16 @@ def sperre(B):
     for i, x in enumerate((-.92, -.46, .46, .92)):
         for j in range(3): o = V(x + (.045 if j % 2 else -.02), .05 + .012 * j, h(x) - .09 - .13 * j); B.teil(quader(o, (.13, .008, .15), rot(V(0, 1, 0), .16 if j % 2 else -.16)), .97, .2, winkel=30)
     B.teil(quader((0, .05, .6), (.24, .012, .34)), .96, .2, winkel=30); B.teil(quader((0, .06, .6), (.15, .012, .15)), ROT_, GOLD, winkel=30); B.teil(quader((0, -.05, .6), (.24, .012, .34)), .96, .2, winkel=30); B.teil(quader((0, -.06, .6), (.15, .012, .15)), ROT_, GOLD, winkel=30)
-ALLE = {"sperre": sperre, "ge_falter": ge_falter, "ge_zettel": ge_zettel, "ge_kranich": ge_kranich, "ge_schwinge": ge_schwinge, "ge_licht": ge_licht, "ge_blatt": ge_blatt, "heftpult": heftpult, "fd_tisch": tisch, "fd_kamm": kamm, "fd_tusche": tusche, "fd_schluessel": schluessel, "fd_napf": napf, "fd_feder": feder, "fd_kreisel": kreisel, "fd_maske": maskeh, "fd_lampe": lampe, "fd_buch": buch, "fd_skizze": skizze, "kz_leib": kz_leib, "kz_kopf": kz_kopf, "kz_bein": kz_bein, "kz_schwanz": kz_schwanz, "kz_spitze": kz_spitze, "vg_leib": vg_leib, "vg_fluegel": vg_fluegel}
+def er_schirm(B):
+    """Wandschirm, sechs Felder im Zickzack, je .78 breit, Papier mit schmalem Rahmen und roten Ecken"""
+    for i in range(6):
+        w = .3 * (1 if i % 2 == 0 else -1); R = rot(V(0, 0, 1), w); o = V((i - 2.5) * .74, 0, 0); q = lambda x, y, z: o + R @ V(x, y, 0) + V(0, 0, z)
+        B.teil(quader(q(0, 0, .98), (.72, .03, 1.6), R), .97, .2, winkel=30); B.teil(quader(q(0, .004, .98), (.68, .036, .04), R), .9, .2, winkel=30)
+        for x in (-.375, .375): B.teil(quader(q(x, 0, .95), (.04, .06, 1.86), R), .1, .35, winkel=40)
+        for z in (.15, 1.8): B.teil(quader(q(0, 0, z), (.76, .06, .05), R), .1, .35, winkel=40)
+        for x in (-.345, .345):
+            for z in (.2, 1.75): B.teil(quader(q(x, -.02, z), (.08, .04, .08), R), ROT_, GOLD, winkel=40)
+        for k in range(4): B.teil(quader(q(-.24 + .16 * k, -.016, .34 + .03 * sin(k * 2. + i)), (.12, .012, .018 + .01 * (k % 2)), R @ rot(V(0, 1, 0), .1 * sin(k + i))), .62, .2, winkel=30)
+ALLE = {"er_schirm": er_schirm, "sperre": sperre, "ge_falter": ge_falter, "ge_zettel": ge_zettel, "ge_kranich": ge_kranich, "ge_schwinge": ge_schwinge, "ge_licht": ge_licht, "ge_blatt": ge_blatt, "heftpult": heftpult, "fd_tisch": tisch, "fd_kamm": kamm, "fd_tusche": tusche, "fd_schluessel": schluessel, "fd_napf": napf, "fd_feder": feder, "fd_kreisel": kreisel, "fd_maske": maskeh, "fd_lampe": lampe, "fd_buch": buch, "fd_skizze": skizze, "kz_leib": kz_leib, "kz_kopf": kz_kopf, "kz_bein": kz_bein, "kz_schwanz": kz_schwanz, "kz_spitze": kz_spitze, "vg_leib": vg_leib, "vg_fluegel": vg_fluegel}
 if __name__ == "__main__":
     for n in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ALLE): B = Bau(); ALLE[n](B); B.schreib(n)

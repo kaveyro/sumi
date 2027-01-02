@@ -144,6 +144,9 @@ func _process(_d: float) -> void:
 			if n == 30: sp.frei_wellen = false; sp.unsterblich = true; _stelle([Vector3(-3.2, 0, -2.6), Vector3(-1., 0, -3.4), Vector3(1.4, 0, -3.4), Vector3(3.4, 0, -2.2)])
 			if n >= 40:
 				for i in sp.gegner.size(): var g: Samurai = sp.gegner[i]; g.warte = 99.; g.marke = false; g.gest = ["g_zeig", "g_schulter", "g_wink", "g_angst"][i]; g.gestD = 9.; g.gestT = 5.
+		"gedenk":      # wer=kamm|napf|reiher|tuer|skizze|garten, spielt sich selbst
+			if n == 3: Stimmen.stumm = not sp.argumente.has("rede"); sp.lauf.gedenkt = sp.argumente["wer"]; sp.lauf.modus = "erinnerung"; sp.uebung = true; sp.neu()
+			if n > 30 and sp.lauf.gedenken != null: _gedenk_bot()
 		"technik":      # waffe=... zeigt ihre drei Schlaege, alle 110 Bilder einen
 			if n == 30: sp.unsterblich = true; sp.argumente["technik"] = "1"; sp.lauf.betrete(Lauf.KLINGE)
 			if n >= 100 and (n - 100) % 110 == 0 and (n - 100) / 110 < 3: for g in _stelle([Vector3(0, 0, -1.8), Vector3(1.3, 0, -2.2), Vector3(-1.5, 0, -2.6), Vector3(.2, 0, -5.)]): g.warte = 99.
@@ -279,7 +282,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "woche", "alltag"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "woche", "alltag", "gedenken"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -306,6 +309,7 @@ func _eingabe() -> void:
 			"waffen": await _waffen_pruefen()
 			"woche": await _woche_pruefen()
 			"alltag": await _alltag_pruefen()
+			"gedenken": await _gedenken_pruefen()
 			"studio": await _studio_pruefen()
 			"funde": await _funde_pruefen()
 			"koennen": await _koennen_pruefen()
@@ -1691,3 +1695,40 @@ func _alltag_pruefen() -> void:
 	_ok("Sie treffen sich und reden", A.spricht.is_empty() and (Alltag.D[0][3] as Array).all(func(z: Array) -> bool: return sagte.has(z[1])))
 	Stimmen.stumm = false; Werk.taten["woche1"] = true; Tracht.an["hut"] = "krone"; A.gesehen = {}; s.redeT = 0.; A._bemerkt("seller", s); _ok("Zur Krone faellt dem Haendler etwas ein: " + s.rede, s.redeT > 5. and s.rede != ""); Tracht.an = Tracht.ALT.duplicate(); Stimmen.stumm = true
 	N_.position = s.global_position + Vector3(0, 0, 1.2); await _warte(5); var p0 := s.global_position; A.wart["seller"] = 0.; await _warte(60); _ok("Wer angesprochen wird, bleibt stehen", s.global_position.distance_to(p0) < .05)
+# ---- Erinnerungen: ein einfacher Spieler, der jede zu Ende bringt
+func _lenke(d: Vector3) -> void:
+	for a: Array in [["links", -d.x], ["rechts", d.x], ["vor", -d.z], ["zurueck", d.z]]:
+		if float(a[1]) > .05: Input.action_press(a[0], minf(1., a[1]))
+		else: Input.action_release(a[0])
+func _geh_zu(z: Vector3, nah := .3) -> bool: var d := z - sp.ninja.position; d.y = 0.; _lenke(d.normalized() if d.length() > nah else Vector3.ZERO); return d.length() <= nah
+func _gedenk_bot() -> void:
+	var G := sp.lauf.gedenken; var N_ := sp.ninja; if G == null or not G.laeuft or G.schluss: _lenke(Vector3.ZERO); return
+	match G.id:
+		"kamm":
+			if G.schaut or G.schautT < .25: _lenke(Vector3.ZERO)
+			elif not G.hat_kamm: _geh_zu(Erinnerung.KAMMTISCH, 1.)
+			elif _geh_zu(Erinnerung.MALT, 3.6): N_.druecke("hieb")
+		"napf":
+			if G.teil == 1: _geh_zu(Vector3(0, 0, 18.) if N_.position.z > 7. or absf(N_.position.x) < 1. else Vector3(0, 0, 7.6))
+			else:
+				for d in G.dinge: if not d["weg"]:
+					if _geh_zu(d["o"], 1.5) or n % 50 == 0: N_.druecke("hieb")
+					break
+		"reiher": _lenke(Vector3.ZERO); if G.fische.any(func(f: Dictionary) -> bool: return not f["scheu"] and (f["k"] as Node3D).position.distance_to(N_.position) < 1.7) and N_.zustand == Ninja.FREI: N_.druecke("hieb")
+		"tuer":
+			var z: Statist = null; for x in G.leute: if x["zu"] and (z == null or (x["f"] as Statist).global_position.z < z.global_position.z): z = x["f"]
+			if z == null: _lenke(Vector3.ZERO)
+			elif _geh_zu(Vector3(z.global_position.x, 0, minf(z.global_position.z - 1.2, 12.)), .25) or z.global_position.distance_to(N_.position) < 1.9: N_.yaw = Ninja.winkel(z.global_position - N_.position); N_.druecke("hieb")
+		"skizze": for g in sp.gegner: if is_instance_valid(g) and g.zustand != Samurai.KOMMT and n % 30 == 0: sp.gegner.erase(g); g.queue_free(); break
+		"garten":
+			if G.teil == 0: _geh_zu(Vector3(0, 0, 12.))
+			elif G.n < Erinnerung.WEG.size(): _geh_zu(Erinnerung.WEG[G.n], .6)
+func _gedenken_pruefen() -> void:
+	var L := sp.lauf; Fund.stand = {}; Erinnerung.gespielt = {}; _ok("Ohne Lost Things ist alles versiegelt", Erinnerung.zahl() == 0); Fund.stand = {"kamm": 2, "napf": 1}; _ok("Ein zurueckgebrachter Kamm oeffnet eine", Erinnerung.zahl() == 1 and Erinnerung.offen("kamm") and not Erinnerung.offen("napf")); for k: String in Fund.ALLE: Fund.stand[k] = 2
+	_ok("Alle zehn oeffnen alle sechs", Erinnerung.zahl() == 6 and Erinnerung.neue() == 6)
+	var nur: String = sp.argumente.get("wer", ""); var D: Array = Erinnerung.ALLE.keys() if nur == "" else [nur]
+	for k: String in D:
+		var p := Werk.pigment; L.gedenkt = k; sp.beginne(true, 1, "erinnerung"); await _warte(70); var G := L.gedenken; var da: bool = is_instance_valid(G) and G.id == k and L.raum == Erinnerung.ALLE[k][3]; var fremd: bool = not sp.ninja.schal.visible if k != "napf" else not sp.ninja.visible; var i := 0
+		while i < 4200 and L.modus == "erinnerung" and L.gedenken != null: _gedenk_bot(); await _warte(1); i += 1
+		_lenke(Vector3.ZERO); await _warte(70); print("  kk ", [k, da, fremd, Erinnerung.gespielt.has(k), L.modus, sp.ninja.schal.visible, sp.ninja.visible, sp.ninja.scale.x, sp.uebung, Werk.pigment - p]); _ok("%s: gespielt in %d s, zurueck im Studio als Ninja" % [k, i / 60], da and fremd and Erinnerung.gespielt.has(k) and L.modus == "werk" and sp.ninja.schal.visible and sp.ninja.visible and sp.ninja.scale.x == 1. and not sp.uebung and Werk.pigment >= p + 20)
+	if nur == "": _ok("Alle gespielt: der Kittel liegt in der Truhe", Werk.taten.has("alleerinnert") and Tracht.frei("kleid", "kittel"))

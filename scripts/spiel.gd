@@ -412,7 +412,7 @@ func getoetet(g: Samurai) -> void:
 func _welle_ende() -> void:
 	ninja.schlag_ab()
 	if lauf.ring != null: return
-	if not frei_wellen or lauf.phase != Lauf.KAMPF or vorbei or lauf.modus == "lehre": return
+	if not frei_wellen or lauf.phase != Lauf.KAMPF or vorbei or lauf.modus in ["lehre", "erinnerung"]: return
 	if lauf.wellen.is_empty(): lahm = 1.1; lahmF = .22; zoom = 1.3; umkehr = maxf(umkehr, .06); klang.spiel("gong", Vector3.ZERO, -5.); lauf.raum_fertig()
 	else: lahm = .35; lahmF = .35; zoom = .7; pause = 1.
 
@@ -694,7 +694,7 @@ func _process(dt: float) -> void:
 	if lauf.ring != null and not vorbei: lauf.ring.takt(dt)
 	if kombo > 0 and not vorbei: komboT -= dt; if komboT <= 0: kombo = 0
 	if vorbei: vorbeiT += echt
-	elif frei_wellen and lauf.phase == Lauf.KAMPF and lauf.modus not in ["lehre", "ring"]:
+	elif frei_wellen and lauf.phase == Lauf.KAMPF and lauf.modus not in ["lehre", "ring", "erinnerung"]:
 		if pause > 0 and gegner.is_empty() and zuSpawnen == 0:
 			pause -= dt
 			if pause <= 0 and (lauf.auftrag == null or not lauf.auftrag.allein()): lauf.naechste_welle()
