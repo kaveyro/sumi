@@ -56,7 +56,7 @@ func wehrt(g: Samurai) -> int:
 func pariert(g: Samurai) -> void:
 	var d := g.global_position - global_position; d.y = 0; ziel = d.normalized(); yaw = winkel(ziel); parArt = "hoch" if float(g.art["kipp"]) > 45. else "quer"
 	_merke(); zustand = PARADE; t = 0; pariertT = 0.; gelungen = true; unverwundbar = .1; v = -ziel * 2.6; paraden += 1; paradeU = sp.uhr; sp.blutkunst.lade(.022); if Woche.hat(sp.lauf, "wache"): tinte = minf(tinte + 1., maxTinte)
-	Waffenprobe.zaehl(sp, "parade"); Waffenprobe.blinke(self, "antwort"); sp.parade(self, g); Koennen.pariert(self); if sp.lauf.ring != null: sp.lauf.ring.pariert(wacheT, fenster)
+	Waffenprobe.zaehl(sp, "parade"); Waffenprobe.blinke(self, "antwort"); sp.parade(self, g); sp.konter.pariert(g); Koennen.pariert(self); if sp.lauf.ring != null: sp.lauf.ring.pariert(wacheT, fenster)
 func geblockt(g: Samurai) -> void:
 	var d := g.global_position - global_position; d.y = 0; ziel = d.normalized(); yaw = winkel(ziel); geblockt_n += 1; unverwundbar = .06; v = -ziel * 4.; ruckeln(-ziel, .7); innenT = 1.6; innen += (1.3 if g.helm else 1.) * maxf(.15, 1. - .3 * sp.hat("fels") - .01 * Koennen.w(sp.lauf, "weich")); sp.block_klang(self, g); sp.platz.block(g); if sp.lauf.ring != null: sp.lauf.ring.geblockt(wacheT, fenster)
 	if innen >= leben: innen = leben * .6; _merke(); zustand = WANK; t = 0; v = -ziel * 6.; puffer = ""; sp.ninja_gebrochen()
@@ -246,12 +246,14 @@ func _puffer(e: Vector3) -> void:
 		"hieb":
 			if vollstrecke(): return
 			if not (war == HIEB or (war == FREI and sperre > 0.)): kombo = 0
+			sp.konter.hieb(self)
 			var F := folge_(); ausDash = war == SPRUNG; var tk := Waffenprobe.waehle(self, war); sp.umbau.vor_hieb(self, ausDash);
 			kombo = kombo % F.size() + 1 if tk == "" else F.size(); var hn: String = tk if tk != "" else F[kombo - 1] if not ausDash else str(W.get("dash", "h2")); if tk != "": sp.anzeige.technik(Waffenprobe._nr)
 			_schlage(hn, tk, e, war)
 		"sprung":
+			var weg_ := sp.konter.dash(self); if weg_ != Vector3.ZERO: e = weg_; dashs = mini(dashs, 0)
 			if dashs >= 1 + int(Woche.hat(sp.lauf, "glocken")) + sp.hat("schritt") + sp.hat("m_wind") + Koennen.w(sp.lauf, "luft"): puffer = a; return      # erst Luft holen
-			dashs += 1; dashRuhe = .22 * (1. - .01 * Koennen.w(sp.lauf, "atem")); dashHit.clear(); sturm = false; dashF = sp.platz.dash_tempo(self); sp.dash_beginn(self)
+			dashs += 1; dashRuhe = .22 * (1. - .01 * Koennen.w(sp.lauf, "atem")); dashHit.clear(); sturm = false; dashF = sp.platz.dash_tempo(self) if weg_ == Vector3.ZERO else weg_.length() / 2.75; sp.dash_beginn(self)
 			_merke(); zustand = SPRUNG; t = 0; ziel = e.normalized() if e.length() > .2 else richt(yaw); yaw = winkel(ziel); sp.raetsel.dash(ziel); unverwundbar = .26 * (1. + .01 * Koennen.w(sp.lauf, "schatten")) + sp.platz.dash_schutz(); geistT = 0; kombo = 0; sp.klang.spiel("sprung", global_position, -5.); for i in 9: sp.blut.tropfen(global_position + Vector3(0, .1, 0), -ziel * randf_range(1, 5) + Blut.zufall() * 1.2 + Vector3.UP * 1.5, randf_range(.03, .08), false)
 			sp.blut.fleck(global_position, Vector2(1.5, .9), 4 + randi() % 4, atan2(-ziel.z, -ziel.x), .42, 0., false)
 		"wache": _wache()
@@ -259,7 +261,8 @@ func _puffer(e: Vector3) -> void:
 			if flaschen < 1 or leben >= maxLeben: sp.klang.spiel("leer", global_position, -10.); return
 			_merke(); zustand = TRINK; t = 0; getrunken = false; kombo = 0; sp.trinkt()
 		"iai":
-			var g := sp.siegelziel(self, e); if tinte < 1. or g == null: sp.klang.spiel("leer", global_position, -10.); return
+			var g := sp.siegelziel(self, e); if tinte >= 1.: var kg := sp.konter.siegel(self); g = kg if kg != null else g
+			if tinte < 1. or g == null: sp.klang.spiel("leer", global_position, -10.); return
 			ladung = floori(tinte + .01); tinte -= ladung; if randf() < .01 * Koennen.w(sp.lauf, "echo"): tinte += ladung
 			if sp.hat("m_siegel") > 0 and ladung > 1: tinte += 1.
 			_merke(); zustand = IAI; t = 0; getroffen = false; ziel = g.global_position - global_position; ziel.y = 0; ziel = ziel.normalized(); iaiG = g; iaiS = 0.; iaiZu = sp.iai_ziel(self, g); yaw = winkel(ziel); unverwundbar = .6; iaiVon = global_position; sp.anzeige.gelernt("siegel"); sp.iai_beginn(self); kombo = 0

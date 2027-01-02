@@ -21,6 +21,7 @@ var kette: Array = []; var kettenI := 0; var lebenMax := 5.; var punkte := 1; va
 var satz := {}; var halt := 1.1; var wende := 1.; var sicht := 6.; var zaeh := .55; var boss := false; var bann := 0.; var hetze := 0.; var geerbt := false; var riss := 0.; var wisch := 0.; var falt := 0.; var tusch := 0; var tuschT := 0.; var wund := 0; var wundT := 0.; var festT := 0.; var nagelT := 0.; var zaehl := 0; var holte := false; var siegelF := 1.; var feuerfest := false; var brand := 0.; var brandT := 0.; var wuchtT := 0.
 func gerade() -> bool: return schlagart in ["stich", "stoss"]
 func _fein(q: PackedFloat32Array) -> PackedFloat32Array: return q
+var liegt := 0.; var waffenlos := 0.      # umgeworfen oder entwaffnet, siehe konter.gd
 var fass: Fassung; var sattel := 0.      # neue Fassung eines Meisters, siehe fassung.gd
 var S_ := {}; var eigen := false; var auf := true; var direkt := false; var luft := 0.; var dick := .38; var dreh_ := 0.; var tempo_ := 4.6; var spitze := .72; var titel := "ONI CAPTAIN"; var punkteMax := 1; var zeigt := false
 func _aus_eigen(_dt: float, _ab: float, _r: Vector3) -> Vector3: return Vector3.ZERO
@@ -52,7 +53,7 @@ func _process(dt: float) -> void:
 	haltungT -= dt; serieT -= dt; if serieT <= 0.: serie = 0
 	if haltungT <= 0. and zustand not in [PRALL, OFFEN, FINAL]: innen = maxf(0., innen - dt * (.35 + .9 * leben / lebenMax))      # wer verwundet ist, erholt sich langsamer
 	if siegel > 0: siegelT -= dt; if siegelT <= 0. and zustand != FINAL: sp.sprengen(self)
-	bann -= dt; hetze -= dt
+	bann -= dt; hetze -= dt; liegt -= dt; if waffenlos > 0.: waffenlos -= dt; marke = false; warte = maxf(warte, .2); if waffenlos <= 0. and lebt(): sp.konter.nimmt_auf(self)
 	_zeichen(dt)
 	if todgeweiht: return
 	match zustand:
@@ -69,6 +70,7 @@ func _process(dt: float) -> void:
 				var quer := Vector3(-r.z, 0, r.x) * seit; soll = r * clampf((ab - fern) * 1.6, -1.7, 3.6) + quer * (1.05 if ab < fern + 1.2 else .3)
 				if randf() < dt * .25: seit = -seit
 				if warte <= 0 and ab < sicht: warte = .25; marke = sp.will_angreifen(self)
+			if waffenlos > 0.: var hin_ := sp.konter.wo(self) - global_position; hin_.y = 0.; soll = hin_.normalized() * tempo_ * .75; if hin_.length() < .7: sp.konter.nimmt_auf(self)
 			soll = _lenke(soll, ab, r)
 			for g in sp.gegner:
 				if g != self and is_instance_valid(g): var d := global_position - g.global_position; d.y = 0; var l := d.length(); if l < 1.5 and l > .001: soll += d / l * (1.5 - l) * 3.2
@@ -104,9 +106,10 @@ func _process(dt: float) -> void:
 		TOT: return
 	v = v.lerp(soll, 1. - exp(-dt * (9. if zustand not in [WEH, PRALL, BLOCK] else 5.))) if zustand not in [SCHLAG, EIGEN] and not direkt else soll
 	if ab < .85 and zustand in [NAH, KREIS, AUS] and n.zustand not in [Ninja.SPRUNG, Ninja.IAI, Ninja.FINAL, Ninja.TOT]: global_position -= (r if ab > .02 else Ninja.richt(yaw)) * minf(.85 - ab, 3.5 * dt)      # nie ineinander stehen
-	var hin := global_position + v * dt; global_position = sp.halte(hin, dick) + Vector3(0, luft + sattel, 0); if zustand in [WEH, PRALL] and luft <= 0. and not boss and v.length() > Wucht.TEMPO and Vector2(hin.x - global_position.x, hin.z - global_position.z).length() > .01: sp.wucht.prallt(self, hin)
+	var hin := global_position + v * dt; global_position = sp.halte(hin, dick) + Vector3(0, luft + sattel + .2 * sin(rotation.x) + .26 * absf(sin(rotation.z)), 0); if zustand in [WEH, PRALL] and luft <= 0. and not boss and v.length() > Wucht.TEMPO and Vector2(hin.x - global_position.x, hin.z - global_position.z).length() > .01: sp.wucht.prallt(self, hin)
 	if dreh > 0 and zustand != KOMMT: yaw = lerp_angle(yaw, Ninja.winkel(r), 1. - exp(-dt * dreh * wende))
-	rotation.y = yaw; var te := v.length(); var ri := (Basis(Vector3.UP, -yaw) * v).normalized() if te > .05 else Vector3.ZERO; var echt := Bewegung.an; kreis = echt
+	rotation.y = yaw; if liegt > 0. or rotation.x != 0. or rotation.z != 0.: _liege()
+	var te := v.length(); var ri := (Basis(Vector3.UP, -yaw) * v).normalized() if te > .05 else Vector3.ZERO; var echt := Bewegung.an; kreis = echt
 	var at := sin(sp.zeit * 2.1 + saat); var ru := Posen.h(S[ruhe], {"HY": S[ruhe][Posen.HY] + at * .02, "BN": S[ruhe][Posen.BN] + at * 2.8, "HX": sin(sp.zeit * .9 + saat) * .04, "HR": sin(sp.zeit * .9 + saat) * 3., "HW": S[ruhe][Posen.HW] + sin(sp.zeit * .6 + saat * 2.) * 7., "KS": S[ruhe][Posen.KS] + sin(sp.zeit * 1.4 + saat) * 5., "GH": S[ruhe][Posen.GH] + at * .02})
 	var renn := smoothstep(1.9, 3.3, te) * smoothstep(.4, .85, -ri.z) if echt else 0.
 	var sch := lerpf(Bewegung.GEH * Bewegung.kuerze(ri), Bewegung.RUNDE, renn) * .5 if echt else clampf(.42 + te * .16, .4, 1.05); phase = fposmod(phase + te * dt / (sch * 2.), 1.); var g_ := smoothstep(.15, 1.1, te); var ga := Posen.misch(ru, S["lauf"], smoothstep(2.2, 4., te)) if te > 2.2 else ru
@@ -134,6 +137,13 @@ func _process(dt: float) -> void:
 	if fass != null: q = fass.fein(q); fass.takt(dt)
 	folge(_fein(q), dt, hart, v, zustand in [NAH, KREIS] and te > .25); _zittern(); if te > .6 and int(phase * 2.) != fussp: fussp = int(phase * 2.); sp.schritt(self, fussp, .4)
 
+# Auf dem Ruecken oder auf der Seite, je nachdem, was man von oben besser sieht: schnell hinunter, langsam wieder hoch
+func _liege() -> void:
+	var u := clampf((Konter.LIEGT - liegt) / .2, 0., 1.); var w := 1.36 * u * u * smoothstep(0., .42, liegt) if zustand == WEH else maxf(0., maxf(rotation.x, absf(rotation.z)) - get_process_delta_time() * 7.); rotation.x = w if liegS == 0. else 0.; rotation.z = w * liegS
+	if u < 1.: return
+	if not liegt_: liegt_ = true; sp.klang.spiel("wumm", global_position, -5., 1.2); sp.blut.stoss(global_position + Vector3(0, .1, 0), Vector3.ZERO, 1.3, false, .3); sp.ruettel = minf(sp.ruettel + .15, .8)
+	if liegt <= 0.: liegt_ = false
+var liegt_ := false; var liegS := 0.
 func _aufnahme() -> String: return "quer" if schlagart == "feger" else schlagart
 # Der Feger ist der seitliche Hieb, nur tief in den Knien und mit gesenkter Klinge
 func _tief(q: PackedFloat32Array, u: float) -> PackedFloat32Array:
@@ -160,7 +170,7 @@ func _trifft(n: Ninja) -> void:
 
 # Wer nicht gerade angreift oder taumelt, hebt gegen Schlaege von vorn die Klinge
 func deckt(von: Vector3) -> bool:
-	if bann > 0. or not (zustand in [NAH, KREIS, BLOCK] or (zustand == WEH and serie >= 2 + int(rang == 0))): return false
+	if bann > 0. or liegt > 0. or waffenlos > 0. or not (zustand in [NAH, KREIS, BLOCK] or (zustand == WEH and serie >= 2 + int(rang == 0))): return false
 	var r := von - global_position; r.y = 0; return Ninja.richt(yaw).dot(r.normalized()) > -.2
 # Geblockt kostet nur Haltung. Nach ein paar Schlaegen lenkt er ab und schlaegt sofort zurueck: true = Konter
 func blockt(schaden: float, d: Vector3, kontert := true) -> bool:
@@ -183,7 +193,7 @@ func treffer(schaden: float, richtung: Vector3, hiebdir: Vector3, ebene: Basis, 
 	Stimme.laut(self, "w", .3 if boss else .2); if zustand == OFFEN: ruckeln(d, .5); return
 	if haltung <= 0.: brich(); v = richtung * 6.; ruckeln(d, .8); return
 	if zustand == AUS or (zustand == SCHLAG and not getan) or (rang > 0 and zustand == SCHLAG): ruckeln(d, .35); return      # ein begonnener Angriff laesst sich nicht unterbrechen
-	if bann > 0. and zustand == WEH: ruckeln(d, .8 * wucht); return      # gebannt bleibt gebannt
+	if (bann > 0. or liegt > .1) and zustand == WEH: ruckeln(d, .8 * wucht); return      # gebannt bleibt gebannt
 	marke = false; start = p.duplicate(); zustand = WEH; t = 0; weh = randi() % 3; v = richtung * 6. * wucht; ruckeln(d, .8 * wucht); yaw = lerp_angle(yaw, Ninja.winkel(-richtung), .7); mische = 0
 
 # Das Bannsiegel haelt ihn fest: er erstarrt mitten in der Bewegung
