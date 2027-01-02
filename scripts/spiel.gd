@@ -279,6 +279,7 @@ func parade(n: Ninja, g: Samurai, kraft := 2.2) -> void:
 		var mi := n.global_position; klang.spiel("gong", mi, -1., 1.2); druckwelle(mi, 5.5, GOLD, .6, true); for x in platz.nahe(mi, 5.5): x.haltung -= 2.2; x.haltungT = 2.4; begleiter._bricht(x)
 	if hat("konter") > 0: var m := n.global_position; nach(.05, func() -> void: rundhieb(m, 2.6, .9 * hat("konter")))
 func gebrochen(g: Samurai) -> void:
+	Waffenprobe.zaehl(self, "bruch")
 	klang.spiel("bruch", g.global_position, 0.); umkehr = maxf(umkehr, .045); lahm = maxf(lahm, .4); lahmF = .3; zoom = maxf(zoom, 1.); ruettel = minf(ruettel + .25, .9); var m := zeichen(g.global_position + Vector3(0, 2.4, 0), 25, Samurai.OFFEN_T, .7, false); m.set_meta("an", g); blut.stoss(g.global_position + Vector3(0, 1.3, 0), Vector3.ZERO, 1.3, false, .25)
 var naechstesOpfer: Samurai
 func waehle_finisher(hinten: bool, helm: bool) -> Dictionary:
@@ -370,16 +371,17 @@ func ninja_trifft(n: Ninja, s: Dictionary) -> void:
 		var w := rad_to_deg(angle_difference(yaw, Ninja.winkel(d))); if l > .7 and w1 - w0 < 340. and (w < w0 or w > w1): continue
 		var r := d.normalized(); var hd := Basis(Vector3.UP, Ninja.winkel(d)) * Vector3(-sinn, 0, 0); var h: float = [1.44, 1.16, 1.02, 1.28, .66].pick_random(); var kb := Basis(Vector3.UP, Ninja.winkel(d)) * Basis(Vector3.BACK, deg_to_rad(float(s["kipp"]) + randf_range(-16, 16)))
 		if randf() < .16: kb = Basis(Vector3.UP, Ninja.winkel(d) + randf_range(-.5, .5)) * Basis(Vector3.BACK, deg_to_rad(randf_range(68, 100))); h = 1.2
-		if g.riss <= 0. and g.deckt(n.global_position) and not (letzt and (hat("wucht") > 0 or n.waffe == "kusarigama")):      # die Kette greift um die Deckung herum
+		if g.riss <= 0. and g.deckt(n.global_position) and not s.has("technik") and not (letzt and (hat("wucht") > 0 or n.waffe == "kusarigama")):      # die Kette greift um die Deckung herum
 			var om := n.global_position.lerp(g.global_position, .6) + Vector3(0, 1.25, 0); funke(om, .9); klang.spiel("parade", om, -9., .85); stopp = maxf(stopp, .04); ruettel = minf(ruettel + .15, .7); if g.blockt(float(s["schaden"]) * f * float(n.W["bruch"]) / float(n.W["schaden"]), r): funke(om, 1.9); klang.spiel("parade", om, -1., 1.1); stopp = .09; n.abgelenkt(r); return
 			n.v = -r * 1.5; continue
 		var echt_ := g.innen * .5 if letzt else 0.; g.innen -= echt_; var erst := 1. + .6 * hat("erster") if g.leben >= g.lebenMax else 1.; erst *= platz.hiebfaktor(g) * umbau.faktor(n, g)      # der dritte Hieb macht die Haelfte des inneren Schadens echt
 		g.treffer(float(s["schaden"]) * f * erst + echt_, r, hd, kb, h, float(s["wucht"]) * (1.35 if letzt and g.rang == 0 else 1.)); z += 1; tote += 1 if not g.lebt() else 0
 		if hat("doppel") > 0 and randf() < [0., .167, .333][hat("doppel")]: var sd := float(s["schaden"]) * f; nach(.09, func() -> void: if is_instance_valid(g) and g.lebt(): klang.spiel("schnitt2", g.global_position, -4., 1.2); trifft(g, sd * .6, r), g)
 		if letzt and hat("p_stahl") > 0 and g.lebt() and g.siegel == 0: _siegle(g, 1, .55)
-		platz.hieb(n, g, letzt); umbau.getroffen(g, letzt)
+		platz.hieb(n, g, letzt); umbau.getroffen(g, letzt); if l > 2.7: Waffenprobe.zaehl(self, "fern")
 	if z == 0: return
-	n.geladen = false
+	n.geladen = false; if z >= 3: Waffenprobe.zaehl(self, "gruppe")
+	if n.ausDash: Waffenprobe.zaehl(self, "dash")
 	if is_instance_valid(strich): strich.blutig()
 	treffer_gezaehlt(z); stopp = maxf(stopp, minf((.08 if tote == 0 else .13) + .012 * z + (.05 if letzt else 0.) + (.03 if n.waffe == "nodachi" else 0.), .22)); ruettel = minf(ruettel + (.0 if tote == 0 else .3) + .09 * tote, .75); ruck += (n.ziel + Basis(Vector3.UP, yaw) * Vector3(-sinn, 0, 0) * .7) * (.24 if tote == 0 else .5); zoom = maxf(zoom, .5 + .3 * tote)
 	if tote > 0: klang.spiel("wumm", n.global_position, -1. + minf(tote, 3)); lahm = .16; lahmF = .45
@@ -399,7 +401,7 @@ func treffer_gezaehlt(n: int) -> void:
 func getoetet(g: Samurai) -> void:
 	for m in zeichenpool: if m.has_meta("an") and m.get_meta("an") == g: m.visible = false
 	if lauf.auftrag != null: lauf.auftrag.gefallen(g)
-	getoetet_n += 1; platz.getoetet(g); gegner.erase(g); _praege(g); ninja.nadeln = mini(ninja.nadeln + 1, ninja.maxNadeln)
+	Waffenprobe.zaehl(self, "tote"); getoetet_n += 1; platz.getoetet(g); gegner.erase(g); _praege(g); ninja.nadeln = mini(ninja.nadeln + 1, ninja.maxNadeln)
 	if hat("m_blut") > 0 and getoetet_n % 4 == 0 and ninja.leben > 0: ninja.leben = mini(ninja.leben + 1, ninja.maxLeben)
 	for x in gegner: x.erschrick(g.global_position)
 	if Werk.schwur.has("atem") and not g.boss and not gegner.is_empty(): var oa := g.global_position; nach(.45, func() -> void: ring(oa, 5.2, 7.); klang.spiel("gong", oa, -12., 1.5))
@@ -590,7 +592,7 @@ func iai_schnitt(n: Ninja, a: Vector3, b: Vector3, opfer: Samurai) -> void:
 	klang.spiel("sprung", b, 0., .8); klang.spiel("zieh", b, -2., 1.3); var d := b - a; var L := maxf(d.length(), .1); d /= L; var h := Hieb.neu(self, n, Basis(Vector3.UP, Ninja.winkel(d)), 1.05, 0, 0, 1, .4, .45, L + 1.); h.faerbe(JADE); h.global_position = a + Vector3(0, 1.05, 0) - d * .5
 	for g: Samurai in gegner.duplicate():
 		if not is_instance_valid(g) or not g.lebt(): continue
-		var r := g.global_position - a; r.y = 0; var u := clampf(r.dot(d), 0, L); if g == opfer or (r - d * u).length() < 1.1 * (1. + .4 * hat("weite")): g.siegel = n.ladung; g.siegelF = 1.; g.geerbt = false; g.siegelT = _zuender(g, n.ladung); zeichen(g.global_position + Vector3(0, 2.4, 0), 28, .55, .6, false).set_meta("an", g); funke(g.global_position + Vector3(0, 1.2, 0), 1.2, JADE)
+		var r := g.global_position - a; r.y = 0; var u := clampf(r.dot(d), 0, L); if g == opfer or (r - d * u).length() < 1.1 * (1. + .4 * hat("weite")): Waffenprobe.zaehl(self, "siegel"); g.siegel = n.ladung; g.siegelF = 1.; g.geerbt = false; g.siegelT = _zuender(g, n.ladung); zeichen(g.global_position + Vector3(0, 2.4, 0), 28, .55, .6, false).set_meta("an", g); funke(g.global_position + Vector3(0, 1.2, 0), 1.2, JADE)
 	welt.bahn(a, b, .9, 2); ruettel = maxf(ruettel, .3); platz.siegel_gesetzt(n, opfer)
 # Wie lange das Siegel brennt. Das Bannsiegel haelt den Gegner so lange fest
 func _zuender(g: Samurai, k: int) -> float:

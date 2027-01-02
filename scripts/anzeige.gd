@@ -24,6 +24,13 @@ func _banner(gr: Vector2) -> void:
 	Bilder.kasten(schilder, Rect2(x - 260., y + 22. * m, b + 420. * m + 60., 26. * m), bTon, 0., bTon, .5); Bilder.kasten(schilder, Rect2(x - 200., y - 108. * m, b + 170. + 120. * m, 134. * m), schwarz, 7., hell, .5); schilder.draw_string(f, Vector2(x, y), bName, HORIZONTAL_ALIGNMENT_LEFT, -1, bG, hell); var g := Bilder.schrift("wort"); var w := g.get_string_size(bZeile, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x; Bilder.kasten(schilder, Rect2(x + 30., y + 38. * m, w + 50., 46), hell, 4., schwarz); schilder.draw_string(g, Vector2(x + 54., y + 38. * m + 33.), bZeile, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, schwarz)
 	if bVor != "": var v := f.get_string_size(bVor, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x; Bilder.kasten(schilder, Rect2(x + 8., y - 108. * m - 32., v + 36., 40.), Color(.8, .02, .04), 4., hell, .5); schilder.draw_string(f, Vector2(x + 26., y - 108. * m - 2.), bVor, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, hell)
 func neu() -> void: rede.leere(); gesicht.leere(); ausklang.leere(); bT = 99.; wahl.zu(); einbl.leere(); eT = -1; kT = 9; hinweis = 1.; nach = 1.
+# Name eines besonderen Schlags, kurz unter dem Zaehler
+var tkS := ""; var tkT := 9.
+func technik(s: String) -> void: tkS = s.to_upper(); tkT = 0.
+func _technik() -> void:
+	if tkT > 1.3 or tkS == "": return
+	var f := Bilder.schrift("laut"); var b := f.get_string_size(tkS, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x; var u := (1. - pow(1. - clampf(tkT / .12, 0., 1.), 3.)) * (1. - smoothstep(1.05, 1.3, tkT)); var r := Rect2(40. - (1. - u) * (b + 120.), 336., b + 44., 42.)
+	Bilder.kasten(schilder, r, Color(.03, .03, .03), 4., Color(.95, .72, .2), .2); schilder.draw_string(f, r.position + Vector2(22., 31.), tkS, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(.96, .955, .945))
 func kombo_an() -> void: kT = 0; dreh = randf_range(-.05, .05)
 func raum(n: int, name: String, zeile := "", ton := Color.WHITE) -> void: bT = 0.; bName = name.to_upper(); bZeile = zeile; bTon = ton; bG = 84; bVor = {"werk": "BETWEEN RUNS", "rolle": "ROOM %d" % n, "ring": "PRACTICE", "bosse": "MASTER %d OF 3" % n}.get(sp.lauf.modus, "ROOM %d OF %d" % [n, maxi(sp.lauf.ziel(), 1)])
 # Kurze Nachricht rechts oben: Taten und Hinweise
@@ -63,7 +70,7 @@ func wische(f: Callable) -> void:
 func _schilder() -> void:
 	if not stempel_.is_empty(): stempel_.clear(); zeichen_.queue_redraw()
 	if redet() or rolle.offen or chronik.offen: return
-	_leiden(); _plaetze()
+	_leiden(); _plaetze(); _technik()
 	if sp.kamF * 1.6 < .6 or sp.kamSoll < .5: _flaschen(Color(.03, .03, .03), Color(.96, .955, .945)); _gross(schilder.size)
 	if sp.lauf.modus == "werk": _gegend(); _puppen(); _siegel(); _rede(); _post(schilder.size); _bildfund(schilder.size); return
 	if bT < 2.8: _banner(schilder.size)
@@ -293,6 +300,7 @@ func _process(dt: float) -> void:
 	else: kWeg = maxf(0., kWeg - e * 1.8)
 	var N_ := sp.ninja; bl.size.x = balkenbreite(); rahmen[0].size.x = bl.size.x + 60.; rahmen[1].size.x = 38. + 104. * N_.maxTinte; schilder.queue_redraw(); var w := float(N_.leben) / N_.maxLeben; nach = move_toward(nach, w, e * .35) if nach > w else w; var bm := bl.material as ShaderMaterial; bm.set_shader_parameter("wert", w); bm.set_shader_parameter("nach", nach); bm.set_shader_parameter("innen", N_.innen / N_.maxLeben)
 	for i in 5: tropfen_[i].visible = i < int(N_.maxTinte + .1); var v := clampf(sp.ninja.tinte - i, 0, 1); var t := tropfen_[i].material as ShaderMaterial; t.set_shader_parameter("wert", v); t.set_shader_parameter("nach", v); t.set_shader_parameter("farbton", Vector3(.0, .62, .42) if v >= 1. else Vector3.ONE * .3); tropfen_[i].scale = Vector2.ONE * (1. + .5 * blink * (1. if v >= 1. else 0.)); blink = maxf(0., blink - e * .7)
+	tkT += e
 	if sp.getoetet_n > 3 or sp.lauf.zeit > 25.: hinweis = maxf(0, hinweis - e * .5)
 	var neu_: Array = []; var za := 1.
 	if eT >= 0. or sp.lauf.phase in [Lauf.WAHL, Lauf.WECHSEL]: za = 0.      # die Kartenwahl bringt ihren Hinweis selbst mit

@@ -361,6 +361,7 @@ func raum_fertig() -> void:
 	if zaehlt(): Stimmen.schlug(nachher)
 	if art in MEISTERARTEN + [SHOGUN]: _meister_besiegt()
 	if modus == "rolle" and stufe >= 20: sp.tat("weit")
+	if sp.ninja.erlitten == erlittenVor and sp.getoetet_n > 0: Waffenprobe.zaehl(sp, "rein")
 	heil += int(sp.ninja.erlitten == erlittenVor)
 	if stufe < ziel() or geht_tiefer(): var n := sp.ninja; n.leben = mini(n.leben + (0 if Werk.schwur.has("rastlos") else 3 + Koennen.w(self, "rast") if art == KOENIG else Koennen.w(self, "rast") + int(n.erlitten <= erlittenVor + 1 or n.leben == 1) if art == KRANICH else int(n.erlitten <= erlittenVor + 1 or n.leben == 1)), n.maxLeben); if hat("f_duerre") == 0: n.flaschen = n.maxFlaschen if art == KOENIG else mini(n.flaschen + (1 if stufe % 3 != 1 or art in MEISTERARTEN + [ONI, DUELL] else 0), n.maxFlaschen)
 func _meister_besiegt() -> void:

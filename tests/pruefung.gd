@@ -144,6 +144,10 @@ func _process(_d: float) -> void:
 			if n == 30: sp.frei_wellen = false; sp.unsterblich = true; _stelle([Vector3(-3.2, 0, -2.6), Vector3(-1., 0, -3.4), Vector3(1.4, 0, -3.4), Vector3(3.4, 0, -2.2)])
 			if n >= 40:
 				for i in sp.gegner.size(): var g: Samurai = sp.gegner[i]; g.warte = 99.; g.marke = false; g.gest = ["g_zeig", "g_schulter", "g_wink", "g_angst"][i]; g.gestD = 9.; g.gestT = 5.
+		"technik":      # waffe=... zeigt ihre drei Schlaege, alle 110 Bilder einen
+			if n == 30: sp.unsterblich = true; sp.argumente["technik"] = "1"; sp.lauf.betrete(Lauf.KLINGE)
+			if n >= 100 and (n - 100) % 110 == 0 and (n - 100) / 110 < 3: for g in _stelle([Vector3(0, 0, -1.8), Vector3(1.3, 0, -2.2), Vector3(-1.5, 0, -2.6), Vector3(.2, 0, -5.)]): g.warte = 99.
+			if n >= 100 and (n - 100) % 110 == 20 and (n - 100) / 110 < 3: _technik_(str(sp.argumente.get("waffe", "katana")), (n - 100) / 110)
 		"parade", "finisher":
 			if n == 2: sp.frei_wellen = false; sp.unsterblich = szene == "finisher"
 			var alle: Array = Finisher.alle.keys() if not sp.argumente.has("nur") else Array(str(sp.argumente["nur"]).split(",")); var i := (n - 60) / 170
@@ -275,7 +279,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -299,6 +303,7 @@ func _eingabe() -> void:
 			"foto": await _foto_pruefen()
 			"profil": await _profil_pruefen()
 			"phasen": await _phasen_pruefen()
+			"waffen": await _waffen_pruefen()
 			"studio": await _studio_pruefen()
 			"funde": await _funde_pruefen()
 			"koennen": await _koennen_pruefen()
@@ -772,6 +777,39 @@ func _studio_pruefen() -> void:
 	_hin("The Heron"); var he: Array = L.orte.filter(func(x: Dictionary) -> bool: return x["titel"] == "The Heron" and (x["o"] as Vector3).x > 11.); _ok("Statue der Heron", he.size() == 1); N_.global_position = he[0]["o"]; L._orte_lauf(0.); L.benutze(); await _warte(150)
 	_ok("Statue: Uebungskampf", L.modus == "ring" and sp.gegner.size() == 1 and sp.gegner[0].titel == "THE HERON"); _ok("Musik des Koto aus, Studio aufgeraeumt", sp.klang.platte == "" and not is_instance_valid(S)); Werk.studio = {}; Stimmen.gewonnen = wg; Werk.freunde = {}; Werk.taten = {}; Werk.formen = {}
 # Jeder Meister hat mindestens zwei Abschnitte, kein Hieb ueberspringt einen, und erst der letzte Finisher beendet ihn
+# Jeden der 18 besonderen Schlaege einmal ausfuehren, dazu Zaehlen, Speichern, Auftritt am Tor und die Finisher der Meister
+func _technik_(w: String, i: int) -> void:
+	var N_ := sp.ninja; if N_.waffe != w: N_.ruestung(w)
+	N_.zustand = Ninja.FREI; N_.position = Vector3.ZERO; N_.yaw = 0.; N_.kombo = 0; N_.sperre = 0.; N_.paradeU = -9.; N_.puffer = ""; Waffenprobe._bereit = {}
+	match Waffenprobe.ALLE[w][i][2]:
+		"pause": N_.kombo = 2; N_.sperre = .2
+		"antwort": N_.paradeU = sp.uhr
+		"siegel": N_.zustand = Ninja.IAI; N_.t = .4; N_.getroffen = true
+	N_.puffer = "hieb"; N_.pufferT = .3; N_._puffer(Vector3.ZERO)
+func _waffen_pruefen() -> void:
+	var N_ := sp.ninja; var L := sp.lauf; await _warte(20); L.betrete(Lauf.KLINGE); await _warte(30); sp.unsterblich = true; var schlecht := []; var y := []; var frei := []
+	_stelle([Vector3(0, 0, -1.6)]); _technik_("katana", 0); _ok("Ohne Aufgabe kein neuer Schlag", not str(N_.schlag["name"]).begins_with("t_")); await _warte(60); sp.argumente["technik"] = "1"
+	for w: String in Waffenprobe.ALLE: for i in 3:
+		var G := _stelle([Vector3(0, 0, -1.7), Vector3(1.1, 0, -1.9), Vector3(-1.1, 0, -1.9)]); var l0 := 0.; for g in G: g.warte = 99.; g.zustand = Samurai.NAH; l0 += g.leben + g.innen * 0.
+		await _warte(4); _technik_(w, i); if str(N_.schlag.get("name")) == "" or N_.zustand != Ninja.HIEB: schlecht.append("%s%d startet nicht" % [w, i])
+		var hoch := 0.; for k in 100: await _warte(1); hoch = maxf(hoch, N_.position.y)
+		var l1 := 0.; for g: Variant in G: if is_instance_valid(g): l1 += (g as Samurai).leben
+		if l0 - l1 < .6: schlecht.append("%s%d trifft nicht (%.1f)" % [w, i, l0 - l1])
+		if absf(N_.position.y) > .01: y.append("%s%d" % [w, i])
+		if N_.zustand not in [Ninja.FREI, Ninja.WACHE]: frei.append("%s%d" % [w, i])
+		if N_.schlag.has("hoch") and hoch < .5: schlecht.append("%s%d springt nicht" % [w, i])
+	_ok("18 besondere Schlaege treffen %s" % [schlecht], schlecht.is_empty()); _ok("Danach steht er wieder am Boden %s" % [y], y.is_empty()); _ok("Danach ist er frei %s" % [frei], frei.is_empty())
+	sp.argumente.erase("technik"); Waffenprobe.stand = {}; N_.ruestung("katana"); for i in 59: Waffenprobe.zaehl(sp, "tote")
+	_ok("59 von 60: noch zu", not Waffenprobe.frei("katana", 0)); Waffenprobe.zaehl(sp, "tote"); _ok("60: frei, mit Meldung", Waffenprobe.frei("katana", 0) and sp.anzeige.post.any(func(x: Dictionary) -> bool: return x["titel"] == "LONG BREATH")); _ok("Andere Waffen zaehlen getrennt", Waffenprobe.zahl("nodachi", 0) == 0)
+	_stelle([Vector3(0, 0, -1.6)]); await _warte(4); _technik_("katana", 0); _ok("Freier Schlag kommt von selbst", N_.schlag.has("technik")); await _warte(70); L.modus = "tag"; _technik_("katana", 0); _ok("Tagesrolle: gleiche Mittel fuer alle", not N_.schlag.has("technik")); L.modus = ""; await _warte(60)
+	var c := ConfigFile.new(); Waffenprobe.schreib(c); Waffenprobe.stand = {}; Waffenprobe.lies(c); _ok("Stand gespeichert und geladen", Waffenprobe.frei("katana", 0)); sp.anzeige.post.clear()
+	# Zerteilter Hof: wo er auch steht, er landet an seinem Platz
+	for o: Vector3 in [Vector3(6, 0, 1), Vector3(-5, 0, -2)]:
+		_stelle([]); L.stufe = 7; L.route.resize(7); sp.frei_wellen = true; L.betrete(Lauf.KOENIG); await _warte(20); for i in 500: if not (sp.gegner.size() > 0 and sp.gegner[0] is Waechter and sp.gegner[0].lebt()): await _warte(1)
+		var b: Samurai = sp.gegner[0]; _ok("Torwaechter: nach dem Auftritt wieder frei", N_.zustand != Ninja.SZENE); N_.position = o; b.punkte = 3; b.steht_auf(Vector3.BACK); await _warte(75); _ok("Er springt von selbst", N_.zustand == Ninja.SZENE); N_.druecke("hieb"); N_.druecke("sprung"); await _warte(200)
+		_ok("Steht am festen Platz %s" % N_.position, N_.position.distance_to(Vector3(-2.95, 0, 1.75)) < .6); for i in 200: if N_.zustand == Ninja.SZENE: await _warte(1)
+		_ok("Danach steuert man ihn wieder", N_.zustand == Ninja.FREI and absf(N_.position.y) < .01 and absf(N_.rotation.x) < .01)
+	sp.unsterblich = false
 func _phasen_pruefen() -> void:
 	var N_ := sp.ninja; sp.neu(); await _warte(5)
 	for x: Array in [["The Heron", 3, "mond", 2], ["The Gatekeeper", 2, "burg", 3], ["The Shade", 4, "steg", 2], ["The Drowned Bell", 5, "glocke", 3], ["The Pale Twin", 6, "gipfel", 3], ["The Puppeteer", 9, "buehne", 3], ["The Shogun", 10, "zelt", 3], ["The Painter", 11, "pult", 3], ["Oni Captain", 1, "arena", 2], ["The Landslide", -1, "gipfel", 2], ["The Understudy", -2, "buehne", 2]]:

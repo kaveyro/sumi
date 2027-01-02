@@ -101,26 +101,35 @@ func _blatt(a: float) -> Rect2: return Rect2(70. - (1. - a) * 900., 120., size.x
 func _zug() -> float: return 1. - pow(1. - clampf(t / .22, 0., 1.), 3.)
 func _zeichen() -> void:
 	if not offen: return
-	var m := _blatt(_zug()).get_center(); var nr: int = Werk.WAFFEN[waffe()]["zeichen"]; zeichen.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(m - Vector2(270., 270.), Vector2(540., 540.)), Rect2((nr % 4) * 256, (nr / 4) * 256, 256, 256), Color(.9, .74, .7))
+	var m := _blatt(_zug()).get_center() - Vector2(0., 92.); var nr: int = Werk.WAFFEN[waffe()]["zeichen"]; zeichen.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(m - Vector2(270., 270.), Vector2(540., 540.)), Rect2((nr % 4) * 256, (nr / 4) * 256, 256, 256), Color(.9, .74, .7))
 func _waffen() -> void:
 	if not offen: return
-	var P := _blatt(_zug()); var m := P.get_center(); var c := 1. - pow(1. - clampf(wt / .2, 0., 1.), 3.); var g := minf(P.size.x, P.size.y) * (1.12 + .06 * (1. - c)); var da := Werk.darf(waffe()); _bild(wahl, Rect2(m - Vector2(g, g) * .5 + Vector2((1. - c) * 130., 0.), Vector2(g, g)), not da)
+	var P := _blatt(_zug()); var m := P.get_center() - Vector2(0., 92.); var c := 1. - pow(1. - clampf(wt / .2, 0., 1.), 3.); var g := (P.size.y - 190.) * (1.12 + .06 * (1. - c)); var da := Werk.darf(waffe()); _bild(wahl, Rect2(m - Vector2(g, g) * .5 + Vector2((1. - c) * 130., 0.), Vector2(g, g)), not da)
 	for i in W.size(): var r := _feld(i); r.position.y += (1. - _zug()) * 300.; var k := minf(r.size.x, r.size.y) * 1.06; _bild(i, Rect2(r.get_center() - Vector2(k, k) * .5, Vector2(k, k)), not Werk.darf(W[i]))
 func _oben() -> void:
 	if not offen: return
 	var a := _zug(); var P := _blatt(a); var da := Werk.darf(waffe())
-	if not da: var s0 := "UNLOCK IT TO CARRY IT"; var b0 := laut.get_string_size(s0, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x; Bilder.kasten(oben, Rect2(P.end.x - b0 - 66., P.end.y - 62., b0 + 40., 42.), ROT, 3., SCHWARZ, .2); _o(laut, Vector2(P.end.x - b0 - 46., P.end.y - 32.), s0, 26, HELL)
+	if not da: var s0 := "UNLOCK IT TO CARRY IT"; var b0 := laut.get_string_size(s0, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x; Bilder.kasten(oben, Rect2(P.end.x - b0 - 66., P.position.y + 20., b0 + 40., 42.), ROT, 3., SCHWARZ, .2); _o(laut, Vector2(P.end.x - b0 - 46., P.position.y + 50.), s0, 26, HELL)
+	# Drei Aufgaben, drei Schlaege
+	for i in 3:
+		var A: Array = Waffenprobe.ALLE[waffe()][i]; var fr := Waffenprobe.frei(waffe(), i); var r := Rect2(P.position.x + 18., P.end.y - 204. + i * 62., P.size.x - 36., 56.); Bilder.kasten(oben, r, SCHWARZ, 0., SCHWARZ, .04); Bilder.raute(oben, r.position + Vector2(24., 28.), 10., fr, Spiel_gold(), HELL)
+		_o(laut, r.position + Vector2(48., 25.), str(A[0]).to_upper(), 23, HELL if fr else Color(.8, .79, .77)); var l2: String = str(A[1]) if fr else str(A[5]); _o(wort, r.position + Vector2(48., 47.), l2, _gr(l2, 20, r.size.x - 62.), Color(.86, .855, .84))
+		var re: String = {"pause": "AFTER A PAUSE", "antwort": "AFTER A DEFLECT", "siegel": "AFTER A SEAL DASH"}[A[2]] if fr else "%d / %d" % [Waffenprobe.zahl(waffe(), i), A[4]]; var rb := laut.get_string_size(re, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x; _o(laut, r.position + Vector2(r.size.x - rb - 16., 25.), re, 20, Color(.1, .85, .6) if fr else Color(.95, .72, .2))
 	for i in W.size():
 		var r := _feld(i); r.position.y += (1. - a) * 300.; var frei := Werk.darf(W[i])
 		if sp.ninja.waffe == W[i]: Bilder.raute(oben, r.position + Vector2(r.size.x - 10., 12.), 11., true, JADE)
 		if not frei: var ps := str(Werk.WERKE[W[i]][2]) if Werk.offen(W[i]) else "-"; var pb := laut.get_string_size(ps, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x; Bilder.kasten(oben, Rect2(r.end.x - pb - 24., r.end.y - 32., pb + 18., 28.), Color(.95, .72, .2), 0., HELL, .15); _o(laut, Vector2(r.end.x - pb - 15., r.end.y - 10.), ps, 23, SCHWARZ)
+func Spiel_gold() -> Color: return Color(.95, .72, .2)
+func _gr(s: String, g: int, b: float) -> int:
+	while g > 14 and wort.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x > b: g -= 1
+	return g
 func _o(f: Font, o: Vector2, s: String, g: int, c: Color) -> void: oben.draw_string(f, o, s, HORIZONTAL_ALIGNMENT_LEFT, -1, g, c)
 func _draw() -> void:
 	if not offen: return
 	var a := 1. - pow(1. - clampf(t / .22, 0., 1.), 3.); var c := 1. - pow(1. - clampf(wt / .2, 0., 1.), 3.); var w := waffe(); var D: Dictionary = Werk.WAFFEN[w]; draw_rect(Rect2(Vector2.ZERO, size), Color(SCHWARZ, .95))
 	# Die Waffe auf hellem Papier, dahinter ihr Zeichen und Strahlen
-	var P := _blatt(a); Bilder.kasten(self, P, HELL, 6., ROT, .03); var m := P.get_center(); for i in 26:
-		var v := Vector2.from_angle(i * TAU / 26. + .04 * sin(i * 7.)); var l0 := 300. + 40. * sin(i * 3.3); var l1 := minf(P.size.x * .49 / maxf(absf(v.x), .001), P.size.y * .49 / maxf(absf(v.y), .001)); var q := v.orthogonal(); if l1 > l0: draw_colored_polygon(PackedVector2Array([m + v * l0, m + v * l1 + q * 7., m + v * l1 - q * 7.]), Color(SCHWARZ, .13))
+	var P := _blatt(a); Bilder.kasten(self, P, HELL, 6., ROT, .03); var m := P.get_center() - Vector2(0., 92.); for i in 26:
+		var v := Vector2.from_angle(i * TAU / 26. + .04 * sin(i * 7.)); var l0 := 300. + 40. * sin(i * 3.3); var l1 := minf(P.size.x * .49 / maxf(absf(v.x), .001), (P.size.y * .49 - 92.) / maxf(absf(v.y), .001)); var q := v.orthogonal(); if l1 > l0: draw_colored_polygon(PackedVector2Array([m + v * l0, m + v * l1 + q * 7., m + v * l1 - q * 7.]), Color(SCHWARZ, .13))
 	# Alle sechs unten
 	for i in W.size():
 		var r := _feld(i); r.position.y += (1. - a) * 300.; var an := i == wahl; var frei := Werk.darf(W[i]); Bilder.kasten(self, r, HELL if an else Color(.74, .735, .72) if frei else Color(.3, .3, .3), 5. if an else 0., ROT, .08)

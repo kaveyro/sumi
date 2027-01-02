@@ -10,6 +10,25 @@ const HALTUNG := {
 	"pinsel": {"haltung": "Dry Brush", "satz": "Your strokes do not wait for anyone. They fly.", "folge": ["h1", "h2", "h1", "h2", "zug"], "tempo": 1.08, "schaden": .6}}
 # Eigene Hiebe: bild = zugrunde liegende Bewegung, hand = von Hand gebaute Haltungen statt Aufnahme, feld = Winkel, in dem getroffen wird, riss = Spalt im Boden, gerade = Stich statt Bogen
 const HIEBE := {
+	# Die Schlaege aus waffenprobe.gd
+	"t_katana0": {"bild": "h3", "hand": "t_zug", "treffer": .29, "kette": .58, "ende": .88, "von": .24, "bis": .34, "schritt": 1.5, "radius": 3., "breite": 1.1, "w0": 100., "w1": -100., "kipp": 4., "hoehe": 1.1, "schaden": 2.2, "wucht": 1.5, "fern": [1, 0., 8., .6]},
+	"t_katana1": {"bild": "h3", "hand": "t_salto", "treffer": .3, "kette": .56, "ende": .8, "von": .08, "bis": .44, "schritt": 3.1, "w0": -140., "w1": 130., "kipp": 8., "hoehe": 1.1, "hoch": 1.3, "ganz": true, "radius": 2.4, "breite": 1., "schaden": 2., "wucht": 1.3},
+	"t_katana2": {"bild": "h3", "tempo": 1.3, "schritt": .4, "radius": 3., "breite": 1.1, "schaden": 1.6, "wucht": 1., "nach": [2, .12, 3.1, .5], "ganz": true},
+	"t_nodachi0": {"bild": "h3", "hand": "spalt3", "treffer": .3, "kette": .7, "ende": 1., "von": .14, "bis": .34, "schritt": 1.7, "radius": 2.9, "breite": 1.7, "w0": -150., "w1": 34., "kipp": 92., "hoehe": 1.1, "schaden": 2.6, "wucht": 2.4, "feld": [-60., 60.], "riss": 9.5, "bruch": 1.6},
+	"t_nodachi1": {"bild": "h1", "hand": "t_knauf", "treffer": .12, "kette": .34, "ende": .6, "von": .05, "bis": .15, "schritt": 1.3, "radius": 2.2, "breite": .6, "w0": -50., "w1": 50., "kipp": 0., "hoehe": 1.2, "schaden": .9, "wucht": 2.6, "banne": 1.5, "bruch": 2.},
+	"t_nodachi2": {"bild": "h3", "tempo": .95, "schritt": .3, "radius": 3.3, "breite": 1.5, "schaden": 2.4, "wucht": 2., "sog": 6.5, "ganz": true},
+	"t_kodachi0": {"bild": "h3", "hand": "t_zug", "treffer": .29, "kette": .58, "ende": .88, "von": .24, "bis": .34, "schritt": .9, "radius": 2.5, "breite": .9, "w0": 100., "w1": -100., "kipp": 30., "hoehe": 1.15, "schaden": 2., "wucht": 1., "fern": [2, 16., 7.5, .7]},
+	"t_kodachi1": {"bild": "h3", "hand": "t_salto", "treffer": .3, "kette": .56, "ende": .8, "von": .08, "bis": .44, "schritt": 3.1, "w0": -140., "w1": 130., "kipp": 8., "hoehe": 1.1, "hoch": 1.3, "ganz": true, "radius": 2.2, "breite": .8, "schaden": 1.6, "wucht": .9, "regen": 3},
+	"t_kodachi2": {"bild": "h1", "hand": "stich", "treffer": .1, "kette": .46, "ende": .7, "von": .05, "bis": .13, "schritt": .8, "radius": 2.5, "breite": .7, "w0": -80., "w1": 80., "kipp": 40., "hoehe": 1.15, "schaden": 1.6, "wucht": .6, "regen": 6},
+	"t_kusarigama0": {"bild": "h3", "tempo": 1.1, "schritt": .3, "radius": 2.9, "breite": .9, "schaden": 1.4, "wucht": .5, "sog": 7.5, "ganz": true},
+	"t_kusarigama1": {"bild": "h1", "hand": "stich3", "treffer": .2, "kette": .46, "ende": .74, "von": .12, "bis": .22, "schritt": .4, "radius": 3.4, "breite": .9, "w0": -14., "w1": 14., "kipp": 0., "hoehe": 1.1, "schaden": 1.7, "wucht": .9, "gerade": 3.4, "stumpf": true, "bruch": 3.5},
+	"t_kusarigama2": {"bild": "h3", "tempo": 1.2, "schritt": .3, "radius": 2.5, "breite": .9, "schaden": 1.7, "wucht": 1.1, "nach": [1, .2, 4.4, .8], "ganz": true},
+	"t_faecher0": {"bild": "h3", "hand": "t_zug", "treffer": .29, "kette": .58, "ende": .88, "von": .24, "bis": .34, "schritt": .6, "radius": 2.8, "breite": 1.5, "w0": 110., "w1": -110., "kipp": 2., "hoehe": 1.1, "schaden": 1.7, "wucht": 2.6, "boe": true, "sturm": true},
+	"t_faecher1": {"bild": "h1", "hand": "t_knauf", "treffer": .12, "kette": .34, "ende": .6, "von": .05, "bis": .15, "schritt": 1.1, "radius": 2.5, "breite": .8, "w0": -70., "w1": 70., "kipp": 0., "hoehe": 1.2, "schaden": 1.3, "wucht": 2.2, "banne": 1.1, "sturm": true},
+	"t_faecher2": {"bild": "h3", "hand": "t_zurueck", "treffer": .26, "kette": .56, "ende": .8, "von": .05, "bis": .3, "schritt": -2.6, "radius": 2.5, "breite": .9, "w0": 100., "w1": -100., "kipp": 6., "hoehe": 1.1, "hoch": .8, "schaden": 1.6, "wucht": 1., "fern": [3, 22., 8., .75]},
+	"t_pinsel0": {"bild": "h3", "tempo": 1.05, "schritt": .4, "radius": 3.4, "breite": 1.6, "schaden": 1.7, "wucht": 1., "signiert": true, "ganz": true},
+	"t_pinsel1": {"bild": "h3", "hand": "stich3", "treffer": .22, "kette": .46, "ende": .74, "von": .14, "bis": .26, "schritt": 1.6, "radius": 4., "breite": 1.5, "w0": -12., "w1": 12., "kipp": 0., "hoehe": 1.05, "schaden": 2.1, "wucht": 1.5, "gerade": 4., "signiert": true, "bruch": 1.5},
+	"t_pinsel2": {"bild": "h3", "hand": "spalt3", "treffer": .3, "kette": .62, "ende": .9, "von": .14, "bis": .34, "schritt": 1., "radius": 2.8, "breite": 1.8, "w0": -150., "w1": 34., "kipp": 92., "hoehe": 1.1, "schaden": 2., "wucht": 1.6, "feld": [-50., 50.], "riss": 7., "signiert": true},
 	"stich": {"bild": "h1", "hand": "stich", "treffer": .12, "kette": .25, "ende": .52, "von": .06, "bis": .15, "schritt": 1.2, "radius": 3.3, "breite": .8, "w0": -6., "w1": 6., "kipp": 0., "hoehe": 1.12, "schaden": 1.1, "wucht": .8, "gerade": 3.3},
 	"stich3": {"bild": "h3", "hand": "stich3", "treffer": .24, "kette": .5, "ende": .78, "von": .16, "bis": .28, "schritt": 2.6, "radius": 4.3, "breite": 1.3, "w0": -8., "w1": 8., "kipp": 0., "hoehe": 1.1, "schaden": 2.3, "wucht": 1.7, "gerade": 4.3},
 	"spalt": {"bild": "h1", "hand": "spalt", "treffer": .17, "kette": .36, "ende": .66, "von": .08, "bis": .2, "schritt": .9, "radius": 2.4, "breite": 1., "w0": -140., "w1": 30., "kipp": 96., "hoehe": 1.05, "schaden": 1.15, "wucht": 1.3, "feld": [-34., 34.], "riss": 4.4},
@@ -20,7 +39,7 @@ const HIEBE := {
 static var _hand := {}
 static func hol(hn: String) -> Dictionary:
 	if not HIEBE.has(hn): var r := (Posen.ninja[hn] as Dictionary).duplicate(); if Bewegung.an: r.merge(Bewegung.BOGEN[hn], true); r["name"] = hn; return r
-	var F: Dictionary = HIEBE[hn]; var s := hol(F["bild"]); s.merge(F, true)
+	var F: Dictionary = HIEBE[hn]; var s := hol(F["bild"]); s.merge(F, true); if hn.begins_with("t_"): s["technik"] = true
 	if F.has("hand"): s["keys"] = _keys(F["hand"])
 	return s
 static func _keys(n: String) -> Array:
@@ -38,11 +57,23 @@ static func _baue() -> void:
 	var o1 := h.call(o0, {"HY": -.24, "HN": 26, "BN": 12, "HW": 4, "BW": 6, "GW": -2, "GR": .58, "GH": .1, "KL": -2, "KS": 24, "FRZ": .3, "FLZ": -.1}) as PackedFloat32Array
 	var o2 := h.call(o1, {"HY": -.44, "HN": 40, "BN": 26, "HW": 8, "GR": .5, "GH": -.36, "KL": 2, "KS": -26, "FRZ": .56, "FLZ": -.42, "FLW": 36, "FLN": 26}) as PackedFloat32Array
 	_hand["spalt"] = [[.1, o0, .6], [.15, o1, 1.6], [.18, o2, 1.2], [.34, h.call(o2, {"KS": -22}), .8], [.6, h.call(o2, {"HY": -.34, "KS": -10}), .6]]
+	var P := Posen.ninja; var i0: PackedFloat32Array = P["iai0"]; var i1: PackedFloat32Array = P["iai1"]
+	# Ziehen aus der Huefte, lange gehalten
+	_hand["t_zug"] = [[.1, i0, .6], [.255, h.call(i0, {"HY": -.56}), 1.], [.31, i1, 1.8], [.56, h.call(i1, {"HY": -.46}), .8], [.86, P["iai2"], .8]]
+	# Ueber den Gegner hinweg, Kopf nach unten, die Klinge zieht im Scheitel durch
+	Finisher.bereite(); var S: Array = Finisher.alle["salto"]["N"]; _hand["t_salto"] = [[.07, S[0][1], .6], [.15, S[1][1], 1.], [.27, S[2][1], 1.], [.39, S[3][1], 1.], [.46, S[4][1], 1.2], [.78, S[4][1], .9]]
+	# Knauf voran aus der Schulter
+	var k0 := h.call(P["par_hoch"], {"HY": -.2, "HW": -30, "BW": -26}) as PackedFloat32Array; var k1 := h.call(k0, {"HY": -.34, "HZ": .22, "HW": 26, "BW": 28, "HN": 24, "GW": 10, "GR": .6, "GH": .12, "KL": 170, "KS": 30, "FRZ": .56, "FLZ": -.5, "FLN": 26}) as PackedFloat32Array
+	_hand["t_knauf"] = [[.06, k0, .6], [.12, k1, 1.8], [.3, h.call(k1, {"GR": .54}), .8], [.58, h.call(k1, {"HY": -.24, "GR": .46}), .7]]
+	# Sprung nach hinten, im Flug der Zug
+	var r0 := h.call(i0, {"HY": .02, "HN": -12, "FLY": .34, "FRY": .44, "FLZ": .2, "FRZ": .4}) as PackedFloat32Array
+	_hand["t_zurueck"] = [[.07, h.call(i0, {"HY": -.6}), .6], [.2, r0, .8], [.27, h.call(i1, {"HY": -.04, "FLY": .22, "FRY": .2}), 1.7], [.36, h.call(i1, {"HY": -.5}), 1.], [.56, h.call(i1, {"HY": -.44}), .8], [.78, P["iai2"], .8]]
 	_hand["spalt3"] = [[.2, h.call(o0, {"HY": .06, "HN": -22, "BN": -20, "FRY": .16}), .5], [.27, o1, 1.6], [.31, h.call(o2, {"HY": -.54, "KS": -30}), 1.3], [.58, h.call(o2, {"HY": -.52, "KS": -27}), .9], [.86, h.call(o2, {"HY": -.36, "KS": -12}), .6]]
 
 # ---- Was die Hiebe ausser dem Treffer noch tun
 static func hieb(sp: Spiel, n: Ninja, f: float, letzt: bool) -> void:
 	var s := n.schlag; var o := n.global_position
+	if str(s["name"]).begins_with("t_") or s.has("technik"): Waffenprobe.wirke(n, s, f)
 	if s.has("riss"): _spalte(sp, n, float(s["riss"]) * sp.reichweite(), float(s["schaden"]) * f * (.62 if letzt else .5))
 	if n.waffe == "faecher" and n.form == 1 and letzt: sp.umbau.boe(n)
 	if s.has("pfeile"): fange(sp, o, float(s["radius"]) * sp.reichweite() + .7)
