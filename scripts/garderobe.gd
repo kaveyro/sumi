@@ -2,7 +2,7 @@ class_name Garderobe extends Control
 # Die Kleidertruhe als Seite: links dreht sich der Ninja in dem, was gerade gewaehlt ist, rechts fuenf Reihen. Was dir gehoert, ziehst du beim Blaettern gleich an, den Rest zeigt nur die Vorschau
 const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const ROT := Color(.8, .02, .04); const GELB := Color(.95, .72, .2); const JADE := Color(.05, .62, .45)
 var sp: Spiel; var offen := false; var t := 0.; var wt := 9.; var reihe := 0; var schau := {}; var dreh := 0.; var _halt := false; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort")
-var raum: SubViewport; var puppe: Koerper; var schal: Schal; var haar: Schal; var vorn := Control.new()
+var raum: SubViewport; var puppe: Koerper; var schal: Schal; var haar: Schal; var vorn := Control.new(); var geist := Gefolge.new()
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; visible = false; z_index = 6; process_mode = PROCESS_MODE_ALWAYS
 	vorn.material = Bilder.stoff("waffenbild"); vorn.set_anchors_and_offsets_preset(PRESET_FULL_RECT); vorn.mouse_filter = MOUSE_FILTER_IGNORE; add_child(vorn); vorn.draw.connect(_figur)
@@ -10,7 +10,7 @@ func _baue() -> void:
 	if raum != null: return
 	raum = SubViewport.new(); raum.own_world_3d = true; raum.transparent_bg = true; raum.size = Vector2i(1100, 1100); raum.msaa_3d = Viewport.MSAA_4X; raum.render_target_update_mode = SubViewport.UPDATE_DISABLED; add_child(raum)
 	var k := Camera3D.new(); k.projection = Camera3D.PROJECTION_ORTHOGONAL; k.size = 2.5; k.cull_mask = 0x7ffff; k.position = Vector3(0, 1.75, 4); raum.add_child(k); k.look_at(Vector3(0, .98, 0)); var l := DirectionalLight3D.new(); l.rotation = Vector3(-.75, .6, 0); raum.add_child(l)
-	puppe = Koerper.new(); raum.add_child(puppe); puppe.bau("leib_ninja", "hut_kasa"); schal = Schal.new(); haar = Schal.new(); haar.haar = true; haar.laenge = [.92, .74]; raum.add_child(haar); raum.add_child(schal); puppe.setze("glut", Vector3(.05, 1., .62))
+	puppe = Koerper.new(); raum.add_child(puppe); puppe.bau("leib_ninja", "hut_kasa"); schal = Schal.new(); haar = Schal.new(); haar.haar = true; haar.laenge = [.92, .74]; raum.add_child(haar); raum.add_child(schal); raum.add_child(geist); puppe.setze("glut", Vector3(.05, 1., .62))
 func auf() -> void:
 	_baue(); offen = true; visible = true; t = 0.; wt = 9.; reihe = 0; dreh = -.5; schau = Tracht.jetzt(); var n: String = Werk.WAFFEN[Werk.waffe]["netz"]; puppe.schwert.mesh = Modell.netz(n, Modell.lade(n)); Tracht.kleide(puppe, schal, haar, schau); schal.fuss = Vector3.INF; haar.fuss = Vector3.INF; raum.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	get_tree().paused = true; sp.klang.spiel("zieh", Vector3.ZERO, -9.)
@@ -72,13 +72,13 @@ func ereignis(e: InputEvent) -> void:
 			KEY_LEFT, KEY_A: _blaettere(-1)
 			KEY_RIGHT, KEY_D: _blaettere(1)
 func _rechts() -> float: return size.x * .46
-func _zeile(r: int) -> Rect2: return Rect2(_rechts(), 290. + r * 106., size.x - _rechts() - 90., 94.)
-func _feld(r: int, i: int) -> Rect2: var z := _zeile(r); var n := Tracht.liste(Tracht.TEILE[r]).size(); return Rect2(z.end.x - 22. - (n - i) * 46., z.position.y + 27., 40., 40.)
+func _zeile(r: int) -> Rect2: return Rect2(_rechts(), 284. + r * 96., size.x - _rechts() - 90., 86.)
+func _feld(r: int, i: int) -> Rect2: var z := _zeile(r); var n := Tracht.liste(Tracht.TEILE[r]).size(); return Rect2(z.end.x - 22. - (n - i) * 46., z.position.y + 23., 40., 40.)
 func _knopf() -> Rect2: return Rect2(_rechts(), size.y - 196., 360., 66.)
 func _process(dt: float) -> void:
 	if not offen: return
 	var e := minf(dt / maxf(Engine.time_scale, .001), .05); t += e; wt += e; dreh += e * .55; queue_redraw(); vorn.queue_redraw()
-	var q: PackedFloat32Array = (Posen.ninja["ruhe"] as PackedFloat32Array).duplicate(); q[Posen.KN] += .03 * sin(t * 1.6); q[Posen.KW] += .1 * sin(t * .7); puppe.rotation.y = PI + dreh; puppe.stelle(q)
+	var q: PackedFloat32Array = (Posen.ninja["ruhe"] as PackedFloat32Array).duplicate(); q[Posen.KN] += .03 * sin(t * 1.6); q[Posen.KW] += .1 * sin(t * .7); puppe.rotation.y = PI + dreh; puppe.stelle(q); geist.zeige(schau["geist"], schau["farbe"]); geist.folge(Vector3.ZERO, puppe.rotation.y, Vector3.ZERO, e, (puppe.skel.global_transform * puppe.D[Koerper.KOPF]).origin)
 	var hk := puppe.skel.global_transform * puppe.D[Koerper.KOPF]; schal.folge(hk * Transform3D(Basis(), Vector3(0, -.01, 0)), .0, e); haar.folge(hk * Transform3D(Basis(), Vector3(0, .1, 0)), 0., e)
 func _s(f: Font, o: Vector2, s: String, g: int, c: Color, lage_ := HORIZONTAL_ALIGNMENT_LEFT, b := -1.) -> void: draw_string(f, o, s, lage_, b, g, c)
 func _zug() -> float: return 1. - pow(1. - clampf(t / .22, 0., 1.), 3.)
@@ -94,8 +94,8 @@ func _draw() -> void:
 	_s(wort, Vector2(x, 222.), Tracht.STUECKE[g][k][3] if g != "farbe" else "The dye for your scarf, your sash and the edge of your blade.", 27, Color(.86, .855, .84)); _s(wort, Vector2(x, 260.), "None of this changes a fight.", 23, Color(.62, .61, .59))
 	for r in Tracht.TEILE.size():
 		var z := _zeile(r); z.position.x += (1. - a) * 900.; var an := r == reihe; var gt: String = Tracht.TEILE[r]; var L := Tracht.liste(gt); Bilder.kasten(self, z, HELL if an else Color(.15, .15, .15), 5. if an else 2., ROT if an else Color(.4, .4, .4), .03); var v := SCHWARZ if an else Color(.86, .855, .84)
-		_s(laut, z.position + Vector2(24., 36.), Tracht.WORT[gt], 22, ROT if an else Color(.62, .61, .59)); var nb := z.size.x - 70. - L.size() * 46.; var gr := 32; while gr > 20 and laut.get_string_size(Tracht.name_(gt, schau[gt]).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > nb: gr -= 1
-		_s(laut, z.position + Vector2(24., 74.), Tracht.name_(gt, schau[gt]).to_upper(), gr, v)
+		_s(laut, z.position + Vector2(24., 32.), Tracht.WORT[gt], 22, ROT if an else Color(.62, .61, .59)); var nb := z.size.x - 70. - L.size() * 46.; var gr := 32; while gr > 20 and laut.get_string_size(Tracht.name_(gt, schau[gt]).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > nb: gr -= 1
+		_s(laut, z.position + Vector2(24., 69.), Tracht.name_(gt, schau[gt]).to_upper(), gr, v)
 		for i in L.size():
 			var c := _feld(r, i); c.position.x += (1. - a) * 900.; var da := Tracht.frei(gt, L[i]); var hier: bool = schau[gt] == L[i]; var ton := Color(.3, .3, .3) if da else Color(.55, .55, .55)
 			if gt == "farbe": var w: Vector3 = Werk.SCHALE[L[i]][1]; ton = Color(w.x, w.y, w.z); ton = ton if da else ton.lerp(Color(.5, .5, .5), .6)

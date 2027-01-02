@@ -89,6 +89,29 @@ def vg_leib(B):
 def vg_fluegel(B):
     """Rechter Fluegel, Gelenk an der Schulter, reicht nach +x"""
     B.teil(platte([[V(x, y0 + (y1 - y0) * k, .0) for k in (0, .5, 1)] for x, y0, y1 in ((0, .05, -.06), (.08, .055, -.085), (.15, .02, -.08), (.21, -.05, -.075))], .008), .3, .35)
-ALLE = {"fd_tisch": tisch, "fd_kamm": kamm, "fd_tusche": tusche, "fd_schluessel": schluessel, "fd_napf": napf, "fd_feder": feder, "fd_kreisel": kreisel, "fd_maske": maskeh, "fd_lampe": lampe, "fd_buch": buch, "fd_skizze": skizze, "kz_leib": kz_leib, "kz_kopf": kz_kopf, "kz_bein": kz_bein, "kz_schwanz": kz_schwanz, "kz_spitze": kz_spitze, "vg_leib": vg_leib, "vg_fluegel": vg_fluegel}
+# ---- The Copybook: schraeges Schreibpult, darauf ein Bogen mit fuenf geuebten Strichen, Tuschschale, Pinsel, Papierstapel
+def heftpult(B):
+    K = rot(V(1, 0, 0), .3); q = lambda x, y, z=0.: V(0, 0, .74) + K @ V(x, y, z); B.teil(quader(q(0, 0, -.03), (1.5, .92, .07), K), .22, .35, winkel=40)
+    for x in (-.64, .64): B.teil(quader((x, .3, .42), (.1, .12, .84)), .17, .35, winkel=40); B.teil(quader((x, -.34, .3), (.1, .12, .6)), .17, .35, winkel=40); B.teil(quader((x, 0, .06), (.12, .95, .1)), .2, .35, winkel=40)
+    B.teil(quader(q(0, -.44, .03), (1.5, .04, .06), K), .15, .35, winkel=40); B.teil(quader(q(-.06, .02, .012), (1.16, .76, .012), K), .97, .2, winkel=40)
+    for i, P in enumerate((((-.14, .2), (.12, .22)), ((.0, .26), (-.01, -.2)), ((.1, .22), (-.02, .0), (-.14, -.2)), ((-.1, .2), (.02, .02), (.15, -.2)), ((-.12, -.1), (.04, -.14), (.1, .02)))):
+        x0 = -.5 + .22 * i; n = 14; R_ = [np.array(P[0]) + (np.array(P[-1]) - np.array(P[0])) * t if len(P) == 2 else (1 - t) ** 2 * np.array(P[0]) + 2 * t * (1 - t) * np.array(P[1]) + t * t * np.array(P[2]) for t in np.linspace(0, 1, n)]
+        B.teil(rohr([q(x0 + .62 * p[0], .04 + p[1], .024) for p in R_], [((.03 - .018 * t) * (1 + .25 * sin(9 * t)), .004) for t in np.linspace(0, 1, n)], 8, seite=tuple(K @ V(0, 0, 1))), ROT_ if i == 4 else .04, GOLD if i == 4 else 0)
+    B.teil(rohr([q(.62, .2, z) for z in (.0, .05, .06, .03)], [.07, .09, .075, .01], 16), .85, .25); B.teil(rohr([q(.62, .2, .035), q(.62, .2, .042)], [.07, .07], 14), .03, 0)
+    B.teil(rohr([q(.56, -.3, .03), q(.68, .02, .05)], [.014, .012], 8), .5, .35); B.teil(rohr([q(.56, -.3, .03), q(.53, -.385, .026)], [.022, .002], 8), .05, .2)
+    for i in range(6): B.teil(quader((-.98 + .012 * (i % 3), .1, .02 + .035 * i), (.46, .6, .03), rot(V(0, 0, 1), .1 * sin(i * 2.))), .93 - .05 * (i % 2), .2, winkel=40)
+# ---- Spirit: was um den Ninja schwebt
+def ge_falter(B):
+    """Rechter Fluegel, Gelenk am Leib"""
+    for P, t in ((((0, .01), (.05, .075), (.12, .1), (.125, .04), (.06, -.005)), 0), (((0, -.005), (.06, -.005), (.095, -.05), (.05, -.095), (.01, -.05)), 0)): B.teil(([V(x, y, 0.) for x, y in P] + [V(x, y, .004) for x, y in P], [tuple(range(5)), tuple(range(9, 4, -1))] + [(i, 5 + i, 5 + (i + 1) % 5, (i + 1) % 5) for i in range(5)]), .5, .9, winkel=20)
+    B.teil(kugel((.085, .058, .004), (.014, .014, .003), 8, 6), .97, 0); B.teil(rohr([(0, .05, 0), (0, -.06, 0)], [.008, .005], 6), .05, 0)
+def ge_zettel(B):
+    B.teil(platte([[V(x, 0, z) for x in (-.05, 0, .05)] for z in np.linspace(.13, -.13, 5)], .006), .96, .2)
+    for z, b in ((.08, .03), (.05, .035), (.0, .008), (-.05, .03), (-.08, .02)):
+        for s in (1, -1): B.teil(quader((0, s * .006, z), (b * 2, .003, .014 if b > .01 else .07)), ROT_ if z == .05 else .06, GOLD if z == .05 else 0, winkel=30)
+def ge_licht(B):
+    B.teil(rohr([V(.012 * sin(z * 30), 0, z) for z in np.linspace(-.05, .13, 12)], [.052 * math.sqrt(max(0., 1 - ((z + .0) / .055) ** 2)) + .003 if z < .0 else .055 * (1 - z / .13) ** 1.4 + .001 for z in np.linspace(-.05, .13, 12)], 14), .97, GLUT, winkel=60)
+def ge_blatt(B): B.teil(platte([[V(x * (.35 + .65 * sin(pi * min(1, v + .15))), .07 * v - .03, .012 * x * x * 900 * .01) for x in (-.032, 0, .032)] for v in np.linspace(0, 1, 5)], .004), .5, .9)
+ALLE = {"ge_falter": ge_falter, "ge_zettel": ge_zettel, "ge_licht": ge_licht, "ge_blatt": ge_blatt, "heftpult": heftpult, "fd_tisch": tisch, "fd_kamm": kamm, "fd_tusche": tusche, "fd_schluessel": schluessel, "fd_napf": napf, "fd_feder": feder, "fd_kreisel": kreisel, "fd_maske": maskeh, "fd_lampe": lampe, "fd_buch": buch, "fd_skizze": skizze, "kz_leib": kz_leib, "kz_kopf": kz_kopf, "kz_bein": kz_bein, "kz_schwanz": kz_schwanz, "kz_spitze": kz_spitze, "vg_leib": vg_leib, "vg_fluegel": vg_fluegel}
 if __name__ == "__main__":
     for n in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ALLE): B = Bau(); ALLE[n](B); B.schreib(n)

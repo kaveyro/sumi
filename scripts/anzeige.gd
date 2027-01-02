@@ -8,11 +8,11 @@ func _ready() -> void:
 	for x: Array in [[Rect2(30, 22, 530, 100), .62], [Rect2(40, 88, 350, 52), .33]]: rahmen.append(_balken(x[0], x[1])); (rahmen.back().material as ShaderMaterial).set_shader_parameter("farbton", Vector3(.95, .945, .935))
 	bl = _balken(Rect2(54, 44, 470, 58), .1); for i in 5: tropfen_.append(_balken(Rect2(64 + i * 104, 100, 96, 30), .3 + i * .23))
 	zeichen_.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); zeichen_.mouse_filter = Control.MOUSE_FILTER_IGNORE; zeichen_.material = Bilder.stoff("tusche2d", 0, {"rausch": Bilder.hol("rausch")}); schilder.add_child(zeichen_); zeichen_.draw.connect(_stempelzeichen)
-	wisch.set_anchors_preset(Control.PRESET_FULL_RECT); wisch.mouse_filter = Control.MOUSE_FILTER_IGNORE; wisch.visible = false; wisch.material = Bilder.stoff("wische", 0, {"rausch": Bilder.hol("rausch"), "pinsel": Bilder.hol("pinsel")}); var cw := CanvasLayer.new(); cw.layer = 4; add_child(cw); cw.add_child(wisch); var ct := CanvasLayer.new(); ct.layer = 2; add_child(ct); titelseite.sp = sp; ct.add_child(titelseite); rede.sp = sp; add_child(rede); ausklang.sp = sp; add_child(ausklang); gesicht.sp = sp; add_child(gesicht); rolle.sp = sp; add_child(rolle); chronik.sp = sp; add_child(chronik); waffen.sp = sp; add_child(waffen); kleider.sp = sp; add_child(kleider); foto.sp = sp; add_child(foto); _menue_bau()
+	wisch.set_anchors_preset(Control.PRESET_FULL_RECT); wisch.mouse_filter = Control.MOUSE_FILTER_IGNORE; wisch.visible = false; wisch.material = Bilder.stoff("wische", 0, {"rausch": Bilder.hol("rausch"), "pinsel": Bilder.hol("pinsel")}); var cw := CanvasLayer.new(); cw.layer = 4; add_child(cw); cw.add_child(wisch); var ct := CanvasLayer.new(); ct.layer = 2; add_child(ct); titelseite.sp = sp; ct.add_child(titelseite); rede.sp = sp; add_child(rede); ausklang.sp = sp; add_child(ausklang); gesicht.sp = sp; add_child(gesicht); rolle.sp = sp; add_child(rolle); chronik.sp = sp; add_child(chronik); waffen.sp = sp; add_child(waffen); kleider.sp = sp; add_child(kleider); heft.sp = sp; add_child(heft); foto.sp = sp; add_child(foto); _menue_bau()
 func _balken(r: Rect2, saat: float) -> ColorRect: var c := ColorRect.new(); c.position = r.position; c.size = r.size; c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.material = Bilder.stoff("balken", 0, {"pinsel": Bilder.hol("pinsel"), "saat": saat}); add_child(c); return c
 
-var rede := Gespraech.new(); var gesicht := Gesicht.new(); var ausklang := Ausklang.new(); var rolle := Rolle.new(); var chronik := Chronik.new(); var waffen := Waffenwahl.new(); var kleider := Garderobe.new()
-func redet() -> bool: return rede.offen or gesicht.offen or ausklang.offen or chronik.offen or waffen.offen or kleider.offen
+var rede := Gespraech.new(); var gesicht := Gesicht.new(); var ausklang := Ausklang.new(); var rolle := Rolle.new(); var chronik := Chronik.new(); var waffen := Waffenwahl.new(); var kleider := Garderobe.new(); var heft := Uebungsheft.new()
+func redet() -> bool: return rede.offen or gesicht.offen or ausklang.offen or chronik.offen or waffen.offen or kleider.offen or heft.offen
 
 # Banner quer ueber die Seite: Boss (gross, gold) und Raumname (kleiner, Farbe des Schauplatzes)
 var bT := 99.; var bName := ""; var bZeile := ""; var bTon := Color.WHITE; var bG := 118; var bVor := ""
@@ -420,6 +420,7 @@ func _input(e: InputEvent) -> void:
 	sp.geraet(e)
 	if foto.offen: foto.ereignis(e); get_viewport().set_input_as_handled(); return
 	if waffen.offen: waffen.ereignis(e); get_viewport().set_input_as_handled(); return
+	if heft.offen: heft.ereignis(e); get_viewport().set_input_as_handled(); return
 	if kleider.offen: kleider.ereignis(e); get_viewport().set_input_as_handled(); return
 	if chronik.offen: chronik.ereignis(e); get_viewport().set_input_as_handled(); return
 	if (rede.offen or gesicht.offen or ausklang.offen) and not m.visible:      # wer redet, bekommt alle Tasten

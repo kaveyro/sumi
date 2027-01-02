@@ -266,7 +266,7 @@ func block_klang(n: Ninja, g: Samurai) -> void:
 	var o := n.global_position + (g.global_position - n.global_position).limit_length(1.8) * .5 + Vector3(0, 1.3, 0); funke(o, 1.1); klang.spiel("parade", o, -10., .72); klang.spiel("wumm", o, -9.); stopp = maxf(stopp, .05); ruettel = minf(ruettel + .3, .8); blut.stoss(o, Vector3.ZERO, .9, false, .2)
 func ninja_gebrochen() -> void: klang.spiel("bruch", ninja.global_position, -2., .8); stopp = .1; ruettel = 1.; gefahr = 1.; umkehr = .04; zeichen(ninja.global_position + Vector3(0, 2.5, 0), 25, .9, .8, false)
 func parade(n: Ninja, g: Samurai, kraft := 2.2) -> void:
-	var o := n.global_position + (g.global_position - n.global_position).limit_length(1.8) * .5 + Vector3(0, 1.45 if g.art["kipp"] > 45. else 1.2, 0); var d := (g.global_position - n.global_position).normalized(); g.abgeprallt(d, kraft); druckwelle(n.global_position, 1.1, JADE, .28, true); var stark := g.haltung <= 0. or kraft > 3.; funke(o, 2. if stark else 1.6, JADE); blut.stoss(o, Vector3.ZERO, 1., false, .2); klang.spiel("parade", o, 1.)
+	var o := n.global_position + (g.global_position - n.global_position).limit_length(1.8) * .5 + Vector3(0, 1.45 if g.art["kipp"] > 45. else 1.2, 0); var d := (g.global_position - n.global_position).normalized(); g.abgeprallt(d, kraft * (1. + .01 * Koennen.w(lauf, "hart"))); druckwelle(n.global_position, 1.1, JADE, .28, true); var stark := g.haltung <= 0. or kraft > 3.; funke(o, 2. if stark else 1.6, JADE); blut.stoss(o, Vector3.ZERO, 1., false, .2); klang.spiel("parade", o, 1.)
 	for i in 26: blut.tropfen(o, Blut.zufall() * 4.2 + Vector3.UP * 1.5 - d * 1.5, randf_range(.012, .035), false)
 	stopp = maxf(stopp, .12 if stark else .07); ruettel = minf(ruettel + (.45 if stark else .3), .9); ruck -= d * .3; zoom = maxf(zoom, .8 if stark else .45); if stark: lahm = maxf(lahm, .24); lahmF = .4
 	n.tinte = minf(n.tinte + (1. if kraft < 3. else 2.), n.maxTinte); anzeige.ladung(); treffer_gezaehlt(1); anzeige.gelernt("parade")
@@ -423,7 +423,7 @@ func siegelziel(n: Ninja, e: Vector3) -> Samurai:
 func sprengen(g: Samurai) -> void:
 	var k := g.siegel; g.siegel = 0; if not is_instance_valid(g) or not g.lebt(): return
 	var o := g.global_position + Vector3(0, 1.15, 0); var d := (g.global_position - ninja.global_position); d.y = 0; d = d.normalized() if d.length() > .1 else Vector3.FORWARD; var kunst := lauf.siegelart(); var st := hat(kunst) - 1
-	var s: float = (1.4 + 1.6 * k) * {"": 1., "bersten": 1.3 + .25 * st, "bannen": 1. + .2 * st, "faden": (.85 if not g.geerbt else .65) + .15 * st}[kunst] * (1.5 if hat("m_siegel") > 0 else 1.) * g.siegelF * platz.sprengfaktor(g) + g.innen; g.siegelF = 1.; var geerbt := g.geerbt; g.innen = 0.; g.bann = 0.
+	var s: float = (1.4 + 1.6 * k) * {"": 1., "bersten": 1.3 + .25 * st, "bannen": 1. + .2 * st, "faden": (.85 if not g.geerbt else .65) + .15 * st}[kunst] * (1.5 if hat("m_siegel") > 0 else 1.) * g.siegelF * platz.sprengfaktor(g) * (1. + .01 * Koennen.w(lauf, "last")) + g.innen; g.siegelF = 1.; var geerbt := g.geerbt; g.innen = 0.; g.bann = 0.
 	if hat("nachhall") > 0: var sn := s * .33 * hat("nachhall"); nach(.34, func() -> void: if is_instance_valid(g) and g.lebt(): druckwelle(g.global_position + Vector3(0, 1.1, 0), 1.2, JADE, .3); klang.spiel("wumm", g.global_position, -3., 1.3); trifft(g, sn / 1.6, d, .6), g)
 	if kunst == "bersten": druckwelle(g.global_position, 2.7 + .4 * st, JADE, .45, true); for x: Samurai in gegner.duplicate(): if x != g and is_instance_valid(x) and x.global_position.distance_to(g.global_position) < 2.7 + .4 * st: trifft(x, .7 * k * (1. + .3 * st), x.global_position - g.global_position, 1.3)
 	if kunst == "faden" and not g.geerbt: _faden(g, k, st)
@@ -433,7 +433,7 @@ func sprengen(g: Samurai) -> void:
 	blut.fleck(g.global_position, Vector2(3.2, 3.), 4 + randi() % 4, randf() * TAU, .5, 0., false)
 	if g.rang == 0 and g.zustand in [Samurai.AUS, Samurai.SCHLAG]: g.zustand = Samurai.NAH; g.marke = false
 	var tot := getoetet_n; g.treffer(s, d, d.cross(Vector3.UP), Basis(Vector3.UP, Ninja.winkel(d)) * Basis(Vector3.BACK, deg_to_rad(randf_range(-50, 50))), randf_range(.95, 1.35), 1.7)
-	if getoetet_n > tot: ninja.tinte = minf(ninja.tinte + hat("ernte"), ninja.maxTinte)
+	if getoetet_n > tot: ninja.tinte = minf(ninja.tinte + hat("ernte") + Koennen.w(lauf, "rueck"), ninja.maxTinte)
 	if hat("donner") > 0: for x: Samurai in gegner.duplicate(): if is_instance_valid(x) and x != g and x.global_position.distance_to(o) < 3.2: trifft(x, 1.1 * hat("donner"), x.global_position - o, 1.3)
 	platz.gesprengt(g, geerbt)
 
@@ -490,7 +490,7 @@ func _nadel_trifft(g: Samurai, d: Vector3, x: Dictionary) -> void:
 # ---- Mon: springt aus Gefallenen und rollt zum Ninja. Gezaehlt wird sofort
 func _praege(g: Samurai) -> void:
 	if uebung or lauf.modus in ["werk", "bosse"]: return
-	var z := roundi((3. + randf() * 2. + {1: 10., 2: 30., 3: 24., 4: 22., 5: 40.}.get(g.rang, 0.)) * (1. + .5 * hat("glueck")) * (3. if hat("f_gier") > 0 else 1.)); lauf.mon += z; lauf.monGesamt += z; if lauf.mon >= 150: tat("reich")
+	var z := roundi((3. + randf() * 2. + {1: 10., 2: 30., 3: 24., 4: 22., 5: 40.}.get(g.rang, 0.)) * (1. + .5 * hat("glueck")) * (3. if hat("f_gier") > 0 else 1.) * (1. + .01 * Koennen.w(lauf, "aermel"))); lauf.mon += z; lauf.monGesamt += z; if lauf.mon >= 150: tat("reich")
 	for i in mini(z, 14): var w := randf() * TAU; muenzen.append({"o": g.global_position + Vector3(0, 1.1, 0), "v": Vector3(cos(w), 0, sin(w)) * randf_range(1., 3.4) + Vector3(0, randf_range(3., 5.5), 0), "t": -randf() * .25, "w": randf() * TAU})
 static func _ersatzmuenze() -> Mesh: var z := CylinderMesh.new(); z.top_radius = .09; z.bottom_radius = .09; z.height = .025; z.radial_segments = 10; z.rings = 1; var m := StandardMaterial3D.new(); m.albedo_color = Color(.9, .6, .15); z.material = m; return z
 func _muenzen_lauf(dt: float) -> void:
@@ -559,9 +559,10 @@ func dash_schnitt(n: Ninja) -> void:
 # Letzter Atem: einmal je Lauf
 var rettet := 1      # mit so viel Leben steht er wieder
 func rette() -> bool:
-	var nagel := Netsuke.wert(lauf, "gate") if not Netsuke.auf_ else 0; rettet = 1; if (hat("atem") == 0 or lauf.atemWeg) and nagel == 0: return false
+	var nagel := Netsuke.wert(lauf, "gate") if not Netsuke.auf_ else 0; var noch := Koennen.w(lauf, "nochnicht") if not Koennen.auf_ else 0; rettet = 1; if (hat("atem") == 0 or lauf.atemWeg) and nagel == 0 and noch == 0: return false
 	if hat("atem") > 0 and not lauf.atemWeg: lauf.atemWeg = true
-	else: Netsuke.auf_ = true; rettet = nagel; klang.spiel("gong", ninja.global_position, -3., .8)
+	elif nagel > 0: Netsuke.auf_ = true; rettet = nagel; klang.spiel("gong", ninja.global_position, -3., .8)
+	else: Koennen.auf_ = true; rettet = noch; klang.spiel("gong", ninja.global_position, -3., .8)
 	lahm = 1.; lahmF = .2; umkehr = .12; zoom = 1.6; klang.spiel("einzug", ninja.global_position, 1.)
 	for g in gegner: if is_instance_valid(g) and g.lebt() and g.global_position.distance_to(ninja.global_position) < 5.: var d := (g.global_position - ninja.global_position).normalized(); g.zustand = Samurai.WEH; g.t = -.6; g.marke = false; g.start = g.p.duplicate(); g.v = d * 11.; g.ruckeln(d, 1.)
 	nach(.01, func() -> void: ninja.unverwundbar = 1.8); return true

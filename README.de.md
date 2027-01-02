@@ -100,6 +100,12 @@ Begegnungen mit Entscheidung (`ereignis.gd`), Raumziele (`auftrag.gd`), der Dieb
 
 **Der Rand des Blattes (3.2):** Wahrzeichen des Studios ist das Titelbild, Tusche, Papier, rote Sonne. `shader/bodenbild.gdshader` malt den Kreis mit den Siegeln besiegter Meister auf den Hallenboden (`art` 0) und Sonne und Berge südlich des Gartens (`art` 1, mit jedem Ende ein Bergzug mehr), malgenommen, damit Schatten und Blut sichtbar bleiben. Neue Orte in `atelier.gd`: Tee für einen Lauf (`Werk.TEE`, eingelöst in `Lauf._tee`), Siegelschneider (`Werk.SIEGEL`), Tageszeit (`LAUNEN`, rückt nach jedem Lauf weiter), Wunschtafeln (`scripts/aushang.gd`, drei Aufträge gegen Pigment). Modelle: `_rand()`, `st_schirm`, `tor_pinsel` in `werkzeug/arena.py`.
 
+**The Copybook (3.4):** `scripts/koennen.gd` enthält Stufen, Baum (`BAUM`), Wirkung (`w()`, 0 wo der Baum nicht gilt) und Speicherung, `scripts/uebungsheft.gd` die Seite. Übung kommt am Ende jedes Laufs (`verdient()`). Tagesrolle, Meisterprobe und Übungsraum laufen ohne Baum. Ältere Spielstände bekommen Übung aus ihrer Statistik, höchstens bis Stufe acht. Balanceläufe: `szene=durchlauf baum=12`. Test: Teil `koennen`.
+
+**Spirit (3.4):** `scripts/gefolge.gd` bewegt die kleinen Begleiter aus der Kleidertruhe, Modelle `ge_*` aus `werkzeug/funde.py`.
+
+**Spielstand:** Windows `%APPDATA%\Godot\app_userdata\Sumi\sumi.cfg`, Sicherungen daneben in `sicherung`. Im Browser liegt er in der IndexedDB der Seite.
+
 **Lost Things (3.4):** `scripts/funde.gd` listet zehn Dinge mit Besitz, Gebiet und Platz. `Lauf._fund()` legt nach einem gewonnenen Raum höchstens eins je Gebiet und Lauf aus, `_bringe()` gibt es zurück, die Szenen stehen in `texte/stimmen.txt` (Anlass `fund`), der Stand in `Fund.stand` (1 eingesteckt, 2 zurückgegeben). Übersicht: drittes Blatt im Logbuch (`chronik.gd`). Mit dem Napf wird die Katze fertig (`scripts/katze.gd`: liegt, sitzt, putzt sich, geht, folgt). Modelle: `werkzeug/funde.py`. Spatzen: `scripts/voegel.gd`. Gesten der Hauptfigur an Stationen: `Posen.gesten` und `Ninja.gebaerde()`, Ruhegesten der Bewohner: `Statist.GESTEN`. Test: Teil `funde`.
 
 **Beschriftung im Studio:** keine schwebenden Zeichen und keine Kästen mehr. `anzeige.gd` zeichnet je Stelle ein kleines rotes Siegel (`_siegel`, grau: gesperrt, goldener Punkt: etwas Neues) und Name, Satz und Taste der nächsten Stelle als ruhige Zeile unten. Unter Text liegt nirgends mehr ein Punktraster.

@@ -3,7 +3,7 @@ class_name Schal extends MeshInstance3D
 const M := 15
 var o: Array[PackedVector3Array] = []; var a: Array[PackedVector3Array] = []; var im := ImmediateMesh.new(); var rot := 0.; var zeit := 0.; var laenge := [1.95, 1.5]; var fuss := Vector3.INF; var haar := false; var kahl := false; var art := "lang"
 # Schnitte: Laengen der Enden
-const FORM := {"lang": [1.95, 1.5], "kurz": [.85, .62], "kein": [], "zopf": [1.5, 1.25], "breit": [1.3], "papier": [.95, .7, 1.1, .8], "banner": [2.9]}
+const FORM := {"lang": [1.95, 1.5], "kurz": [.85, .62], "kein": [], "zopf": [1.5, 1.25], "breit": [1.3], "papier": [.95, .7, 1.1, .8], "koi": [1.55], "flamme": [1.7, 1.25, 1.45], "banner": [2.9]}
 func schneide(n: String) -> void:
 	if n == art: return
 	art = n; laenge = FORM[n].duplicate(); fuss = Vector3.INF; im.clear_surfaces()
@@ -43,6 +43,8 @@ func _breite(i: int, u: float, s: int) -> float:
 		"kurz": return .1 * (.75 + .25 * minf(u * 4., 1.)) * (1. if (i + s) % 2 == 0 or u < .35 else .62) * (1. if i < M - 1 else .3)
 		"zopf": return [.026, .034][i % 2] if i < M - 3 else [.022, .05, .062][i - M + 3]
 		"papier": return .045
+		"koi": return (.075 + .055 * sin(PI * u / .74)) if u < .74 else .05 + .1 * smoothstep(.78, 1., u)
+		"flamme": return .012 + .1 * pow(1. - u, .6) * (.72 + .28 * sin(u * 19. - zeit * 8. + s * 2.)) * minf(1., .3 + u * 5.)
 		"banner": return .06 + .09 * minf(u * 3., 1.)
 	return .1
 # Ein breites Tuch aus sechs Spalten: oben an den Schultern gerafft, unten weit, die Falten laufen nach unten durch

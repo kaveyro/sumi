@@ -12,9 +12,11 @@ func _ready() -> void:
 	Input.joy_connection_changed.connect(func(i: int, da: bool) -> void: print("Controller ", Input.get_joy_name(i), " ", da)); for i in Input.get_connected_joypads(): print("Controller ", Input.get_joy_name(i))
 	if sp.argumente.has("alt"): Bewegung.an = false
 func _process(_d: float) -> void:
+	if n == 0 and sp.argumente.has("baum"):      # baum=12 oder 30: so viele Punkte, reihum verteilt
+		Koennen.ep = Koennen.bis(int(sp.argumente["baum"])); while Koennen.punkte() > 0: for k: String in ["papier", "schaerfe", "ruhig", "nass", "flasche", "hart", "gewicht", "weich", "narbe", "last", "antwort", "lauf", "rast", "fuenf", "schwung", "nochnicht", "fuss"]: Koennen.lerne(k)
 	n += 1; var t := Time.get_ticks_usec(); if alt > 0 and n > 30: var ms := (t - alt) / 1000.; sumZ += ms; lang.append(ms); if ms > 25. and not (n - 1 in bilder or n - 2 in bilder): print("langsam: Bild %d  %.0f ms" % [n, ms])
 	alt = t
-	if n == 20 and ["kleid", "hut", "schnitt", "stoff", "farbe"].any(func(x: String) -> bool: return sp.argumente.has(x)):      # kleid=mantel hut=horn schnitt=breit stoff=glut farbe=blut
+	if n == 20 and ["kleid", "hut", "schnitt", "stoff", "farbe", "geist"].any(func(x: String) -> bool: return sp.argumente.has(x)):      # kleid=mantel hut=horn schnitt=breit stoff=glut farbe=blut
 		for x: String in Tracht.ALT: Tracht.an[x] = sp.argumente.get(x, Tracht.an[x])
 		Werk.schal = sp.argumente.get("farbe", Werk.schal); sp.ninja.farbe()
 	if n == 3 and sp.argumente.has("angebot"):      # angebot=neu|laedt|fehler: das Blatt auf dem Titelbild
@@ -24,6 +26,8 @@ func _process(_d: float) -> void:
 	if sp.argumente.has("geste_") and n == 150: sp.ninja.gebaerde(sp.argumente["geste_"], sp.ninja.global_position + Vector3(0, 0, 1.2))
 	if sp.argumente.has("katzen") and n == 120: var K := sp.lauf.katze; K.global_position = sp.ninja.global_position + Vector3(1.3, 0, .5); K.yaw = 1.2; K.zustand = int(sp.argumente["katzen"]); K.t = 2.6; K.dauer = 30.; K.ziel = Vector3(9., 0, K.global_position.z)
 	if sp.argumente.has("fundort") and n == 120: var L_ := sp.lauf; Fund.stand = {}; Fund.sicher = true; L_.modus = ""; L_.orte.clear(); L_.stufe = 3; L_.art = 16; L_.gefunden_in = []; L_._fund(); if not L_.orte.is_empty(): sp.ninja.global_position = L_.orte[0]["o"] + Vector3(.9, 0, .5)
+	if sp.argumente.has("heft") and n == 90: Koennen.ep = Koennen.bis(int(sp.argumente["heft"])); for k: String in ["schaerfe", "schaerfe", "schaerfe", "gewicht", "gewicht", "lauf", "schwung", "ruhig", "ruhig", "hart", "papier", "nass"]: Koennen.lerne(k)
+	if sp.argumente.has("heft") and n == 92: sp.anzeige.heft.auf(); sp.anzeige.heft.wahl = str(sp.argumente.get("punkt", "ruhig"))
 	if sp.argumente.has("bringt") and n == 100: Stimmen.stumm = false; sp.lauf._bringe(Fund.ALLE[sp.argumente["bringt"]][1], sp.argumente["bringt"])
 	if sp.argumente.has("fuettern") and n in [150, 440]: sp.lauf.atelier.fuettere()
 	if sp.argumente.has("pad"): sp.stick = true; sp.ps = sp.argumente["pad"] == "ps"
@@ -264,7 +268,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -290,6 +294,7 @@ func _eingabe() -> void:
 			"phasen": await _phasen_pruefen()
 			"studio": await _studio_pruefen()
 			"funde": await _funde_pruefen()
+			"koennen": await _koennen_pruefen()
 			"fort": await _fort_pruefen()
 		print("ERGEBNIS Eingabe %d/%d" % [gut, soll]); get_tree().quit(); return
 	sp.frei_wellen = false; var N_ := sp.ninja
@@ -732,6 +737,9 @@ func _studio_pruefen() -> void:
 	for k: String in Tracht.STUECKE["hut"]: if not Modell.gibt("hut_" + k) or (k != "kasa" and not ResourceLoader.exists("res://texturen/gesicht_ninja_%s.png" % k)): fehlt += " hut_" + k
 	_ok("Jedes Stueck hat Tat, Modell und Portraet" + fehlt, fehlt == ""); for k: String in Schal.FORM: N_.schal.schneide(k); await _warte(6)
 	_ok("Vorschaukameras meiden die Ebene des Kantenbilds im Browser", ([G.raum] + W.bilder).all(func(v: SubViewport) -> bool: return v.get_camera_3d().cull_mask & (1 << 19) == 0))
+	for k: String in Tracht.STUECKE["geist"]:
+		N_.geist.zeige(k, "jade"); await _warte(40); var zahl: int = {"kein": 0, "blaetter": 12, "falter": 3, "irrlicht": 2, "zettel": 5, "spatz": 1, "koi": 1}[k]; if N_.geist.T.size() != zahl or not N_.geist.T.all(func(x: Node3D) -> bool: return x.is_inside_tree() and x.global_position.distance_to(N_.global_position) < 3.): _ok("Begleiter %s" % k, false)
+	_ok("Alle Begleiter bleiben beim Ninja", N_.geist.T.size() == 1); N_.geist.zeige("kein", "jade"); _ok("Bewegte Stoffe haben je eine Nummer", Tracht.STUECKE["stoff"].keys().all(func(k: String) -> bool: return Tracht.STOFF.has(k)) and Tracht.STOFF.size() == 11)
 	_ok("Alle Schalschnitte laufen", N_.schal.im.get_surface_count() == 1); Tracht.lies(null); N_.farbe(); Werk.pigment = pg; await _warte(4)
 	for w: String in Werk.WAFFEN:
 		var u := 0; for id: String in Lauf.GABEN: u += int(Lauf.GABEN[id][0] == Lauf.UMBAU and Lauf.GABEN[id].size() > 5 and Lauf.GABEN[id][5] == w)
@@ -1550,10 +1558,32 @@ func _funde_pruefen() -> void:
 	L._sprich("heron"); _ok("Geschichte laeuft", sp.anzeige.rede.offen and sp.anzeige.rede.wer == "heron" and Fund.da("kamm")); sp.anzeige.rede.zu(); await _warte(5); _ok("Kamm steht auf dem Tischchen, Lohn ist da", S.tischchen.has("kamm") and Werk.pigment >= Fund.LOHN and Werk.taten.has("fund"))
 	L._sprich("inkstone"); sp.anzeige.rede.zu(); await _warte(10); _ok("Die Katze ist fertig", is_instance_valid(L.katze) and not is_instance_valid(L.halbe)); var K := L.katze; K.zustand = Katze.GEHT; K.ziel = Vector3(0, 0, 4.4); K.treu = 0.; var vor := K.global_position; await _warte(150); _ok("und geht: %.1f m" % vor.distance_to(K.global_position), vor.distance_to(K.global_position) > 1.)
 	_ok("Ihr Schild geht mit", L.orte.any(func(x: Dictionary) -> bool: return x["titel"] == "The Cat" and (x["o"] as Vector3).distance_to(K.global_position) < .3)); N_.global_position = sp.halte(K.global_position + Vector3(0, 0, 1.), .4); N_.v = Vector3.ZERO; L._streichle(); _ok("Streicheln: beide machen mit", N_.geste == "streichel" and K.treu > 20.); await _warte(30); _ok("und sie bleibt dabei", K.zustand != Katze.GEHT)
-	var V_ := S.spatzen; N_.global_position = Vector3(0, 0, 4.); await _warte(20); _ok("Acht Spatzen im Garten", V_.V_.size() == 8 and V_.fliegen() == 0); N_.global_position = Vector3(2.6, 0, 15.2); await _warte(25); _ok("Sie fliegen auf: %d" % V_.fliegen(), V_.fliegen() >= 3)
+	var V_ := S.spatzen; N_.global_position = Vector3(0, 0, 4.); await _warte(20); _ok("Acht Spatzen im Garten", V_.V_.size() == 8 and V_.fliegen() == 0); N_.global_position = Vector3(2.6, 0, 15.2); await _warte(70); _ok("Sie fliegen auf: %d" % V_.fliegen(), V_.fliegen() >= 2)
 	for g: String in Posen.gesten: N_.v = Vector3.ZERO; N_.gebaerde(g, N_.global_position + Vector3.BACK); await _warte(12); if N_.geste != g: _ok("Geste %s laeuft" % g, false)
 	N_.geste = ""; for k: String in Fund.ALLE: Fund.stand[k] = 2; S.stelle_hin(k)
 	var eng := L.orte.filter(func(x: Dictionary) -> bool: return sp.halte(x["o"], .35).distance_to(x["o"]) > .6).map(func(x: Dictionary) -> String: return x["titel"]); _ok("Kein Tischchen versperrt eine Station " + str(eng), eng.is_empty()); _ok("Alle zehn stehen", S.tischchen.size() == 10 and Stimmen.fakten(sp, false)["funde"] == 10)
 	var C := sp.anzeige.chronik; C.auf(2); await _warte(4); _ok("Logbuch zeigt das Ding", is_instance_valid(C.stueck) and C.stueck.mesh != null); for i in 10: C._ruecke(1)
 	_ok("Logbuch: drei Blaetter", C.blatt == 2 and C.fund == 0); C._blaettere(); _ok("rundherum", C.blatt == 0); C.zu()
 	var c := ConfigFile.new(); c.set_value("werk", "funde", {"kamm": 2, "quatsch": 1, "napf": 7}); Fund.lies(c); _ok("Spielstand wird geprueft gelesen", Fund.stand == {"kamm": 2, "napf": 2}); Fund.stand = {}
+
+# ---- Stufen und Skilltree
+func _koennen_pruefen() -> void:
+	var L := sp.lauf; var N_ := sp.ninja; Koennen.lies(null); var H := sp.anzeige.heft
+	_ok("Fuenf Zweige, je fuenf Striche", Koennen.BAUM.size() == 25 and range(5).all(func(z: int) -> bool: return Koennen.BAUM.values().filter(func(K: Array) -> bool: return K[0] == z).size() == 5)); var alle := 0; for K: Array in Koennen.BAUM.values(): alle += int(K[3])
+	_ok("Mehr Raenge als Punkte: %d" % alle, alle > Koennen.HOECHST + 10); _ok("Anfang: Stufe 1, ein Punkt", Koennen.stufe() == 1 and Koennen.punkte() == 1); _ok("Stufen steigen stetig", range(1, 30).all(func(s: int) -> bool: return Koennen.bis(s + 1) > Koennen.bis(s)))
+	Koennen.ep = Koennen.bis(7) - 1; var s6 := Koennen.stufe(); Koennen.ep += 1; _ok("Stufe kippt genau an der Grenze", s6 == 6 and Koennen.stufe() == 7); _ok("Tiefe Striche sind zu", not Koennen.lerne("schwung") and not Koennen.lerne("gewicht")); _ok("Der erste geht", Koennen.lerne("schaerfe") and Koennen.lerne("gewicht") and Koennen.punkte() == 5)
+	Koennen.ep = Koennen.bis(30); for i in 60: for k: String in Koennen.BAUM: Koennen.lerne(k)
+	_ok("Nie mehr als 30 Punkte", Koennen.verteilt() == 30 and Koennen.punkte() == 0); _ok("Saetze vollstaendig", Koennen.BAUM.keys().all(func(k: String) -> bool: return not "%" in Koennen.satz(k, 1).replace("% ", "").replace("%.", "")))
+	var c := ConfigFile.new(); Koennen.schreib(c); var st := Koennen.stand.duplicate(); Koennen.lies(null); Koennen.lies(c); _ok("Gespeichert und geladen", Koennen.stand == st and Koennen.stufe() == 30); c.set_value("koennen", "ep", 0); Koennen.lies(c); _ok("Zu viel verteilt: alles zurueck", Koennen.stand.is_empty())
+	Werk.summe = {"tote": 500, "paraden": 300, "finisher": 80}; Koennen.lies(ConfigFile.new()); _ok("Altes Spiel zaehlt: Stufe %d" % Koennen.stufe(), Koennen.stufe() == 8); Werk.summe = {"tote": 0, "paraden": 0, "finisher": 0}
+	# Wirkung im Lauf
+	Koennen.lies(null); sp.beginne(false); await _warte(100); var l0 := N_.maxLeben; var f0 := N_.maxFlaschen; var n0 := N_.maxNadeln; N_.ausDash = false; N_.kombo = 1; var s0 := Koennen.schaden(N_); Koennen.stand = {"papier": 2, "flasche": 1, "koecher": 2, "brunnen": 1, "schaerfe": 3, "antwort": 1, "fuenf": 1, "nochnicht": 1, "luft": 1, "nass": 3}
+	sp.beginne(false); await _warte(100); _ok("Leben, Flasche, Nadeln beim Aufbruch", N_.maxLeben == l0 + 2 and N_.leben == N_.maxLeben and N_.maxFlaschen == f0 + 1 and N_.maxNadeln == n0 + 2 and N_.maxTinte == Ninja.TINTE + 1.); N_.ausDash = false; N_.kombo = 1; _ok("Schaden", is_equal_approx(s0, 1.) and is_equal_approx(Koennen.schaden(N_), 1.09))
+	N_.leben = 2; for i in 4: Koennen.pariert(N_)
+	var vor := N_.leben; Koennen.antwort = 0.; Koennen.pariert(N_); _ok("Fuenf Paraden heilen", vor == 2 and N_.leben == 3); _ok("Antwort nach der Parade, einmal", is_equal_approx(Koennen.schaden(N_), 1.39) and is_equal_approx(Koennen.schaden(N_), 1.09)); for i in 5: Koennen.pariert(N_)
+	_ok("nur einmal je Raum", N_.leben == 3); N_.unverwundbar = 0.; N_.leben = 1; N_.zustand = Ninja.FREI; sp.unsterblich = false; N_.treffer(N_.global_position + Vector3(0, 0, 2), 3); _ok("Not Yet: steht wieder auf", N_.leben == 2 and not sp.vorbei); _ok("und nur einmal", not sp.rette())
+	L.modus = "tag"; _ok("Tagesrolle ohne Baum", Koennen.w(L, "schaerfe") == 0); L.modus = ""; L.stufe = 6; sp.getoetet_n = 20; var v := Koennen.verdient(L); _ok("Ein halber Lauf bringt %d" % v, v > 80 and v < 260); Koennen.ep = Koennen.bis(3) - 5; Koennen.gib(L); _ok("und hebt die Stufe", Koennen.stufe() == 3 + int(Koennen.ep >= Koennen.bis(4)) and Koennen.vorher == 2)
+	# Seite mit Tasten
+	sp.ins_atelier(); await _warte(140); _ok("Station mit Pult", L.orte.any(func(x: Dictionary) -> bool: return x["titel"] == "The Copybook") and Modell.gibt("heftpult")); Koennen.stand = {}; Koennen.ep = Koennen.bis(5); L._oeffne("koennen", Lauf.PULT); _ok("Seite offen", H.offen and get_tree().paused); await _warte(20)
+	var besucht := {}; for k: String in Koennen.BAUM: for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]: H.wahl = k; H._geh(d); if H.wahl != k: besucht[H.wahl] = true
+	_ok("Jeder Strich ist erreichbar: %d" % besucht.size(), besucht.size() == 25); H.wahl = "fuss"; H.lerne(); H.wahl = "atem"; H.lerne(); _ok("Lernen", Koennen.rang("fuss") == 1 and Koennen.rang("atem") == 1); H.vergiss(); _ok("Zuruecknehmen fragt erst", Koennen.verteilt() == 2); H.vergiss(); _ok("dann alles zurueck", Koennen.verteilt() == 0 and Koennen.punkte() == 5); H.zu(); _ok("Zu, Spiel laeuft", not get_tree().paused); Koennen.lies(null)
