@@ -2457,3 +2457,111 @@ Frozen, burning, in the rain: every road does something else with it.	Gefroren, 
 Fill the horned bar and let the ink demon out. Press again to burst.	Fülle die Leiste mit den Hörnern und lass den Tintendämon heraus. Noch einmal drücken: Ausbruch.
 Five new techniques for blood and demon.	Fünf neue Gaben für Blut und Dämon.
 In The Studio, arrows fly straight again and nothing stands inside anything else.	Im Studio fliegen Pfeile wieder geradeaus, und nichts steckt mehr ineinander.
+Right stick	Rechter Stick
+aim and throw, whichever way you run	zielen und werfen, egal wohin du läufst
+draw and aim, let go to shoot	spannen und zielen, loslassen schießt
+throw at the foe by your pointer	auf den Gegner am Zeiger werfen
+throw at the nearest foe	auf den nächsten Gegner werfen
+Slay %d foes from afar, over as many runs as it takes.	Erlege %d Gegner aus der Ferne, egal in wie vielen Läufen.
+SLEEVE	ÄRMEL
+Sleeve	Ärmel
+Throwing Arm	Wurfarm
+What you throw or shoot deals %d%% more damage.	Was du wirfst oder schießt, macht %d%% mehr Schaden.
+Full Sleeves	Volle Ärmel
+Needles and arrows return to your sleeve %d%% sooner.	Nadeln und Pfeile sind %d%% schneller wieder im Ärmel.
+You throw and draw %d%% faster.	Du wirfst und spannst %d%% schneller.
+Second Sting	Zweiter Stich
+Bursting needles, returning stars and full draws deal %d%% more damage.	Platzende Nadeln, heimkehrende Sterne und volle Schüsse machen %d%% mehr Schaden.
+Hidden Pocket	Geheime Tasche
+You carry %d more needle, star or arrow.	Du trägst %d Nadel, Stern oder Pfeil mehr.
+Thirst	Durst
+Blood fills the demon's bar %d%% faster.	Blut füllt die Leiste des Dämons %d%% schneller.
+Red Edge	Rote Schneide
+A blade soaked in blood cuts %d%% harder.	Eine blutgetränkte Klinge schneidet %d%% härter.
+Wide Pools	Weite Lachen
+Pools of blood grow %d%% larger.	Blutlachen werden %d%% größer.
+Long Night	Lange Nacht
+The demon stays %d seconds longer.	Der Dämon bleibt %d Sekunden länger.
+The Feast	Das Festmahl
+A finisher as the demon gives back %d seconds.	Ein Finisher als Dämon bringt %d Sekunden zurück.
+Two Strokes	Zwei Striche
+The last cut of a chain falls twice, the second time with %d%% of its force.	Der letzte Hieb einer Kette fällt zweimal, beim zweiten Mal mit %d%% der Kraft.
+The Headsman	Der Scharfrichter
+Any cut finishes a foe with less than %d%% health. Masters are spared.	Jeder Hieb erledigt Gegner mit weniger als %d%% Leben. Meister ausgenommen.
+Mirror Hand	Spiegelhand
+A perfect deflection deals %d%% of a cut to whoever struck.	Eine genaue Parade gibt dem Angreifer %d%% eines Hiebs zurück.
+Third Bell	Dritte Glocke
+Every third perfect deflection breaks %d times as much of their stance.	Jede dritte genaue Parade bricht %d-mal so viel von der Haltung.
+Cornered	In die Enge getrieben
+With one health left you deal %d%% more damage.	Mit dem letzten Leben machst du %d%% mehr Schaden.
+Red Meal	Rotes Mahl
+Every %d finishers give back one health.	Alle %d Finisher kommt ein Leben zurück.
+Second Copy	Zweite Abschrift
+A talisman costs no ink, %d%% of the time.	In %d%% der Fälle kostet ein Siegel keine Tusche.
+Open Well	Offener Brunnen
+A finisher gives %d ink more.	Ein Finisher gibt %d Tusche mehr.
+Dashing through a foe deals %d%% of a cut.	Ein Dash durch einen Gegner macht %d%% eines Hiebs.
+Slipstream	Windschatten
+For a second after a dash you deal %d%% more damage.	Eine Sekunde nach einem Dash machst du %d%% mehr Schaden.
+Endless Sleeve	Endloser Ärmel
+A needle or an arrow costs nothing, %d%% of the time.	In %d%% der Fälle kostet eine Nadel oder ein Pfeil nichts.
+Far Shore	Fernes Ufer
+What you throw deals %d%% more damage from a distance.	Was du wirfst, macht aus der Ferne %d%% mehr Schaden.
+Longer Horns	Längere Hörner
+As the demon you deal %d%% more damage.	Als Dämon machst du %d%% mehr Schaden.
+Red Tide	Rote Flut
+The demon's last burst gives back %d health.	Der letzte Ausbruch des Dämons gibt %d Leben zurück.
+Spare Steel	Reservestahl
+One more throw or arrow at your side.	Ein Wurf oder Pfeil mehr an deiner Seite.
+Loose Ends	Lose Enden
+Bursting needles also strike everyone close by.	Platzende Nadeln treffen auch alle in der Nähe.
+Skipping Stone	Hüpfender Stein
+Your star leaps three more times before it comes home.	Dein Stern springt dreimal öfter, bevor er heimkehrt.
+Second weapon	Zweitwaffe
+one of two	eins von beiden
+You follow %s. Take your points back to change.	Du folgst schon: %s. Zum Wechseln die Punkte zurücknehmen.
+It goes with every blade.	Passt zu jeder Klinge.
+Push it where you want to hit. Your feet keep running wherever they like.	Drück ihn dahin, wo du treffen willst. Deine Füße laufen, wohin sie wollen.
+Push to draw, let it spring back to shoot. Your feet keep running wherever they like.	Drücken spannt, zurückschnellen lassen schießt. Deine Füße laufen, wohin sie wollen.
+Without the stick it finds the nearest foe by itself.	Ohne Stick findet sie den nächsten Gegner von selbst.
+Goes where the pointer is, no matter where you run.	Fliegt zum Zeiger, egal wohin du läufst.
+Hold to draw, let go to shoot. It goes where the pointer is, no matter where you run.	Halten spannt, loslassen schießt. Fliegt zum Zeiger, egal wohin du läufst.
+Near enough is enough: it finds the foe beside the pointer.	Ungefähr reicht: Sie findet den Gegner neben dem Zeiger.
+It always comes back. Two are enough for anyone.	Er kommt immer zurück. Zwei reichen für alle.
+with any blade	mit jeder Klinge
+at your side	an deiner Seite
+AT YOUR SIDE	AN DEINER SEITE
+blade or sleeve	Klinge oder Ärmel
+Throwing Star	Wurfstern
+For your sleeve: leaps from foe to foe and comes home.	Für den Ärmel: springt von Gegner zu Gegner und kommt heim.
+Short Bow	Kurzbogen
+For your back: draw it on the run, and let one arrow take a whole row.	Für den Rücken: im Laufen spannen, und ein Pfeil nimmt eine ganze Reihe.
+Slay 25 foes from afar in one run.	Erlege in einem Lauf 25 Gegner aus der Ferne.
+Three at a time, and they stay in. Your next cut sets them all off.	Drei auf einmal, und sie bleiben stecken. Dein nächster Hieb lässt alle platzen.
+Pin Cushion	Nadelkissen
+Needles stick. A cut or a deflect bursts every one of them.	Nadeln bleiben stecken. Ein Hieb oder eine Parade lässt alle platzen.
+Open Hand	Offene Hand
+Thrown out of a dash, five leave the sleeve instead of three.	Aus dem Dash geworfen, fliegen fünf statt drei.
+Nine is enough	Neun sind genug
+With nine in one foe they burst on their own.	Stecken neun in einem Gegner, platzen sie von selbst.
+Leaps from foe to foe and comes home. Catch it, and your next cut bites deeper.	Springt von Gegner zu Gegner und kommt heim. Fang ihn, und dein nächster Hieb sitzt tiefer.
+Three Leaps	Drei Sprünge
+It finds the next foe by itself, three times.	Er findet den nächsten Gegner von selbst, dreimal.
+The Way Home	Der Heimweg
+It cuts again on its way back. Stand where that hurts them.	Auf dem Rückweg schneidet er noch einmal. Stell dich so, dass es ihnen wehtut.
+Warm Steel	Warmer Stahl
+For two seconds after a catch your next cut deals 40% more.	Zwei Sekunden nach dem Fangen macht dein nächster Hieb 40% mehr.
+Hold to draw while you keep running, let go to shoot. A full draw goes through everyone.	Im Laufen halten und spannen, loslassen schießt. Voll gespannt geht er durch alle.
+Whole Row	Ganze Reihe
+Fully drawn, one arrow goes through everyone in its way.	Voll gespannt geht ein Pfeil durch alle auf seinem Weg.
+The Flash	Der Blitz
+Let go in the moment it flashes and the arrow turns gold.	Lass im Aufblitzen los, und der Pfeil wird golden.
+Keep Running	Lauf weiter
+Drawing never stops your feet, and a dash does not break it.	Spannen hält deine Füße nie auf, und ein Dash bricht es nicht ab.
+Something up Your Sleeve	Etwas im Ärmel
+The bow is no longer a blade. Needles, a star or a short bow hang at your side, with every weapon.	Der Bogen ist keine Hauptwaffe mehr. Nadeln, Stern oder Kurzbogen trägst du zu jeder Waffe an der Seite.
+Aim them with the right stick or the pointer while you run wherever you like. Without aiming they find the nearest foe.	Ziel mit rechtem Stick oder Zeiger und lauf dabei, wohin du willst. Ohne Zielen finden sie den nächsten Gegner.
+Needles burst when you cut, the star leaps and comes home, a full draw goes through everyone.	Nadeln platzen bei deinem Hieb, der Stern springt und kommt heim, ein voller Schuss geht durch alle.
+The ink demon has claws now: a chain, a dash and a way of standing of its own.	Der Tintendämon hat jetzt Klauen: eigene Kette, eigener Dash, eigene Haltung.
+Five finishers only the demon knows.	Fünf Finisher, die nur der Dämon kennt.
+The Copybook has seven branches, 45 levels and 14 masteries, one of two in every branch.	The Copybook hat sieben Zweige, 45 Stufen und 14 Meisterschaften, je Zweig eine von zweien.

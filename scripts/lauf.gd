@@ -82,7 +82,7 @@ const GABEN := {
 	"t_dorn": [BLUT, "Red Reeds", 2, "Every pool you dash through sprouts thorns."],
 	"t_flut": [BLUT, "High Tide", 2, "Pools grow a third larger and lose less when you dash through them."],
 	"t_trank": [BLUT, "Second Drink", 1, "Every tenth pool your blade drinks closes a wound."],
-	"z_mehr": [WIND, "Deep Sleeves", 2, "One more throw or arrow at your side."],
+	"z_mehr": [WIND, "Spare Steel", 2, "One more throw or arrow at your side."],
 	"z_nadel": [KLINGE, "Loose Ends", 1, "Bursting needles also strike everyone close by."],
 	"z_stern": [KLINGE, "Skipping Stone", 1, "Your star leaps three more times before it comes home."],
 	"z_bogen": [KLINGE, "Split Shaft", 1, "A full draw looses three arrows instead of one."],
