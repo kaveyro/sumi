@@ -16,7 +16,7 @@ func _ketten() -> Array: return ABLAUF_Z[abschnitt]
 func _gestalt() -> void:
 	super(); rang = 6; wer = 19; titel = "THE PALE TWIN"; leben_ = [90., 102., 74.]; punkte = 3; punkteMax = 3; musik_ = "zwilling"; ton_ = Vector3(1., .12, .1); schulen = erbe(); papier = 4 if Lauf.HERZ in schulen else 0
 	lebenMax = _kraft(0); leben = lebenMax; tausche("samurai_zwilling", "kopf_zwilling", "kodachi"); setze("akzent", Vector3(.8, .03, .05)); setze("glut", Vector3(1., .16, .12)); setze("da", 0.); scale = Vector3.ONE * 1.1; traegt = "%s and %s" % [KURZ[schulen[0]], KURZ[schulen[1]]]
-func auftritt() -> void: super(); sp.blicke(Vector3(0, 0, -3.), 3., -24., 10.); sp.ninja.unverwundbar = 3.2
+func auftritt() -> void: super(); sp.ninja.unverwundbar = 3.2; sp.auftritt("twin", self)
 func _szene(dt: float) -> Vector3:
 	if szene == "maske": return super(dt)
 	var n := sp.ninja; var o := global_position; o.y = 0.; n.unverwundbar = maxf(n.unverwundbar, .3); luft = 0.; yaw = lerp_angle(yaw, Ninja.winkel(n.global_position - o), 1. - exp(-dt * 6.))

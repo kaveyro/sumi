@@ -1,5 +1,5 @@
 class_name Ninja extends Koerper
-enum {FREI, HIEB, SPRUNG, IAI, WEH, TOT, PARADE, FINAL, WACHE, WANK, TRINK, WURF}
+enum {FREI, HIEB, SPRUNG, IAI, WEH, TOT, PARADE, FINAL, WACHE, WANK, TRINK, WURF, SZENE}
 const LAUF := 5.3; const LEBEN := 5; const TINTE := 3.; const FENSTER := .2; const FLASCHEN := 3; const NADELN := 3
 var waffe := "katana"; var form := 0; var W: Dictionary = Werk.WAFFEN["katana"]; var links := MeshInstance3D.new(); var nadeln := NADELN; var maxNadeln := NADELN; var wachs := false; var rauschT := 0.; var ausDash := false; var geworfen := false; var sturm := false; var dashF := 1.; var linksB := Basis(); var strang := Strang.new()
 var innen := 0.; var innenT := 0.; var wacheT := 9.; var fenster := FENSTER; var gelungen := false; var ladung := 0; var flaschen := FLASCHEN; var maxFlaschen := FLASCHEN; var getrunken := false; var geblockt_n := 0
@@ -64,6 +64,22 @@ func _final(dt: float, e: Vector3) -> void:
 	if finAb and t > float(fin["schnitt"]) + .26 and puffer != "": position.y = 0; unverwundbar = .35; _puffer(e)
 	elif t > float(fin["ende"]): position.y = 0; unverwundbar = .35; _frei()
 
+# Auftritt ohne Steuerung, siehe Szenen. o ist der Ort, auf den er schaut
+var sz := {}; var szI := 0; var szO := Vector3.ZERO
+func spiele(n: String, o: Vector3) -> void:
+	if zustand in [TOT, FINAL]: return
+	Szenen.bereite(); sz = Szenen.alle[n]; szI = 0; szO = o; _merke(); finVon = Vector3(position.x, 0, position.z); zustand = SZENE; t = 0.; puffer = ""; kombo = 0; v = Vector3.ZERO; unverwundbar = maxf(unverwundbar, float(sz["ende"]) + .2)
+func _szene(dt: float) -> void:
+	var W_: Array = sz["W"]; var t0: float = W_[0][0]; var o := Vector3(Finisher.spur(W_, t, 1), 0, Finisher.spur(W_, t, 2)); var y := Finisher.spur(W_, t, 3); if t < t0: o = finVon.lerp(o, smoothstep(0., t0, t)); y = 0.
+	o = sp.halte(o, .35); v = ((o - Vector3(position.x, 0, position.z)) / maxf(dt, .001)).limit_length(12.); position = o + Vector3(0, y, 0); rotation.x = 0.
+	if sz.has("salto"): var S: Array = sz["salto"]; var w := clampf((t - float(S[0])) / (float(S[1]) - float(S[0])), 0., 1.); rotation.x = TAU * float(S[2]) * smoothstep(0., 1., w) if w < 1. else 0.
+	var r := szO - position; r.y = 0.; if r.length() > .3: yaw = lerp_angle(yaw, winkel(r), 1. - exp(-dt * 14.))
+	if y > .3: geistT -= dt; if geistT <= 0.: geistT = .05; _geist()
+	for k: Array in sz.get("K", []): if t >= float(k[0]) and t - dt < float(k[0]): sp.klang.spiel(k[1], position, float(k[2]), float(k[3]))
+	for k: Array in sz.get("R", []): if t >= float(k[0]) and t - dt < float(k[0]): sp.druckwelle(o, float(k[1]), Vector3.ONE * .12, .4, true); sp.ruettel = maxf(sp.ruettel, .35)
+	for k: Array in sz.get("S", []): if t >= float(k[0]) and t - dt < float(k[0]): sp.blut.stoss(o + Vector3(0, .12, 0), Vector3.ZERO, float(k[1]) * 1.5, false, .35)
+	if t >= float(sz["ende"]): position.y = 0.; rotation.x = 0.; unverwundbar = .4; _frei()
+
 func _process(dt: float) -> void:
 	var e := sp.eingabe(); pufferT -= dt / maxf(Engine.time_scale, .05); unverwundbar -= dt; sperre -= dt; rauschT -= dt; tempo = float(W["tempo"]) * (float(schlag.get("tempo", 1.)) if zustand == HIEB else 1.) * (1. + .12 * sp.hat("eile")) * (1. + .3 * sp.hat("rausch") + .01 * Koennen.w(sp.lauf, "schwung") if rauschT > 0. else 1.) * sp.umbau.tempo(self) * (1. + .1 * sp.hat("w_siegel") if sp.platz.wind > 0. else 1.); t += dt * (tempo if zustand == HIEB else 1.)
 	if zustand != SPRUNG: dashRuhe -= dt; if dashRuhe <= 0.: dashs = 0
@@ -119,12 +135,15 @@ func _process(dt: float) -> void:
 			if pariertT > .06: _puffer(e)
 			if zustand == PARADE and t > .3: _merke(); t = 0.; zustand = WACHE if sp.haelt() else FREI; mische = 1.
 		FINAL: _final(dt, e)
+		SZENE: _szene(dt)
 		TOT: v *= exp(-dt * 6.)
 	wacheT += dt; innenT -= dt; if innenT <= 0.: innen = maxf(0., innen - dt * .55)      # innerer Schaden erholt sich von selbst
-	if zustand != FINAL and not (zustand == IAI and t >= .16 and not getroffen): position = sp.halte(position + v * dt, .35)
-	lauf = move_toward(lauf, clampf(v.length() / LAUF, 0, 1) if zustand == FREI else 0., dt * 7.); rotation.y = yaw - sp.umbau.dreh()
+	if zustand not in [FINAL, SZENE] and not (zustand == IAI and t >= .16 and not getroffen): position = sp.halte(position + v * dt, .35)
+	lauf = move_toward(lauf, clampf(v.length() / LAUF, 0, 1) if zustand in [FREI, SZENE] else 0., dt * 7.); rotation.y = yaw - sp.umbau.dreh()
+	if zustand != SZENE: rotation.x = 0.
+	elif rotation.x != 0.: position += Vector3(0, .95, 0) - basis * Vector3(0, .95, 0)
 	# Haltung
-	var schr := 1.75 if not Bewegung.an else Bewegung.RUNDE * .5; phase = fposmod(phase + v.length() * dt / (schr * 2.), 1.) if zustand in [FREI, WACHE] else phase
+	var schr := 1.75 if not Bewegung.an else Bewegung.RUNDE * .5; phase = fposmod(phase + v.length() * dt / (schr * 2.), 1.) if zustand in [FREI, WACHE, SZENE] else phase
 	var at := sin(sp.zeit * 2.4); var ruhe := Posen.h(P["ruhe"], {"HY": -.17 + at * .018, "BN": 8. + at * 2.6, "GH": -.32 + at * .02, "HX": sin(sp.zeit * 1.1) * .025, "HR": sin(sp.zeit * 1.1) * 2.2, "KW": sin(sp.zeit * .7) * 7., "KS": -12. + sin(sp.zeit * 1.7) * 3.}); var gang_ := ruhe
 	if lauf > .01 and Bewegung.an: gang_ = Bewegung.misch(ruhe, Bewegung.lauf(phase, P["lauf"]), smoothstep(0., .6, lauf))
 	elif lauf > .01: gang_ = Posen.misch(ruhe, Koerper.gang(P["lauf"], phase, Vector3(0, 0, -1), schr * .62, .3, .42), smoothstep(0., .6, lauf))
@@ -145,11 +164,12 @@ func _process(dt: float) -> void:
 		TRINK: q = Posen.misch(start, P["trink"], smoothstep(0., .22, t)); q = Posen.misch(q, gang_, smoothstep(.6, .8, t))
 		PARADE: q = Posen.misch(P["par_" + parArt], P["ab_" + parArt], 1. - (1. - clampf(t / .12, 0, 1)) ** 2)
 		FINAL: q = Posen.ablauf(start, fin["N"], t)
+		SZENE: q = Szenen.haltung(start, sz["N"], t, gang_)
 		TOT: q = Posen.misch(start, P["tot"], ease(clampf(t / .7, 0, 1), .5))
 		_: mische = maxf(0., mische - dt / .16); q = (Bewegung.misch(gang_, start, mische * mische) if Bewegung.an else Posen.misch(gang_, start, mische * mische)) if mische > 0 else gang_
 	var echt := Bewegung.an and zustand in [HIEB, IAI, WEH, TOT]; kreis = Bewegung.an      # Aufnahmen bringen ihr Nachschwingen mit, die Federn folgen dichter
-	if W["zwei"] and zustand not in [FINAL, TRINK, TOT, WURF]: _zwei(q)
-	folge(q, dt, (1. if not Bewegung.an else 1. + 2.2 * lauf) if zustand == FREI else 4.2 if echt else (2.7 if zustand in [HIEB, IAI, PARADE, FINAL, WACHE] else 1.7), v if zustand != FINAL else Vector3.ZERO, (zustand == FREI and lauf > .15) or echt); schwert.visible = not (zustand == IAI and t < .16) and sp.umbau.klinge.is_empty(); if W["zwei"]: _links(dt)
+	if W["zwei"] and zustand not in [FINAL, TRINK, TOT, WURF, SZENE]: _zwei(q)
+	folge(q, dt, (1. if not Bewegung.an else 1. + 2.2 * lauf) if zustand == FREI else 4.2 if echt else (2.7 if zustand in [HIEB, IAI, PARADE, FINAL, WACHE, SZENE] else 1.7), v if zustand != FINAL else Vector3.ZERO, (zustand == FREI and lauf > .15) or echt); schwert.visible = not (zustand == IAI and t < .16) and sp.umbau.klinge.is_empty(); if W["zwei"]: _links(dt)
 	strang.folge(self, dt, sp.umbau.kreist())
 	tuch(dt)
 	setze("blitz", 1. if false else 0.); _schritte(); _geister(dt)
@@ -184,7 +204,7 @@ func _zwei(q: PackedFloat32Array) -> void:
 	var P := Posen; var w := deg_to_rad(q[P.GW] - (q[P.HW] + q[P.BW]) * .0); var c := Vector3(sin(w) * q[P.GR], q[P.GH], -cos(w) * q[P.GR]); c = eb(q[P.HW], q[P.HN], q[P.HR]).slerp(eb(q[P.BW], q[P.BN], q[P.BR]), .7).inverse() * c
 	q[P.ZH] = 0.; q[P.LX] = clampf(c.x, -.62, .3) - .06; q[P.LY] = clampf(c.y, -.6, .5); q[P.LZ] = clampf(-c.z, -.35, .6)
 func _links(dt: float) -> void:
-	links.visible = schwert.visible; var dr := Basis(Vector3.UP, deg_to_rad(p[Posen.DR])); var l := dr.inverse() * klinge; var y := dr * Vector3(-l.x, l.y, l.z); if zustand in [FINAL, TRINK, WURF]: y = D[HANDL].basis * Vector3(0, 0, 1)
+	links.visible = schwert.visible; var dr := Basis(Vector3.UP, deg_to_rad(p[Posen.DR])); var l := dr.inverse() * klinge; var y := dr * Vector3(-l.x, l.y, l.z); if zustand in [FINAL, TRINK, WURF, SZENE]: y = D[HANDL].basis * Vector3(0, 0, 1)
 	var z := dr * Vector3(0, .3, 1); var x := y.cross(z).normalized(); var B := Basis(x, y, x.cross(y)); linksB = linksB.orthonormalized().slerp(B.orthonormalized(), 1. - exp(-dt * 40.)); links.transform = Transform3D(linksB, D[HANDL].origin)
 
 func _frei() -> void: _merke(); zustand = FREI; t = 0; mische = 1.; kombo = kombo if puffer == "hieb" else kombo; sperre = .35

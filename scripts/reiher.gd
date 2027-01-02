@@ -37,7 +37,7 @@ func _wehen(dt: float) -> void:
 # ---- Szenen
 func _bei(x: float) -> bool: return t >= x and altT < x
 func _beginne(n: String) -> void: szene = n; zustand = EIGEN; t = 0.; altT = -1.; marke = false; kette = []; start = p.duplicate(); start[Posen.DR] = 0.; von = global_position; von.y = 0.; siegel = 0; innen = 0.; direkt = false; luft = 0.; fort_ = false; eigen = false; bann = 0.; _raeume()
-func auftritt() -> void: global_position = Vector3(0, 0, -4.6); yaw = PI; stelle(S_["taucht"]); fx = PackedFloat32Array(); _beginne("auftritt"); von = Vector3(0, 0, -4.6); sp.blicke(Vector3(0, 0, -4.1), 2.9, -22., 11.); sp.ninja.unverwundbar = 3.
+func auftritt() -> void: global_position = Vector3(0, 0, -4.6); yaw = PI; stelle(S_["taucht"]); fx = PackedFloat32Array(); _beginne("auftritt"); von = Vector3(0, 0, -4.6); sp.ninja.unverwundbar = 3.; if get_script() == Reiherin: sp.auftritt("heron", self)
 func steht_auf(d: Vector3) -> void:
 	punkte -= 1; abschnitt += 1; lebenMax = _kraft(abschnitt); leben = lebenMax; amEnde = false; serie = 0; blockN = 0; letzte = -1; bl = .2; setze("blut", bl); schlagart = "hoch"; _beginne("maske"); ziel = d; zornig = abschnitt > 1 and rang != 11
 func _szene(dt: float) -> Vector3:
@@ -58,7 +58,7 @@ func _szene(dt: float) -> Vector3:
 			if t > 1.3: yaw = lerp_angle(yaw, Ninja.winkel(n.global_position - o), 1. - exp(-dt * 6.))
 			if _bei(1.9): sp.druckwelle(o, 4.2, TON, .6, true); sp.klang.spiel("welle", o, 2., 1.2)
 			if t > 2.7: _los(); warte = .4
-	if szene == "auftritt": var fr := n.global_position - von + Vector3(-.02, 0, .05); fr.y = 0.; var fl := fr.length(); if fl < 4.: n.global_position = sp.halte(n.global_position + Vector3(fr.x, 0, maxf(fr.z, fl * .6)).normalized() * minf(4. - fl, dt * 9.), .4)
+	if szene == "auftritt" and n.zustand != Ninja.SZENE: var fr := n.global_position - von + Vector3(-.02, 0, .05); fr.y = 0.; var fl := fr.length(); if fl < 4.: n.global_position = sp.halte(n.global_position + Vector3(fr.x, 0, maxf(fr.z, fl * .6)).normalized() * minf(4. - fl, dt * 9.), .4)
 	altT = t; return (hin - o) / maxf(dt, .001)
 func _los() -> void: super(); fort_ = false; setze("da", 1.); warte = maxf(.15, randf_range(.46, .98) - .145 * abschnitt); altT = -1.
 

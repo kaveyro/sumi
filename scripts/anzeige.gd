@@ -299,7 +299,7 @@ func _process(dt: float) -> void:
 	elif not sp.lauf.nah.is_empty(): za = 0.
 	elif sp.lauf.phase == Lauf.TORE or sp.lauf.phase == Lauf.ORT: neu_ = [_t("laufen", "walk through a gate" if sp.lauf.phase == Lauf.TORE else "look around, then take the gate")]
 	else:
-		neu_ = _lehre(); if neu_.is_empty() and hinweis > 0.: neu_ = [_t("laufen", "move"), _t("hieb", "strike"), _t("wache", "guard"), _t("sprung", "dash"), _t("iai", "seal"), _t("wurf", "needle"), _t("trank", "drink")] + ([_t("ruf", "call")] if sp.begleiter.gilt() else []); za = hinweis
+		neu_ = _lehre(); if neu_.is_empty() and hinweis > 0. and sp.ninja.zustand != Ninja.SZENE: neu_ = [_t("laufen", "move"), _t("hieb", "strike"), _t("wache", "guard"), _t("sprung", "dash"), _t("iai", "seal"), _t("wurf", "needle"), _t("trank", "drink")] + ([_t("ruf", "call")] if sp.begleiter.gilt() else []); za = hinweis
 	if neu_.is_empty(): za = 0.
 	elif zeilA < .05 or neu_.size() == zeilen.size(): zeilen = neu_
 	else: za = 0.

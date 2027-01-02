@@ -16,7 +16,7 @@ func _gestalt() -> void:
 func _klinge_von() -> Vector3: return griff + klinge * .1
 func _klinge_bis() -> Vector3: return griff + klinge * 1.05
 func _stiebe(o: Vector3, zahl: int, kraft := 1.) -> void: for i in clampi(zahl / 6, 1, 4): sp.blut.stoss(o + Blut.zufall() * .3 * kraft, Vector3.UP, 1.7 * kraft, false, .45)
-func auftritt() -> void: global_position = Vector3(0, 0, -3.6); yaw = PI; stelle(S_["ruhe"]); fx = PackedFloat32Array(); _beginne("auftritt"); von = Vector3(0, 0, -3.6); sp.blicke(Vector3(0, 0, -3.), 2.2, -26., 10.5); sp.ninja.unverwundbar = 2.4
+func auftritt() -> void: global_position = Vector3(0, 0, -3.6); yaw = PI; stelle(S_["ruhe"]); fx = PackedFloat32Array(); _beginne("auftritt"); von = Vector3(0, 0, -3.6); sp.ninja.unverwundbar = 2.4; if get_script() == Schatten: sp.auftritt("shade", self)
 func _szene(dt: float) -> Vector3:
 	var n := sp.ninja; var o := global_position; o.y = 0.; n.unverwundbar = maxf(n.unverwundbar, .3); luft = 0.; yaw = lerp_angle(yaw, Ninja.winkel(n.global_position - o), 1. - exp(-dt * 6.)); var hin := o
 	match szene:

@@ -15,7 +15,7 @@ func _gestalt() -> void:
 	lebenMax = _kraft(0); leben = lebenMax; tausche("samurai_shogun", "kopf_shogun", "nodachi"); setze("akzent", Vector3(1., .62, .12)); setze("glut", Vector3(1., .7, .2)); setze("da", 0.); scale = Vector3.ONE * 1.3; blockMax = 3; fern = 3.8; tempo_ = 4.7
 	Modell.netz("samurai_shogun+kopf_shogun2", Modell.misch("samurai_shogun", "kopf_shogun2"), true)
 func _stiebe(o: Vector3, zahl: int, kraft := 1.) -> void: for i in clampi(zahl / 8, 1, 4): sp.blut.stoss(o + Blut.zufall() * .3 * kraft, Vector3.UP, 1.6 * kraft, false, .45)
-func auftritt() -> void: super(); sp.blicke(Vector3(0, 0, -4.4), 3.2, -24., 11.); sp.ninja.unverwundbar = 3.4
+func auftritt() -> void: super(); sp.ninja.unverwundbar = 3.4; sp.auftritt("shogun", self)
 func _szene(dt: float) -> Vector3:
 	var n := sp.ninja; var o := global_position; o.y = 0.; n.unverwundbar = maxf(n.unverwundbar, .3); yaw = lerp_angle(yaw, Ninja.winkel(n.global_position - o), 1. - exp(-dt * 6.)); var hin := o; luft = 0.
 	match szene:

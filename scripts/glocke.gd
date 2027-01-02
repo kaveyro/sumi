@@ -21,7 +21,7 @@ func _klinge_von() -> Vector3: return griff + klinge * .5
 func _klinge_bis() -> Vector3: return griff + klinge * 1.75
 func _toent(o: Vector3, stark := 1.) -> void: sp.klang.spiel("glocke", o, 1.5 * stark, .8 if abschnitt == 0 else .72); sp.klang.spiel("wumm", o, 1., .8); sp.ruettel = maxf(sp.ruettel, .55 * stark); sp.blut.fleck(o, Vector2(2.6, 2.4), 4 + randi() % 4, randf() * TAU, .5, 0., false)
 
-func auftritt() -> void: global_position = Vector3(0, 0, -4.2); yaw = PI; stelle(S_["steht"]); fx = PackedFloat32Array(); _beginne("auftritt"); luft = -3.4; von = Vector3(0, 0, -4.2); sp.blicke(Vector3(0, 0, -3.6), 3.6, -24., 12.5); sp.ninja.unverwundbar = 4.
+func auftritt() -> void: global_position = Vector3(0, 0, -4.2); yaw = PI; stelle(S_["steht"]); fx = PackedFloat32Array(); _beginne("auftritt"); luft = -3.4; von = Vector3(0, 0, -4.2); sp.ninja.unverwundbar = 4.; sp.auftritt("bell", self)
 func _szene(dt: float) -> Vector3:
 	var n := sp.ninja; var o := global_position; o.y = 0.; var hin := o; n.unverwundbar = maxf(n.unverwundbar, .3)
 	match szene:

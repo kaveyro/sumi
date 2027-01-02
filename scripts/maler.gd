@@ -13,7 +13,7 @@ func _gestalt() -> void:
 	Modell.netz("samurai_maler+kopf_maler2", Modell.misch("samurai_maler", "kopf_maler2"), true); if _rq == null: _rq = PlaneMesh.new(); _rq.size = Vector2.ONE * 30.; _rq.material = Bilder.stoff("radier", 0, {"rausch": Bilder.hol("rausch")})
 	ringM = MeshInstance3D.new(); ringM.mesh = _rq; ringM.top_level = true; ringM.visible = false; ringM.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(ringM)
 func _stiebe(o: Vector3, zahl: int, kraft := 1.) -> void: for i in clampi(zahl / 8, 1, 4): sp.blut.stoss(o + Blut.zufall() * .3 * kraft, Vector3.UP, 1.6 * kraft, false, .45)
-func auftritt() -> void: super(); sp.blicke(Vector3(0, 0, -4.2), 3.4, -24., 11.); sp.ninja.unverwundbar = 3.6
+func auftritt() -> void: super(); sp.ninja.unverwundbar = 3.6; sp.auftritt("painter", self)
 func steht_auf(d: Vector3) -> void: super(d); if abschnitt == 2: szene = "knie"; _weg(); _alle_weg()
 func _szene(dt: float) -> Vector3:
 	var n := sp.ninja; var o := global_position; o.y = 0.; n.unverwundbar = maxf(n.unverwundbar, .3); yaw = lerp_angle(yaw, Ninja.winkel(n.global_position - o), 1. - exp(-dt * 5.)); var hin := o; luft = 0.

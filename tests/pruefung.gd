@@ -53,6 +53,11 @@ func _process(_d: float) -> void:
 			if n == 3 and sp.argumente.has("voll"): for B: Array in Bildrolle.ALLE.slice(0, 11): Werk.bilder[B[0]] = true
 			if n == 3 and sp.argumente.has("funde"): for k: String in Fund.ALLE: Fund.stand[k] = int(sp.argumente["funde"])
 			if n == 3: sp.neu()
+			if sp.argumente.has("letzter") and not sp.gegner.is_empty():      # der letzte Finisher gegen den Meister im Raum
+				var w_: Samurai = sp.gegner[0]
+				if n == 290: sp.unsterblich = true; w_.punkte = 2 if w_ is Maler else 1; w_.zustand = Samurai.NAH; w_.brich(); sp.ninja.position = w_.global_position + Vector3(0, 0, 1.9); sp.ninja.zustand = Ninja.FREI; sp.ninja.yaw = 0.
+				if n == 320: sp.ninja.zustand = Ninja.FREI; print("ERGEBNIS Finisher ", sp.ninja.vollstrecke(), " ", sp.ninja.fin.get("name"))
+			if n == 230 and sp.argumente.has("torschnitt"): var w_: Samurai = sp.gegner[0]; w_.zustand = Samurai.NAH; sp.ninja.position = Vector3(1.2, 0, .5); w_.steht_auf(Vector3(0, 0, -1))
 			if n == 3 and not sp.argumente.has("werk"): sp.lauf.stufe = int(sp.argumente.get("ab", "4")) - 1; sp.lauf.route.resize(sp.lauf.stufe); sp.lauf.gaben = {"schaerfe": 1, "bersten": 1, "donner": 1, "eile": 1}; sp.lauf.mon = 170; sp.lauf.betrete(int(sp.argumente.get("art", "32")), sp.argumente.get("raum", ""))
 			if n == 2 and sp.argumente.has("raetsel"): sp.raetsel.offen = int(sp.argumente["raetsel"])
 			if n == 3 and sp.argumente.has("raetsel"): sp.raetsel.offen = int(sp.argumente["raetsel"])

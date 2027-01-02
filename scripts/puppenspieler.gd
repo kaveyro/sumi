@@ -16,7 +16,7 @@ func _gestalt() -> void:
 # Steht noch eine Puppe, die nicht in den Faeden haengt?
 func steht() -> bool: return truppe.any(func(g: Variant) -> bool: return is_instance_valid(g) and g.zustand != TOT and not g.todgeweiht and not g.haengt())
 func _stiebe(o: Vector3, zahl: int, kraft := 1.) -> void: for i in clampi(zahl / 8, 1, 4): sp.blut.stoss(o + Blut.zufall() * .3 * kraft, Vector3.UP, 1.6 * kraft, false, .45)
-func auftritt() -> void: super(); sp.blicke(Vector3(0, 0, -3.), 3.2, -24., 11.); sp.ninja.unverwundbar = 3.4
+func auftritt() -> void: super(); sp.ninja.unverwundbar = 3.4; sp.auftritt("puppeteer", self)
 func rufe_(G: Array) -> void:
 	truppe = truppe.filter(func(g: Variant) -> bool: return is_instance_valid(g) and g.zustand != TOT and not g.todgeweiht); rufe += 1
 	for i in G.size():

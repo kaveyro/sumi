@@ -284,12 +284,15 @@ var naechstesOpfer: Samurai
 func waehle_finisher(hinten: bool, helm: bool) -> Dictionary:
 	if argumente.has("finisher"): return Finisher.alle[argumente["finisher"]]
 	if naechstesOpfer is Waechter: return Finisher.alle[["tor", "schaft", "stich"][naechstesOpfer.punkte - 1]]
+	if naechstesOpfer is Maler and naechstesOpfer.punkte == 2: return Finisher.alle["m_maler"]
+	if naechstesOpfer != null and naechstesOpfer.boss and naechstesOpfer.punkte == 1:
+		for k: Array in [[Zwilling, "zwilling"], [Schatten, "schatten"], [Glocke, "glocke"], [Puppenspieler, "puppen"], [Shogun, "shogun"], [Reiherin, "reiher"]]: if is_instance_of(naechstesOpfer, k[0]): return Finisher.alle["m_" + k[1]]
 	if naechstesOpfer != null and naechstesOpfer.punkte > 1: return Finisher.alle["stich"]      # der General steht danach wieder auf, also nichts, was ihn zerteilt
 	return Finisher.waehle(hinten, helm, ninja.waffe)
 # Beim letzten Gegner eines Raums geht die Kamera auf Schulterhoehe
 func finisher_beginn(n: Ninja, g: Samurai) -> bool:
 	for m in zeichenpool: if m.has_meta("an") and m.get_meta("an") == g: m.visible = false
-	var gross: bool = argumente.has("gross") or (gegner.size() == 1 and zuSpawnen == 0 and lauf.wellen.is_empty() and frei_wellen); kamSoll = 1. if gross else .34; var w := wrapf(Ninja.winkel(n.ziel) + PI / 2., -PI, PI); if absf(w) > PI / 2.: w = wrapf(w + PI, -PI, PI)
+	var gross: bool = argumente.has("gross") or str(n.fin.get("name", "")).begins_with("m_") or (gegner.size() == 1 and zuSpawnen == 0 and lauf.wellen.is_empty() and frei_wellen); kamSoll = 1. if gross else .34; var w := wrapf(Ninja.winkel(n.ziel) + PI / 2., -PI, PI); if absf(w) > PI / 2.: w = wrapf(w + PI, -PI, PI)
 	kamMitte = g.global_position; w = clampf(w, -.95, .95); kamYaw = w
 	if gross:
 		for x: float in [0., .3, -.3, .55, -.55, .8, -.8]: if _sicht(w + x): kamYaw = w + x; break
@@ -310,10 +313,15 @@ func finisher_schritt(n: Ninja, was: String, x: Array) -> void:
 			klang.spiel("hieb%d" % (randi() % 3), n.global_position, -3.)
 		"blut": var r := n.ziel.rotated(Vector3.UP, -deg_to_rad(float(x[2]))); blut.spritz(g.teil_ort(x[1]), r, float(x[3])); klang.spiel("schnitt%d" % (randi() % 3), g.global_position, -2.); stopp = maxf(stopp, .045); ruettel = minf(ruettel + .2, .8); g.ruckeln(r, .35)
 		"ring": druckwelle(n.global_position * Vector3(1, 0, 1), float(x[1]), Vector3.ONE * .12, .4, true); blut.stoss(n.global_position * Vector3(1, 0, 1) + Vector3(0, .2, 0), Vector3.ZERO, float(x[1]) * .9, true, .4); ruettel = minf(ruettel + .15 * float(x[1]), .95)
+		"welle": druckwelle(g.global_position * Vector3(1, 0, 1), float(x[2]), GOLD, .6, true); ruettel = minf(ruettel + .12 * float(x[2]), .95)
+		"halt": stopp = maxf(stopp, float(x[2]))
+		"wolke": blut.stoss(g.teil_ort(x[2]), Vector3.UP, float(x[3]), false, .5)
 		"klang": klang.spiel(x[1], n.global_position, float(x[2]), float(x[3]))
 		"schnitt" when g.punkte > 1:
-			anzeige.einbl.schnitt(); treffer_gezaehlt(1); klang.spiel("schnitt1", g.global_position, 0.); klang.spiel("wumm", g.global_position, 1.); klang.spiel("gong", g.global_position, -4., .7); stopp = .2; ruettel = .95; umkehr = .08; lahm = .5; lahmF = .3; var om := g.teil_ort("brust"); for i in 3: blut.spritz(om, (n.ziel + Blut.zufall() * .5).normalized(), 1.2)
-			blut.lache(g.global_position, 1.6); g.steht_auf(n.ziel)
+			anzeige.einbl.schnitt(); treffer_gezaehlt(1); klang.spiel("schnitt1", g.global_position, 0.); klang.spiel("wumm", g.global_position, 1.); klang.spiel("gong", g.global_position, -4., .7); stopp = .2; ruettel = .95; umkehr = .08; lahm = .5; lahmF = .3; var om := g.teil_ort("brust"); for i in 3: if F["name"] != "m_maler": blut.spritz(om, (n.ziel + Blut.zufall() * .5).normalized(), 1.2)
+			if F["name"] == "m_maler": blut.stoss(om, Vector3.UP, 4., false, .6)
+			else: blut.lache(g.global_position, 1.6)
+			g.steht_auf(n.ziel)
 		"schnitt":
 			anzeige.einbl.schnitt(); g.vollstreckt(F); treffer_gezaehlt(1); klang.spiel("schnitt1", g.global_position, 0.); klang.spiel("wumm", g.global_position, 1.); stopp = .13 if not n.finGross else .2; ruettel = minf(ruettel + .5, .95); umkehr = .05; var fall: float = F["fall"]; lahm = .25 if not n.finGross else .55; lahmF = .4 if not n.finGross else .28
 			var orte := []; for e: Array in F["E"]: orte.append(g.teil_ort(e[0]) + Vector3(0, float(e[1]), 0))
@@ -628,6 +636,20 @@ var gemalt := Gemalt.new(self); var naechsterRang := 0; var abgrund := Abgrund.n
 # Kamera schaut eine Weile woanders hin
 var fernB := 0.; var blickN := -51.; var blickW := 14.2
 func blicke(o: Vector3, dauer: float, neigung := -51., abstand := 14.2) -> void: blickO = o; blickT = dauer; blickN = neigung; blickW = abstand
+# Kamerafahrt zum Auftritt eines Meisters, dazu spielt der Ninja seinen Teil
+var fahrtK := []; var fahrtT := 0.; var fahrtO := Vector3.ZERO
+func auftritt(wer: String, g: Samurai) -> void: fahre(wer, g.global_position * Vector3(1, 0, 1)); ninja.spiele(wer, fahrtO)
+func fahre(wer: String, o: Vector3) -> void: fahrtK = Szenen.FAHRT[wer]; fahrtT = 0.; fahrtO = o
+func _fahrt(dt: float) -> void:
+	if fahrtK.is_empty(): return
+	fahrtT += dt; var ende: float = fahrtK[-1][0]; if fahrtT > ende + .8 or vorbei: fahrtK = []; return
+	var A: Array = fahrtK[0]; var B: Array = A; var u := 0.
+	for x: Array in fahrtK:
+		B = x; if fahrtT < float(x[0]): break
+		A = x
+	if A != B: u = smoothstep(float(A[0]), float(B[0]), fahrtT)
+	var b := Basis(Vector3.UP, lerpf(A[4], B[4], u)) * Basis(Vector3.RIGHT, deg_to_rad(lerpf(A[2], B[2], u))); var o := fahrtO + (A[1] as Vector3).lerp(B[1], u) + b.z * lerpf(A[3], B[3], u) * 1.55; var g := smoothstep(0., .35, fahrtT) * (1. - smoothstep(ende - .1, ende + .8, fahrtT))
+	var s2 := ruettel * ruettel * .05 * float(Einst.w["wackeln"]); kam.global_transform = Transform3D(kam.global_basis.orthonormalized().slerp(b, g), kam.global_position.lerp(o + b.x * sin(fahrtT * 71.) * s2 + b.y * sin(fahrtT * 83.) * s2, g))
 func _spawne() -> void:
 	var wer: String = argumente.get("typ", ""); if wer == "" and naechsterRang == 0 and frei_wellen and lauf.folge != "": wer = lauf.folge[0]; lauf.folge = lauf.folge.substr(1)
 	elif wer == "" and naechsterRang == 0 and frei_wellen and lauf._theater(): wer = "P"
@@ -700,7 +722,7 @@ func _process(dt: float) -> void:
 	var fz := ninja.zustand == Ninja.FINAL and ninja.t < float(ninja.fin["ende"]) - .1; kamF = move_toward(kamF, kamSoll if fz else 0., echt * (4.6 if fz else 2.4) * maxf(kamSoll, .3)); var kf := kamF * kamF * (3. - 2. * kamF) if kamSoll > .5 else kamF
 	var bs := blick * blick * (3. - 2. * blick); b = Basis(Vector3.UP, kamYaw * kf) * Basis(Vector3.RIGHT, deg_to_rad(lerpf(lerpf(-51., blickN, bs), -13., kf))); var mitte := kamZiel.lerp((kamMitte + Vector3(ninja.global_position.x, 0, ninja.global_position.z)) * .5, kf)
 	kam.global_transform = Transform3D(b * Basis(Vector3.BACK, sin(rt * 57.) * s2 * .06), mitte + Vector3(0, lerpf(.75, 1.05 + .85 * weiter, kf), 0) + b.z * lerpf(lerpf(14.2 - zoom * 1.2 + 6.5 * weitblick + 2.6 * weiter + fernB, blickW, bs), 8.2 + 2.6 * weiter, kf) + ver + ruck * (1. - .6 * kf))
-	if titelbild: _titelkamera(echt)
+	_fahrt(echt); if titelbild: _titelkamera(echt)
 	RenderingServer.global_shader_parameter_set("spielerort", ninja.global_position + Vector3(0, .95, 0))
 	gemalt.takt(echt)
 	for v: ShaderMaterial in verdeck: v.set_shader_parameter("spieler", ninja.global_position + Vector3(0, .95, 0))

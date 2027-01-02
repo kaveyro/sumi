@@ -27,7 +27,7 @@ func naehe() -> float: return fass.weit(kette[0][0]) if fass != null and fass.ma
 # ---- Szenen: Auftritt und Uebergaenge. Solange ist er unverwundbar und greift nicht an
 func _beginne(n: String) -> void: szene = n; zustand = EIGEN; t = 0.; altT = -1.; marke = false; kette = []; start = p.duplicate(); von = global_position; von.y = 0.; siegel = 0; innen = 0.; direkt = false; luft = 0.; _linien_weg()
 func _bei(x: float) -> bool: return t >= x and altT < x
-func auftritt() -> void: global_position = Vector3(0, 0, -7.6); yaw = PI; stelle(S_["steht"]); fx = PackedFloat32Array(); _beginne("auftritt"); start = S_["steht"].duplicate(); sp.blicke(Vector3(0, 0, -7.2), 2.7, -20., 12.5); sp.ninja.unverwundbar = 3.
+func auftritt() -> void: global_position = Vector3(0, 0, -7.6); yaw = PI; stelle(S_["steht"]); fx = PackedFloat32Array(); _beginne("auftritt"); start = S_["steht"].duplicate(); sp.ninja.unverwundbar = 3.; sp.auftritt("gate", self)
 func steht_auf(d: Vector3) -> void:
 	punkte -= 1; abschnitt += 1; lebenMax = LEBEN_[abschnitt] * zf(); leben = lebenMax; amEnde = false; serie = 0; blockN = 0; letzte = -1; bl = .15 * abschnitt; setze("blut", bl); schlagart = "hoch"; eigen = false
 	_beginne("torschnitt" if abschnitt == 1 else "bruch"); ziel = d
@@ -43,7 +43,8 @@ func _szene(dt: float) -> Vector3:
 		"torschnitt":
 			hin = von + ziel * 1.7 * (1. - exp(-t * 5.))
 			if t > .95: var u := clampf((t - 1.2) / .62, 0., 1.); hin = (von + ziel * 1.7).lerp(TOR, u); luft = 14. * u * (1. - u); yaw = lerp_angle(yaw, PI if u > .4 else Ninja.winkel(TOR - o), 1. - exp(-dt * 12.))
-			if _bei(.9): sp.blicke(Vector3(1.6, 0, -6.2), 4.9, -27., 19.)
+			if _bei(.9): sp.blicke(Vector3(.4, 0, -4.4), 4.9, -28., 19.)
+			if _bei(.95): sp.fahre("torschnitt", Vector3.ZERO); n.spiele("torschnitt", TOR)
 			if _bei(1.2): sp.klang.spiel("sprung", o, 1., .6)
 			if _bei(1.82): _stampf(3.)
 			if _bei(2.1): sp.klang.spiel("ting", o, 0., .5); sp.klang.spiel("bruch", o, -6., .6); sp.anzeige.einbl.zeige(4, false, true)
@@ -61,7 +62,7 @@ func _szene(dt: float) -> Vector3:
 			if _bei(1.6): sp.daemmerung()
 			if t > 1.5 and t < 2.4: yaw = lerp_angle(yaw, Ninja.winkel(n.global_position - o), 1. - exp(-dt * 6.)); if fmod(t, .3) < dt: sp.druckwelle(o, 3.2, Spiel.GOLD, .5, true); sp.ruettel = maxf(sp.ruettel, .5)
 			if t > 2.6: _los(); warte = .35
-	if szene == "auftritt" or (szene == "torschnitt" and t > 1.2): var fr := n.global_position - (TOR if szene == "torschnitt" else o) + Vector3(-.02, 0, .05); fr.y = 0.; var fl := fr.length(); if fl < 4.: n.global_position = sp.halte(n.global_position + (Vector3(fr.x, 0, maxf(fr.z, fl * .6))).normalized() * minf(4. - fl, dt * 9.), .4)      # der Ninja weicht zurueck
+	if n.zustand != Ninja.SZENE and (szene == "auftritt" or (szene == "torschnitt" and t > 1.2)): var fr := n.global_position - (TOR if szene == "torschnitt" else o) + Vector3(-.02, 0, .05); fr.y = 0.; var fl := fr.length(); if fl < 4.: n.global_position = sp.halte(n.global_position + (Vector3(fr.x, 0, maxf(fr.z, fl * .6))).normalized() * minf(4. - fl, dt * 9.), .4)      # der Ninja weicht zurueck
 	altT = t; return (hin - o) / maxf(dt, .001)
 func _los() -> void:
 	super(); eigen = false; direkt = false; luft = 0.; start[Posen.DR] = 0.; if abschnitt < 2: warte = maxf(.15, randf_range(.5, 1.05) - .145 * abschnitt)
