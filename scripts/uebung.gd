@@ -19,7 +19,8 @@ static func dreh(k: String, d: int) -> void:
 		"umbau": w[k] = posmod(int(w[k]) + d, umbauten().size())
 		"siegel": w[k] = posmod(int(w[k]) + d, 4)
 		"tempo": w[k] = posmod(int(w[k]) + d, TEMPO.size())
-		"wund", "fassung", "form": w[k] = 1 - int(w[k])
+		"wund", "fassung": w[k] = 1 - int(w[k])
+		"form": w[k] = posmod(int(w[k]) + d, 3)
 		_: w[k] = posmod(int(w[k]) + d, platz(int(k.substr(1))).size())
 static func _gabe(id: String) -> String: return "none" if id == "" else str(Lauf.GABEN[id][1])
 static func wert(k: String) -> String:
@@ -29,7 +30,7 @@ static func wert(k: String) -> String:
 		"zahl": return "one" if int(GEGNER[w["gegner"]][1]) > 0 else ["one", "two", "three", "four"][w[k]]
 		"hieb": return HIEBE[w[k]][0] if str(GEGNER[w["gegner"]][2]) == "." else "anything"
 		"waffe": return Werk.WAFFEN[waffe()]["name"]
-		"form": return Formen.HALTUNG[waffe()]["haltung"] if int(w[k]) == 1 else "first"
+		"form": return Formen.wie(waffe(), int(w[k]))["haltung"] if int(w[k]) > 0 else "first"
 		"umbau": return _gabe(umbauten()[w[k]])
 		"siegel": return _gabe(siegel()[w[k]])
 		"tempo": return TEMPO[w[k]][0]
@@ -42,7 +43,7 @@ static func satz(k: String) -> String:
 		"zahl": return "How many at once."
 		"hieb": return "Samurai can be told to use a single blow, over and over."
 		"waffe": return "Any weapon, even one you have not unlocked yet."
-		"form": return Formen.HALTUNG[waffe()]["satz"] if int(w[k]) == 1 else "Every weapon has a second stance. Win a boss duel with it to use it on the road."
+		"form": return Formen.wie(waffe(), int(w[k]))["satz"] if int(w[k]) > 0 else "Win a boss duel with a weapon for its second stance. The last masters leave a third."
 		"umbau": var u: String = umbauten()[w[k]]; return "How the Inkstone reforged it." if u == "" else str(Lauf.GABEN[u][3])
 		"siegel": var s: String = siegel()[w[k]]; return "Which seal you carry." if s == "" else str(Lauf.GABEN[s][3])
 		"tempo": return "Slow the whole fight, or only the moment before steel arrives."

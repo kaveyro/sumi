@@ -99,12 +99,13 @@ static func lade(pruefung: bool) -> void:
 	for x: int in c.get_value("werk", "geloest", []): geloest[x] = true
 	tee = str(c.get_value("werk", "tee", "")); tee = tee if TEE.has(tee) else ""; siegel = int(c.get_value("werk", "siegel", 29)); siegel = siegel if SIEGEL.has(siegel) else 29; laune = posmod(int(c.get_value("werk", "laune", 0)), 4); Aushang.lies(c.get_value("werk", "aushang", []))
 	studio = {}; for x: String in c.get_value("werk", "studio", []): if Atelier.AUSBAU.has(x): studio[x] = true
-	for x: String in c.get_value("werk", "formen", []): if WAFFEN.has(x): formen[x] = true
+	for x: String in c.get_value("werk", "formen", []): if WAFFEN.has(x): formen[x] = 1
+	for x: Variant in c.get_value("werk", "meisterwaffen", []): if WAFFEN.has(x): formen[x] = 2
 	if not SCHALE.has(schal) or not traegt(schal): schal = "jade"
 	Tracht.lies(c); Fund.lies(c); Erinnerung.lies(c); Koennen.lies(c); Waffenprobe.lies(c); Beiname.lies(c); Oeffnung.lies(c); Ausbau.lies(c); Statistik.lies(c)
 static func sichere() -> void:
 	if fest: return
-	var c := ConfigFile.new(); c.load(DATEI); c.set_value("werk", "pigment", pigment); c.set_value("werk", "waffe", waffe); c.set_value("werk", "zweit", zweit); c.set_value("werk", "formen", formen.keys()); c.set_value("werk", "freunde", freunde); c.set_value("werk", "studio", studio.keys()); c.set_value("werk", "angefangen", angefangen); c.set_value("werk", "tee", tee); c.set_value("werk", "siegel", siegel); c.set_value("werk", "laune", laune); c.set_value("werk", "aushang", Aushang.haengt); c.set_value("werk", "begleiter", begleiter); c.set_value("werk", "geloest", geloest.keys()); c.set_value("werk", "schal", schal); c.set_value("werk", "hat", hat.keys()); c.set_value("werk", "taten", taten.keys()); c.set_value("werk", "schwur", schwur.keys())
+	var c := ConfigFile.new(); c.load(DATEI); c.set_value("werk", "pigment", pigment); c.set_value("werk", "waffe", waffe); c.set_value("werk", "zweit", zweit); c.set_value("werk", "formen", formen.keys().filter(func(k: String) -> bool: return int(formen[k]) == 1)); c.set_value("werk", "meisterwaffen", formen.keys().filter(func(k: String) -> bool: return int(formen[k]) == 2)); c.set_value("werk", "freunde", freunde); c.set_value("werk", "studio", studio.keys()); c.set_value("werk", "angefangen", angefangen); c.set_value("werk", "tee", tee); c.set_value("werk", "siegel", siegel); c.set_value("werk", "laune", laune); c.set_value("werk", "aushang", Aushang.haengt); c.set_value("werk", "begleiter", begleiter); c.set_value("werk", "geloest", geloest.keys()); c.set_value("werk", "schal", schal); c.set_value("werk", "hat", hat.keys()); c.set_value("werk", "taten", taten.keys()); c.set_value("werk", "schwur", schwur.keys())
 	Tracht.schreib(c); c.set_value("werk", "funde", Fund.stand); c.set_value("werk", "erinnerungen", Erinnerung.gespielt.keys()); Koennen.schreib(c); Waffenprobe.schreib(c); Beiname.schreib(c); Oeffnung.schreib(c); Ausbau.schreib(c); Statistik.schreib(c); c.set_value("werk", "letzte", letzte); c.set_value("netsuke", "raeume", Netsuke.raeume); c.set_value("netsuke", "haengt", Netsuke.haengt)
 	c.set_value("chronik", "laeufe", chronik); c.set_value("chronik", "bilder", bilder.keys())
 	for k: String in summe: c.set_value("summe", k, summe[k])
@@ -119,7 +120,11 @@ static func braucht(w: String) -> String: return str(WERKE[WERKE[w][3]][0]) if W
 static func kaufbar(w: String) -> bool: return not hat.has(w) and pigment >= int(WERKE[w][2]) and offen(w)
 # Zweite Haltung: frei nach einem Sieg im Duell mit dieser Waffe
 static func form_frei(w: String) -> bool: return taten.has(w)
-static func form(w: String) -> int: return 1 if formen.has(w) and form_frei(w) else 0
+# 0 erste Haltung, 1 zweite Haltung, 2 was ein Endmeister hinterlassen hat (meisterwaffe.gd)
+static func form(w: String) -> int: return 2 if int(formen.get(w, 0)) == 2 and Meisterwaffe.frei(w) else 1 if int(formen.get(w, 0)) == 1 and form_frei(w) else 0
+static func stelle(w: String, f: int) -> void:
+	if f == 0: formen.erase(w)
+	else: formen[w] = f
 static func kaufe(w: String) -> bool:
 	if not kaufbar(w): return false
 	pigment -= int(WERKE[w][2]); hat[w] = true; if WAFFEN.has(w): waffe = w

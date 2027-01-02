@@ -177,6 +177,7 @@ func _process(_d: float) -> void:
 		"angriff": _angriff()
 		"form": _form()
 		"konter": _konterbild()
+		"meisterwaffe": _meisterwaffenbild()
 		"namen": _namenbild()
 		"siegel": _siegelbild()
 		"neu": _neu()
@@ -367,7 +368,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["zahlen", "netz", "koop", "koopbot", "meer", "siegel", "konter", "beiname", "hiebe", "menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "zweit", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
+	if teil in ["meisterwaffe", "zahlen", "netz", "koop", "koopbot", "meer", "siegel", "konter", "beiname", "hiebe", "menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "zweit", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -415,6 +416,7 @@ func _eingabe() -> void:
 			"koop": await _koop_pruefen()
 			"netz": await _netz_pruefen()
 			"zahlen": await _zahlen_pruefen()
+			"meisterwaffe": await _meisterwaffe_pruefen()
 			"koopbot": await _koop_bot()
 			"guete": _guete_pruefen()
 			"sprache": _sprache_pruefen()
@@ -2665,3 +2667,44 @@ func _zahlen_pruefen() -> void:
 	var o: Array[Vector3] = [Vector3(0, 0, -5)]; g = _stelle(o)[0]; g.wer = 2; sp.lauf.stufe = 3; var lang := 0; for i in 80: g._waehle_kette(); lang = maxi(lang, g.kette.size())
 	sp.lauf.stufe = 6; var spaet := 0; for i in 80: g._waehle_kette(); spaet = maxi(spaet, g.kette.size())
 	_ok("Tengu: frueh hoechstens drei Hiebe (%d), spaeter vier (%d)" % [lang, spaet], lang <= 3 and spaet == 4)
+# ---- Was die Endmeister hinterlassen
+func _meisterwaffenbild() -> void:
+	var w: String = sp.argumente["waffe"]; if n < 20: return
+	if n == 20: sp.frei_wellen = false; sp.anzeige.hinweis = 0.; sp.argumente["form"] = "2"; var g := _stelle([Vector3(-.5, 0, -1.7), Vector3(1.5, 0, -1.9), Vector3(-2.1, 0, -2.6)], 60.); for x in g: x.riss = 30.; x.fern = 2.; if w == "faecher": sp.wucht.zuende(x, 9.)
+	if n == 20: sp.meisterw.neu(); sp.ninja.ruestung(w); sp.ninja.yaw = 0.; sp.unsterblich = true; if w == "katana": for i in 3: sp.meisterw.parade(sp.ninja, sp.gegner[0])
+	if n < int(sp.argumente.get("ruht", "0")): return
+	if n >= 60 and n % 16 == 0: sp.ninja.druecke("hieb")
+func _meisterwaffe_pruefen() -> void:
+	sp.neu(); sp.frei_wellen = false; await _warte(70); var N_ := sp.ninja; var L := sp.lauf; var M := sp.meisterw; var v := Vector3(0, 0, -1.6)
+	for w: String in Meisterwaffe.ALLE: var A: Dictionary = Meisterwaffe.ALLE[w]; _ok("%s: Modell, Tat und Hiebe" % A["haltung"], Modell.gibt(A["netz"]) and Werk.TATEN.has(A["tat"]) and Werk.WAFFEN.has(w) and (A.get("folge", ["h1"]) as Array).all(func(h: String) -> bool: return not Formen.hol(h).is_empty()))
+	_ok("Sechs Endmeister, sechs Waffen", Meisterwaffe.ALLE.size() == Werk.WAFFEN.size() and Lauf.ENDMEISTER.all(func(t_: String) -> bool: return Meisterwaffe.von(t_) != ""))
+	var bau := func(w: String, orte: Array) -> Array[Samurai]:
+		L.gaben = {"bersten": 1}; sp.argumente["form"] = "2"; var r := _stelle(orte, 60.); sp.umbau.neu(); M.neu(); N_.ruestung(w); N_.yaw = 0.; N_.leben = N_.maxLeben; for x in r: x.riss = 30.; x.fern = 1.5
+		return r
+	# Glocke
+	var g: Array[Samurai] = bau.call("nodachi", [v, Vector3(3.4, 0, .6)]); var hg: float = g[1].leben; N_.druecke("hieb"); await _warte(28); var ein := g[0].leben; _ok("Glocke: erst nur, wer getroffen ist", ein < 60. and g[1].leben == hg); await _warte(46); _ok("dann klingt es nach, auch beim anderen", g[1].leben < hg and M.zahl == 1)
+	g = bau.call("nodachi", [Vector3(2.5, 0, 2.)]); M.parade(N_, g[0]); _ok("Eine Parade laeutet auch", g[0].leben < 60.)
+	# Zwilling
+	g = bau.call("kodachi", [v]); N_.druecke("hieb"); await _warte(12); ein = g[0].leben; await _warte(26); _ok("Zwilling: jeder Schnitt kommt noch einmal (%.1f, %.1f)" % [ein, g[0].leben], ein < 60. and g[0].leben < ein and M.zahl == 1)
+	g = bau.call("kodachi", [v]); N_.druecke("hieb"); await _warte(8); g[0].queue_free(); sp.gegner.clear(); await _warte(40); _ok("und stoert nicht, wenn keiner mehr da ist", true)
+	# Faeden
+	g = bau.call("kusarigama", [v, Vector3(5.5, 0, 3.), Vector3(-5.5, 0, 3.)]); M._binde(g[0]); M._binde(g[1]); M._binde(g[1]); _ok("Faeden: jeder nur einmal", M.seile.size() == 2); N_.druecke("hieb"); await _warte(34); _ok("Wer am Faden haengt, spuert es mit", g[1].leben < 60. and g[2].leben == 60.); _ok("Der Faden ist zu sehen", M.seile.size() == 2 and (M.seile[1]["m"] as Node3D).visible)
+	var ab: float = g[0].global_position.distance_to(g[1].global_position); M._ziehe(); await _warte(20); _ok("Der letzte Hieb zieht sie zusammen (%.1f auf %.1f)" % [ab, g[0].global_position.distance_to(g[1].global_position)], g[0].global_position.distance_to(g[1].global_position) < ab - 1.); g[0].queue_free(); sp.gegner.erase(g[0]); await _warte(3); _ok("Faellt einer, faellt der Faden", M.seile.size() == 1)
+	# Brennende Seiten
+	g = bau.call("faecher", [v, Vector3(1.6, 0, -3.2)]); N_.druecke("hieb"); await _warte(20); _ok("Seiten: der Hieb zuendet", g[0].brand > 0.); ein = g[0].leben; M.getroffen(N_, g[0], 3., true); _ok("Der letzte sprengt, das Feuer springt weiter", g[0].leben < ein - 2. and g[1].brand > 0. and M.zahl == 1)
+	# Masken
+	g = bau.call("katana", [v]); for i in 5: M.parade(N_, g[0])
+	await _warte(2); _ok("Masken: hoechstens drei, und sie schweben da", M.masken == 3 and M.maskenM.size() == 3); N_.druecke("hieb"); await _warte(20); var stark := 60. - g[0].leben; _ok("Der naechste Hieb traegt sie alle", M.masken == 0 and M.maskenM.is_empty()); g = bau.call("katana", [v]); N_.druecke("hieb"); await _warte(20); var schwach := 60. - g[0].leben; _ok("und trifft viel haerter (%.1f gegen %.1f)" % [stark, schwach], stark > schwach * 2.3)
+	g = bau.call("katana", [v]); g[0].riss = 0.; g[0].yaw = PI; M.parade(N_, g[0]); M.vor(N_); _ok("Keine Deckung haelt ihn auf", M.bricht()); M.vor(N_); _ok("nur diesen einen", not M.bricht())
+	# Ruder
+	g = bau.call("pinsel", [v, Vector3(.3, 0, -4.6)]); var z1 := g[1].global_position.z; for i in 3: N_.druecke("hieb"); await _warte(22)
+	await _warte(50); _ok("Ruder: die Welle nimmt auch den Hinteren mit (%.1f auf %.1f)" % [z1, g[1].global_position.z], g[1].leben < 60. and g[1].global_position.z < z1 - 1. and M.zahl >= 1); _ok("keine stehenden Striche", sp.linien.alle.is_empty())
+	# Im Spiel bleiben Umbau und Rang der Grundwaffe
+	L.gaben = {"u_halb": 1}; N_.ruestung("nodachi"); _ok("Umbauten gelten weiter", N_.W["tempo"] > float(Meisterwaffe.ALLE["nodachi"]["tempo"]) * 1.3); L.gaben = {}
+	# Freigabe und Speichern
+	sp.argumente.erase("form"); var tt := Werk.taten.duplicate(); var hh := Werk.hat.duplicate(); var ff := Werk.formen.duplicate(); Werk.taten = {}; Werk.hat = {"nodachi": true}; Werk.formen = {"nodachi": 2}; _ok("Ohne Sieg bleibt sie fort", Werk.form("nodachi") == 0); sp.anzeige.post.clear(); sp.tat("glocke"); _ok("Der Sieg bringt sie, und es wird gesagt", Werk.form("nodachi") == 2 and sp.anzeige.post.size() >= 2)
+	_ok("Ohne die Grundwaffe noch nicht", not Meisterwaffe.frei("kodachi")); N_.ruestung("nodachi"); _ok("In der Hand", N_.form == 2 and N_.W["netz"] == "mw_glocke"); L.modus = "tag"; N_.ruestung("nodachi"); _ok("Tagesrolle: alle gleich", N_.form == 0); L.modus = ""
+	var W := sp.anzeige.waffen; W.auf("nodachi"); await _warte(20); _ok("Waffenbuch zeigt sie", W.form == 2 and W._zeigt() == W.W.size() + W.wahl); W._haltung(0); _ok("und die Grundwaffe", W._zeigt() == W.wahl); W._haltung(2); W.nimm(); _ok("Nehmen", Werk.form("nodachi") == 2 and not W.offen); W.auf("kodachi"); await _warte(5); W._haltung(2); _ok("Verschlossen nennt den Namen", str(W.lage()[0]) in ["LOCKED"] or str(W.lage()[0]).begins_with("UNLOCK")); W.zu()
+	L._nimm_waffe("nodachi", Vector3.ZERO); _ok("Staender: weiter zur ersten", Werk.form("nodachi") == 0); Werk.taten = tt; Werk.hat = hh; Werk.formen = ff; N_.ruestung("katana"); M.neu()
+	# Die zweite Person fuehrt ihre eigene
+	_stelle([]); sp.koop.komm(5); await _warte(3); var war := sp.koop.als(sp.koop.b); sp.meisterw.masken = 2; sp.koop.als(war); _ok("Zu zweit: jeder seine eigenen Masken", sp.meisterw.masken == 0 and sp.koop.meisterw.masken == 2); sp.koop.geh()

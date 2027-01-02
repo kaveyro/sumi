@@ -7,7 +7,7 @@ class Weiche extends Node:
 	func _process(dt: float) -> void: f.call(dt)
 const LEGENDE := 1.7; const HEBT := 1.9; const LEINE := 15.
 var sp: Spiel; var an := false; var wartet := false; var geraet := -1; var haupt: Ninja; var b: Bruder
-var konter: Konter; var umbau: Umbau; var schliff: Schliff; var zweit: Zweit; var stick := true; var wacheAn := false; var form := false; var drin := false
+var konter: Konter; var umbau: Umbau; var schliff: Schliff; var meisterw: Meisterwaffe; var zweit: Zweit; var stick := true; var wacheAn := false; var form := false; var drin := false
 var weichen: Array[Weiche] = []; var ziele := {}; var wahlT := 0.; var hebt := 0.; var hebtS := 0.; var alt := {}; var duo := {}; var duette := 0; var gehoben := 0; var gefallen := 0
 func _init(s: Spiel) -> void: sp = s
 
@@ -18,7 +18,7 @@ func schalte() -> void:
 func erlaubt() -> bool: return sp.lauf != null and sp.lauf.modus not in ["lehre", "erinnerung"]
 func komm(g: int) -> void:
 	wartet = false; if an: return
-	geraet = g; haupt = sp.ninja; konter = Konter.new(sp); umbau = Umbau.new(sp); schliff = Schliff.new(sp); zweit = Zweit.new(sp); stick = true; wacheAn = false; form = false; drin = false; ziele = {}
+	geraet = g; haupt = sp.ninja; konter = Konter.new(sp); umbau = Umbau.new(sp); schliff = Schliff.new(sp); meisterw = Meisterwaffe.new(sp); zweit = Zweit.new(sp); stick = true; wacheAn = false; form = false; drin = false; ziele = {}
 	b = Bruder.new(); b.sp = sp; b.process_priority = 10; an = true; sp.add_child(b)
 	for x: Array in [[9, _hin], [19, _zurueck]]: var w := Weiche.new(); w.process_priority = x[0]; w.f = x[1]; w.process_mode = Node.PROCESS_MODE_PAUSABLE if x[0] == 9 else Node.PROCESS_MODE_ALWAYS; sp.add_child(w); weichen.append(w)
 	Tasten.zweiter = g; Tasten.bau(); _auf(); sp.klang.spiel("zieh", b.global_position, -3.); sp.druckwelle(b.global_position, 1.6, Vector3.ONE * .9, .5, true)
@@ -48,12 +48,12 @@ func heim() -> void: als(haupt)
 func als(n: Ninja) -> Ninja:
 	var vor := sp.ninja; if not an or n == vor or n != haupt and n != b: return vor
 	sp.ninja = n; drin = n == b
-	var k := sp.konter; sp.konter = konter; konter = k; var u := sp.umbau; sp.umbau = umbau; umbau = u; var s := sp.schliff; sp.schliff = schliff; schliff = s; var z := sp.zweit; sp.zweit = zweit; zweit = z
+	var k := sp.konter; sp.konter = konter; konter = k; var u := sp.umbau; sp.umbau = umbau; umbau = u; var s := sp.schliff; sp.schliff = schliff; schliff = s; var mw := sp.meisterw; sp.meisterw = meisterw; meisterw = mw; var z := sp.zweit; sp.zweit = zweit; zweit = z
 	var t := sp.stick; sp.stick = stick; stick = t; var w := sp.wacheAn; sp.wacheAn = wacheAn; wacheAn = w
 	if drin: form = sp.blutkunst.form; sp.blutkunst.form = false
 	else: sp.blutkunst.form = form
 	Tasten.suf = "_2" if drin else ""; return vor
-func _hin(dt: float) -> void: als(b); sp.konter.takt(dt); sp.umbau.takt(dt); sp.schliff.takt(dt); sp.zweit.takt(dt)
+func _hin(dt: float) -> void: als(b); sp.konter.takt(dt); sp.umbau.takt(dt); sp.schliff.takt(dt); sp.meisterw.takt(dt); sp.zweit.takt(dt)
 func _zurueck(_dt: float) -> void: heim()
 
 # ---- Eingaben der zweiten Person

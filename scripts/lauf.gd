@@ -801,10 +801,9 @@ func _streichle() -> bool:
 func _nimm_waffe(w: String, o: Vector3) -> bool:
 	if not Werk.darf(w) and not Werk.kaufe(w): sp.klang.spiel("leer", o, -4.); sp.anzeige.meldung("Locked", "Unlock the %s first." % Werk.braucht(w) if Werk.WERKE.has(Werk.WERKE[w][3]) else "The Painter still holds it. Bring him to his knees."); return false
 	if sp.ninja.waffe == w:      # schon in der Hand: andere Haltung
-		if not Werk.form_frei(w): sp.klang.spiel("leer", o, -4.); sp.anzeige.meldung("One stance", "Win a boss duel with it to learn the second."); return false
-		if Werk.formen.has(w): Werk.formen.erase(w)
-		else: Werk.formen[w] = true
-		sp.anzeige.meldung(Formen.HALTUNG[w]["haltung"] if Werk.form(w) == 1 else "First Stance", Formen.HALTUNG[w]["satz"] if Werk.form(w) == 1 else Werk.WAFFEN[w]["zeile"])
+		if not Werk.form_frei(w) and not Meisterwaffe.frei(w): sp.klang.spiel("leer", o, -4.); sp.anzeige.meldung("One stance", "Win a boss duel with it to learn the second."); return false
+		var f := Werk.form(w); f = (1 if Werk.form_frei(w) else 2) if f == 0 else 2 if f == 1 and Meisterwaffe.frei(w) else 0; Werk.stelle(w, f)
+		sp.anzeige.meldung(Formen.wie(w, f)["haltung"] if f > 0 else "First Stance", Formen.wie(w, f)["satz"] if f > 0 else Werk.WAFFEN[w]["zeile"])
 	Werk.waffe = w; Werk.sichere(); sp.ninja.ruestung(w); sp.klang.spiel("zieh", o); sp.funke(o + Vector3(0, 1.2, 0), 1.6, Spiel.JADE); _werkorte.call_deferred(); return false
 func _waffenwahl(w: String) -> bool: sp.anzeige.waffen.auf(w); return false
 func _oeffne(seite: String, o: Vector3) -> bool:
@@ -817,7 +816,7 @@ func _oeffne(seite: String, o: Vector3) -> bool:
 func _werkorte() -> void:
 	for x in orte: (x["z"] as Node).queue_free()
 	orte.clear(); nah = {}; var i := 0
-	var hn: String = Formen.HALTUNG[sp.ninja.waffe]["haltung"] if Werk.form(sp.ninja.waffe) == 1 else ""; var frei_ := 0; for w: String in Werk.WAFFEN: frei_ += int(Werk.darf(w))
+	var hn: String = Formen.wie(sp.ninja.waffe, Werk.form(sp.ninja.waffe)).get("haltung", ""); var frei_ := 0; for w: String in Werk.WAFFEN: frei_ += int(Werk.darf(w))
 	ort(WAFFENBUCH, Werk.WAFFEN[sp.ninja.waffe]["zeichen"], "The Arms Book", "%s in your hand, %d of %d weapons free" % [Werk.WAFFEN[sp.ninja.waffe]["name"] + ("" if hn == "" else ", " + hn), frei_, Werk.WAFFEN.size()], "choose a weapon", _waffenwahl.bind(""), 0, {"still": true})
 	for x: Array in [[WERKSTATT, "The Grinding Stone", "turn pigment into new possibilities", "werke"], [41, "The Oath Scroll", "make the road harder, and richer" if Werk.taten.has("tor") else "defeat the Gatekeeper to swear an oath", "schwuere"], [WIND, "The Clothes Chest", "%d of %d pieces, for body, head and neck" % [Tracht.zahl().x, Tracht.zahl().y], "schale"], [24, "The Wall of Deeds", "%d of %d done" % [Werk.taten.size(), Werk.TATEN.size()], "taten"], [12, "The Empty Court", "choose a foe and practice, nothing counts", "ring"], [41, "The Logbook", "your last runs, and what you found on the way", "chronik"]]:
 		ort(WERKPLATZ[i], x[0], x[1], x[2], "open", _oeffne.bind(x[3], WERKPLATZ[i]), 0, {"still": true, "sperre": "truhe" if x[3] == "schale" else ""}); i += 1

@@ -87,6 +87,7 @@ static func _baue() -> void:
 	_hand["spalt3"] = [[.2, h.call(o0, {"HY": .06, "HN": -22, "BN": -20, "FRY": .16}), .5], [.27, o1, 1.6], [.31, h.call(o2, {"HY": -.54, "KS": -30}), 1.3], [.58, h.call(o2, {"HY": -.52, "KS": -27}), .9], [.86, h.call(o2, {"HY": -.36, "KS": -12}), .6]]
 
 # ---- Was die Hiebe ausser dem Treffer noch tun
+static func wie(w: String, f: int) -> Dictionary: return {} if f == 0 else HALTUNG[w] if f == 1 else Meisterwaffe.ALLE[w]
 static func hieb(sp: Spiel, n: Ninja, f: float, letzt: bool) -> void:
 	var s := n.schlag; var o := n.global_position
 	if str(s["name"]).begins_with("t_") or s.has("technik"): Waffenprobe.wirke(n, s, f)

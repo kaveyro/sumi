@@ -34,8 +34,7 @@ static func zeile(m: String) -> String:
 # Vor dem Neubeginn: was er trug und schwor
 static func kleide(m: String) -> void:
 	var d: Dictionary = Werk.angefangen[m]; var W: Array = d["werk"]; Werk.waffe = W[0]; var z := str(d.get("zweit", "")); if Zweit.ARTEN.has(z) and Werk.darf(z): Werk.zweit = z
-	if int(W[1]) == 1: Werk.formen[W[0]] = true
-	else: Werk.formen.erase(W[0])
+	Werk.stelle(W[0], int(W[1]))
 	Werk.schwur = {}; for x: String in W[2]: Werk.schwur[x] = true
 	Werk.begleiter = W[3]; Netsuke.haengt = d["netsuke"][0]
 static func hole(L: Lauf, d: Dictionary) -> void:

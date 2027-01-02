@@ -16,7 +16,7 @@ func weg() -> void:
 # Schlagwerte der umgebauten Waffe
 func werte(w: String) -> Dictionary:
 	var W: Dictionary = Werk.WAFFEN[w].duplicate(true); if sp == null or sp.lauf == null: return W
-	if sp.ninja.form == 1: W.merge(Formen.HALTUNG[w], true)
+	W.merge(Formen.wie(w, sp.ninja.form), true)
 	var F: Array = W["folge"]; if w == "katana" and hat("u_vier"): W["folge"] = F + [F[-1]]
 	if w == "nodachi" and hat("u_halb"): W["tempo"] *= 1.42; W["weite"] *= .8; W["schaden"] *= .84
 	if w == "kodachi" and hat("u_haspel"): W["folge"] = F.slice(0, 2) + F.slice(0, 2) + F.slice(0, 2) + F.slice(0, 2) + [F[-1]]
@@ -51,7 +51,7 @@ func hieb(n: Ninja, f: float, letzt: bool, schaden: float) -> void:
 	var o := n.global_position
 	if zieht: zieht = false; _linie(n, 5.2, schaden * f)
 	elif n.ausDash and hat("u_stoss"): _linie(n, 4.8, schaden * f)
-	if n.waffe == "pinsel": sp.linien.male(n, n.schlag, letzt, schaden * f)
+	if n.waffe == "pinsel" and n.form != 2: sp.linien.male(n, n.schlag, letzt, schaden * f)
 	Formen.hieb(sp, n, f, letzt)
 	if hat("u_wellen"): sp._sichel(o, n.ziel, .28 * f, .62, .3)
 	if not letzt: return

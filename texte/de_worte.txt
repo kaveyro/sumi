@@ -2920,3 +2920,26 @@ Cut a lane through the fire before you fight in it.	Schlag eine Schneise ins Feu
 When the water draws back, find high ground.	Wenn das Wasser zurückweicht, such dir einen hohen Platz.
 %s has ended more of your runs than anyone. The Trials let you practise that duel.	%s hat mehr deiner Läufe beendet als alle anderen. In den Proben kannst du dieses Duell üben.
 Take the blow you know and deflect it. The rest will wait.	Pariere den Schlag, den du kennst. Der Rest wartet.
+Court Manners	Hofmanieren
+COURT MANNERS	HOFMANIEREN
+The Sunken Bell	Die versunkene Glocke
+THE SUNKEN BELL	DIE VERSUNKENE GLOCKE
+The Pale Pair	Das blasse Paar
+THE PALE PAIR	DAS BLASSE PAAR
+Borrowed Strings	Geliehene Fäden
+BORROWED STRINGS	GELIEHENE FÄDEN
+The Last Chapter	Das letzte Kapitel
+THE LAST CHAPTER	DAS LETZTE KAPITEL
+The Long Oar	Das lange Ruder
+THE LONG OAR	DAS LANGE RUDER
+Every deflection hangs a mask on the blade, up to three. The next blow wears them all and no guard stops it.	Jede Parade hängt eine Maske an die Klinge, bis zu drei. Der nächste Hieb trägt sie alle, und keine Deckung hält ihn auf.
+A hammer that rings. Half a heartbeat after a blow lands, its toll hits everyone around you. The last blow tolls twice.	Ein Hammer, der klingt. Kurz nach jedem Treffer trifft sein Schlag alle um dich herum. Der letzte Hieb läutet zweimal.
+Somebody cuts along. Every cut lands again a moment later, from the other side.	Jemand schneidet mit. Jeder Schnitt kommt einen Augenblick später noch einmal, von der anderen Seite.
+Every hit ties a string, up to five foes. What cuts one of them cuts them all. The last blow pulls the strings together.	Jeder Treffer knüpft einen Faden, an bis zu fünf Gegner. Was einen trifft, trifft alle. Der letzte Hieb zieht sie zusammen.
+Burning pages. Every stroke sets fire, and the last one makes whoever burns go up like a library.	Brennende Seiten. Jeder Hieb zündet an, und der letzte lässt jeden, der brennt, hochgehen wie eine Bibliothek.
+Your strokes are water. Each one shoves, and the last sends a wave that carries foes along until something stops them.	Deine Hiebe sind Wasser. Jeder schiebt, und der letzte schickt eine Welle, die Gegner mitnimmt, bis etwas sie aufhält.
+Left behind by %s.	Beute aus dem Duell: %s.
+Left behind by %s. You find it in The Arms Book, next to the %s.	Beute aus dem Duell: %s. Du findest sie im Waffenbuch, Klinge: %s.
+%s still holds it.	Gehört noch jemandem: %s.
+%s still holds it. Win it.	Gehört noch jemandem: %s. Hol sie dir.
+Win a boss duel with a weapon for its second stance. The last masters leave a third.	Ein gewonnenes Meisterduell bringt die zweite Haltung einer Waffe. Die Endmeister hinterlassen eine dritte.
