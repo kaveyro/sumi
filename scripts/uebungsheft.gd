@@ -57,6 +57,9 @@ func ereignis(e: InputEvent) -> void:
 			KEY_LEFT, KEY_A: _geh(Vector2.LEFT)
 			KEY_RIGHT, KEY_D: _geh(Vector2.RIGHT)
 func _breit() -> float: return (size.x - 192.) / 5.
+func _bringt(s: int) -> String:      # was die naechste Stufe im Studio oder unterwegs oeffnet
+	var N_: Array[String] = []; for k: String in Oeffnung.ALLE: if int(Oeffnung.ALLE[k][0]) == s and not Oeffnung.ist(k): N_.append(Oeffnung.ALLE[k][2])
+	return "" if N_.is_empty() else ", opens " + N_[0] + (" and more" if N_.size() > 1 else "")
 func _ort(k: String) -> Vector2: var K: Array = Koennen.BAUM[k]; var h := (size.y - 628.) / 3.; return Vector2(96. + _breit() * (int(K[0]) + .5) + 78. * int(K[2]), 308. + h * int(K[1]))
 func _knopf() -> Rect2: return Rect2(size.x - 96. - 330., size.y - 184., 330., 64.)
 func _zurueck() -> Rect2: return Rect2(size.x - 96. - 330., 62., 330., 54.)
@@ -74,7 +77,7 @@ func _draw() -> void:
 	if not offen: return
 	var a := 1. - pow(1. - clampf(t / .22, 0., 1.), 3.); var s := Koennen.stufe(); var pk := Koennen.punkte(); draw_rect(Rect2(Vector2.ZERO, size), Color(SCHWARZ, .95))
 	_s(laut, Vector2(96., 112.), "THE COPYBOOK", 58, HELL); var x := 96. + laut.get_string_size("THE COPYBOOK", HORIZONTAL_ALIGNMENT_LEFT, -1, 58).x + 60.; _s(laut, Vector2(x, 88.), "LEVEL %d" % s, 32, GELB); _s(wort, Vector2(x + 170., 88.), "%d point%s to spend" % [pk, "" if pk == 1 else "s"], 24, HELL if pk > 0 else Color(.62, .61, .59))
-	var bk := Rect2(x, 102., 520., 12.); draw_rect(bk, Color(.2, .2, .2)); draw_rect(Rect2(bk.position, Vector2(bk.size.x * Koennen.anteil() * a, 12.)), GELB); _s(wort, Vector2(bk.end.x + 16., 115.), "the last page" if s >= Koennen.HOECHST else "%d to go" % (Koennen.bis(s + 1) - Koennen.ep), 21, Color(.72, .71, .69))
+	var bk := Rect2(x, 102., 520., 12.); draw_rect(bk, Color(.2, .2, .2)); draw_rect(Rect2(bk.position, Vector2(bk.size.x * Koennen.anteil() * a, 12.)), GELB); _s(wort, Vector2(bk.end.x + 16., 115.), "the last page" if s >= Koennen.HOECHST else "%d to go" % (Koennen.bis(s + 1) - Koennen.ep) + _bringt(s + 1), 21, Color(.72, .71, .69))
 	var Z := _zurueck(); Bilder.kasten(self, Z, ROT if frage > 0. else Color(.17, .17, .17), 3., HELL if frage > 0. else Color(.4, .4, .4), .16); _s(wort, Z.position + Vector2(0., 35.), "sure? press again" if frage > 0. else "take all points back", 23, HELL, HORIZONTAL_ALIGNMENT_CENTER, Z.size.x)
 	for z in 5:
 		var W: Array = Koennen.ZWEIGE[z]; var f: Color = W[2]; var mx := 96. + _breit() * (z + .5); var n := Koennen.im_zweig(z); var b := Rect2(mx - _breit() * .5 + 10., 150. + (1. - a) * 300. * (1 + z), _breit() - 20., size.y - 392.); draw_rect(b, Color(.085, .085, .085)); draw_rect(Rect2(b.position, Vector2(b.size.x, 4.)), f if n > 0 else Color(.3, .3, .3))

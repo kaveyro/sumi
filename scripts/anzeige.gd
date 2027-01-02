@@ -124,7 +124,7 @@ func _siegel() -> void:
 	var L := sp.lauf; var n := sp.ninja.global_position; var ruhe := rede.offen or gesicht.offen or m.visible; var jetzt := {}
 	for x: Dictionary in L.orte:
 		var d := n.distance_to(x["o"]); var a := (1. - smoothstep(9., 13., d)) * clampf(float(x["t"]) * 2. - .2, 0., 1.) * (0. if ruhe else 1.); if a <= .02: continue
-		var p := sp.kam.unproject_position((x["o"] as Vector3) + Vector3(0, .9, 0)); if p.x < -30. or p.y < -30. or p.x > schilder.size.x + 30. or p.y > schilder.size.y + 30.: continue
+		var p := sp.kam.unproject_position((x["o"] as Vector3) + Vector3(0, .9, 0)); if p.x < -30. or p.y < -30. or p.x > schilder.size.x + 30. or p.y > schilder.size.y + 30. or not post.is_empty() and p.x > schilder.size.x - 660. and p.y > 105. and p.y < 235.: continue      # nicht ueber die Meldung oben rechts
 		var nah: float = smoothstep(0., 1., x["nah"]); var ton: Vector3 = x["ton"]; var zu := ton.x + ton.y + ton.z < 1.6; var gold := ton.is_equal_approx(Spiel.GOLD * 1.1); _stempel(x["nr"], p, 30. + 8. * nah, Color(.3, .28, .28, .85) if zu else SIEGELROT, .06 * sin((x["o"] as Vector3).x * 3.), a)
 		if gold: schilder.draw_circle(p + Vector2(19., -19.), 7.5, Color(.05, .04, .04, a)); schilder.draw_circle(p + Vector2(19., -19.), 5.5, Color(1., .76, .22, a))
 	for t in L.tore:

@@ -112,6 +112,14 @@ def ge_zettel(B):
 def ge_licht(B):
     B.teil(rohr([V(.012 * sin(z * 30), 0, z) for z in np.linspace(-.05, .13, 12)], [.052 * math.sqrt(max(0., 1 - ((z + .0) / .055) ** 2)) + .003 if z < .0 else .055 * (1 - z / .13) ** 1.4 + .001 for z in np.linspace(-.05, .13, 12)], 14), .97, GLUT, winkel=60)
 def ge_blatt(B): B.teil(platte([[V(x * (.35 + .65 * sin(pi * min(1, v + .15))), .07 * v - .03, .012 * x * x * 900 * .01) for x in (-.032, 0, .032)] for v in np.linspace(0, 1, 5)], .004), .5, .9)
-ALLE = {"ge_falter": ge_falter, "ge_zettel": ge_zettel, "ge_licht": ge_licht, "ge_blatt": ge_blatt, "heftpult": heftpult, "fd_tisch": tisch, "fd_kamm": kamm, "fd_tusche": tusche, "fd_schluessel": schluessel, "fd_napf": napf, "fd_feder": feder, "fd_kreisel": kreisel, "fd_maske": maskeh, "fd_lampe": lampe, "fd_buch": buch, "fd_skizze": skizze, "kz_leib": kz_leib, "kz_kopf": kz_kopf, "kz_bein": kz_bein, "kz_schwanz": kz_schwanz, "kz_spitze": kz_spitze, "vg_leib": vg_leib, "vg_fluegel": vg_fluegel}
+def sperre(B):
+    """Ein Stueck Absperrung, 2.6 m: zwei Pfosten, durchhaengendes Strohseil, gefaltete Papierstreifen, ein Siegel"""
+    for s in (1, -1): B.teil(rohr([(s * 1.3, 0, 0), (s * 1.3, 0, 1.06)], [.06, .05], 10), .2, .35); B.teil(rohr([(s * 1.3, 0, 1.04), (s * 1.3, 0, 1.12)], [.075, .05], 10), .1, .35); B.teil(quader((s * 1.3, 0, .05), (.3, .3, .1)), .3, .35, winkel=40)
+    h = lambda x: .78 + .18 * (x / 1.3) ** 2; X = np.linspace(-1.3, 1.3, 40)
+    for k in (0, pi): B.teil(rohr([(x, .026 * cos(x * 16 + k), h(x) + .026 * sin(x * 16 + k)) for x in X], [.034] * 40, 7), .74, .3, winkel=50)
+    for i, x in enumerate((-.92, -.46, .46, .92)):
+        for j in range(3): o = V(x + (.045 if j % 2 else -.02), .05 + .012 * j, h(x) - .09 - .13 * j); B.teil(quader(o, (.13, .008, .15), rot(V(0, 1, 0), .16 if j % 2 else -.16)), .97, .2, winkel=30)
+    B.teil(quader((0, .05, .6), (.24, .012, .34)), .96, .2, winkel=30); B.teil(quader((0, .06, .6), (.15, .012, .15)), ROT_, GOLD, winkel=30); B.teil(quader((0, -.05, .6), (.24, .012, .34)), .96, .2, winkel=30); B.teil(quader((0, -.06, .6), (.15, .012, .15)), ROT_, GOLD, winkel=30)
+ALLE = {"sperre": sperre, "ge_falter": ge_falter, "ge_zettel": ge_zettel, "ge_licht": ge_licht, "ge_blatt": ge_blatt, "heftpult": heftpult, "fd_tisch": tisch, "fd_kamm": kamm, "fd_tusche": tusche, "fd_schluessel": schluessel, "fd_napf": napf, "fd_feder": feder, "fd_kreisel": kreisel, "fd_maske": maskeh, "fd_lampe": lampe, "fd_buch": buch, "fd_skizze": skizze, "kz_leib": kz_leib, "kz_kopf": kz_kopf, "kz_bein": kz_bein, "kz_schwanz": kz_schwanz, "kz_spitze": kz_spitze, "vg_leib": vg_leib, "vg_fluegel": vg_fluegel}
 if __name__ == "__main__":
     for n in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ALLE): B = Bau(); ALLE[n](B); B.schreib(n)

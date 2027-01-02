@@ -25,10 +25,44 @@ const TEE := Vector3(-9.5, 0, 35.2); const SCHNEIDER := Vector3(10., 0, 40.1); c
 const LAUNEN := [["morning", Vector3(1.07, .99, .88), Vector3(.56, .46, .5), Vector3(1., .66, .36), Vector3(1., .55, .2)], ["noon", Vector3(1.1, 1.06, .98), Vector3(.5, .52, .6), Vector3(.74, .82, .4), Vector3(1., .6, .26)],
 	["evening", Vector3(1.14, .74, .52), Vector3(.5, .24, .4), Vector3(1.05, .44, .22), Vector3(1., .46, .12)], ["night", Vector3(.56, .7, 1.04), Vector3(.13, .17, .42), Vector3(.5, .5, .86), Vector3(1., .6, .22)]]
 
+# Was noch nicht gemalt ist, haengt hinter einem Seil und gehoert nicht zu den Flaechen
+static var flaechen: Array[Rect2] = FLAECHE
+static func messe() -> void:
+	var w := Oeffnung.ist("west"); var o := Oeffnung.ist("ost"); var x0 := -27.9 if w else -9.5; var x1 := 27.9 if o else 9.5; var p0 := -13. if w else -9.3; var p1 := 13. if o else 9.3; flaechen = [FLAECHE[0]]; flaechen.append(Rect2(p0, -1.7, p1 - p0, 3.4)); flaechen.append(Rect2(x0, 8., x1 - x0, 2.5))
+	if w: flaechen.append(FLAECHE[1])
+	if o: flaechen.append(FLAECHE[2])
+	if Oeffnung.ist("garten"): flaechen.append(FLAECHE[5])
+	if Oeffnung.ist("rand"): flaechen.append(FLAECHE[6]); flaechen.append(FLAECHE[7])
+static func zu(o: Vector3) -> bool: var g := gebiet(o); return g != "" and not Oeffnung.ist(g)
+const SCHILD := {"west": Vector3(-9.5, 0, 0), "ost": Vector3(9.5, 0, 0), "garten": Vector3(0, 0, 10.5), "rand": Vector3(0, 0, 26.2)}
+var seile := {}; var faellt := {}      # Bereich: Seilstuecke, und was gerade zu Boden geht
+func _seil(k: String, a: Vector3, b: Vector3) -> void:
+	var L := a.distance_to(b); var n := maxi(1, roundi(L / 2.6)); if not seile.has(k): seile[k] = []
+	for i in n: var m := _netz("sperre", a.lerp(b, (i + .5) / n)); m.basis = Basis(Vector3.UP, atan2(-(b - a).z, (b - a).x)).scaled_local(Vector3(L / n / 2.6, 1., 1.)); m.set_instance_shader_parameter("da", 1.); m.set_instance_shader_parameter("akzent", ROT); (seile[k] as Array).append(m)
+func _spanne() -> void:
+	messe(); var da := func(k: String) -> bool: return not Oeffnung.ist(k) or k in Oeffnung.neu      # was neu ist, haengt noch einen Augenblick
+	if da.call("west"): _seil("west", Vector3(-10.1, 0, 2.1), Vector3(-10.1, 0, -2.1)); _seil("west", Vector3(-10.1, 0, 10.8), Vector3(-10.1, 0, 7.9))
+	if da.call("ost"): _seil("ost", Vector3(10.1, 0, 2.1), Vector3(10.1, 0, -2.1)); _seil("ost", Vector3(10.1, 0, 10.8), Vector3(10.1, 0, 7.9))
+	if da.call("garten"): _seil("garten", Vector3(-18.9 if Oeffnung.ist("west") else -10.1, 0, 11.), Vector3(18.9 if Oeffnung.ist("ost") else 10.1, 0, 11.))
+	if da.call("rand") and Oeffnung.ist("garten"): _seil("rand", Vector3(-4.3, 0, 26.7), Vector3(4.3, 0, 26.7))
+	if Oeffnung.neu.is_empty(): return
+	sp.nach(1.9, _zeige, self)
+func _zeige() -> void:      # Seile fallen, und die Meldungen sagen, was dazugekommen ist
+	for k in Oeffnung.neu:
+		sp.anzeige.meldung(Oeffnung.ALLE[k][2], Oeffnung.ALLE[k][3], true)
+		if seile.has(k): faellt[k] = 0.; var o: Vector3 = SCHILD[k]; sp.klang.spiel("bruch", o, -5., .8); sp.klang.spiel("gong", o, -7., 1.4)
+	Oeffnung.neu.clear(); Werk.sichere()
+func _falle(dt: float) -> void:
+	for k: String in faellt.keys():
+		var t: float = faellt[k] + dt; faellt[k] = t; var i := 0
+		for m: MeshInstance3D in seile[k]: var u := clampf(t / .9 - .07 * i, 0., 1.); i += 1; m.position.y = -.5 * u * u; m.set_instance_shader_parameter("da", 1. - u)
+		if t > 2.2:
+			for m: MeshInstance3D in seile[k]: m.queue_free()
+			seile.erase(k); faellt.erase(k)
 # Der naechste begehbare Punkt: in irgendeiner der Flaechen, sonst auf ihrem Rand
 static func halte(o: Vector3) -> Vector3:
 	var best := o; var w := INF
-	for r in FLAECHE:
+	for r in flaechen:
 		var q := Vector3(clampf(o.x, r.position.x, r.end.x), o.y, clampf(o.z, r.position.y, r.end.y)); var d := Vector2(q.x - o.x, q.z - o.z).length_squared(); if d <= 0.: return o
 		if d < w: w = d; best = q
 	return best
@@ -60,7 +94,7 @@ func baue() -> void:
 	for o: Vector3 in PUPPEN: var p := Strohmann.new(); p.sp = sp; p.ort_ = o; add_child(p); p.global_position = o; p.yaw = PI; p.zustand = Samurai.NAH; puppen.append(p)
 	for M: Array in MEISTER: if besiegt(M[0]): _statue(M)
 	_stationen(); for k: String in Fund.ALLE: if Fund.da(k): stelle_hin(k)
-	_leben()
+	_leben(); _spanne()
 	for k: String in AUSBAU:
 		if Werk.studio.has(k): _errichte(k)
 		else: entwurf[k] = _netz("st_plan", (AUSBAU[k][4] as Vector3) + Vector3(0, 0, -.95)); (entwurf[k] as MeshInstance3D).material_override = sp.arenaM.material_override
@@ -88,7 +122,8 @@ func lausche() -> bool:
 	var n := sp.ninja; n.gebaerde("schoepf", Vector3(-9.5, 0, 40.4)); sp.klang.spiel("laut_tropf", QUELLE, -4., .8); n.leben = n.maxLeben; var H := winke(); rat = (rat + 1) % H.size(); sp.anzeige.meldung("The Hot Spring", H[rat], true); return false
 var rat := -1
 static func winke() -> Array[String]:
-	var H: Array[String] = []; var wo := {}; for B: Array in Bildrolle.ALLE: if not Werk.bilder.has(B[0]): wo[B[3]] = int(wo.get(B[3], 0)) + 1
+	var H: Array[String] = []; var wo := {}; var nx := Oeffnung.naechste(); if nx != "": H.append("%s %s." % [Oeffnung.ALLE[nx][2], Oeffnung.wie(nx)])
+	for B: Array in Bildrolle.ALLE: if not Werk.bilder.has(B[0]): wo[B[3]] = int(wo.get(B[3], 0)) + 1
 	for M: Array in MEISTER: if not besiegt(M[0]): H.append("%s has not met you yet, or not for long enough." % M[1]); break
 	for g: String in wo: H.append("%d picture%s still hidden in %s. Break things there." % [wo[g], " is" if wo[g] == 1 else "s are", g])
 	for k: String in Fund.ALLE: if int(Fund.stand.get(k, 0)) == 1: H.append("%s is waiting for what you carry in your sleeve." % Stimmen.LEUTE[Fund.ALLE[k][1]][0]); break
@@ -208,7 +243,8 @@ func _process(dt: float) -> void:
 		elif not nah and p in sp.gegner: sp.gegner.erase(p)
 	var g := gebiet(n); if g != war:
 		war = g; if da and g != "" and not gesehen.has(g): gesehen[g] = true; sp.anzeige.raum(0, GEBIETE[g][0], GEBIETE[g][1], Color(.5, .85, .7))
-	_teich(dt); _gluehe(); if is_instance_valid(sp.lauf.katze): for x in sp.lauf.orte: if x["titel"] == "The Cat": x["o"] = sp.lauf.katze.global_position; break
+	_teich(dt); _gluehe(); if not faellt.is_empty(): _falle(dt)
+	if is_instance_valid(sp.lauf.katze): for x in sp.lauf.orte: if x["titel"] == "The Cat": x["o"] = sp.lauf.katze.global_position; break
 	if dampf != null:
 		for i in dampf.multimesh.instance_count:
 			var k := fposmod(zeit * .16 + i * .083, 1.); var w := i * 2.4; var gr := .7 + 1.5 * k; dampf.multimesh.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * gr), Vector3(-9.5 + cos(w) * 1.1 + .5 * k + .15 * sin(zeit + i), .2 + 1.9 * k, 40.4 + sin(w) * .7))); dampf.multimesh.set_instance_color(i, Color(1, 1, 1, .3 * sin(k * PI)))

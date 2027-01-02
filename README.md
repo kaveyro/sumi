@@ -34,6 +34,7 @@ A ninja, a brush of blood, fourteen gates, and a blank page behind the last one.
 - **Companions, riddles, a camera.** Six helpers you can call once per room, paintings that hide secret rooms, and a photo mode.
 - **Masters in phases.** Every master fights in at least two phases, the last ones in three, and once you have won they come back in a new form.
 - **The Copybook.** Every run, won or lost, brings practice. Thirty levels, five branches (Steel, Hand, Body, Ink, Wind), and you can take your points back at any time.
+- **A world that fills in.** The studio starts small. Wings, roads, rooms and strangers open with your level, or sooner when a master falls. Old profiles keep everything.
 - **Lost things.** Ten things the painter hid in his pictures lie along the road. Each belongs to somebody in the Studio, who will tell you about it. One of them finishes the cat.
 - **Stop whenever you like.** A run waits for you: the title screen and The Studio let you continue it, in the room where you left. A fight you had not finished starts over, one you had won stays won.
 - **Your profile is safe.** The game keeps copies of its own, and you can save your profile to a file and load it elsewhere. The Windows version offers new releases by itself: one button loads the package from GitHub, checks it and starts again.

@@ -12,6 +12,7 @@ func _ready() -> void:
 	Input.joy_connection_changed.connect(func(i: int, da: bool) -> void: print("Controller ", Input.get_joy_name(i), " ", da)); for i in Input.get_connected_joypads(): print("Controller ", Input.get_joy_name(i))
 	if sp.argumente.has("alt"): Bewegung.an = false
 func _process(_d: float) -> void:
+	if n == 0 and sp.argumente.has("offen"): Oeffnung.alles = false; Koennen.ep = Koennen.bis(int(sp.argumente["offen"])); if sp.argumente.has("vorher"): Koennen.ep = Koennen.bis(int(sp.argumente["vorher"])); Oeffnung.pruefe(); Oeffnung.neu.clear(); Koennen.ep = Koennen.bis(int(sp.argumente["offen"]))      # offen=3 vorher=1: Studio auf Stufe 3, zuletzt auf 1 gesehen
 	if n == 0 and sp.argumente.has("baum"):      # baum=12 oder 30: so viele Punkte, reihum verteilt
 		Koennen.ep = Koennen.bis(int(sp.argumente["baum"])); while Koennen.punkte() > 0: for k: String in ["papier", "schaerfe", "ruhig", "nass", "flasche", "hart", "gewicht", "weich", "narbe", "last", "antwort", "lauf", "rast", "fuenf", "schwung", "nochnicht", "fuss"]: Koennen.lerne(k)
 	n += 1; var t := Time.get_ticks_usec(); if alt > 0 and n > 30: var ms := (t - alt) / 1000.; sumZ += ms; lang.append(ms); if ms > 25. and not (n - 1 in bilder or n - 2 in bilder): print("langsam: Bild %d  %.0f ms" % [n, ms])
@@ -154,6 +155,7 @@ func _process(_d: float) -> void:
 	if n in bilder: _bild()
 	if n > int(bilder.back()) + 3:
 		lang.sort(); if lang.size() > 10: print("Bildzeit ms: Mittel %.1f  Median %.1f  95%% %.1f  max %.1f" % [sumZ / lang.size(), lang[lang.size() / 2], lang[int(lang.size() * .95)], lang.back()])
+		if not sp.lauf.sieg and sp.ninja.leben > 0: print("Ereignis ", sp.lauf.raum, " ", sp.lauf.ereignis.id if sp.lauf.ereignis != null else "-", " ", sp.lauf.orte.map(func(o: Dictionary) -> Array: return [o["titel"], o["preis"]]), " Mon ", sp.lauf.mon); print("Offen: Phase %d, Wellen %s, zu kommen %d, Ninja %.1v frei %s, Tore %s, Gegner %s" % [sp.lauf.phase, sp.lauf.wellen, sp.zuSpawnen, sp.ninja.global_position, sp.lauf.frei(sp.ninja.global_position, .4), sp.lauf.tore.map(func(t: Dictionary) -> Vector3: return t["o"]), sp.gegner.map(func(g: Variant) -> Array: return [g.get_script().resource_path.get_file(), g.global_position, g.zustand, g.leben])])
 		print("Stand: tot %d  Raum %d  Kombo %d  Stuecke %d  Tropfen %d  Leben %d  Hiebe %d" % [sp.getoetet_n, sp.lauf.stufe, sp.besteKombo, sp.schnitt.stuecke.size(), sp.blut.tropfen_gesamt, sp.ninja.leben, sp.ninja.hiebe]); print("Erlitten: %d Treffer in %.0f s%s  Kampfzeit %.0f s  Paraden %d  Geblockt %d  Finisher %d" % [sp.ninja.erlitten, n / 60., "  SIEG" if sp.lauf.sieg else "", sp.lauf.zeit, sp.ninja.paraden, sp.ninja.geblockt_n, sp.ninja.finisher]); Engine.time_scale = 1.; get_tree().quit()
 func _stimmen_zeigen() -> void:
 	var z: PackedStringArray = str(sp.argumente.get("zeig", "studio")).split(":"); var L := sp.lauf
@@ -268,7 +270,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -295,6 +297,7 @@ func _eingabe() -> void:
 			"studio": await _studio_pruefen()
 			"funde": await _funde_pruefen()
 			"koennen": await _koennen_pruefen()
+			"oeffnung": await _oeffnung_pruefen()
 			"fort": await _fort_pruefen()
 		print("ERGEBNIS Eingabe %d/%d" % [gut, soll]); get_tree().quit(); return
 	sp.frei_wellen = false; var N_ := sp.ninja
@@ -1567,6 +1570,22 @@ func _funde_pruefen() -> void:
 	var c := ConfigFile.new(); c.set_value("werk", "funde", {"kamm": 2, "quatsch": 1, "napf": 7}); Fund.lies(c); _ok("Spielstand wird geprueft gelesen", Fund.stand == {"kamm": 2, "napf": 2}); Fund.stand = {}
 
 # ---- Stufen und Skilltree
+func _oeffnung_pruefen() -> void:
+	var L := sp.lauf
+	var T_ := func(t: String) -> bool: return L.orte.any(func(x: Dictionary) -> bool: return x["titel"] == t)
+	var Z := func(t: String) -> String: return L.orte.filter(func(x: Dictionary) -> bool: return x["titel"] == t)[0]["taste"]
+	_ok("In Pruefungen ist alles offen", Oeffnung.alles and Oeffnung.ist("rand")); sp.ins_atelier(); await _warte(150); var viele := L.orte.size(); _ok("Kein Seil, wenn alles offen ist", L.atelier.seile.is_empty() and Atelier.halte(Vector3(0, 0, 37.)).z > 36.)
+	Oeffnung.alles = false; Oeffnung.stand = {}; Oeffnung.neu.clear(); Koennen.lies(null); Stimmen.gewonnen = {}; Werk.taten = {}; sp.ins_atelier(); await _warte(260)
+	_ok("Anfang: drei Seile, %d statt %d Stellen" % [L.orte.size(), viele], L.atelier.seile.keys() == ["west", "ost", "garten"] and L.orte.size() < viele - 6); _ok("Schleifstein und Copybook sind offen", Z.call("The Grinding Stone") == "open" and Z.call("The Copybook") == "practice"); _ok("Die Truhe steht da, aber zu", Z.call("The Clothes Chest") == "not yet"); _ok("Das Waffenbuch fehlt noch", not T_.call("The Arms Book"))
+	_ok("Am Seil steht, was fehlt", L.orte.any(func(x: Dictionary) -> bool: return x["titel"] == "The Hall of Masters" and "level 5" in x["zeile"] and "The Heron" in x["zeile"]))
+	for x: Array in [["Westen", Vector3(-20, 0, 0), func(o: Vector3) -> bool: return o.x > -10.], ["Osten", Vector3(20, 0, 9.), func(o: Vector3) -> bool: return o.x < 10.], ["Garten", Vector3(0, 0, 20), func(o: Vector3) -> bool: return o.z < 10.9]]:
+		var o: Vector3 = Atelier.halte(x[1]); var nah := INF; for k: String in L.atelier.seile: for m: MeshInstance3D in L.atelier.seile[k]: nah = minf(nah, Vector2(m.global_position.x - o.x, m.global_position.z - o.z).length())
+		_ok("%s: Halt am Seil, %.1f m davor" % [x[0], nah], (x[2] as Callable).call(o) and nah < 1.9)
+	var p_ := sp.ninja; p_.position = Vector3(-8.6, 0, 0); var halt := p_.position; Input.action_press("links"); await _warte(60); Input.action_release("links"); _ok("Gelaufen: das Seil haelt wirklich (%.1f)" % p_.position.x, p_.position.x > -10. and p_.position.x < halt.x)
+	Koennen.ep = Koennen.bis(3); sp.ins_atelier(); await _warte(150); _ok("Stufe 3: das Seil haengt noch kurz", L.atelier.seile.has("west") and Oeffnung.neu.size() == 3); await _warte(260); _ok("und ist dann weg", not L.atelier.seile.has("west") and L.atelier.seile.has("ost") and Oeffnung.neu.is_empty()); _ok("Waffenbuch und Truhe offen", T_.call("The Arms Book") and Z.call("The Clothes Chest") == "open" and Atelier.halte(Vector3(-20, 0, 0)).x < -19.)
+	Stimmen.gewonnen = {"tor": 1}; Oeffnung.pruefe(); _ok("The Gatekeeper oeffnet den Garten und alles davor", ["ost", "garten", "duelle", "ziele"].all(func(k: String) -> bool: return Oeffnung.stand.has(k)) and not Oeffnung.stand.has("rand") and not Oeffnung.stand.has("schnee")); sp.ins_atelier(); await _warte(420); _ok("Nur der Rand bleibt zu", L.atelier.seile.keys() == ["rand"] and T_.call("The Empty Court") and T_.call("The Edge of the Page") and Atelier.halte(Vector3(0, 0, 37.)).z < 26.5)
+	sp.beginne(false); await _warte(60); L.stufe = Lauf.TOR1; L._tore_weg(); L._tore_auf(); _ok("Nach dem Keep nur ein Weg", L.tore.size() == 1 and L.tore[0]["art"] == Lauf.DORF); L.modus = "tag"; L._tore_weg(); L._tore_auf(); _ok("Tagesrolle: alle drei", L.tore.size() == 3); L.modus = ""; Koennen.ep = Koennen.bis(10); Oeffnung.pruefe(); L._tore_weg(); L._tore_auf(); _ok("Stufe 10: alle drei, alles offen", L.tore.size() == 3 and Oeffnung.naechste() == "")
+	var c := ConfigFile.new(); Oeffnung.schreib(c); var f_ := Werk.fest; Werk.fest = false; Oeffnung.lies(c); _ok("Gespeichert und geladen", Oeffnung.stand.size() == Oeffnung.ALLE.size()); c = ConfigFile.new(); c.set_value("rekord", "laeufe", 2); Oeffnung.lies(c); _ok("Alter Spielstand verliert nichts", Oeffnung.stand.size() == Oeffnung.ALLE.size() and Oeffnung.neu.is_empty()); Oeffnung.lies(ConfigFile.new()); _ok("Neuer faengt klein an", Oeffnung.stand.is_empty() and not Oeffnung.ist("west")); Werk.fest = f_; Oeffnung.lies(null); _ok("Zurueck auf alles offen", Oeffnung.ist("west"))
 func _koennen_pruefen() -> void:
 	var L := sp.lauf; var N_ := sp.ninja; Koennen.lies(null); var H := sp.anzeige.heft
 	_ok("Fuenf Zweige, je fuenf Striche", Koennen.BAUM.size() == 25 and range(5).all(func(z: int) -> bool: return Koennen.BAUM.values().filter(func(K: Array) -> bool: return K[0] == z).size() == 5)); var alle := 0; for K: Array in Koennen.BAUM.values(): alle += int(K[3])

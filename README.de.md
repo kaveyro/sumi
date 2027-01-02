@@ -102,6 +102,8 @@ Begegnungen mit Entscheidung (`ereignis.gd`), Raumziele (`auftrag.gd`), der Dieb
 
 **The Copybook (3.4):** `scripts/koennen.gd` enthält Stufen, Baum (`BAUM`), Wirkung (`w()`, 0 wo der Baum nicht gilt) und Speicherung, `scripts/uebungsheft.gd` die Seite. Übung kommt am Ende jedes Laufs (`verdient()`). Tagesrolle, Meisterprobe und Übungsraum laufen ohne Baum. Ältere Spielstände bekommen Übung aus ihrer Statistik, höchstens bis Stufe acht. Balanceläufe: `szene=durchlauf baum=12`. Test: Teil `koennen`.
 
+**Progression (3.4):** `scripts/oeffnung.gd` enthält in `ALLE`, was ab welcher Stufe oder nach welchem Meister offen ist. `Atelier.messe()` schneidet die begehbaren Flächen zu, davor hängen Seile (`sperre`). Gilt nur für den normalen Lauf. Spielstände mit Läufen aus älteren Fassungen haben alles offen, in Prüfungen ist ebenfalls alles offen. Ansehen: `szene=ort werk=1 offen=3 vorher=1`. Test: Teil `oeffnung`.
+
 **Spirit (3.4):** `scripts/gefolge.gd` bewegt die kleinen Begleiter aus der Kleidertruhe, Modelle `ge_*` aus `werkzeug/funde.py`.
 
 **Spielstand:** Windows `%APPDATA%\Godot\app_userdata\Sumi\sumi.cfg`, Sicherungen daneben in `sicherung`. Im Browser liegt er in der IndexedDB der Seite.
