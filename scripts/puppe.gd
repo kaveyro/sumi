@@ -72,7 +72,7 @@ func reicht(o: Vector3) -> bool: return true if eigen else super(o)
 # Ein Siegel an einer haengenden Puppe durchtrennt die Faeden
 func treffer(schaden: float, richtung: Vector3, hiebdir: Vector3, ebene: Basis, hoehe: float, wucht: float) -> void:
 	var hing := haengt(); super(schaden, richtung, hiebdir, ebene, hoehe, wucht)
-	if zustand != TOT and hing and schaden > 1.3 and sp.ninja.zustand not in [Ninja.HIEB, Ninja.FINAL]: reisst(richtung)
+	if zustand != TOT and hing and schaden > 1.3 and sp.ninja.zustand not in [Ninja.HIEB, Ninja.FINAL] and not sp.bogen.trifft_: reisst(richtung)
 	elif zustand != TOT and hing: mal_ += 1; if mal_ >= 6: reisst(richtung)      # wer nur weiterschlaegt, schafft es auch, es dauert nur
 func reisst(d: Vector3) -> void:
 	if zustand in [TOT, FINAL] or todgeweiht: return

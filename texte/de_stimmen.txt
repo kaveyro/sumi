@@ -54,6 +54,9 @@ Du bist an der Burg vorbei. Du hast Fluss in den Ärmeln.
 Den Fluss habe ich nicht mehr gerochen, seit er das Fenster aufgemacht hat, um ihn zu malen.
 = ink_nodachi | inkstone | ankunft | 40 | mit=nodachi
 Du hast das lange genommen. Das hat er für einen Riesen gemalt, und dann war für den Riesen kein Platz mehr.
+= ink_bogen | inkstone | ankunft | 44 | mit=bogen
+Ein Bogen. Die hat man hier früher karrenweise bestellt, und keinen davon habe ich je kennengelernt.
+Dafür musst du stillstehen. Ich weiß. Ich bitte dich trotzdem darum.
 = ink_pinsel | inkstone | ankunft | 44 | mit=pinsel
 Das ist seiner. Das ist SEINER. Hast du eine Ahnung, wie lange er den gehalten hat?
 Tauch ihn richtig ein. Ganz tief. Ich warte schon so lange darauf, dass ihn mal wieder jemand richtig eintaucht.
@@ -420,6 +423,9 @@ Du hast mich BENUTZT! Du hast mich gehalten! Wie war es? Im Handgelenk warst du 
 Zwei Striche, und das ohne Unterricht. Ich bin so stolz, ich könnte haaren.
 = bru_8 | brush | gabe | 60 | mit=nodachi
 Das Ding? Schatz. Du siehst aus wie ein Tor mit Beinen.
+= bru_bogen | brush | gabe | 64 | mit=bogen
+Er wollte mal einen fliegenden Pfeil malen. Einen ganzen Winter lang, und es sieht immer noch aus wie ein Stock.
+Deiner sieht aus wie ein Pfeil. Sag es ihm nicht.
 = bru_14 | brush | gabe | 64 | mit=pinsel
 Oh, ist das peinlich. Das ist meine große Schwester.
 Halt sie locker, Schatz. Wenn man sie fest anpackt, beißt sie.
@@ -603,6 +609,9 @@ Der andere ist wütend, weil man ihn weggeworfen hat. Mich hat niemand weggeworf
 = twi_v6 | twin | vor | 78 | striche>=2
 Du hast jetzt Linien unter der Maske. Darf ich sehen?
 Nein. Später. Wenn du gewinnst.
+= twi_bogen | twin | vor | 62 | mit=bogen
+Du willst es also lieber von da drüben erledigen.
+Gut. Dann komme ich eben zu dir. Mache ich ja immer.
 = twi_v9 | twin | vor | 62 | mit=pinsel
 Du hast das Ding mitgebracht, das vergessen hat, mich zu malen. Gut. Dann jetzt. Mal mich.
 = twi_v7 | twin | vor | 60 | mit=kusarigama
@@ -689,6 +698,9 @@ Ich musste den Katalog neu anlegen. Aus dem Gedächtnis. Du stehst jetzt unter W
 Der Puppenspieler entlieh im dritten Jahr ein Buch über Fäden. Ich habe es nicht vergessen. Ich vergesse nicht. Mehr bin ich nicht.
 = arc_v6 | archivist | vor | 78 | striche>=2
 Jemand hat auf Seite eins gezeichnet. Weißt du, was wir mit Leuten machen, die an den Rand schreiben?
+= arc_bogen | archivist | vor | 62 | mit=bogen
+Pfeile. In einer Bibliothek.
+Die sammelst du nachher wieder auf. Alle. Ich zähle mit.
 = arc_v7 | archivist | vor | 62 | mit=pinsel
 Keine Pinsel hinter dieser Theke. Die Regel galt ihm, und er hat gelacht.
 = arc_n1 | archivist | nach | 80 | s_archivar=1

@@ -2266,5 +2266,34 @@ Companions you can call once per room.	Gefährten, die du einmal je Raum rufen k
 Every master fights in phases.	Jeder Meister kämpft in Phasen.
 Copies of your profile, and updates from inside the game.	Kopien deines Profils und Updates aus dem Spiel heraus.
 In The Copybook the arrow keys no longer skip the fork.	Im Übungsheft überspringt die Auswahl die Abzweigung nicht mehr.
-Help again to deepen the bond.	Hilf ihnen noch einmal, um die Bindung zu vertiefen.
+Help again to deepen the bond.	Hilf noch einmal, das festigt euer Band.
 Long notes at the bottom of a menu fit on the screen.	Lange Erklärungen unten im Menü passen ins Bild.
+Long Bow	Langbogen
+Hold to draw, let go to shoot. A full draw goes through everyone, and a shot into a blow deflects it.	Halten spannt, Loslassen schießt. Voll gespannt geht der Pfeil durch alle, und ein Schuss in einen Schlag hinein pariert ihn.
+A seventh weapon: patience on a string, and one arrow for a whole row.	Eine siebte Waffe: Geduld auf einer Sehne und ein Pfeil für eine ganze Reihe.
+From Over There	Von da drüben
+Win a boss duel with the Long Bow.	Gewinne ein Meisterduell mit dem Langbogen.
+Running String	Laufende Sehne
+You draw faster and keep running, and two arrows leave at once. They stop in the first foe they meet.	Du spannst schneller und läufst weiter. Zwei Pfeile, beide bleiben im ersten Gegner stecken.
+Keep your distance, and let go when it flashes.	Halte Abstand und lass los, wenn es aufblitzt.
+Black Rain	Schwarzer Regen
+Seven arrows go up. A breath later they come down on everyone ahead.	Sieben Pfeile steigen auf. Einen Atemzug später fallen sie auf alle vor dir.
+Hit 40 foes from seven steps away	Triff 40 Gegner aus sieben Schritt Entfernung
+Parting Gift	Abschiedsgeschenk
+You leap back and leave five arrows in their face.	Du springst zurück und lässt ihnen fünf Pfeile da.
+One arrow through everyone, and nobody moves after it.	Ein Pfeil durch alle, und danach rührt sich keiner.
+Split Shaft	Gespaltener Schaft
+A full draw looses three arrows instead of one.	Voll gespannt fliegen drei Pfeile statt einem.
+Nailed Shadow	Genagelter Schatten
+A full draw pins foes where they stand, and shakes a master.	Voll gespannt nagelt der Pfeil Gegner fest und erschüttert einen Meister.
+Whistling Arrow	Heulender Pfeil
+A full draw screams. Everyone it passes loses part of their stance.	Voll gespannt heult der Pfeil. Wer ihn vorbeifliegen hört, verliert Haltung.
+Loose String	Lockere Sehne
+You draw a third faster, and walk at full pace while you do.	Du spannst ein Drittel schneller und gehst dabei in vollem Tempo.
+Borrowed Arrows	Geliehene Pfeile
+Your arrows stay in the ground. A deflection calls them all back to you.	Deine Pfeile bleiben im Boden stecken. Eine Parade ruft sie alle zu dir zurück.
+Arm's Length	Auf Abstand
+Reach room %d with the Long Bow.	Erreiche Raum %d mit dem Langbogen.
+Straight Through	Mitten hindurch
+The Long Bow	Der Langbogen
+A seventh weapon: hold to draw, let go to shoot. A shot into a blow deflects it.	Eine siebte Waffe: Halten spannt, Loslassen schießt. Ein Schuss in einen Schlag hinein pariert ihn.

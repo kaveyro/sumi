@@ -148,6 +148,11 @@ const GABEN := {
 	"u_spiegelf": [UMBAU, "Paper Mirror", 1, "Whatever you fan back splits in three.", 26, "faecher"],
 	"u_tanz": [UMBAU, "Dancer", 1, "After a deflection or a returned shot, your next three strikes hit twice as hard.", 14, "faecher"],
 	"u_blatt": [UMBAU, "Falling Leaf", 1, "Dashing leaves a fan behind you that spins and cuts.", 30, "faecher"],
+	"u_gabel": [UMBAU, "Split Shaft", 1, "A full draw looses three arrows instead of one.", 3, "bogen"],
+	"u_nagel": [UMBAU, "Nailed Shadow", 1, "A full draw pins foes where they stand, and shakes a master.", 16, "bogen"],
+	"u_pfeif": [UMBAU, "Whistling Arrow", 1, "A full draw screams. Everyone it passes loses part of their stance.", 46, "bogen"],
+	"u_flink": [UMBAU, "Loose String", 1, "You draw a third faster, and walk at full pace while you do.", 30, "bogen"],
+	"u_heim": [UMBAU, "Borrowed Arrows", 1, "Your arrows stay in the ground. A deflection calls them all back to you.", 41, "bogen"],
 	"u_leine": [UMBAU, "The Leash", 1, "Every strike drags foes to you, not only the last.", 49, "kusarigama"],
 	"u_mond": [UMBAU, "The Moon", 1, "While you walk or guard, the weight circles you and strikes whoever comes near.", 14, "kusarigama"],
 	"u_haken": [UMBAU, "Hook and Tear", 1, "Foes you drag in are Torn and cannot raise their guard.", 16, "kusarigama"],
@@ -764,7 +769,7 @@ func _werkorte() -> void:
 	if is_instance_valid(katze): ort(katze.global_position, 20, "The Cat", "finished, and not grateful", "pet", _streichle, 0, {"still": true, "ton": Vector3.ONE * .7})
 	elif Modell.gibt("katze"): ort(KATZE + Vector3(0, 0, .5), 20, "Half a Cat", "the rest was never painted", "pet", _streichle, 0, {"still": true, "ton": Vector3.ONE * .7})
 const WANDSCHIRM := Vector3(-22.4, 0, 5.9); const WAFFENBUCH := Vector3(-14.4, 0, -3.1); const SPIEGEL := Vector3(7.7, 0, 8.6); const PULT := Vector3(2.4, 0, 7.4)
-const WAFFENPLATZ := [Vector3(-14.2, 0, -5.9), Vector3(-16.7, 0, -5.9), Vector3(-19.2, 0, -5.9), Vector3(-21.7, 0, -5.9), Vector3(-24.2, 0, -5.9), Vector3(-26.5, 0, -5.9)]
+const WAFFENPLATZ := [Vector3(-14.2, 0, -5.9), Vector3(-16.25, 0, -5.9), Vector3(-18.3, 0, -5.9), Vector3(-20.35, 0, -5.9), Vector3(-22.4, 0, -5.9), Vector3(-24.45, 0, -5.9), Vector3(-26.5, 0, -5.9)]
 const WERKPLATZ := [Vector3(-5.6, 0, 3.4), Vector3(6.1, 0, -6.8), Vector3(7.3, 0, 2.9), Vector3(16.1, 0, 4.6), Vector3(15.4, 0, 18.6), Vector3(23., 0, 3.8)]
 
 

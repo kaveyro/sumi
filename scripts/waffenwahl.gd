@@ -1,10 +1,10 @@
 class_name Waffenwahl extends Control
-# Die Waffenkammer als Seite: links die Waffe gross, rechts was sie kann, beide Haltungen und wie The Inkstone sie umschmieden wuerde. Unten alle sechs
+# Die Waffenkammer als Seite: links die Waffe gross, rechts was sie kann, beide Haltungen und wie The Inkstone sie umschmieden wuerde. Unten alle
 const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const ROT := Color(.8, .02, .04); const GRAU := Color(.36, .35, .34); const JADE := Color(.05, .62, .45)
 # Was die Balken zeigen: [Name, Schluessel, kleinster, groesster Wert]
 const WERTE := [["Damage", "schaden", .4, 1.75], ["Speed", "tempo", .6, 1.45], ["Reach", "weite", .6, 1.8], ["Breaks stances", "bruch", .5, 2.6], ["Deflect window", "fenster", .55, 1.15]]
 # Ein Satz dazu, fuer wen sie taugt
-const RAT := {"katana": "Start here. It forgives, and it teaches the parry.", "nodachi": "For crowds and shields. Commit, or do not swing.", "kodachi": "Stay close, dash often, finish often.", "kusarigama": "Keep them at arm's length, then pull one in.", "faecher": "Archers hate it. So does anyone who throws things.", "pinsel": "Draw first, then let them come to you."}
+const RAT := {"katana": "Start here. It forgives, and it teaches the parry.", "nodachi": "For crowds and shields. Commit, or do not swing.", "kodachi": "Stay close, dash often, finish often.", "kusarigama": "Keep them at arm's length, then pull one in.", "faecher": "Archers hate it. So does anyone who throws things.", "pinsel": "Draw first, then let them come to you.", "bogen": "Keep your distance, and let go when it flashes."}
 var sp: Spiel; var offen := false; var t := 0.; var wahl := 0; var form := 0; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var W: Array = Werk.WAFFEN.keys(); var _halt := false; var dreh := 0.; var wt := 0.
 var bilder: Array[SubViewport] = []; var gelenk: Array[Node3D] = []; var zeichen := Control.new(); var vorn := Control.new(); var oben := Control.new()
 func _ready() -> void:
@@ -88,7 +88,7 @@ func ereignis(e: InputEvent) -> void:
 			KEY_LEFT, KEY_A: _ruecke(-1)
 			KEY_RIGHT, KEY_D: _ruecke(1)
 func _rechts() -> float: return size.x * .46
-func _feld(i: int) -> Rect2: var b := (size.x * .46 - 130.) / 6.; return Rect2(70. + i * b, size.y - 250., b - 12., 130.)
+func _feld(i: int) -> Rect2: var b := (size.x * .46 - 130.) / float(W.size()); return Rect2(70. + i * b, size.y - 250., b - 12., 130.)
 func _karte(i: int) -> Rect2: var b := (size.x - _rechts() - 90.) * .5; return Rect2(_rechts() + i * b, 468., b - 18., 176.)
 func _knopf() -> Rect2: return Rect2(_rechts(), size.y - 172., 360., 66.)
 func _process(dt: float) -> void:
@@ -130,7 +130,7 @@ func _draw() -> void:
 	# Die Waffe auf hellem Papier, dahinter ihr Zeichen und Strahlen
 	var P := _blatt(a); Bilder.kasten(self, P, HELL, 6., ROT, .03); var m := P.get_center() - Vector2(0., 92.); for i in 26:
 		var v := Vector2.from_angle(i * TAU / 26. + .04 * sin(i * 7.)); var l0 := 300. + 40. * sin(i * 3.3); var l1 := minf(P.size.x * .49 / maxf(absf(v.x), .001), (P.size.y * .49 - 92.) / maxf(absf(v.y), .001)); var q := v.orthogonal(); if l1 > l0: draw_colored_polygon(PackedVector2Array([m + v * l0, m + v * l1 + q * 7., m + v * l1 - q * 7.]), Color(SCHWARZ, .13))
-	# Alle sechs unten
+	# Alle unten
 	for i in W.size():
 		var r := _feld(i); r.position.y += (1. - a) * 300.; var an := i == wahl; var frei := Werk.darf(W[i]); Bilder.kasten(self, r, HELL if an else Color(.74, .735, .72) if frei else Color(.3, .3, .3), 5. if an else 0., ROT, .08)
 	# Was sie kann

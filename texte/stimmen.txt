@@ -54,6 +54,9 @@ You got past the Keep. There is river in your sleeves.
 I have not smelled the river since he opened the window to paint it.
 = ink_nodachi | inkstone | ankunft | 40 | mit=nodachi
 You took the long one. He painted that for a giant, and then he had no room left for the giant.
+= ink_bogen | inkstone | ankunft | 44 | mit=bogen
+A bow. They used to order those by the cartload, and I never met a single one of them.
+You will have to stand still for it. I know. I'm asking anyway.
 = ink_pinsel | inkstone | ankunft | 44 | mit=pinsel
 That is his. That is HIS. Do you have any idea how long he held it?
 Dip it properly. All the way. I have waited such a long time for somebody to dip it properly.
@@ -420,6 +423,9 @@ You USED me! You held me! How did it feel? You were a little stiff in the wrist.
 Two strokes and no lessons. I am so proud I could shed.
 = bru_8 | brush | gabe | 60 | mit=nodachi
 That thing? Darling. You look like a gate with legs.
+= bru_bogen | brush | gabe | 64 | mit=bogen
+He tried to paint an arrow in flight once. It took him a whole winter, and it still looks like a stick.
+Yours looks like an arrow. Don't tell him.
 = bru_14 | brush | gabe | 64 | mit=pinsel
 Oh, this is awkward. That is my older sister.
 Hold her loosely, darling. She bites when she is gripped.
@@ -603,6 +609,9 @@ The other one is angry because he was thrown away. I was not thrown away. I was 
 = twi_v6 | twin | vor | 78 | striche>=2
 You have lines under the mask now. May I look?
 No. Later. If you win.
+= twi_bogen | twin | vor | 62 | mit=bogen
+So you'd rather do it from over there.
+Fine. I'll come to you. I always do.
 = twi_v9 | twin | vor | 62 | mit=pinsel
 You brought the thing that forgot to draw me. Good. Do it now, then. Draw me.
 = twi_v7 | twin | vor | 60 | mit=kusarigama
@@ -689,6 +698,9 @@ I had to start the catalogue again. From memory. You are now filed under weather
 The Puppeteer borrowed a book on string in the third year. I have not forgotten. I do not forget. That is all I am.
 = arc_v6 | archivist | vor | 78 | striche>=2
 Somebody has been drawing on page one. Do you know what we do with people who write in the margins?
+= arc_bogen | archivist | vor | 62 | mit=bogen
+Arrows. In a library.
+Pick them up afterwards. Every one. I count.
 = arc_v7 | archivist | vor | 62 | mit=pinsel
 No brushes past this desk. I made that rule for him, and he laughed.
 = arc_n1 | archivist | nach | 80 | s_archivar=1

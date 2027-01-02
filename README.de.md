@@ -108,6 +108,8 @@ Begegnungen mit Entscheidung (`ereignis.gd`), Raumziele (`auftrag.gd`), der Dieb
 
 **Gesten:** Steht der Ninja still, schüttelt er das Blut ab, rückt den Hut, reckt sich oder setzt sich (`ninja.gd _geste`). Gegner winken, drohen und weichen vor einem Finisher zurück (`samurai.gd _geste`, `szene=drohen`).
 
+**Langbogen (4.2):** `bogen.gd` hält Zug, Pfeile, Treffer und das Bild in der Hand, `SPANN` in `ninja.gd` den Zustand. Ein Schuss ist ein `HIEB` mit dem Feld `pfeil`. Test: `bash tests/teil.sh bogen`, Bilder: `szene=bogen los=54`.
+
 **Sonst neu:** sechste Waffe The Brush (`linien.gd`) und zweite Haltungen (`formen.gd`), Meister in neuer Fassung (`fassung.gd`), Begleiter (`begleiter.gd`), Bilderrätsel (`raetsel.gd`), Fotomodus (`foto.gd`). Jeder Meister hat mindestens zwei Abschnitte, und kein einzelner Hieb überspringt sie mehr (Test `phasen`).
 
 **Profil:** `sicherung.gd` legt Kopien an, sichert in eine Datei und stellt wieder her. **Selbsterneuerung (nur Windows):** `auffrischung.gd` fragt die GitHub-Veröffentlichungen ab, prüft Größe und SHA-256 und tauscht `Sumi.exe` aus. Gibt es beim Start etwas Neues, fragt `angebot.gd` auf dem Titelbild (fette Zeilen der Veröffentlichung als „was ist neu“), „Later“ gilt bis zum nächsten Start. Ansehen: `szene=ort art=32 angebot=neu|laedt|fehler`. Das Paket muss `Sumi-windows.zip` heißen. Proben am fertigen Bau gehen mit `-- quelle=http://127.0.0.1:PORT/… hole=1`.

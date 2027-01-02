@@ -7,7 +7,8 @@ const HALTUNG := {
 	"kodachi": {"haltung": "Two Wheels", "satz": "You spin instead of striking. It cuts all round and knocks arrows out of the air.", "folge": ["rad", "rad", "rad", "h3"], "dash": "rad", "tempo": 1.15, "schaden": .6},
 	"kusarigama": {"haltung": "The Weight", "satz": "You throw the weight straight and very far. It crushes stances, and is weak up close.", "folge": ["wurf_", "wurf_", "h3"], "dash": "wurf_", "schaden": .78, "bruch": 1.8},
 	"faecher": {"haltung": "Storm Fan", "satz": "Every stroke shoves, the last one hurls. The fan never leaves your hand.", "folge": ["h1", "h2", "h1", "h3"], "wucht": 2.6, "schaden": .7, "tempo": 1.12},
-	"pinsel": {"haltung": "Dry Brush", "satz": "Your strokes do not wait for anyone. They fly.", "folge": ["h1", "h2", "h1", "h2", "zug"], "tempo": 1.08, "schaden": .6}}
+	"pinsel": {"haltung": "Dry Brush", "satz": "Your strokes do not wait for anyone. They fly.", "folge": ["h1", "h2", "h1", "h2", "zug"], "tempo": 1.08, "schaden": .6},
+	"bogen": {"haltung": "Running String", "satz": "You draw faster and keep running, and two arrows leave at once. They stop in the first foe they meet.", "folge": ["b_schuss", "b_schuss"], "dash": "b_dash", "schaden": .48, "fenster": .8}}
 # Eigene Hiebe: bild = zugrunde liegende Bewegung, hand = von Hand gebaute Haltungen statt Aufnahme, feld = Winkel, in dem getroffen wird, riss = Spalt im Boden, gerade = Stich statt Bogen
 const HIEBE := {
 	# Die Schlaege aus waffenprobe.gd
@@ -29,6 +30,12 @@ const HIEBE := {
 	"t_pinsel0": {"bild": "h3", "tempo": 1.05, "schritt": .4, "radius": 3.4, "breite": 1.6, "schaden": 1.7, "wucht": 1., "signiert": true, "ganz": true},
 	"t_pinsel1": {"bild": "h3", "hand": "stich3", "treffer": .22, "kette": .46, "ende": .74, "von": .14, "bis": .26, "schritt": 1.6, "radius": 4., "breite": 1.5, "w0": -12., "w1": 12., "kipp": 0., "hoehe": 1.05, "schaden": 2.1, "wucht": 1.5, "gerade": 4., "signiert": true, "bruch": 1.5},
 	"t_pinsel2": {"bild": "h3", "hand": "spalt3", "treffer": .3, "kette": .62, "ende": .9, "von": .14, "bis": .34, "schritt": 1., "radius": 2.8, "breite": 1.8, "w0": -150., "w1": 34., "kipp": 92., "hoehe": 1.1, "schaden": 2., "wucht": 1.6, "feld": [-50., 50.], "riss": 7., "signiert": true},
+	# Bogen: die Pfeile selbst fliegen in bogen.gd
+	"b_schuss": {"bild": "h1", "hand": "b_schuss", "treffer": 0., "kette": .17, "ende": .46, "von": 0., "bis": .08, "schritt": -.3, "radius": 1., "breite": .5, "w0": -5., "w1": 5., "kipp": 0., "hoehe": 1.2, "schaden": 1., "wucht": 1., "pfeil": "schuss"},
+	"b_dash": {"bild": "h1", "hand": "b_dash", "treffer": .08, "kette": .26, "ende": .52, "von": 0., "bis": .1, "schritt": .6, "radius": 1., "breite": .5, "w0": -5., "w1": 5., "kipp": 0., "hoehe": 1.2, "schaden": 1.5, "wucht": 1., "pfeil": "dash"},
+	"t_bogen0": {"bild": "h3", "hand": "b_regen", "treffer": .2, "kette": .5, "ende": .9, "von": 0., "bis": .1, "schritt": 0., "radius": 1., "breite": .5, "w0": -5., "w1": 5., "kipp": 0., "hoehe": 1.2, "schaden": 3., "wucht": 1., "pfeil": "regen"},
+	"t_bogen1": {"bild": "h3", "hand": "b_zurueck", "treffer": .2, "kette": .48, "ende": .78, "von": .04, "bis": .34, "schritt": -3.2, "hoch": .9, "radius": 1., "breite": .5, "w0": -5., "w1": 5., "kipp": 0., "hoehe": 1.2, "schaden": 2.2, "wucht": 1.4, "pfeil": "faecher"},
+	"t_bogen2": {"bild": "h3", "hand": "b_linie", "treffer": .22, "kette": .5, "ende": .82, "von": .2, "bis": .3, "schritt": -.5, "radius": 1., "breite": .5, "w0": -5., "w1": 5., "kipp": 0., "hoehe": 1.2, "schaden": 4., "wucht": 2., "pfeil": "linie"},
 	"stich": {"bild": "h1", "hand": "stich", "treffer": .12, "kette": .25, "ende": .52, "von": .06, "bis": .15, "schritt": 1.2, "radius": 3.3, "breite": .8, "w0": -6., "w1": 6., "kipp": 0., "hoehe": 1.12, "schaden": 1.1, "wucht": .8, "gerade": 3.3},
 	"stich3": {"bild": "h3", "hand": "stich3", "treffer": .24, "kette": .5, "ende": .78, "von": .16, "bis": .28, "schritt": 2.6, "radius": 4.3, "breite": 1.3, "w0": -8., "w1": 8., "kipp": 0., "hoehe": 1.1, "schaden": 2.3, "wucht": 1.7, "gerade": 4.3},
 	"spalt": {"bild": "h1", "hand": "spalt", "treffer": .17, "kette": .36, "ende": .66, "von": .08, "bis": .2, "schritt": .9, "radius": 2.4, "breite": 1., "w0": -140., "w1": 30., "kipp": 96., "hoehe": 1.05, "schaden": 1.15, "wucht": 1.3, "feld": [-34., 34.], "riss": 4.4},
@@ -43,6 +50,7 @@ static func hol(hn: String) -> Dictionary:
 	if F.has("hand"): s["keys"] = _keys(F["hand"])
 	return s
 static func _keys(n: String) -> Array:
+	if n.begins_with("b_"): return Bogen.keys(n)
 	if _hand.is_empty(): _baue()
 	return _hand[n]
 static func _baue() -> void:

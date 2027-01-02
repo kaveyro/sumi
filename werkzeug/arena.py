@@ -857,7 +857,7 @@ def staender_(G, b=1.5):
     for s in (1, -1): G.teil(rohr([V(s * b * .36, .02, .2), V(s * b * .36, .02, 1.1)], [.05, .04], 9), .22, .35); [G.teil(rohr([V(s * b * .36, .02, 1.06), V(s * b * .36, q * .13, 1.24)], [.035, .025], 7), .22, .35) for q in (1, -1)]
 def sockel_(G, r=.95, h=.5):
     G.teil(rohr([V(0, 0, z) for z in (0, .1, .12, h - .1, h - .08, h)], [r * 1.12, r * 1.12, r * .96, r * .92, r * 1.04, r * 1.04], 8), .66, .2, winkel=20); G.teil(rohr([V(0, 0, h), V(0, 0, h + .015)], [r * .84] * 2, 24), .2, .1)
-WAFFEN_X = [-14.2, -16.7, -19.2, -21.7, -24.2, -26.5]
+WAFFEN_X = [-14.2, -16.25, -18.3, -20.35, -22.4, -24.45, -26.5]
 STATUEN = [(14.6, 7.6, 0), (17.6, 7.6, 0), (20.6, 7.6, 0), (23.6, 7.6, 0), (26.6, 6.6, 0), (26.6, 3., 0), (26.6, -.6, 0), (26.6, -4.2, 0)]
 def _matten(R, x0, y0, n, m, d=1.9):
     for i in range(n):
@@ -867,7 +867,7 @@ def _matten(R, x0, y0, n, m, d=1.9):
                 M = np.eye(3) if quer else rot(UP, pi / 2); o = q0 + (V(0, k, 0) if quer else V(k, 0, 0)); t = Z.uniform(.8, .9); kk = Z.random(); brett(R, o + UP * .012, (1.885, .935, .05), t, M, .3, .008, kk); [R.viel([M @ V(a, s * .445, .0385) + o for a in ()] or [M @ V(-.94, s * .465 - .02, .0385) + o, M @ V(.94, s * .465 - .02, .0385) + o, M @ V(.94, s * .465 + .0, .0385) + o, M @ V(-.94, s * .465 + .0, .0385) + o], .2, .3, (kk + .4) % 1, None, UP) for s in (1, -1)]
 def _fluegel(B, R, L, FW, NO):
     """Westen: die Waffenkammer mit Uebungsmatte. Osten: die Halle der Meister mit Sockeln und Aktenwand"""
-    for x in WAFFEN_X: staender_(Lage(B, R, L, (x, 7.9, 0))); [zyl((x + q, 7.9), .5) for q in (-.55, 0, .55)]
+    for x in WAFFEN_X: staender_(Lage(B, R, L, (x, 7.9, 0)), 1.35); [zyl((x + q, 7.9), .5) for q in (-.55, 0, .55)]
     _matten(R, -25.4, -5.2, 6, 4)
     for x in (-14.2, -19.2, -24.2): balken_(B, (x, NO, 4.3), (x, NO - 1.5, 4.3), .24)
     for i, (x, t) in enumerate(((-12.7, .22), (-15.4, .95), (-17.9, .22), (-20.4, .95), (-22.9, .22), (-25.4, .95), (-28., .22))): tuch(L, V(x, NO - .32, 3.6), .7, 2.1, t, .3, V(1, 0, 0), .05)
