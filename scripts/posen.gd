@@ -84,6 +84,7 @@ static func bereite() -> void:
 	sam["weh0"] = h(w, {"HN": -26, "BN": -26, "HW": 24, "BW": 34, "KN": -22, "ZH": 0, "GW": -95, "GR": .48, "GH": .06, "KL": -110, "KS": 20, "LX": -.45, "LY": .1, "LZ": .15, "FRZ": -.05, "FLZ": -.5, "HY": -.16, "HZ": -.1})
 	sam["weh1"] = h(w, {"HN": -14, "BN": -16, "HR": 16, "BR": 18, "HW": -30, "BW": -40, "KN": -14, "ZH": 0, "GW": -110, "GR": .45, "GH": -.2, "KL": -150, "KS": -10, "LX": .0, "LY": .05, "LZ": .45, "FRX": .3, "FRZ": -.25, "FLZ": -.2, "HY": -.2})
 	sam["weh2"] = h(w, {"HN": 40, "BN": 30, "KN": 34, "ZH": 0, "GW": -60, "GR": .4, "GH": -.4, "KL": -60, "KS": -30, "LX": .02, "LY": -.4, "LZ": .2, "HY": -.26, "FRZ": .1, "FLZ": -.35})
+	ninja["wandel0"] = h(g, {"HY": -.46, "HN": 44, "HW": 0, "BN": 46, "BW": 0, "KN": 34, "GW": -40, "GR": .34, "GH": -.3, "KL": -60, "KS": -40, "ZH": 0, "LX": .02, "LY": -.1, "LZ": .32, "FLX": -.24, "FLZ": .2, "FRX": .26, "FRZ": -.26}); ninja["wandel1"] = h(g, {"HY": -.24, "HN": -14, "HW": 0, "BN": -26, "BW": 0, "KN": -26, "GW": -96, "GR": .56, "GH": -.05, "KL": -104, "KS": -24, "ZH": 0, "LX": -.62, "LY": -.02, "LZ": .12, "FLX": -.34, "FLZ": .14, "FLW": 24, "FRX": .36, "FRZ": -.16, "FRW": -34})
 	ninja["wank"] = h(sam["weh2"], {"HY": -.4, "ZH": 0})
 	# Klinge weggeschlagen, danach gebrochene Haltung: auf einem Knie, Schwert als Kruecke
 	sam["prall"] = h(w, {"HY": -.1, "HZ": -.12, "HN": -22, "BN": -20, "HW": -18, "BW": -24, "KN": -14, "ZH": 0, "GW": -68, "GR": .42, "GH": .46, "KL": -122, "KS": 60, "LX": -.5, "LY": .14, "LZ": .1, "FRZ": -.3, "FLZ": .08})

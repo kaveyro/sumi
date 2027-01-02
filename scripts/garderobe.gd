@@ -100,12 +100,15 @@ func ereignis(e: InputEvent) -> void:
 			KEY_DOWN, KEY_S: _reihe(1)
 			KEY_LEFT, KEY_A: _blaettere(-1)
 			KEY_RIGHT, KEY_D: _blaettere(1)
+static func spalten(n: int) -> int: return ceili(n * .5)
 func _rechts() -> float: return size.x * .46
 func _zeile(r: int) -> Rect2: return Rect2(_rechts(), 278. + r * 84., size.x - _rechts() - 90., 76.)
 func _feld(r: int, i: int) -> Rect2:      # hoechstens zehn auf einmal, der Rest liegt daneben
-	var z := _zeile(r); var n := Tracht.liste(Tracht.TEILE[r]).size(); var k := i - _ab(r); return Rect2(z.end.x - 40. - (mini(n, FENSTER) - k) * 46., z.position.y + 18., 40., 40.) if k >= 0 and k < FENSTER else Rect2(-999., -999., 0., 0.)
+	var z := _zeile(r); var n := Tracht.liste(Tracht.TEILE[r]).size(); var k := i - _ab(r)
+	if Tracht.TEILE[r] == "farbe": var sp_ := spalten(n); return Rect2(z.end.x - 40. - (sp_ - i % sp_) * 46., z.position.y + 6. + 34. * floorf(float(i) / sp_), 40., 29.)      # die Farben liegen in zwei Reihen, alle auf einmal sichtbar
+	return Rect2(z.end.x - 40. - (mini(n, FENSTER) - k) * 46., z.position.y + 18., 40., 40.) if k >= 0 and k < FENSTER else Rect2(-999., -999., 0., 0.)
 func _ab(r: int) -> int:
-	var L := Tracht.liste(Tracht.TEILE[r]); if L.size() <= FENSTER: return 0
+	var L := Tracht.liste(Tracht.TEILE[r]); if L.size() <= FENSTER or Tracht.TEILE[r] == "farbe": return 0
 	var w := L.find(schau[Tracht.TEILE[r]]); var a: int = clampi(ab.get(r, 0), w - FENSTER + 1, w); ab[r] = clampi(a, 0, L.size() - FENSTER); return ab[r]
 func _haken(i: int) -> Rect2: var z := _zeile(Tracht.TEILE.size()); return Rect2(z.end.x - 24. - (4 - i) * 150., z.position.y + 13., 138., 50.)
 func _knopf() -> Rect2: return Rect2(_rechts(), size.y - 196., 360., 66.)
@@ -136,16 +139,16 @@ func _draw() -> void:
 	if not selbst: _s(wort, Vector2(P.position.x, P.end.y - 26.), "Drag to turn, scroll to look closer." if not sp.stick else "Drag to turn." if Finger.an else "Right stick: turn, and look closer.", 23, SCHWARZ, HORIZONTAL_ALIGNMENT_CENTER, P.size.x)
 	for r in Tracht.TEILE.size():
 		var z := _zeile(r); z.position.x += (1. - a) * 900.; var an := r == reihe; var gt: String = Tracht.TEILE[r]; var L := Tracht.liste(gt); Bilder.kasten(self, z, HELL if an else Color(.15, .15, .15), 5. if an else 2., ROT if an else Color(.4, .4, .4), .03); var v := SCHWARZ if an else Color(.86, .855, .84)
-		_s(laut, z.position + Vector2(24., 28.), Tracht.WORT[gt], 22, ROT if an else Color(.62, .61, .59)); var nb := z.size.x - 100. - mini(L.size(), FENSTER) * 46.; var gr := 32; while gr > 20 and laut.get_string_size(Deutsch.t(Tracht.name_(gt, schau[gt]).to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > nb: gr -= 1
+		_s(laut, z.position + Vector2(24., 28.), Tracht.WORT[gt], 22, ROT if an else Color(.62, .61, .59)); var nb := z.size.x - 100. - (spalten(L.size()) if gt == "farbe" else mini(L.size(), FENSTER)) * 46.; var gr := 32; while gr > 20 and laut.get_string_size(Deutsch.t(Tracht.name_(gt, schau[gt]).to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > nb: gr -= 1
 		_s(laut, z.position + Vector2(24., 62.), Tracht.name_(gt, schau[gt]).to_upper(), gr, v)
-		if L.size() > FENSTER:      # Pfeile: links oder rechts liegt noch mehr
+		if L.size() > FENSTER and gt != "farbe":      # Pfeile: links oder rechts liegt noch mehr
 			for s in [-1, 1]: if (s < 0 and _ab(r) > 0) or (s > 0 and _ab(r) + FENSTER < L.size()): var pf := Vector2(z.end.x - 52. - FENSTER * 46. if s < 0 else z.end.x - 24., z.position.y + 38.); draw_colored_polygon(PackedVector2Array([pf + Vector2(s * 9., 0), pf + Vector2(-s * 5., -11.), pf + Vector2(-s * 5., 11.)]), ROT if an else Color(.62, .61, .59))
-		for i in range(_ab(r), mini(L.size(), _ab(r) + FENSTER)):
+		for i in range(_ab(r), L.size() if gt == "farbe" else mini(L.size(), _ab(r) + FENSTER)):
 			var c := _feld(r, i); c.position.x += (1. - a) * 900.; var da := Tracht.frei(gt, L[i]); var hier: bool = schau[gt] == L[i]; var ton := Color(.3, .3, .3) if da else Color(.55, .55, .55)
 			if gt == "farbe": var w: Vector3 = Werk.SCHALE[L[i]][1]; ton = Color(w.x, w.y, w.z); ton = ton if da else ton.lerp(Color(.5, .5, .5), .6)
 			elif hier and da: ton = JADE
 			Bilder.kasten(self, c, ton, 4. if hier else 0., ROT if an else HELL, .12)
-			if not da: draw_line(c.position + Vector2(8., 32.), c.position + Vector2(32., 8.), SCHWARZ, 4.)
+			if not da: draw_line(c.position + Vector2(8., c.size.y - 7.), c.position + Vector2(32., 7.), SCHWARZ, 4.)
 			if Tracht.traegt(gt) == L[i]: Bilder.raute(self, c.get_center(), 9., true, HELL, SCHWARZ)
 	var La := lage(); var K := _knopf(); K.position.x += (1. - a) * 900.; Bilder.kasten(self, K, HELL if La[1] else Color(.34, .34, .34), 5., ROT if La[1] else Color(.5, .5, .5), .2); _s(laut, K.position + Vector2(0., 46.), La[0], 36, SCHWARZ, HORIZONTAL_ALIGNMENT_CENTER, K.size.x)
 	var hb := br - K.size.x - 34.; var hg := 25; while hg > 19 and wort.get_string_size(Deutsch.t(La[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, hg).x > hb: hg -= 1

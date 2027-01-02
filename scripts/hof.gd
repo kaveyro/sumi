@@ -38,7 +38,7 @@ func ab() -> void:
 	traegt = ""; rest = 0.; auf.visible = false; kreis.visible = false
 # Die rote Maske macht jeden Hieb staerker und geht durch jede Deckung, die weisse macht aus jeder Deckung eine Parade
 func macht() -> float: return 1.6 if traegt == "oni" else 1.
-func bricht() -> bool: return traegt == "oni"
+func bricht() -> bool: return traegt == "oni" or sp.blutkunst.form or sp.blutkunst.durch
 func haelt() -> bool: return traegt == "noh"
 func finisher() -> void: if traegt != "": rest = minf(rest + 2.5, dauer)
 func dash(n: Ninja) -> void:

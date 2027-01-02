@@ -185,7 +185,7 @@ func _fliege(dt: float) -> void:
 					2: n.pariert(self); Waffenprobe.zaehl(sp, "pfeile"); x["zurueck"] = true; x["t"] = 0.; x["v"] = 27.; sp.anzeige.gelernt("pfeil")
 					_: n.treffer(o, 1); fort = true
 				fremd = false
-			if Vector2(o.x, o.z).length() > Spiel.RAND + 1.: fort = true
+			if sp.draussen(o, 1.): fort = true
 			for k: Array in sp.kreise: if Vector2(o.x - float(k[0]), o.z - float(k[1])).length() < float(k[2]) - .05: fort = true; sp.klang.spiel("schritt2", o, -6., 1.6); break
 		if fort and x["art"] == "brandseite" and not x["zurueck"] and Brand.drin(sp): sp.glut.lege(o, .35)
 		if fort: (x["m"] as Node).queue_free(); (x["s"] as Node).queue_free(); geschosse.remove_at(i)

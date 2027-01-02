@@ -1156,7 +1156,7 @@ def werkstatt():
     for _ in range(26):
         x, y = ring(6.2, 10); 
         if frei((x, y), .12) and all(math.hypot(x - t[0], y - t[1]) > 1.5 for t in TORE): kiesel(Lage(B, R, L, (0, 0, 0)), V(x, y, .07), Z.uniform(.07, .12), .95, .9)
-    stellwand(B, R, V(-9.3, 7.9, 0), .8, 3, .9, 1.35)
+    stellwand(B, R, V(-10.25, 7.35, 0), 1.4, 3, .9, 1.35)
     for x, y in ((-7.3, 8.3), (4.5, 8.8), (-9.7, -3.), (10.2, -2.2), (-5.2, -9.6), (9.9, -9.5), (9.6, 7.2), (-12.2, 3.1), (12.2, 3.1), (-27.6, 9.), (27.6, 9.), (-20., -7.2), (20., -7.2), (-27.6, -5.), (27.6, -5.)): andon(B, V(x, y, 0))
     for a, b, n in (((-8.6, 8.6, 3.), (-3.1, 9.5, 3.1), 5), ((3.1, 9.5, 3.1), (8.6, 8.6, 3.), 5), ((-9.8, 7.9, 3.), (-9.8, 1.8, 3.), 5), ((9.8, 1.8, 3.), (9.8, 7.9, 3.), 5)):      # Blaetter zum Trocknen
         a, b = V(*a), V(*b); fl = lambda t: a + (b - a) * t - UP * .16 * 4 * t * (1 - t); B.teil(rohr([fl(t) for t in np.linspace(0, 1, 13)], [.011] * 13, 5), .12, 0); d = (b - a) / np.linalg.norm(b - a); q = np.cross(d, UP); q = q if q[1] < 0 or abs(q[1]) < .1 else -q
@@ -1207,7 +1207,7 @@ def st_lichter():
     """Zwei Laternenschnuere ueber den Garten"""
     anfang(219); B, R, L = Bau(), Roh(), Roh(); P = [V(-13.8, -15.2, 0), V(-4.6, -13., 0), V(4.6, -13., 0), V(13.8, -15.2, 0), V(13.8, -24.4, 0), V(0, -26., 0), V(-13.8, -24.6, 0)]; _IN[0] = 1
     for p in P: B.teil(rohr([p - UP * .4, p + UP * 3.3], [.07, .05], 9), .24, .35)
-    for a, b in zip(P, P[1:] + P[:1]): schnur(B, a + UP * 3.2, b + UP * 3.2, 6, .5)
+    for k, (a, b) in enumerate(zip(P, P[1:] + P[:1])): schnur(B, a + UP * 3.2, b + UP * 3.2, 4 if k == 2 else 6, .05 if k == 2 else .5)      # ueber den Gedenktafeln straff
     _IN[0] = 0; R.in_bau(B); B.schreib("st_lichter")
 def st_koto():
     anfang(223); B, R = Bau(), Roh(); G = Lage(B, R, R, (0, 0, 0)); G.teil(quader(V(0, 0, .2), (2.6, .9, .06)), .2, .3, fase=.01); [G.teil(quader(V(x, 0, .1), (.1, .7, .2)), .22, .35) for x in (-.9, .9)]

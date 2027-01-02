@@ -137,6 +137,10 @@ def er_schirm(B):
         for x in (-.345, .345):
             for z in (.2, 1.75): B.teil(quader(q(x, -.02, z), (.08, .04, .08), R), ROT_, GOLD, winkel=40)
         for k in range(4): B.teil(quader(q(-.24 + .16 * k, -.016, .34 + .03 * sin(k * 2. + i)), (.12, .012, .018 + .01 * (k % 2)), R @ rot(V(0, 1, 0), .1 * sin(k + i))), .62, .2, winkel=30)
-ALLE = {"er_schirm": er_schirm, "sperre": sperre, "ge_falter": ge_falter, "ge_zettel": ge_zettel, "ge_kranich": ge_kranich, "ge_schwinge": ge_schwinge, "ge_licht": ge_licht, "ge_blatt": ge_blatt, "heftpult": heftpult, "fd_tisch": tisch, "fd_kamm": kamm, "fd_tusche": tusche, "fd_schluessel": schluessel, "fd_napf": napf, "fd_feder": feder, "fd_kreisel": kreisel, "fd_maske": maskeh, "fd_lampe": lampe, "fd_buch": buch, "fd_skizze": skizze, "kz_leib": kz_leib, "kz_kopf": kz_kopf, "kz_bein": kz_bein, "kz_schwanz": kz_schwanz, "kz_spitze": kz_spitze, "vg_leib": vg_leib, "vg_fluegel": vg_fluegel}
+def blutdorn(B):
+    """Ein Dorn aus geronnenem Blut, 1 m hoch, mit zwei kleineren am Fuss und einer leuchtenden Kante"""
+    for a, m, b, w in (((0, 0, -.12), (.05, 0, .45), (-.03, .02, 1.), .15), ((.1, .04, -.12), (.17, .05, .2), (.2, .08, .56), .095), ((-.09, -.05, -.12), (-.14, -.06, .16), (-.2, -.07, .42), .085)):
+        B.teil(straehne(a, m, b, w, w * .7), .5, .9, winkel=20); a, m, b = (np.array(q, float) for q in (a, m, b)); o = V(0, w * .62, 0); B.teil(straehne(a + o, m + o * .8, b + V(0, .004, 0), w * .2, w * .2), .97, GLUT, winkel=20)
+ALLE = {"blutdorn": blutdorn, "er_schirm": er_schirm, "sperre": sperre, "ge_falter": ge_falter, "ge_zettel": ge_zettel, "ge_kranich": ge_kranich, "ge_schwinge": ge_schwinge, "ge_licht": ge_licht, "ge_blatt": ge_blatt, "heftpult": heftpult, "fd_tisch": tisch, "fd_kamm": kamm, "fd_tusche": tusche, "fd_schluessel": schluessel, "fd_napf": napf, "fd_feder": feder, "fd_kreisel": kreisel, "fd_maske": maskeh, "fd_lampe": lampe, "fd_buch": buch, "fd_skizze": skizze, "kz_leib": kz_leib, "kz_kopf": kz_kopf, "kz_bein": kz_bein, "kz_schwanz": kz_schwanz, "kz_spitze": kz_spitze, "vg_leib": vg_leib, "vg_fluegel": vg_fluegel}
 if __name__ == "__main__":
     for n in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ALLE): B = Bau(); ALLE[n](B); B.schreib(n)

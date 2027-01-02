@@ -83,6 +83,7 @@ func _schilder() -> void:
 	if redet() or rolle.offen or chronik.offen: return
 	_leiden(); _plaetze(); _technik()
 	if sp.lauf.gedenken != null and not sp.lauf.gedenken.kampf(): _rede(); _post(schilder.size); _satz(); return
+	if (sp.kamF * 1.6 < .6 or sp.kamSoll < .5) and sp.blutkunst.geht() and (sp.lauf.stufe > 0 or sp.uebung) and sp.ninja.visible: _daemon(Color(.96, .955, .945), Color(.03, .03, .03), Color(.83, .02, .04))
 	if sp.kamF * 1.6 < .6 or sp.kamSoll < .5: _flaschen(Color(.03, .03, .03), Color(.96, .955, .945)); _gross(schilder.size)
 	if sp.lauf.modus == "werk": _gegend(); _puppen(); _siegel(); _rede(); _post(schilder.size); _bildfund(schilder.size); return
 	if bT < 2.8: _banner(schilder.size)
@@ -224,6 +225,9 @@ func _t(a: String, s: String) -> Array: return [pad("Stick" if a == "laufen" els
 func _lehre() -> Array:
 	if sp.lauf.modus in ["lehre", "erinnerung"]: return []
 	if sp.begleiter.gilt() and sp.begleiter.bereit and int(kann.get("ruf", 0)) < 2 and sp.gegner.size() > 1 and sp.lauf.zeit > 20.: return [_t("ruf", "call %s, once per room" % str(Begleiter.WER[Werk.begleiter][0]).trim_prefix("The ").trim_prefix("A ").to_lower().insert(0, "the "))]
+	if sp.blutkunst.bereit() and int(kann.get("daemon", 0)) < 3: return [_t("daemon", "the ink is full: let the demon out")]
+	if sp.blutkunst.form and sp.blutkunst.rest < 5. and sp.blutkunst.gewandelt < 3: return [_t("daemon", "again: burst, and end it on your terms")]
+	if sp.blutkunst.geht() and not sp.blutkunst.form and sp.blutkunst.hiebe == 0 and int(kann.get("traenk", 0)) < 3 and sp.lauf.phase == Lauf.KAMPF and not sp.gegner.is_empty() and not sp.blutkunst.naechste(sp.ninja.global_position, 2.5).is_empty(): return [_t("sprung", "dash through blood: your blade drinks it")]
 	for g in sp.gegner:
 		if not is_instance_valid(g): continue
 		if int(kann.get("finisher", 0)) < 2 and g.zustand == Samurai.OFFEN: return [_t("hieb", "finish them")]
@@ -290,10 +294,22 @@ func _gross(gr: Vector2) -> void:
 		Bilder.kasten(schilder, Rect2(o, Vector2(B, 20)), schwarz, 4., hell); Bilder.kasten(schilder, Rect2(o + Vector2(4, 4), Vector2(maxf(1., (B - 8.) * g.leben / g.lebenMax), 12)), hell); var iw := (B - 8.) * g.innen / g.lebenMax; if iw > 1.: Bilder.kasten(schilder, Rect2(o + Vector2(4. + (B - 8.) * g.leben / g.lebenMax - iw, 4), Vector2(iw, 12)), Color(.05, .72, .5))
 		if not duo: return
 
+# Die Leiste des Daemons unter den Tuschestrichen: ein schmaler Strich, der sich mit Blut fuellt, davor seine Hoerner. Voll glueht sie, in seiner Gestalt laeuft sie ab
+func _daemon(hell: Color, schwarz: Color, rot: Color) -> void:
+	var K := sp.blutkunst; var w: float = K.rest / K.dauer() if K.form else K.wut; var o := Vector2(66, 216); var L := 236.; var voll := K.form or w >= 1.; var puls := .5 + .5 * sin(sp.uhr * (9. if K.form else 5.)) if voll else 0.
+	var f := func(a: float, b: float, d: float) -> PackedVector2Array: return PackedVector2Array([o + Vector2(a + 4., -d), o + Vector2(b + 4., -d), o + Vector2(b - 4., d), o + Vector2(a - 4., d)])
+	schilder.draw_colored_polygon(f.call(28., 34. + L + 6., 11.), hell); schilder.draw_colored_polygon(f.call(28., 34. + L + 2., 8.), schwarz); if w > .01: schilder.draw_colored_polygon(f.call(34., 34. + (L - 4.) * w, 4.5), rot.lerp(Color(1.9, .5, .3), puls * .7))
+	var g := 1. + .12 * puls; for s: Array in [[1.22, hell], [1., rot if voll else schwarz]]:
+		var m: float = float(s[0]) * g; for x in [-1., 1.]: schilder.draw_colored_polygon(PackedVector2Array([o + Vector2(x * 3., -6.) * m, o + Vector2(x * 15., -11.) * m, o + Vector2(x * 19., -27.) * m, o + Vector2(x * 23., -9.) * m, o + Vector2(x * 15., 1.) * m]), s[1])
+		schilder.draw_colored_polygon(PackedVector2Array([o + Vector2(-16., -8.) * m, o + Vector2(16., -8.) * m, o + Vector2(14., 6.) * m, o + Vector2(0., 19.) * m, o + Vector2(-14., 6.) * m]), s[1])
+	for x in [-1., 1.]: schilder.draw_colored_polygon(PackedVector2Array([o + Vector2(x * 3., 2.), o + Vector2(x * 12., -4.), o + Vector2(x * 10., 3.)]), hell)
+	if K.bereit(): Knopf.male(schilder, pad(Tasten.name("daemon", 1)), o + Vector2(34. + L + 44., 0), 17.) if sp.stick else _taste(o + Vector2(34. + L + 24., 0), Tasten.name("daemon", 0), hell, schwarz)
+func _taste(o: Vector2, s: String, hell: Color, schwarz: Color) -> void:
+	var sf := Bilder.schrift("laut"); var b := sf.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x; schilder.draw_rect(Rect2(o + Vector2(-3, -19), Vector2(b + 26., 38)), schwarz); schilder.draw_rect(Rect2(o + Vector2(0, -16), Vector2(b + 20., 32)), hell); schilder.draw_string(sf, o + Vector2(10, 9), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, schwarz)
 func _male() -> void:
 	var gr := blatt.size; var schwarz := Color(.02, .02, .02); var hell := Color(.96, .955, .94); var rot := Color(.83, .02, .04)
 	if kWeg > 0. and kZahl > 1:
-		var zz := zahl(kZahl); var st := 1. + .55 * exp(-kT * 17.); var a := kWeg; var g := 84.; var n := zz.size() + 1.3; var o := Vector2(60, 268); blatt.draw_set_transform(o, dreh - .05, Vector2(st, st)); var L := n * g * .84 + 60
+		var zz := zahl(kZahl); var st := 1. + .55 * exp(-kT * 17.); var a := kWeg; var g := 84.; var n := zz.size() + 1.3; var o := Vector2(60, 302); blatt.draw_set_transform(o, dreh - .05, Vector2(st, st)); var L := n * g * .84 + 60
 		blatt.draw_set_transform(Vector2.ZERO)
 		_klecks(4 + kZahl % 4, o + Vector2(L * .42, 0), Vector2(L * 1.5, 210), Color(schwarz, a)); _klecks(5, o + Vector2(L * .3, 6), Vector2(L * 1.3, 180), Color(schwarz, a)); blatt.draw_set_transform(o, dreh - .05, Vector2(st, st)); var x := 28.
 		for i in zz.size(): for d in 8: _glyph(zz[i], Vector2(x + i * g * .84, 0) + Vector2.from_angle(d * TAU / 8.) * 5., g, Color(schwarz, a))

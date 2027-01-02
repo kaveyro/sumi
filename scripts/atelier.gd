@@ -268,4 +268,4 @@ func _process(dt: float) -> void:
 func _exit_tree() -> void:
 	if rosa != null: sp.verdeck.erase(rosa)
 	sp.verdeck.erase(schirm); for s: ShaderMaterial in farben: sp.verdeck.erase(s)
-	sp.klang.platte = ""; for p in puppen: sp.gegner.erase(p)
+	sp.klang.platte = ""; sp.gegner.assign(sp.gegner.filter(func(g: Variant) -> bool: return is_instance_valid(g) and not g in puppen))

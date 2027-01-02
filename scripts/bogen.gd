@@ -73,16 +73,21 @@ func takt(dt: float) -> void:
 		if x["voll"] and hat("u_pfeif") and not x["heim"]:
 			for g in sp.platz.nahe(o, 2.6): if not g in (x["nah"] as Array) and not g in L: (x["nah"] as Array).append(g); _schreck(g, d)
 		for g: Samurai in L:
-			(x["g"] as Array).append(g); var weiter := treffe(g, x); if not weiter or (x["g"] as Array).size() > int(x["durch"]): fort = true; x["o"] = g.global_position * Vector3(1, 0, 1) + Vector3(0, 1.2, 0); boden = weiter; break
+			(x["g"] as Array).append(g); var weiter := treffe(g, x); if not weiter or (x["g"] as Array).size() > int(x["durch"]): fort = true; x["o"] = g.global_position * Vector3(1, 0, 1) + Vector3(0, 1.2, 0); boden = weiter and hat("u_heim"); if weiter and not boden and is_instance_valid(g) and g.lebt(): _haengt(g, x)
+			if fort: break
 		if pfeile.size() <= i or pfeile[i] != x: continue
 		if x["heim"] and Vector2(o.x - n.global_position.x, o.z - n.global_position.z).length() < float(x["v"]) * dt + .5: _weg(x); pfeile.remove_at(i); sp.klang.spiel("einzug", o, -16., 1.6); continue
 		if not fort and not x["heim"]:
-			if Vector2(o.x, o.z).length() > Spiel.RAND + 1.: fort = true; boden = true
+			if sp.draussen(o, 1.): fort = true; boden = true
 			for k: Array in sp.kreise: if Vector2(o.x - float(k[0]), o.z - float(k[1])).length() < float(k[2]) - .05: fort = true; boden = true; sp.klang.spiel("schritt2", o, -6., 1.6); break
 		if fort: pfeile.remove_at(i); _stecke(x, boden)
 		else: _lege(x)
 	for i in range(steck.size() - 1, -1, -1):
 		var x := steck[i]; x["t"] += dt; var bis := 9. if hat("u_heim") else 1.; (x["m"] as MeshInstance3D).set_instance_shader_parameter("da", 1. - smoothstep(bis, bis + .5, float(x["t"]))); if float(x["t"]) > bis + .5: _weg(x); steck.remove_at(i)
+# Der Pfeil bleibt im Getroffenen stecken und geht mit ihm mit
+func _haengt(g: Samurai, x: Dictionary) -> void:
+	var d := ((x["d"] as Vector3) + Vector3(randf_range(-.15, .15), randf_range(-.3, .05), 0)).normalized(); var q := d.cross(Vector3.UP).normalized(); var m := (x["m"] as MeshInstance3D).duplicate() as MeshInstance3D; g.add_child(m); m.set_instance_shader_parameter("akzent", Werk.SCHALE[Werk.schal][1])
+	m.global_transform = Transform3D(Basis(q, d, q.cross(d)).scaled_local(Vector3.ONE * 1.1), g.global_position * Vector3(1, 0, 1) + Vector3(randf_range(-.1, .1), randf_range(1., 1.4), 0) - d * .85); sp.nach(1.8, func() -> void: if is_instance_valid(m): m.queue_free())
 # Der Pfeil bleibt schraeg im Boden stehen
 func _stecke(x: Dictionary, boden: bool) -> void:
 	if not boden and not hat("u_heim"): _weg(x); return

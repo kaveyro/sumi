@@ -6,7 +6,8 @@ render_mode cull_disabled, specular_disabled, ambient_light_disabled, fog_disabl
 global uniform float farbe;
 uniform sampler2D rausch : repeat_enable, filter_linear_mipmap;
 uniform sampler2D karte : repeat_disable, filter_linear_mipmap, hint_default_black;
-uniform float karte_an = 0.0;
+uniform float karte_an = 0.0; uniform vec2 karte_ort = vec2(0.0); uniform float blut_art = 0.0;      // Blut am Boden: 1 gefroren, 2 glimmend, 3 im Regen
+global uniform vec3 spielerort;
 uniform float karte_mass = 36.0;
 uniform float wind = 0.0;
 uniform float schal = 0.0;
@@ -35,13 +36,15 @@ varying float v_tinte;
 varying float v_n;
 varying float v_glanz;
 varying float v_licht;
-varying float v_rand;
-varying float v_nass;
+varying vec4 v_vier;      // vier Werte in einem, es gibt nur 32 Plaetze
+#define v_rand v_vier.x
+#define v_nass v_vier.y
+#define v_schraff v_vier.z
+#define v_feuer v_vier.w
+varying vec3 v_satt;      // Inneres einer Lache, Adern darin, Ringe
 varying float v_schatt;
 varying float v_akz;
 varying float v_laub;
-varying float v_schraff;
-varying float v_feuer;
 varying vec4 v_mal;
 
 void vertex() {
@@ -115,16 +118,24 @@ void fragment() {
 
 	bool nass = m == 9 && karte_an > 0.5;
 	// Blut
-	float b = 0.0, d = 0.0; v_tinte = 0.0; v_rand = 0.0; v_nass = 0.0;
+	v_satt = vec3(0.0); float b = 0.0, d = 0.0; v_tinte = 0.0; v_rand = 0.0; v_nass = 0.0;
 	if (blut > 0.0) {
 		float c = schal > 0.5 ? clamp(blut * 2.3 - (1.0 - COLOR.a) * 1.3, 0.0, 1.0) : blut;
 		b = smoothstep(-0.03, 0.03, c - (n1 * 0.72 + n2 * 0.28) - 0.01); d = 0.35;
 	}
 	if (karte_an > 0.5) {
-		vec4 k = texture(karte, wp.xz / karte_mass + 0.5);
+		vec2 ku = (wp.xz - karte_ort) / karte_mass + 0.5; vec4 k = texture(karte, ku) * step(abs(ku.x - 0.5), 0.498) * step(abs(ku.y - 0.5), 0.498);      // jenseits der Karte liegt kein Blut
 		float rau = (n2 - 0.5) * 0.35, oben = 1.0 - smoothstep(0.25, 0.8, wp.y);
 		b = max(b, smoothstep(0.42, 0.52, k.r + rau * k.r) * oben); d = k.b; float f_ = k.r + rau * k.r; v_n = 0.0;
 		v_rand = smoothstep(0.62, 0.5, f_); v_nass = smoothstep(0.9, 0.94, f_) * smoothstep(0.8, 0.81, texture(rausch, wp.xz * vec2(0.3, 0.55)).g); v_tinte = smoothstep(0.42, 0.52, k.g + rau * k.g) * oben;
+		float satt = smoothstep(0.7, 0.8, f_) * smoothstep(0.56, 0.68, k.b) * step(wp.y, 0.16);      // tiefe Lachen spiegeln, Spritzer sind matt
+		if (satt > 0.01) {
+			float fl = texture(rausch, wp.xz * vec2(0.045, 0.13) + CAMERA_POSITION_WORLD.xz * 0.02 + vec2(TIME * 0.004, 0.0)).r, ad = texture(rausch, wp.xz * 0.23 + vec2(TIME * 0.004, 0.3)).r, sp = length(wp.xz - spielerort.xz);
+			v_nass *= 1.0 - satt; v_nass = max(v_nass, satt * max(smoothstep(0.022, 0.016, abs(fl - 0.6)), smoothstep(0.008, 0.004, abs(fl - 0.64)))); v_nass = max(v_nass, satt * smoothstep(0.7, 0.76, k.r) * (1.0 - smoothstep(0.84, 0.95, k.r)) * smoothstep(0.5, 0.52, fl));
+			float ring = linie(sp * 1.7 - TIME * 1.5, 0.1) * smoothstep(1.9, 0.5, sp);
+			if (blut_art > 2.5) { vec2 zg = wp.xz * 1.7, zl = fract(zg) - 0.5; float hz = fract(sin(dot(floor(zg), vec2(12.99, 78.23))) * 43758.5), tr = fract(TIME * (0.9 + 0.5 * hz) + hz); ring = max(ring, smoothstep(0.05, 0.02, abs(length(zl) - tr * 0.44)) * (1.0 - tr)); }
+			v_satt = vec3(satt, smoothstep(0.045, 0.02, abs(ad - 0.5)) + smoothstep(0.03, 0.01, abs(texture(rausch, wp.xz * 0.5).g - 0.5)) * 0.6, ring * satt); if (blut_art > 0.5 && blut_art < 1.5) v_satt.z = 0.0;
+		}
 	}
 	if (fleisch > 0.5) {
 		b = 1.0; d = 0.35 + 0.5 * smoothstep(0.55, 0.95, COLOR.r) + 0.3 * n2; float kn = 1.0 - smoothstep(0.2, 0.26, COLOR.r + (n2 - 0.5) * 0.06);
@@ -218,7 +229,7 @@ void fragment() {
 	vec4 mu = vec4(0.0); if (tuch > 0.5 && (schal > 0.5 || m == 6)) { mu = muster(schal > 0.5 ? UV * vec2(0.12, -1.0) : vec2(rp.x + rp.z * 0.7, rp.y), tuch); mu *= (1.0 - v_blut) * (1.0 - tot); v_mal.a = mu.a; }      // bei Figuren ist v_mal frei
 	ALBEDO = vec3(1.0);
 	ROUGHNESS = kennung;
-	EMISSION = vec3(blitz * 2.0) + pow(mu.rgb, vec3(1.6)) + spiegel + v_feuer * mix(feuer * vec3(1.0, 0.55, 0.3), feuer * vec3(1.35, 1.25, 1.1) + 0.12, smoothstep(0.7, 0.95, t)) * 1.5 * (0.93 + 0.07 * sin(TIME * 7.0 + rp.x * 3.0 + rp.z * 5.0)) + glut * v_licht * 2.2 * (1.0 - tot) + ader_ton * ader * 0.55 + vec3(1.0, 0.5, 0.05) * 2.4 * riss_glut * smoothstep(0.085, 0.03, abs(rs)) * step(0.5, abs(bruch));
+	EMISSION = vec3(blitz * 2.0) + pow(mu.rgb, vec3(1.6)) + spiegel + v_feuer * mix(feuer * vec3(1.0, 0.55, 0.3), feuer * vec3(1.35, 1.25, 1.1) + 0.12, smoothstep(0.7, 0.95, t)) * 1.5 * (0.93 + 0.07 * sin(TIME * 7.0 + rp.x * 3.0 + rp.z * 5.0)) + glut * v_licht * 2.2 * (1.0 - tot) + v_satt.x * v_satt.y * v_blut * (blut_art > 2.5 ? vec3(0.25, 0.8, 1.3) * 1.6 * step(0.8, fract(sin(floor(TIME * 7.0) * 12.7) * 437.5)) : (blut_art > 1.5 ? vec3(1.5, 0.34, 0.03) * (0.7 + 0.3 * sin(TIME * 3.0 + wp.x * 2.0 + wp.z)) : vec3(0.0))) + ader_ton * ader * 0.55 + vec3(1.0, 0.5, 0.05) * 2.4 * riss_glut * smoothstep(0.085, 0.03, abs(rs)) * step(0.5, abs(bruch));
 	}
 }
 
@@ -255,7 +266,7 @@ void light() {
 			rh = mix(0.55, 1.0, hell) + 0.35 * gl + 0.25 * kante; vec3 ak = akzent; c = schal > 0.5 ? ak * mix(0.5, 1.0, hell) : vec3(ton) * mix(vec3(1.0), ak * 1.25, v_akz * smoothstep(0.98, 0.5, v_ton)) + ak * 0.09 * v_akz; c *= 1.0 - v_mal.a;
 		}
 		vec3 rot = mix(vec3(0.86, 0.02, 0.03), vec3(0.5, 0.0, 0.01), smoothstep(0.35, 0.65, v_dick));
-		if (karte_an > 0.5) { rot = mix(vec3(0.8, 0.02, 0.03), vec3(0.52, 0.0, 0.01), smoothstep(0.45, 0.6, v_dick)); rot = mix(rot, vec3(0.3, 0.0, 0.0), v_rand); rot = mix(rot, vec3(1.0, 0.86, 0.86), v_nass * step(0.8, rh)); }
+		if (karte_an > 0.5) { rot = mix(vec3(0.8, 0.02, 0.03), vec3(0.52, 0.0, 0.01), smoothstep(0.45, 0.6, v_dick)); rot = mix(rot, vec3(0.3, 0.0, 0.0), v_rand); rot = mix(rot, mix(vec3(1.0, 0.86, 0.86), vec3(1.0, 0.66, 0.66), v_satt.x), v_nass * step(0.6, rh)); rot = mix(rot, vec3(0.6, 0.004, 0.02), v_satt.x * (1.0 - v_nass)); rot = mix(rot, vec3(0.95, 0.42, 0.44), v_satt.z * 0.8); if (blut_art > 0.5 && blut_art < 1.5) rot = mix(rot, mix(vec3(0.72, 0.2, 0.27), vec3(0.97, 0.88, 0.94), max(v_nass, min(v_satt.y, 1.0))), v_satt.x * 0.88); }
 		c = mix(c, rot * rh, v_blut * (1.0 - 0.18 * tot));
 		DIFFUSE_LIGHT += pow(max(c, vec3(0.0)), vec3(2.2));
 	}

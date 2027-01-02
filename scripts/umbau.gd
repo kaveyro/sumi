@@ -124,7 +124,7 @@ func _fange() -> void: sp.klang.spiel("zieh", sp.ninja.global_position, -7., .8)
 func _fliege(dt: float) -> void:
 	var x := klinge; var n := sp.ninja; x["t"] += dt; x["k"] -= dt; var o: Vector3 = x["o"]; var vor := o
 	if x["hin"]:
-		o += (x["d"] as Vector3) * 21. * (1. - .55 * float(x["t"]) / FLUG) * dt; if float(x["t"]) > FLUG or o.length() > Spiel.RAND: x["hin"] = false; if n.waffe != "faecher" or hat("u_kehr"): x["g"] = []
+		o += (x["d"] as Vector3) * 21. * (1. - .55 * float(x["t"]) / FLUG) * dt; if float(x["t"]) > FLUG or sp.draussen(o): x["hin"] = false; if n.waffe != "faecher" or hat("u_kehr"): x["g"] = []
 	else:
 		var z := n.global_position - o; z.y = 0.; if z.length() < .9 or float(x["t"]) > 2.: _fange(); return
 		o += z.normalized() * minf(z.length(), 20. * dt)

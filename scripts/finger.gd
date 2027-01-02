@@ -3,7 +3,7 @@ class_name Finger extends Control
 # deshalb stimmen alle Hinweise und jede eigene Belegung. In Menues, Gespraechen und Karten tippt man einfach auf die Sache selbst, dazu gibt es einen Knopf zurueck
 const GERAET := 7; const WEIT := 120.
 # Handlung: [Name, Ecke (x<0 = von rechts, y<0 = von unten), Halbmesser]
-const KNOEPFE := {"hieb": ["Strike", Vector2(-215, -215), 104.], "sprung": ["Dash", Vector2(-440, -150), 84.], "wache": ["Guard", Vector2(-405, -350), 84.], "iai": ["Seal", Vector2(-180, -445), 72.], "trank": ["Drink", Vector2(-585, -330), 58.], "ruf": ["Call", Vector2(-360, -525), 54.], "pause": ["Pause", Vector2(84, 275), 48.], "rolle": ["Map", Vector2(200, 275), 48.]}
+const KNOEPFE := {"hieb": ["Strike", Vector2(-215, -215), 104.], "sprung": ["Dash", Vector2(-440, -150), 84.], "wache": ["Guard", Vector2(-405, -350), 84.], "iai": ["Seal", Vector2(-180, -445), 72.], "trank": ["Drink", Vector2(-585, -330), 58.], "ruf": ["Call", Vector2(-360, -525), 54.], "daemon": ["Demon", Vector2(-545, -500), 62.], "pause": ["Pause", Vector2(84, 275), 48.], "rolle": ["Map", Vector2(200, 275), 48.]}
 static var an := false
 var sp: Spiel; var stick := -1; var mitte := Vector2.ZERO; var wo := Vector2.ZERO; var halt := {}; var unten := {}; var da := 0.; var menue_ := false; var laut := Bilder.schrift("laut")
 func _ready() -> void: set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; process_mode = PROCESS_MODE_ALWAYS; visible = false
@@ -39,7 +39,7 @@ func ereignis(e: InputEvent) -> bool:
 	# Waehrend der Kampf laeuft, ist ein Tipp kein Mausklick
 	return an and e is InputEventMouse and e.device == InputEvent.DEVICE_ID_EMULATION and im_kampf() and not Input.emulate_mouse_from_touch
 func aus() -> void: alles_los(); an = false; visible = false; unten.clear(); Input.emulate_mouse_from_touch = true
-func _gibt(k: String) -> bool: return AM_ENDE.has(k) if am_ende() else k != "ruf" or sp.begleiter.gilt()
+func _gibt(k: String) -> bool: return AM_ENDE.has(k) if am_ende() else sp.begleiter.gilt() if k == "ruf" else k != "daemon" or sp.blutkunst.form or sp.blutkunst.wut >= 1.
 func _code(k: String) -> int: var L: Array = Tasten.jetzt[k][1]; return int(L[0]) if not L.is_empty() else int(Tasten.VOR[k][1][0])
 func _knopf(c: int, drueckt: bool) -> void:
 	if c >= 100: var m := InputEventJoypadMotion.new(); m.device = GERAET; m.axis = (c - 100) as JoyAxis; m.axis_value = 1. if drueckt else 0.; Input.parse_input_event(m); return

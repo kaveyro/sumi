@@ -21,10 +21,11 @@ var _grund: ColorRect; var _bilder := 0
 func _male() -> void:
 	var tex := Bilder.hol("spritzer")
 	for a: Array in _auftrag:
-		var g: Vector2 = a[2]; maler.draw_set_transform((Vector2(a[0].x, a[0].z) / MASS + Vector2(.5, .5)) * PX, a[1], g * PX / MASS); var i: int = a[3]
+		var g: Vector2 = a[2]; maler.draw_set_transform(((Vector2(a[0].x, a[0].z) - ort) / MASS + Vector2(.5, .5)) * PX, a[1], g * PX / MASS); var i: int = a[3]
 		maler.draw_texture_rect_region(tex, Rect2(-.5, -.5, 1, 1), Rect2((i % 4) * 512, (i / 4) * 512, 512, 512), a[4])
 	_auftrag.clear()
 
+var ort := Vector2.ZERO      # Mitte der Karte. Das Studio ist groesser als sie, dort liegt sie unter dem Uebungsplatz
 # art 0..3 rund, 4..7 gerichtet (nach +x), -1 Tropfen
 var boden := 1.      # Anteil des Blutes, der am Boden bleibt. Beim Boss wenig, damit die Ansagen lesbar sind
 func fleck(o: Vector3, groesse: Vector2, art := -1, winkel := 0., schwelle := .3, dick := .3, rot := true) -> void:
@@ -60,10 +61,22 @@ func stoss(o: Vector3, richtung: Vector3, groesse: float, rot: bool, dauer: floa
 # Aufgewirbelter Schnee
 func schnee(o: Vector3, richtung: Vector3, groesse: float, dauer: float) -> void: var i := _si; stoss(o, richtung, groesse, false, dauer); _stoss[i].set_instance_shader_parameter("rot", -1.)
 func quelle(knoten: Node3D, ort: Vector3, richtung: Vector3, dauer: float, kraft: float) -> void: quellen.append({"k": knoten, "o": ort, "r": richtung, "t": 0., "d": dauer, "s": kraft, "rest": 0.})
-func lache(o: Vector3, groesse: float) -> void: lachen.append({"o": Vector3(o.x, 0, o.z), "g": groesse, "t": 0., "n": 0, "w": randf() * TAU, "a": randi() % 4})
+var auf_lache := Callable(); var steht := 0.
+# Zwei Lachen laufen zusammen: eine Zunge aus Blut dazwischen
+func bruecke(a: Vector3, b: Vector3, breit: float) -> void:
+	var d := b - a; var l := d.length(); var w := atan2(d.z, d.x); for i in 3: var p := a.lerp(b, .25 + .25 * i); fleck(Vector3(p.x, 0, p.z), Vector2(l * .7 + breit * .5, breit * randf_range(.7, 1.)), -1, w, .1, .85)
+# Loescht das Blut im Umkreis wieder vom Papier, innen bleibt bis rest stehen. Ein Rand aus Spritzern bleibt immer zurueck
+func sauge(o: Vector3, r: float, rest: float) -> void:
+	for i in 3: _auftrag.append([Vector3(o.x, 0, o.z), randf() * TAU, Vector2(r, r) * (1.9 + .15 * i), 0, Color(0., .02, 1., 0.)])
+	var k := Vector2i(floori(o.x * 2), floori(o.z * 2)); var n := ceili(r * 1.6); for x in range(-n, n + 1): for y in range(-n, n + 1): if Vector2(x, y).length() < r * 1.9: grob.erase(k + Vector2i(x, y))
+	if rest > 0.: lachen.append({"o": Vector3(o.x, 0, o.z), "g": rest * 1.5, "t": 0., "n": 12, "w": randf() * TAU, "a": randi() % 4})
+	else: fleck(Vector3(o.x, 0, o.z), Vector2(r, r * .8), 4 + randi() % 4, randf() * TAU, .5, .3)
+func lache(o: Vector3, groesse: float) -> void:
+	if auf_lache.is_valid(): auf_lache.call(o, groesse)
+	lachen.append({"o": Vector3(o.x, 0, o.z), "g": groesse, "t": 0., "n": 0, "w": randf() * TAU, "a": randi() % 4})
 
 func leere() -> void:
-	_n = 0; quellen.clear(); lachen.clear(); grob.clear(); _auftrag.clear(); _grund.color = Color.BLACK; _grund.visible = true; _bilder = 0; _blass = 0
+	_n = 0; steht = 0.; quellen.clear(); lachen.clear(); grob.clear(); _auftrag.clear(); _grund.color = Color.BLACK; _grund.visible = true; _bilder = 0; _blass = 0
 
 func _process(dt: float) -> void:
 	# Blutkarte: der schwarze Grund wird nur im allerersten Bild gemalt
@@ -78,8 +91,9 @@ func _process(dt: float) -> void:
 	for i in range(lachen.size() - 1, -1, -1):
 		var l := lachen[i]; l["t"] += dt
 		if l["t"] > l["n"] * .11:
-			l["n"] += 1; var u: float = l["n"] / 22.; var g: float = l["g"] * (.25 + .75 * (1. - (1. - u) ** 2)); fleck(l["o"], Vector2(g, g * .82), l["a"], l["w"], .5 - .1 * u, .75); fleck(l["o"], Vector2(g * .5, g * .42), -1, l["w"], .12, .8)
+			l["n"] += 1; var u: float = l["n"] / 22.; var g: float = l["g"] * (.25 + .75 * (1. - (1. - u) ** 2)); fleck(l["o"], Vector2(g, g * .82), l["a"], l["w"], .5 - .1 * u, .75); fleck(l["o"], Vector2(g * .95, g * .78), -1, l["w"] + .4, .16 + .22 * (1. - u), .85); fleck((l["o"] as Vector3) + Vector3(cos(l["w"]), 0, sin(l["w"])) * g * .28, Vector2(g * .6, g * .5), -1, l["w"], .16 + .2 * (1. - u), .85)
 			if l["n"] >= 22: lachen.remove_at(i)
+	steht -= dt / maxf(Engine.time_scale, .001); if steht > 0.: dt *= .03      # nach einem grossen Finisher haengt das Blut kurz in der Luft
 	var i := 0; var gr := Vector3(0, -17. * dt, 0); var kf := 1. - .9 * dt
 	while i < _n:
 		var v := (_v[i] + gr) * kf; var o := _pos[i] + v * dt

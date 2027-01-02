@@ -2433,3 +2433,27 @@ Roads run together: rooms of your last road turn up on the next.	Wege laufen ine
 In the Daily Scroll your best run walks beside you. And everyone has a voice now.	In der Tagesrolle läuft dein bester Lauf neben dir her. Und alle haben jetzt eine Stimme.
 The chest holds 21 new pieces and three outfits. Turn the preview with your hand.	In der Truhe: 21 neue Stücke und drei Aufzüge. Die Vorschau drehst du selbst.
 Play with your fingers on phones and tablets. The browser version loads faster.	Auf Handy und Tablet spielst du mit den Fingern. Die Browserfassung lädt schneller.
+the ink is full: let the demon out	die Tinte ist voll: lass den Dämon heraus
+again: burst, and end it on your terms	noch einmal: brich aus und beende es selbst
+dash through blood: your blade drinks it	spring durch Blut: deine Klinge trinkt es
+Deep Dip	Tief getaucht
+A blade soaked in blood stays wet for one more strike. Each rank adds another.	Eine getränkte Klinge bleibt einen Hieb länger nass. Jeder Rang bringt einen weiteren.
+Red Reeds	Rotes Schilf
+Every pool you dash through sprouts thorns.	Aus jeder Lache, durch die du springst, schießen Dornen.
+High Tide	Flut
+Pools grow a third larger and lose less when you dash through them.	Lachen werden ein Drittel größer und verlieren weniger, wenn du hindurchspringst.
+Second Drink	Zweiter Schluck
+Every tenth pool your blade drinks closes a wound.	Jede zehnte Lache, die deine Klinge trinkt, schließt eine Wunde.
+Thin Skin	Dünne Haut
+The ink demon wakes a quarter sooner and stays three seconds longer.	Der Tintendämon erwacht ein Viertel früher und bleibt drei Sekunden länger.
+Ink demon	Tintendämon
+Demon	Dämon
+Let the ink demon out.	Lass den Tintendämon heraus.
+Blood Is Ink	Blut ist Tinte
+Blood stays on the ground as ink. Pools run together and grow.	Blut bleibt als Tinte liegen. Lachen laufen zusammen und wachsen.
+Dash through a pool and your next strike throws a red wave.	Spring durch eine Lache, und dein nächster Hieb wirft eine rote Welle.
+A seal pulls in the blood around it and drives thorns out of the ground.	Ein Siegel zieht das Blut ringsum an und treibt Dornen aus dem Boden.
+Frozen, burning, in the rain: every road does something else with it.	Gefroren, brennend, im Regen: Jeder Weg macht etwas anderes daraus.
+Fill the horned bar and let the ink demon out. Press again to burst.	Fülle die Leiste mit den Hörnern und lass den Tintendämon heraus. Noch einmal drücken: Ausbruch.
+Five new techniques for blood and demon.	Fünf neue Gaben für Blut und Dämon.
+In The Studio, arrows fly straight again and nothing stands inside anything else.	Im Studio fliegen Pfeile wieder geradeaus, und nichts steckt mehr ineinander.

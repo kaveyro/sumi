@@ -22,10 +22,11 @@ A ninja, a brush of blood, fourteen gates, and a blank page behind the last one.
 
 - **Blue means deflect, gold means get away.** Attackers light up themselves, there are no cones on the ground.
 - **Seals.** Dash through an enemy, leave a talisman on their back, watch it burst. After the first room you choose how yours works: bursting, binding or linked.
+- **Blood is ink.** Pools stay on the ground and run together. Dash through one and your next strike throws a wave; burst a seal near one and thorns break out of it. Fill the horned bar and the ink demon comes out for twelve seconds.
 - **Seven weapons, two stances each.** The balanced katana, the huge Nodachi, the Twin Kodachi for fast cuts up close, the Kusarigama, a sickle on a chain that drags foes to you, the War Fan, which sends wind and arrows back, the Brush, whose strokes stay in the air and cut whoever walks into them, and the Long Bow: hold to draw, let go to shoot, and a shot into a blow deflects it. Win a boss duel with a weapon and it teaches you a second stance with a chain of its own.
 - **Six regions, seven masters.** The Heron in the moonlit garden, the Gatekeeper in his keep. Behind his gate the road forks, and every run offers three of five ways: down into a flooded village to The Drowned Bell, up over The White Pass to The Pale Twin, who wears the gifts of your last run, into The Shadow Theatre, where the dead stand up again until you cut their strings, into The Burning Library, where every spark finds paper and The Archivist wants you back on your shelf, or into The Court of Masks, where whoever picks up a fallen face wears its power and The Faceless Regent keeps changing his. On the way: The Shade, who fights like you do, and The Landslide.
 - **The Unpainted.** Paint all seven strokes of your face and a last region opens behind room fourteen: blank paper that only takes colour where you walk. The Shogun waits there, then The Painter, and three ways to end it.
-- **Eighteen kinds of enemies, 90 gifts and 35 reforgings**. Strike, deflect, dash and seal each hold one gift from one of six masters, every master leaves their own mark on your foes, and each pair of masters shares an art of its own. Twice per run the Inkstone reforges your weapon: thirty-five ways, five for each. Thirty-six finishers, seven of them for a single weapon, that cut exactly where the blade passes.
+- **Eighteen kinds of enemies, 95 gifts and 35 reforgings**. Strike, deflect, dash and seal each hold one gift from one of six masters, every master leaves their own mark on your foes, and each pair of masters shares an art of its own. Twice per run the Inkstone reforges your weapon: thirty-five ways, five for each. Thirty-six finishers, seven of them for a single weapon, that cut exactly where the blade passes.
 - **The place fights along.** Lanterns burn, bells stun, jars spill, pines fall, and nearly everything breaks.
 - **Netsuke.** Twelve small charms, one on your belt per run, each growing stronger the longer you carry it.
 - **The Ink Seller, duels and black shrines** wait behind the gates. A shrine gives power and takes something for it.
@@ -57,6 +58,7 @@ Fourteen rooms make a run, nineteen once the last region is open, and death brin
 | Guard: tap to deflect, hold to block | right mouse, Ctrl, I | LB | L1 |
 | Dash | Space, Shift, K | A, B | ✕, ◯ |
 | Seal: dash through, uses all ink | E, L, middle mouse | Y | △ |
+| Ink demon, once the horned bar is full | F | RT | R2 |
 | Buy, kneel, choose at a place | E | Y | △ |
 | Drink | R, Q | D-pad up | D-pad up |
 | Map and gifts of this run | Tab, M | View | Create |

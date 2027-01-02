@@ -77,8 +77,11 @@ func _male() -> void:
 		text.draw_string(laut, p, Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 46, HELL if a > .5 else SCHWARZ)
 	_bilanz(); if fest_.is_empty(): return
 	# Darueber das Schild fuer die Aenderungen, mit rotem Punkt, solange sie keiner gelesen hat
-	var ns := Deutsch.t("What's new in %s" % Neues.ALLE[0][0]); var nt: String = sp.anzeige.pad("Y") if sp.stick else "N"; var nb := wort.get_string_size(ns, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x; schild = Rect2(size.x - 52. - nb - 84. + 900. * _ein(1.7), size.y - (172. if int(sp.lauf.rekord["laeufe"]) > 0 else 86.), nb + 84., 44.)
-	var drauf := schild.has_point(maus) and not sp.stick; Bilder.kasten(text, schild, SCHWARZ if drauf else HELL, 3., HELL if drauf else SCHWARZ, .2); text.draw_string(laut, schild.position + Vector2(18., 32.), nt, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, ROT); text.draw_string(wort, schild.position + Vector2(56., 31.), ns, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, HELL if drauf else SCHWARZ)
+	var ns := Deutsch.t("What's new in %s" % Neues.ALLE[0][0]); var nt: String = sp.anzeige.pad("Y") if sp.stick else "N"; var nb := wort.get_string_size(ns, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x; var zb := Knopf.breite(nt, 15.) if sp.stick else laut.get_string_size(nt, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x; nb += zb - 20.      # das Zeichen davor ist je nach Geraet verschieden breit
+	schild = Rect2(size.x - 52. - nb - 84. + 900. * _ein(1.7), size.y - (172. if int(sp.lauf.rekord["laeufe"]) > 0 else 86.), nb + 84., 44.)
+	var drauf := schild.has_point(maus) and not sp.stick; Bilder.kasten(text, schild, SCHWARZ if drauf else HELL, 3., HELL if drauf else SCHWARZ, .2); text.draw_string(wort, schild.position + Vector2(36. + zb, 31.), ns, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, HELL if drauf else SCHWARZ)
+	if sp.stick: Knopf.male(text, nt, schild.position + Vector2(20. + zb * .5, 22.), 15.)
+	else: text.draw_string(laut, schild.position + Vector2(18., 32.), nt, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, ROT)
 	if Neues.ungelesen(): text.draw_circle(schild.position + Vector2(4., 4.), 10., HELL); text.draw_circle(schild.position + Vector2(4., 4.), 7., ROT)
 # Die Bilanz unten rechts: ein Streifen mit grossen Zahlen, weit weg von den Eintraegen, damit auch ein Update-Eintrag Platz hat
 func _bilanz() -> void:

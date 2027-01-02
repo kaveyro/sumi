@@ -47,4 +47,5 @@ static func kleide(k: Koerper, schal: Schal, haar: Schal, w: Dictionary) -> void
 	k.gewand("leib_" + str(w["kleid"]), "hut_" + str(w["hut"])); schal.schneide(w["schnitt"]); haar.kahl = w["hut"] in ["kapuze", "korb", "laterne", "kabuto", "pilz"]; var f: Vector3 = Werk.SCHALE[w["farbe"]][1]
 	k.setze("akzent", f); k.setze("tuch", STOFF[w["stoff"]]); schal.set_instance_shader_parameter("akzent", f); schal.set_instance_shader_parameter("tuch", STOFF[w["stoff"]])
 static func jetzt() -> Dictionary: var w := an.duplicate(); w["farbe"] = Werk.schal; return w
-static func bild() -> String: return "ninja" if an["hut"] == "kasa" else "ninja_" + str(an["hut"])
+static var daemon := false
+static func bild() -> String: return "daemon" if daemon else "ninja" if an["hut"] == "kasa" else "ninja_" + str(an["hut"])
