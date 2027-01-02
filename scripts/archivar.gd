@@ -2,15 +2,15 @@ class_name Archivar extends Reiherin
 # The Archivist, der Meister der Burning Library. Er traegt alles, was je gemalt wurde, auf dem Ruecken, und verbrennt es lieber, als es herzugeben.
 # 1 er liest: Papiermesser, brennende Seiten, Regale stuerzen quer durch den Raum. 2 das Buch faengt Feuer: dazu Feuerringe, durch die man hindurchspringt. 3 er reisst das Verzeichnis heraus: alles auf einmal
 const ABLAUF_A := [
-	[[["quer", .6], ["hoch", .54]], [["zug", .9]], [["federn", .8]], [["reihe", 1.15]], [["feger", 1.05]], [["quer", .58], ["quer", .42], ["federn", .6]], [["tanz", .86]]],
-	[[["zug", .76], ["zug", .48]], [["federn", .62], ["federn", .46]], [["kreis", 1.1]], [["reihe", .95], ["zug", .64]], [["quer", .48], ["quer", .36], ["feger", .95]], [["sturz", 1.15]], [["tanz", .72], ["federn", .5]]],
-	[[["zug", .66], ["zug", .42], ["feger", .88]], [["kreis", .95], ["reihe", .8]], [["sturm", .9]], [["quer", .44], ["quer", .32], ["quer", .32], ["sturz", 1.05]], [["federn", .52], ["tanz", .6], ["zug", .52]], [["reihe", .82], ["federn", .5]]]]
+	[[["quer", .54], ["quer", .4], ["hoch", .48]], [["zug", .78], ["quer", .44]], [["federn", .7], ["federn", .46]], [["reihe", 1.05], ["zug", .62]], [["feger", .98]], [["quer", .52], ["quer", .38], ["federn", .54]], [["tanz", .78]]],
+	[[["zug", .68], ["zug", .44], ["zug", .44]], [["federn", .56], ["federn", .42], ["zug", .54]], [["kreis", 1.], ["quer", .46]], [["reihe", .88], ["zug", .56], ["zug", .42]], [["quer", .42], ["quer", .32], ["feger", .86]], [["sturz", 1.05], ["tanz", .6]], [["tanz", .66], ["federn", .46]]],
+	[[["zug", .6], ["zug", .38], ["feger", .8]], [["kreis", .88], ["reihe", .74]], [["sturm", .8], ["zug", .5]], [["quer", .4], ["quer", .29], ["quer", .29], ["sturz", .96]], [["federn", .48], ["tanz", .56], ["zug", .46]], [["reihe", .76], ["federn", .46], ["zug", .44]]]]
 var linien_: Array[Dictionary] = []; var ring := -1.; var ringF: Array[MeshInstance3D] = []; var brand_: Array[MeshInstance3D] = []; static var _lq: PlaneMesh
 func _ketten() -> Array: return ABLAUF_A[abschnitt]
 func _weit(k: String) -> float: return 12. if k == "reihe" else 9. if k == "kreis" else super(k)
 func _gestalt() -> void:
-	super(); rang = 13; wer = 30; titel = "THE ARCHIVIST"; leben_ = [82., 90., 70.]; punkte = 3; punkteMax = 3; musik_ = "archivar"; ton_ = Vector3(1., .62, .2); flug = "brandseite"; fallart = "brandseite"; feuerfest = true; fest = FEST + ["reihe", "kreis"]; satz["reihe"] = Posen.reiher["federn"]; satz["kreis"] = Posen.reiher["sturm"]
-	lebenMax = _kraft(0); leben = lebenMax; tausche("samurai_archivar", "kopf_archivar", "papiermesser"); setze("akzent", Vector3(.95, .5, .16)); setze("glut", Vector3(1., .64, .16)); setze("da", 0.); scale = Vector3.ONE * 1.26; griffweite = .05; dick = .62; fern = 4.2; tempo_ = 4.5
+	super(); rang = 13; wer = 30; titel = "THE ARCHIVIST"; leben_ = [96., 106., 88.]; punkte = 3; punkteMax = 3; musik_ = "archivar"; ton_ = Vector3(1., .62, .2); flug = "brandseite"; fallart = "brandseite"; feuerfest = true; fest = FEST + ["reihe", "kreis"]; satz["reihe"] = Posen.reiher["federn"]; satz["kreis"] = Posen.reiher["sturm"]
+	lebenMax = _kraft(0); leben = lebenMax; tausche("samurai_archivar", "kopf_archivar", "papiermesser"); setze("akzent", Vector3(.95, .5, .16)); setze("glut", Vector3(1., .64, .16)); setze("da", 0.); scale = Vector3.ONE * 1.26; griffweite = .05; dick = .62; fern = 4.2; tempo_ = 4.8
 	Modell.netz("samurai_archivar+kopf_archivar2", Modell.misch("samurai_archivar", "kopf_archivar2"), true)
 func _stiebe(o: Vector3, zahl: int, kraft := 1.) -> void:      # Seiten statt Federn
 	super(o, zahl / 2, kraft); for i in clampi(zahl / 12, 1, 3): sp.funke(o + Blut.zufall() * .5 * kraft, 1.2 * kraft, Vector3(1., .5, .08))
@@ -53,7 +53,7 @@ func _aus_eigen(dt: float, ab: float, r: Vector3) -> Vector3:
 	if schlagart == "kreis":
 		direkt = true; luft = .7 * smoothstep(.1, 1., t / ausT); if _bei(.1): sp.klang.spiel("zieh", global_position, 1., .5)
 		if _bei(ausT * .55): sp.druckwelle(global_position, 1.6, Spiel.GOLD, .5, true)
-		altT = t; if t > ausT: _ab_jetzt(); luft = 0.; ring = .6; var o := global_position; o.y = 0.; von = o; sp.klang.spiel("wumm", o, 1., .6); sp.klang.spiel("zuend", o, 2., .8); sp.ruettel = .8; sp.druckwelle(o, 2.6, ton_, .5, true); for i in 22: ringF.append(sp.glut.flamme(o, 1.15))
+		altT = t; if t > ausT: _ab_jetzt(); luft = 0.; _weg(); ring = .6; var o := global_position; o.y = 0.; von = o; sp.klang.spiel("wumm", o, 1., .6); sp.klang.spiel("zuend", o, 2., .8); sp.ruettel = .8; sp.druckwelle(o, 2.6, ton_, .5, true); for i in 22: ringF.append(sp.glut.flamme(o, 1.15))
 		return Vector3.ZERO
 	return super(dt, ab, r)
 func _ab_jetzt() -> void: zustand = SCHLAG; t = 0.; altT = -1.; start = p.duplicate(); start[Posen.DR] = 0.; getan = false; abgelenkt_ = false; treff = 0
@@ -81,6 +81,7 @@ func _schlag_eigen(dt: float, ab: float, r: Vector3) -> Vector3:
 	return super(dt, ab, r)
 # Regale stuerzen quer durch den Raum: gleichlaufende Streifen, der mittlere durch den Ninja. In den gefallenen hineinspringen, dann ist man sicher
 func _reihen() -> void:
+	_weg()
 	if _lq == null: _lq = PlaneMesh.new(); _lq.size = Vector2(26., 2.1); _lq.material = Bilder.stoff("linie", 0)
 	var za := 3 + int(abschnitt > 0); var d := Vector3.RIGHT.rotated(Vector3.UP, randf_range(-.7, .7) + (PI * .5 if randf() < .4 else 0.)); var q := Vector3(-d.z, 0, d.x); var o := sp.ninja.global_position; o.y = 0.; var rf := [0, 1, -1, 2] if randf() < .5 else [0, -1, 1, -2]
 	for i in za:

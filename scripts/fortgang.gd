@@ -3,6 +3,7 @@ class_name Fortgang
 # Der Raum selbst beginnt beim Fortsetzen von vorn, ein geschaffter Kampf bleibt geschafft. Stirbt oder siegt der Ninja, ist der Platz wieder leer.
 const ARTEN := {"": "", "tag": "Daily Scroll", "woche": "Weekly Scroll", "rolle": "The Long Scroll", "bosse": "Trial of Masters"}
 const LAUF := ["stufe", "art", "gaben", "route", "beutel", "raum", "weg", "tief", "mon", "monGesamt", "blicke", "getrunken", "redeStufe", "traf", "begegnet", "folgen", "geloest", "zeit", "tagName", "heil", "regeln"]
+const SPAETER := {"regeln": []}      # kam erst mit einer neueren Fassung dazu: aeltere Laeufe bekommen die Vorgabe, statt verloren zu gehen
 const NINJA := ["waffe", "leben", "maxLeben", "tinte", "maxTinte", "flaschen", "maxFlaschen", "maxNadeln", "innen", "paraden", "finisher", "erlitten", "geblockt_n", "hiebe"]
 static func _alle(o: Object, K: Array) -> Dictionary:
 	var d := {}; for k: String in K: var v: Variant = o.get(k); d[k] = Array(v as Array, TYPE_NIL, &"", null) if v is Array else (v as Dictionary).duplicate(true) if v is Dictionary else v
@@ -50,7 +51,8 @@ static func _gleich(d: Variant, K: Array, o: Object) -> bool:
 static func _zahlen(a: Variant, n := -1) -> bool: return a is Array and (n < 0 or (a as Array).size() == n) and (a as Array).all(func(x: Variant) -> bool: return x is int)
 static func stimmt(m: Variant, x: Variant, sp: Spiel) -> bool:
 	if not m is String or not ARTEN.has(m) or not x is Dictionary: return false
-	var d: Dictionary = x; if not d.has_all(["wann", "hin", "tore", "lauf", "ninja", "wurf", "tote", "kette", "raetsel", "netsuke", "werk"]) or not _gleich(d["lauf"], LAUF, sp.lauf) or not _gleich(d["ninja"], NINJA, sp.ninja): return false
+	var d: Dictionary = x; if d.get("lauf") is Dictionary: (d["lauf"] as Dictionary).merge(SPAETER.duplicate(true))
+	if not d.has_all(["wann", "hin", "tore", "lauf", "ninja", "wurf", "tote", "kette", "raetsel", "netsuke", "werk"]) or not _gleich(d["lauf"], LAUF, sp.lauf) or not _gleich(d["ninja"], NINJA, sp.ninja): return false
 	if not (d["wann"] is float and d["hin"] is int and d["tote"] is int and d["kette"] is int and _zahlen(d["wurf"], 2) and d["tore"] is Array): return false
 	var l: Dictionary = d["lauf"]; var n: Dictionary = d["ninja"]; for k: Variant in l["gaben"]: if not Lauf.GABEN.has(k) or not l["gaben"][k] is int: return false
 	if int(l["stufe"]) < 1 or int(l["weg"]) not in [0, 1, 2, 3] or not Lauf.RAEUME.has(l["raum"]) or not _zahlen(l["route"]) or not (l["beutel"] as Array).all(func(r: Variant) -> bool: return Lauf.RAEUME.has(r)) or not (l["begegnet"] as Array).all(func(r: Variant) -> bool: return Ereignis.ALLE.has(r)): return false

@@ -170,7 +170,7 @@ func _process(_d: float) -> void:
 	if n in bilder: _bild()
 	if n > int(bilder.back()) + 3:
 		lang.sort(); if lang.size() > 10: print("Bildzeit ms: Mittel %.1f  Median %.1f  95%% %.1f  max %.1f" % [sumZ / lang.size(), lang[lang.size() / 2], lang[int(lang.size() * .95)], lang.back()])
-		if not sp.lauf.sieg and sp.ninja.leben > 0: print("Ereignis ", sp.lauf.raum, " ", sp.lauf.ereignis.id if sp.lauf.ereignis != null else "-", " ", sp.lauf.orte.map(func(o: Dictionary) -> Array: return [o["titel"], o["preis"]]), " Mon ", sp.lauf.mon); print("Offen: Phase %d, Wellen %s, zu kommen %d, Ninja %.1v frei %s, Tore %s, Gegner %s" % [sp.lauf.phase, sp.lauf.wellen, sp.zuSpawnen, sp.ninja.global_position, sp.lauf.frei(sp.ninja.global_position, .4), sp.lauf.tore.map(func(t: Dictionary) -> Vector3: return t["o"]), sp.gegner.map(func(g: Variant) -> Array: return [g.get_script().resource_path.get_file(), g.global_position, g.zustand, g.leben])])
+		if not sp.lauf.sieg and sp.ninja.leben > 0: print("Ereignis ", sp.lauf.raum, " ", sp.lauf.ereignis.id if sp.lauf.ereignis != null else "-", " ", sp.lauf.orte.map(func(o: Dictionary) -> Array: return [o["titel"], o["preis"]]), " Mon ", sp.lauf.mon); print("Ninja: Zustand %s t %.2f sperre %.2f Ort %s haende %s auftrag %s Wahl %s Pause %s Zeit %.2f Ruhe %s" % [sp.ninja.zustand, sp.ninja.t, sp.ninja.sperre, sp.ninja.global_position, sp.ninja.get("halt"), sp.auftrag.get("art") if sp.get("auftrag") else "-", sp.anzeige.wahl.visible, get_tree().paused, Engine.time_scale, sp.get("ruhe")]); print("Offen: Phase %d, Wellen %s, zu kommen %d, Ninja %.1v frei %s, Tore %s, Gegner %s" % [sp.lauf.phase, sp.lauf.wellen, sp.zuSpawnen, sp.ninja.global_position, sp.lauf.frei(sp.ninja.global_position, .4), sp.lauf.tore.map(func(t: Dictionary) -> Vector3: return t["o"]), sp.gegner.map(func(g: Variant) -> Array: return [g.get_script().resource_path.get_file(), g.global_position, g.zustand, g.leben])])
 		print("Stand: tot %d  Raum %d  Kombo %d  Stuecke %d  Tropfen %d  Leben %d  Hiebe %d" % [sp.getoetet_n, sp.lauf.stufe, sp.besteKombo, sp.schnitt.stuecke.size(), sp.blut.tropfen_gesamt, sp.ninja.leben, sp.ninja.hiebe]); print("Erlitten: %d Treffer in %.0f s%s  Kampfzeit %.0f s  Paraden %d  Geblockt %d  Finisher %d" % [sp.ninja.erlitten, n / 60., "  SIEG" if sp.lauf.sieg else "", sp.lauf.zeit, sp.ninja.paraden, sp.ninja.geblockt_n, sp.ninja.finisher]); Engine.time_scale = 1.; get_tree().quit()
 func _stimmen_zeigen() -> void:
 	var z: PackedStringArray = str(sp.argumente.get("zeig", "studio")).split(":"); var L := sp.lauf
@@ -684,7 +684,7 @@ func _fort_pruefen() -> void:
 	Werk.angefangen = {}; Werk.fest = false; Werk.hat = {"nodachi": true}; Werk.waffe = "nodachi"; Werk.schwur = {"helme": true}; Werk.begleiter = ""; Netsuke.haengt = "katze"; Werk.taten = {}; sp.beginne(false); await _warte(90)
 	_ok("Erster Raum: nichts zu halten", not L.gehalten and Werk.angefangen.is_empty()); _leeren(); L.wellen.clear(); L.stufe = 3; L.route.assign([0, 16, 17]); L.gaben = {"bersten": 1, "schaerfe": 2, "herz": 1}; N_.ruestung("nodachi"); N_.maxLeben = 6; N_.leben = 4; N_.flaschen = 1; L.mon = 77; L.folgen = {"wolf": true}; L.begegnet.assign([Ereignis.ALLE.keys()[0]]); sp.getoetet_n = 12; N_.paraden = 9
 	L.betrete(Lauf.KLINGE); await _warte(20); var raum_ := L.raum; var D: Dictionary = Werk.angefangen.get("", {}); _ok("Beim Betreten gehalten", L.gehalten and not D.is_empty() and Fortgang.raum("") == 4); if D.is_empty(): return
-	_ok("Was gehalten ist, stimmt", Fortgang.stimmt("", D, sp)); N_.leben = 1; L.mon = 5; sp.getoetet_n = 15; Werk.waffe = "katana"; Werk.schwur = {}; Netsuke.haengt = ""
+	_ok("Was gehalten ist, stimmt", Fortgang.stimmt("", D, sp)); var von34: Dictionary = D.duplicate(true); (von34["lauf"] as Dictionary).erase("regeln"); _ok("Ein Lauf aus 3.4 geht weiter", Fortgang.stimmt("", von34, sp) and von34["lauf"]["regeln"] == []); N_.leben = 1; L.mon = 5; sp.getoetet_n = 15; Werk.waffe = "katana"; Werk.schwur = {}; Netsuke.haengt = ""
 	# Von der Platte, wie nach einem Neustart
 	Werk.siegel = 30; Werk.tee = "russ"; Werk.laune = 2; Aushang.haengt = [["tote", 50], ["kette", 3], ["weit", 0]]
 	sp.zum_titel(); await _warte(40); Werk.sichere(); DirAccess.copy_absolute(Werk.DATEI, "user://fort_probe.sumi"); Werk.lade(false); _ok("Siegel, Tee, Tageszeit und Tafeln ueberstehen den Neustart", Werk.siegel == 30 and Werk.tee == "russ" and Werk.laune == 2 and Aushang.haengt == [["tote", 50], ["kette", 3], ["weit", 0]]); L._lies_angefangen(); Werk.fest = true; _ok("Auf der Platte: Zeile fuer Zeile dasselbe", Werk.angefangen.has("") and Werk.angefangen[""] == str_to_var(var_to_str(D))); T.auf(); _ok("Titel: Continue ganz oben  " + str(T.eintraege[0][1]), T.eintraege[0][0] == "Continue" and "room 4" in T.eintraege[0][1] and T.eintraege[1][0] == "Begin")
@@ -1112,8 +1112,26 @@ func _theater_pruefen() -> void:
 		g = bau.call("u_blatt", [Vector3(.6, 0, .8)]); g[0].fern = 1.; N_.druecke("sprung"); await _warte(60); ja.call("Falling Leaf: dreht sich weiter", g[0].leben < 60.)
 	sp.beginne(false, 1, "werk"); await _warte(60); for o: Vector3 in [Lauf.WAFFENBUCH, Lauf.SPIEGEL] + Lauf.WERKPLATZ: if sp.halte(o, .4).distance_to(o) > 1.1: _ok("Werkstatt: erreichbar %s, naechster Stand %s" % [o, sp.halte(o, .4)], false)
 	_ok("Werkstatt: jeder Platz fuer sich", Lauf.WAFFENPLATZ.size() == Werk.WAFFEN.size() and ([Lauf.WAFFENBUCH, Lauf.SPIEGEL] + Lauf.WERKPLATZ).all(func(a: Vector3) -> bool: return ([Lauf.WAFFENBUCH, Lauf.SPIEGEL] + Lauf.WERKPLATZ).filter(func(c: Vector3) -> bool: return c.distance_to(a) < 1.9).size() == 1))
+# Zu Fuss von der Mitte aus: wo kommt man hin? Raster 0,25 m, der Ninja ist 0,35 breit
+func _gehbar(start := Vector3(0, 0, 2.)) -> Dictionary:
+	var q := [Vector2i(roundi(start.x * 4.), roundi(start.z * 4.))]; var da := {q[0]: true}; var i := 0
+	while i < q.size():
+		var c: Vector2i = q[i]; i += 1
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n_ := c + d; if da.has(n_): continue
+			var o := Vector3(n_.x * .25, 0, n_.y * .25); if sp.halte(o, .33).distance_to(o) > .05: continue
+			da[n_] = true; q.append(n_)
+	return da
+func _tore_erreichbar() -> void:
+	var L := sp.lauf
+	for G: Array in Lauf.GEBIETE: for r: String in G[3]:
+		sp.raum(r); await _warte(2); var da := _gehbar(); var zu := []
+		for w in range(-75, 76, 5):
+			L._tore_weg(); var o := L._ort(w); if not range(-5, 6).any(func(x: int) -> bool: return range(-5, 6).any(func(z: int) -> bool: return da.has(Vector2i(roundi(o.x * 4.) + x, roundi(o.z * 4.) + z)) and Vector2(x, z).length() <= 4.5)): zu.append([w, o.snapped(Vector3.ONE * .1)])
+		_ok("%s: jedes Tor zu Fuss erreichbar (%d Felder) %s" % [r, da.size(), zu.slice(0, 4)], zu.is_empty())
 func _wege_pruefen() -> void:
-	var L := sp.lauf; var N_ := sp.ninja; sp.frei_wellen = true; sp.beginne(false, 1, ""); await _warte(60)
+	var L := sp.lauf; var N_ := sp.ninja;
+	await _tore_erreichbar(); sp.frei_wellen = true; sp.beginne(false, 1, ""); await _warte(60)
 	for k: String in Ereignis.ALLE:
 		var w := 0; var zahl := 9
 		while w < zahl:
@@ -1672,6 +1690,8 @@ func _koennen_pruefen() -> void:
 func _woche_pruefen() -> void:
 	var L := sp.lauf; var N_ := sp.ninja; var U := func(s: String) -> int: return int(Time.get_unix_time_from_datetime_string(s))
 	_ok("Kalenderwochen nach ISO", Woche.name_(U.call("2027-01-02")) == "2026-W53" and Woche.name_(U.call("2027-01-04")) == "2027-W01" and Woche.name_(U.call("2024-12-30")) == "2025-W01" and Woche.name_(U.call("2026-06-17")) == "2026-W25")
+	var sw := Werk.schwur; var mo := L.modus; Werk.schwur = {"helme": true, "groll": true, "atem": true}; L.modus = "woche"; var ruht := Woche.zahl(L) == 0 and not Fassung.wann(sp, "reiher"); L.modus = ""; _ok("Eigene Schwuere ruhen in der Wochenrolle", ruht and Woche.zahl(L) == 3); Werk.schwur = sw; L.modus = mo
+	sp.fahrtK = [1]; sp.raum("arena"); _ok("Neuer Raum: keine alte Kamerafahrt", sp.fahrtK.is_empty())
 	var P := {}; for w in 60: var R := Woche.regeln("2027-W%02d" % w); P[R] = true; if R[0] == R[1]: _ok("Zwei verschiedene Regeln", false)
 	_ok("In 60 Wochen %d Paare" % P.size(), P.size() > 25); _ok("Gleiche Woche, gleiche Regeln", Woche.regeln("2027-W05") == Woche.regeln("2027-W05")); _ok("Alle Schwuere gibt es", Woche.REGELN.values().all(func(r: Array) -> bool: return (r[2] as Array).all(func(s: String) -> bool: return Werk.SCHWUERE.has(s))))
 	var K: Array = []; for i in 2: sp.beginne(false, Lauf.LAENGE, "woche"); await _warte(40); var w_ := N_.waffe; L.wellen.clear(); L._tore_weg(); L._tore_auf(); K.append([w_, L.raum, L.tore.map(func(t: Dictionary) -> int: return t["art"])])

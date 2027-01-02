@@ -68,7 +68,7 @@ func _male() -> void:
 			if u > .1: for k in 4: var y := o.y + 17. + k * 12.; var x := o.x + (b + 78.) * u - k * 4.; text.draw_colored_polygon(PackedVector2Array([Vector2(x, y), Vector2(x + 60. * [1., 2.2, .6, 1.5][k] * u, y + 2.), Vector2(x - 1., y + 5.)]), Color(SCHWARZ, a))
 		var p := o + Vector2(22. + 14. * a, 54. - (74. - _hoch()) * .5)
 		if eintraege[i][0] == "Continue": var z: String = eintraege[i][1]; var zb := wort.get_string_size(Deutsch.t(z), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x; var zo := o + Vector2(b + 100., 14.); Bilder.kasten(text, Rect2(zo, Vector2(zb + 32., 42.)), HELL, 3., SCHWARZ); text.draw_string(wort, zo + Vector2(16., 29.), Deutsch.t(z), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, SCHWARZ)
-		if a < 1.: text.draw_string_outline(laut, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, 14, Color(HELL, 1. - a))
+		if a < 1.: text.draw_string_outline(laut, p, Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 46, 14, Color(HELL, 1. - a))
 		text.draw_string(laut, p, Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 46, HELL if a > .5 else SCHWARZ)
 	var L := sp.lauf.rekord; var k := "Runs %d     Won %d     Furthest room %d     Most slain %d     Deeds %d of %d" % [L["laeufe"], L["siege"], L["raum"], L["tote"], Werk.taten.size(), Werk.TATEN.size()]
-	if int(L["laeufe"]) > 0: var q := Vector2(LINKS + 20. - 900. * _ein(1.6), size.y - 88.); text.draw_string_outline(wort, q, k, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, 10, HELL); text.draw_string(wort, q, Deutsch.t(k), HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color(.2, .2, .2))
+	if int(L["laeufe"]) > 0: var q := Vector2(LINKS + 20. - 900. * _ein(1.6), size.y - 88.); text.draw_string_outline(wort, q, Deutsch.t(k), HORIZONTAL_ALIGNMENT_LEFT, -1, 23, 10, HELL); text.draw_string(wort, q, Deutsch.t(k), HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color(.2, .2, .2))

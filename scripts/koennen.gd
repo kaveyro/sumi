@@ -38,7 +38,7 @@ static func verdient(L: Lauf) -> int:
 	if L.sp.uebung or L.modus in ["werk", "lehre", "ring", "erinnerung"]: return 0
 	var r := L.stufe if L.sieg else L.stufe - 1; var x := 10 * r + 2 * L.sp.getoetet_n + L.sp.ninja.paraden + 3 * L.sp.ninja.finisher
 	for a in L.route.slice(0, r): x += {Lauf.KRANICH: 30, Lauf.KOENIG: 45, Lauf.GLOCKE: 70, Lauf.WEISS: 70, Lauf.SPIELER: 70, Lauf.ARCHIV: 70, Lauf.SHOGUN: 90, Lauf.MALER: 140}.get(a, 0)
-	return maxi(5, roundi(x * (1. + .05 * Werk.schwur.size())))
+	return maxi(5, roundi(x * (1. + .05 * Woche.zahl(L))))
 static func gib(L: Lauf) -> void: vorher = stufe(); gewinn = verdient(L); ep = mini(ep + gewinn, bis(HOECHST))
 
 # ---- Wirkung. 0, wo der Baum nicht gilt

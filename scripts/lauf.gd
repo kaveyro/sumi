@@ -384,8 +384,8 @@ func _meister_besiegt() -> void:
 	if verflucht(): sp.tat("fluch")
 	if art == KOENIG and not sp.uebung:
 		if not getrunken: sp.tat("trocken")
-		if Werk.schwur.size() >= 3: sp.tat("schwur")
-		if Werk.schwur.size() >= 6: sp.tat("alle")
+		if Woche.zahl(self) >= 3: sp.tat("schwur")
+		if Woche.zahl(self) >= 6: sp.tat("alle")
 
 func siegelart() -> String:
 	for k: String in ["bersten", "bannen", "faden"]: if hat(k) > 0: return k
@@ -795,7 +795,7 @@ func _siegen() -> void: phase = ENDE; sieg = true; sp.vorbei = true; sp.vorbeiT 
 func _lohn() -> int:
 	if sp.uebung or modus == "werk": return 0
 	var r := stufe if sieg else stufe - 1; var x := r * 1.5; for a in route.slice(0, r): x += {KRANICH: 6., KOENIG: 14., GLOCKE: 24., WEISS: 26., SPIELER: 28., ARCHIV: 29., SHOGUN: 30., MALER: 60.}.get(a, 0.)
-	return maxi(1, roundi(x * Werk.faktor()))
+	return maxi(1, roundi(x * (1. if modus == "woche" else Werk.faktor())))
 func _merke() -> void:
 	neu_rekord = false; lohn = _lohn(); if sp.uebung: return
 	Fortgang.ende(self); if zaehlt(): Werk.erinnere(gaben); Aushang.zaehle(self)

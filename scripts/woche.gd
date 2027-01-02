@@ -25,6 +25,8 @@ static func regeln(w := "") -> Array:
 static func hat(L: Lauf, k: String) -> bool: return L != null and L.modus == "woche" and k in L.regeln
 static func zeile() -> String: var R := regeln(); return "%s, %s" % [REGELN[R[0]][0], REGELN[R[1]][0]]
 # Gilt ein Schwur gerade? In der Wochenrolle zaehlen nur die der Woche
+# Wie viele eigene Schwuere gelten: keiner, solange das Los der Woche gilt
+static func zahl(L: Lauf) -> int: return 0 if L.modus == "woche" else Werk.schwur.size()
 static func schwur(L: Lauf, s: String) -> bool:
 	if L == null or L.modus != "woche": return Werk.schwur.has(s)
 	return L.regeln.any(func(k: String) -> bool: return s in REGELN[k][2])

@@ -122,7 +122,7 @@ func neu() -> void:
 # Anderer Raum: Netze, Hindernisse, sauberes Blatt, Ninja am Eingang
 func raum(name: String) -> void:
 	klang.schauplatz(Lauf.NETZ.get(name, name)); schauplatz = name; var netz := Lauf.bau(name)
-	fassung = ""; abgrund.zurueck(); blickT = 0.; blick = 0.; fernB = 0.; blut.boden = 1.
+	fassung = ""; abgrund.zurueck(); blickT = 0.; blick = 0.; fahrtK = []; fernB = 0.; blut.boden = 1.
 	arenaM.mesh = Modell.netz(netz, Modell.lade(netz)); var ln := Lauf.laub(name); laubM.mesh = Modell.netz(ln, Modell.lade(ln)); kreise = (Modell.lade(netz)["kopf"]["kreise"] as Array).filter(func(k: Array) -> bool: return Vector2(k[0], k[1]).length() - float(k[2]) < RAND + .6 or netz == "werkstatt"); welt.raum(netz, ln); _hindernisse(); _farben(name); blatt.set_shader_parameter("haus", 1. if netz == "werkstatt" else 0.); blatt.set_shader_parameter("dunstig", 0. if name == "werkstatt" else (.35 if name in Klang.DUNKEL else .6 if name in Brand.RAEUME else 1.)); blatt.set_shader_parameter("nacht", 1. if name in Klang.DUNKEL or name in Brand.RAEUME else 0.); glut.raum()
 	schnitt.leere(); blut.leere(); spaeter.clear(); sicheln.clear(); _wuerfe_weg(); platz.raeume(); umbau.neu(); begleiter.neu(); raetsel.raum(); nassF.clear(); welle = 0; zuSpawnen = 0; for m in zeichenpool: m.visible = false
 	ninja.position = halte(Vector3(0, 0, 5.6) if lauf.stufe != 1 else Vector3.ZERO, .5); ninja.yaw = 0.; ninja.v = Vector3.ZERO; ninja.schal.fuss = Vector3.INF; ninja.unverwundbar = 1.; kamZiel = ninja.position; weitblick = 0.; gemalt.raum(name); for v: ShaderMaterial in verdeck: v.set_shader_parameter("gemalt_an", 1. if gemalt.an else 0.)
@@ -582,7 +582,7 @@ func rette() -> bool:
 	elif nagel > 0: Netsuke.auf_ = true; rettet = nagel; klang.spiel("gong", ninja.global_position, -3., .8)
 	else: Koennen.auf_ = true; rettet = noch; klang.spiel("gong", ninja.global_position, -3., .8)
 	lahm = 1.; lahmF = .2; umkehr = .12; zoom = 1.6; klang.spiel("einzug", ninja.global_position, 1.)
-	for g in gegner: if is_instance_valid(g) and g.lebt() and g.global_position.distance_to(ninja.global_position) < 5.: var d := (g.global_position - ninja.global_position).normalized(); g.zustand = Samurai.WEH; g.t = -.6; g.marke = false; g.start = g.p.duplicate(); g.v = d * 11.; g.ruckeln(d, 1.)
+	for g in gegner: if is_instance_valid(g) and g.lebt() and g.global_position.distance_to(ninja.global_position) < 5.: var d := (g.global_position - ninja.global_position).normalized(); g.zustand = Samurai.WEH; g.t = -.6; g.marke = false; g.start = g.p.duplicate(); g.v = d * 11.; g.ruckeln(d, 1.); if g is Archivar: (g as Archivar)._weg()
 	nach(.01, func() -> void: ninja.unverwundbar = 1.8); return true
 
 func iai_beginn(n: Ninja) -> void:
