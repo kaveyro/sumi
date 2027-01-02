@@ -146,6 +146,7 @@ func _waehle_kette() -> void:
 	if wild < 1. and kette.size() < 3: kette = kette + [["quer", .5]] if kette[-1][0] != "quer" else kette + [["hoch", .5]]
 func _hole_aus(schnell := 1.) -> void:
 	if kette.is_empty(): _waehle_kette()
+	if kettenI == 0: Stimme.laut(self, "a", .7 if boss else .28)
 	zustand = AUS; t = 0; geblinkt = false; getan = false; angriffe += 1; start = p.duplicate(); mische = 0; schlagart = kette[kettenI][0]
 	art = satz[schlagart] if satz.has(schlagart) else (Posen.wae if eigen else Posen.sam)[schlagart]; if Bewegung.an and not satz.has(schlagart) and schlagart in ["hoch", "quer"]: art = art.merged(Bewegung.BOGEN["s_" + schlagart], true)
 	ausT = float(kette[kettenI][1]) * randf_range(.95, 1.08) * maxf(.78, 1.055 - sp.haerte() * .03) * (.86 if Woche.schwur(sp.lauf, "schnell") else 1.) * (.9 if sp.hat("f_gier") > 0 else 1.) * (.88 if hetze > 0. else 1.) * schnell * (.92 if wild < 1. else 1.) * (1.15 if wisch > 0. else 1.); sp.warnung(self, ausT); stern.set_instance_shader_parameter("ton", Spiel.GOLD if gefaehrlich() else BLAU)
@@ -179,7 +180,7 @@ func treffer(schaden: float, richtung: Vector3, hiebdir: Vector3, ebene: Basis, 
 		if not helm and not boss: stirb(ebene, hoehe, d, wucht, 0.); return      # kein Hieb ueberspringt die Abschnitte eines Meisters
 		leben = .02; amEnde = true; innen = leben      # Helmtraeger fallen nur durch einen Finisher
 	sp.blut.spritz(o, d, .75); bl = minf(bl + (.16 if rang == 0 else .035), .5 if rang == 0 else .3); zitter = .16; setze("blut", bl); sp.klang.spiel("schnitt%d" % (randi() % 3), o, -3.)
-	if zustand == OFFEN: ruckeln(d, .5); return
+	Stimme.laut(self, "w", .3 if boss else .2); if zustand == OFFEN: ruckeln(d, .5); return
 	if haltung <= 0.: brich(); v = richtung * 6.; ruckeln(d, .8); return
 	if zustand == AUS or (zustand == SCHLAG and not getan) or (rang > 0 and zustand == SCHLAG): ruckeln(d, .35); return      # ein begonnener Angriff laesst sich nicht unterbrechen
 	if bann > 0. and zustand == WEH: ruckeln(d, .8 * wucht); return      # gebannt bleibt gebannt
@@ -212,7 +213,7 @@ func _zorn(_dt: float) -> Vector3:
 # Die erste Vollstreckung uebersteht der General: er kommt wilder zurueck
 func steht_auf(d: Vector3) -> void:
 	luft = 0.; punkte -= 1; zustand = WEH; t = -1.1; weh = 2; start = p.duplicate(); mische = 0; v = d * 9.; leben = lebenMax * (.65 if rang == 1 else .78); innen = 0.; amEnde = false; wild = .6; wut = true; setze("glut", Vector3(1., .14, .06)); sp.druckwelle(global_position * Vector3(1, 0, 1), 3.4, Vector3(1., .2, .1), .6, true); sp.klang.spiel("einzug", global_position, 0., .8); serie = 0; blockN = 0; marke = false; kette = []; bl = .3; setze("blut", bl)
-func brich() -> void: innen = leben; marke = false; kette = []; start = p.duplicate(); zustand = PRALL; t = 0; mische = 0; sp.gebrochen(self)
+func brich() -> void: innen = leben; marke = false; kette = []; start = p.duplicate(); zustand = PRALL; t = 0; mische = 0; Stimme.laut(self, "w"); sp.gebrochen(self)
 func stell_dich(d: Vector3, hinten: bool, f: Dictionary) -> void: zustand = FINAL; t = 0; start = p.duplicate(); Bewegung.nahe(start, f["S"][0][1]); fin = f; finD = d; finH = hinten; finO = global_position; marke = false; v = Vector3.ZERO
 # Ebenen haengen am Koerper, nicht am Boden: er kann knien oder gebeugt stehen
 func vollstreckt(f: Dictionary) -> void:

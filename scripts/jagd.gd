@@ -42,7 +42,7 @@ func _kommt() -> void:
 	sp.naechsterRang = int(D["wer"]); sp._spawne(); g = sp.gegner.back(); g.set("szene", ""); g._los(); g.setze("da", 1.); g.luft = 0.; g.direkt = false; g.global_position = her * Vector3(1, 0, 1); g.yaw = Ninja.winkel(sp.ninja.global_position - g.global_position); g.warte = 1.6
 	g.punkte = 1; g.punkteMax = 1; g.lebenMax = 30. + L.stufe * 4.; g.leben = g.lebenMax * float(D["leben"]); g.innen = 0.
 	sp.klang.spiel("gong", her, 0., .7); sp.klang.spiel("einzug", her, -2., .8); sp.klang.ziel = 1.; sp.druckwelle(her * Vector3(1, 0, 1), 6., Vector3.ONE * .1, .8, true); sp.ruettel = minf(sp.ruettel + .4, .9); for i in 5: sp.blut.stoss(her + Vector3(randf_range(-.7, .7), randf_range(.3, 1.8), 0), Vector3.UP, 2.4, false, .6)
-	sp.anzeige.boss(str(W[1]).to_upper(), W[2]); wohin = _ziel(); L._tor(wohin, 180. if her.x * her.x < 30. else 150. * -signf(her.x)); aus = L.tore.back()
+	Stimme.laut(g, "r"); sp.anzeige.boss(str(W[1]).to_upper(), W[2]); wohin = _ziel(); L._tor(wohin, 180. if her.x * her.x < 30. else 150. * -signf(her.x)); aus = L.tore.back()
 func _ziel() -> int:
 	match L.stufe + 1:
 		Lauf.MITTE: return Lauf.KRANICH

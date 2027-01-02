@@ -309,7 +309,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "bogen", "duo", "jagd", "misch", "schatten", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "bogen", "duo", "jagd", "misch", "schatten", "kehle", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -339,6 +339,7 @@ func _eingabe() -> void:
 			"jagd": await _jagd_pruefen()
 			"misch": await _misch_pruefen()
 			"schatten": await _schatten_pruefen()
+			"kehle": await _kehle_pruefen()
 			"woche": await _woche_pruefen()
 			"alltag": await _alltag_pruefen()
 			"gedenken": await _gedenken_pruefen()
@@ -449,8 +450,8 @@ func _menue_pruefen() -> void:
 	sp.neu(); await _warte(30); var A := sp.anzeige; var M := A.m; var tipp := func(k: Key) -> void: await _druck(_taste(k)); await _los(_taste(k)); await _warte(4)
 	await tipp.call(KEY_ESCAPE); _ok("Escape oeffnet das Menue, Anzeige ist weg", M.visible and get_tree().paused and not A.visible and M.knopf[0].has_focus()); await _warte(30)
 	for i in 3: await tipp.call(KEY_DOWN)
-	_ok("Pfeil runter waehlt den vierten Eintrag", M.knopf[3].has_focus()); await tipp.call(KEY_ENTER); _ok("Enter oeffnet die Einstellungen", M.seite_ == "einst" and M.knopf.size() == 14 and M.knopf[0].has_focus()); var mu: int = Einst.w["musik"]
-	await tipp.call(KEY_LEFT); await tipp.call(KEY_LEFT); _ok("Pfeil links macht die Musik leiser", int(Einst.w["musik"]) == mu - 2); await tipp.call(KEY_RIGHT); await tipp.call(KEY_RIGHT); _ok("Pfeil rechts macht sie wieder lauter", int(Einst.w["musik"]) == mu); await tipp.call(KEY_UP); _ok("Pfeil hoch springt ans Ende", M.knopf[13].has_focus()); var kw: int = Einst.w["knoepfe"]; (M.seiten["tasten"][12][1] as Callable).call(); _ok("Knopfsymbole von Hand gewaehlt", int(Einst.w["knoepfe"]) == 1 and A.pad("A") == "Cross"); Einst.w["knoepfe"] = kw; for i in 4: await tipp.call(KEY_UP)
+	_ok("Pfeil runter waehlt den vierten Eintrag", M.knopf[3].has_focus()); await tipp.call(KEY_ENTER); _ok("Enter oeffnet die Einstellungen", M.seite_ == "einst" and M.knopf.size() == 15 and M.knopf[0].has_focus()); var mu: int = Einst.w["musik"]
+	await tipp.call(KEY_LEFT); await tipp.call(KEY_LEFT); _ok("Pfeil links macht die Musik leiser", int(Einst.w["musik"]) == mu - 2); await tipp.call(KEY_RIGHT); await tipp.call(KEY_RIGHT); _ok("Pfeil rechts macht sie wieder lauter", int(Einst.w["musik"]) == mu); await tipp.call(KEY_UP); _ok("Pfeil hoch springt ans Ende", M.knopf[14].has_focus()); var kw: int = Einst.w["knoepfe"]; (M.seiten["tasten"][12][1] as Callable).call(); _ok("Knopfsymbole von Hand gewaehlt", int(Einst.w["knoepfe"]) == 1 and A.pad("A") == "Cross"); Einst.w["knoepfe"] = kw; for i in 4: await tipp.call(KEY_UP)
 	await tipp.call(KEY_ENTER); _ok("Enter schaltet das Papier um", Einst.w["pergament"]); await tipp.call(KEY_ENTER); await tipp.call(KEY_ESCAPE); _ok("Escape fuehrt zurueck zur Pause", M.visible and M.seite_ == "pause" and M.knopf[3].has_focus())
 	var fehlt := []; for ps_: bool in [false, true]: sp.ps = ps_; for x: String in Tasten.KNOPF.values(): if not Knopf.kennt(A.pad(x)): fehlt.append(x)
 	sp.ps = false; _ok("Jede Controllertaste hat ein Symbol %s" % [fehlt], fehlt.is_empty() and Knopf.satzbreite(Bilder.schrift("wort"), "{Cross}  take", 24) > 60.)
@@ -2066,3 +2067,16 @@ func _schatten_pruefen() -> void:
 	_ok("Gestern gilt nicht", Mitlauf.lies(Mitlauf.datei, "2020-01-01").is_empty()); var f := FileAccess.open(Mitlauf.datei, FileAccess.WRITE); f.store_string("kaputt und noch mehr"); f.close(); _ok("Kaputte Datei stoert nicht", Mitlauf.lies(Mitlauf.datei, L.tagName).is_empty()); sp.beginne(false, Lauf.LAENGE, "rolle"); await _warte(60); _ok("Sonst nirgends", L.mitlauf == null)
 	for p: String in [Mitlauf.datei, Mitlauf.halb]: if FileAccess.file_exists(p): DirAccess.remove_absolute(p)
 	sp.unsterblich = false
+
+# Stimmen ohne Worte: alle Dateien da, jeder klingt nach sich, niemand redet pausenlos, und der Regler schaltet sie ab
+func _kehle_pruefen() -> void:
+	var alle := 0; for a: String in Stimme.ARTEN: for x: String in Stimme.WAS: var w: AudioStream = sp.klang._s["st_%s_%s" % [a, x]]; alle += int(w != null and w.get_length() > .15 and w.get_length() < 2.6)
+	_ok("72 Laute", alle == 72); for k: String in Stimmen.LEUTE.keys() + Stimmen.GAESTE.keys(): if not Stimme.LEUTE.has(k): _ok("%s hat eine Stimme" % k, false)
+	sp.frei_wellen = false; sp.unsterblich = true; var K := {}
+	for r: int in [0, 2, 3, 4, 5, 6, 9, 10, 11, 13, 15]:
+		sp.neu(); await _warte(5); for x in sp.gegner: x.queue_free()
+		sp.gegner.clear(); sp.naechsterRang = r; sp._spawne(); var g: Samurai = sp.gegner[0]; var W := Stimme.wer(g); K[str(W[0]) + str(W[1])] = true; var v := Stimme.gesagt; if r > 0: g.set("szene", ""); g._los()
+		for i in 420: await _warte(1)
+		var z := Stimme.gesagt - v; _ok("Rang %d: %s, %d Laute in sieben Sekunden" % [r, W, z], z <= 9 and (z >= 1 or r == 0))
+	_ok("Zehn Meister, zehn Stimmen (%d)" % K.size(), K.size() >= 11); var v2 := Stimme.gesagt; var R := sp.anzeige.rede; R.auf("gate", PackedStringArray(["This is a long sentence, so that somebody has enough to say?"])); await _warte(70); _ok("Im Gespraech: %d Silben" % (Stimme.gesagt - v2), Stimme.gesagt - v2 >= 3 and Stimme.gesagt - v2 <= 8); R.leere()
+	Einst.w["stimmen"] = 0; v2 = Stimme.gesagt; Stimme.laut(sp.gegner[0], "r"); R.auf("gate", PackedStringArray(["This is a long sentence."])); await _warte(30); R.leere(); _ok("Abgeschaltet: still", Stimme.gesagt == v2); Einst.w["stimmen"] = 7; sp.unsterblich = false

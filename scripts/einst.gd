@@ -1,6 +1,6 @@
 class_name Einst
 # Einstellungen des Spielers, bleiben ueber Neustarts erhalten. In Testlaeufen wird nichts gelesen oder geschrieben.
-const DATEI := "user://einstellungen.cfg"; const VOR := {"sprache": "", "bild": 0, "bildstufe": 0, "musik": 8, "effekte": 8, "wackeln": 10, "blitze": true, "voll": true, "pergament": false, "bewegung": true, "knoepfe": 0, "tasten": {}, "schrift": 0, "halten": false, "hilf_fenster": 0, "hilf_tempo": 0, "hilf_haut": false, "hilf_tode": 0, "auffrischen": true, "gesehen": ""}
+const DATEI := "user://einstellungen.cfg"; const VOR := {"sprache": "", "bild": 0, "bildstufe": 0, "musik": 8, "effekte": 8, "stimmen": 7, "wackeln": 10, "blitze": true, "voll": true, "pergament": false, "bewegung": true, "knoepfe": 0, "tasten": {}, "schrift": 0, "halten": false, "hilf_fenster": 0, "hilf_tempo": 0, "hilf_haut": false, "hilf_tode": 0, "auffrischen": true, "gesehen": ""}
 static var w := VOR.duplicate(); static var fest := false
 static func lade(sp: Spiel) -> void:
 	fest = sp.pruefung; var c := ConfigFile.new()
@@ -19,7 +19,7 @@ static func setze(sp: Spiel, k: String, v: Variant) -> void:
 	var c := ConfigFile.new(); for x: String in w: c.set_value("e", x, w[x])
 	Sicherung.schreibe(c, DATEI)
 static func anwenden(sp: Spiel, fenster: bool) -> void:
-	for x: Array in [["Musik", "musik"], ["Effekte", "effekte"]]: var i := AudioServer.get_bus_index(x[0]); if i > 0: AudioServer.set_bus_volume_db(i, linear_to_db(pow(int(w[x[1]]) / 8., 1.6) + .0001)); AudioServer.set_bus_mute(i, int(w[x[1]]) == 0)
+	for x: Array in [["Musik", "musik"], ["Effekte", "effekte"], ["Stimmen", "stimmen"]]: var i := AudioServer.get_bus_index(x[0]); if i > 0: AudioServer.set_bus_volume_db(i, linear_to_db(pow(int(w[x[1]]) / 8., 1.6) + .0001)); AudioServer.set_bus_mute(i, int(w[x[1]]) == 0)
 	Bilder.gross = [1., 1.2, 1.4][int(sp.argumente.get("schrift", w["schrift"]))]; Bewegung.an = w["bewegung"]; if not sp.argumente.has("pergament"): RenderingServer.global_shader_parameter_set("farbe", 1. if w["pergament"] else 0.)
 	if OS.has_feature("web"):      # Vollbild gehoert der Seite, siehe web/quelle/start.js
 		if fenster and sp.anzeige != null: JavaScriptBridge.eval("window.vollbild(%s)" % ("true" if w["voll"] else "false"))

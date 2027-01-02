@@ -30,7 +30,11 @@ func ereignis(e: InputEvent) -> void:
 func _process(dt: float) -> void:
 	if not offen: return
 	var e := minf(dt / maxf(Engine.time_scale, .001), .05); t += e; zT += e; var L := Stimmen.mensch(wer)
-	var n := int(zT * TEMPO / 4.); if n > toene and zT < 90. and not _ganz(): toene = n; var zl := Deutsch.t(zeilen[i]); var b := zl.unicode_at(mini(n * 4, zl.length() - 1)); if b > 64: sp.klang.spiel(L[3], Vector3.ZERO, -13., float(L[4]) * (.9 + .03 * (b % 8)))      # jede Figur hat ihren eigenen wortlosen Laut
+	var n := int(zT * TEMPO / 4.)
+	if n > toene and zT < 90. and not _ganz():      # jede Figur hat ihre eigene Stimme ohne Worte, und wer keine hat, einen Laut
+		toene = n; var zl := Deutsch.t(zeilen[i]); var b := zl.unicode_at(mini(n * 4, zl.length() - 1)); var spricht := Stimme.LEUTE.has(wer) and int(Einst.w["stimmen"]) > 0
+		if spricht: if n % 3 == 1: Stimme.silbe(sp, wer, b, .16 if zl.ends_with("?") and n * 4 > zl.length() - 14 else 0.)
+		if b > 64 and not spricht: sp.klang.spiel(L[3], Vector3.ZERO, -13., float(L[4]) * (.9 + .03 * (b % 8)))
 	_setze(); var a := 1. - pow(1. - clampf(t / .18, 0., 1.), 3.); tafel.zeige(a, t * .25, Vector2(-260. * (1. - a) - 6. * minf(t, 4.), -26. + 4. * sin(t * 1.3))); text.queue_redraw()
 func _male() -> void:
 	if not offen: return

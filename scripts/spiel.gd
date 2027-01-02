@@ -337,9 +337,9 @@ func finisher_schritt(n: Ninja, was: String, x: Array) -> void:
 			anzeige.einbl.schnitt(); treffer_gezaehlt(1); klang.spiel("schnitt1", g.global_position, 0.); klang.spiel("wumm", g.global_position, 1.); klang.spiel("gong", g.global_position, -4., .7); stopp = .2; ruettel = .95; umkehr = .08; lahm = .5; lahmF = .3; var om := g.teil_ort("brust"); for i in 3: if F["name"] != "m_maler": blut.spritz(om, (n.ziel + Blut.zufall() * .5).normalized(), 1.2)
 			if F["name"] == "m_maler": blut.stoss(om, Vector3.UP, 4., false, .6)
 			else: blut.lache(g.global_position, 1.6)
-			g.steht_auf(n.ziel)
+			g.steht_auf(n.ziel); nach(.8, Stimme.laut.bind(g, "r"), g)
 		"schnitt":
-			anzeige.einbl.schnitt(); g.vollstreckt(F); treffer_gezaehlt(1); klang.spiel("schnitt1", g.global_position, 0.); klang.spiel("wumm", g.global_position, 1.); stopp = .13 if not n.finGross else .2; ruettel = minf(ruettel + .5, .95); umkehr = .05; var fall: float = F["fall"]; lahm = .25 if not n.finGross else .55; lahmF = .4 if not n.finGross else .28
+			anzeige.einbl.schnitt(); g.vollstreckt(F); Stimme.laut(g, "t"); treffer_gezaehlt(1); klang.spiel("schnitt1", g.global_position, 0.); klang.spiel("wumm", g.global_position, 1.); stopp = .13 if not n.finGross else .2; ruettel = minf(ruettel + .5, .95); umkehr = .05; var fall: float = F["fall"]; lahm = .25 if not n.finGross else .55; lahmF = .4 if not n.finGross else .28
 			var orte := []; for e: Array in F["E"]: orte.append(g.teil_ort(e[0]) + Vector3(0, float(e[1]), 0))
 			nach(maxf(.03, fall - .03), func() -> void: if is_instance_valid(g): _vollendet(g, F, orte, n.ziel), g)
 func _vollendet(g: Samurai, F: Dictionary, orte: Array, d: Vector3) -> void:
@@ -653,7 +653,7 @@ var fernB := 0.; var blickN := -51.; var blickW := 14.2
 func blicke(o: Vector3, dauer: float, neigung := -51., abstand := 14.2) -> void: blickO = o; blickT = dauer; blickN = neigung; blickW = abstand
 # Kamerafahrt zum Auftritt eines Meisters, dazu spielt der Ninja seinen Teil
 var fahrtK := []; var fahrtT := 0.; var fahrtO := Vector3.ZERO
-func auftritt(wer: String, g: Samurai) -> void: fahre(wer, g.global_position * Vector3(1, 0, 1)); ninja.spiele(wer, fahrtO)
+func auftritt(wer: String, g: Samurai) -> void: nach(1.1, Stimme.laut.bind(g, "r"), g); fahre(wer, g.global_position * Vector3(1, 0, 1)); ninja.spiele(wer, fahrtO)
 func fahre(wer: String, o: Vector3) -> void: fahrtK = Szenen.FAHRT[wer]; fahrtT = 0.; fahrtO = o
 func _fahrt(dt: float) -> void:
 	if fahrtK.is_empty(): return

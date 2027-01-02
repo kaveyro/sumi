@@ -10,7 +10,7 @@ var sp: Spiel; var schaut := Vector3.INF; var yaw := PI; var rede := ""; var red
 func richte(leib: String, kopf: String, waffe: String) -> void:
 	Posen.bereite(); bau(leib, kopf, waffe if waffe != "" else "katana"); schwert.visible = waffe != ""; setze("da", 1.); setze("akzent", Vector3(.93, .6, .34)); setze("glut", Vector3(1., .72, .3)); scale = Vector3.ONE * .96; stelle(_haltung(0.))
 func werde(wer: String) -> void:
-	var W: Array = WER[wer]; art = W[6]; richte(W[0], W[1], W[2]); hoehe = 3.6 * float(W[5]); scale = Vector3.ONE * float(W[5]); var a: Vector3 = {"heron": Reiherin.TON, "gate": Waechter.ZIER}.get(wer, W[3]); var g: Vector3 = {"heron": Reiherin.AUGEN_, "gate": Waechter.AUGEN}.get(wer, W[4]); setze("akzent", a); setze("glut", g)
+	var W: Array = WER[wer]; stimme = wer; art = W[6]; richte(W[0], W[1], W[2]); hoehe = 3.6 * float(W[5]); scale = Vector3.ONE * float(W[5]); var a: Vector3 = {"heron": Reiherin.TON, "gate": Waechter.ZIER}.get(wer, W[3]); var g: Vector3 = {"heron": Reiherin.AUGEN_, "gate": Waechter.AUGEN}.get(wer, W[4]); setze("akzent", a); setze("glut", g)
 # Kleine Gesten zwischendurch, je Haltung: [Dauer, [[Zeit, was sich aendert, Schwung]...]]
 const GESTEN := {
 	"": [[4., [[.5, {"GW": -6, "GR": .46, "GH": -.34, "BN": 26, "KN": -8}, .8], [1., {"GW": 16, "GR": .5, "GH": -.34, "BN": 26, "KN": -8}, 1.], [1.5, {"GW": -8, "GR": .4, "GH": -.34, "BN": 27, "KN": -6}, 1.], [2., {"GW": 16, "GR": .5, "GH": -.34, "BN": 26, "KN": -8}, 1.], [2.5, {"GW": -8, "GR": .4, "GH": -.34, "BN": 27, "KN": -6}, 1.], [3.1, {"GW": 12, "GR": .5, "GH": -.32, "BN": 26}, 1.], [4., {}, 1.]]],
@@ -26,7 +26,9 @@ func _mit(q: PackedFloat32Array, dt: float) -> PackedFloat32Array:
 		return q
 	gT += dt; if gT >= float(geste[0]): geste = []; gAb = randf_range(5., 13.); return q
 	return Posen.ablauf(q, (geste[1] as Array).map(func(k: Array) -> Array: return [k[0], Posen.h(q, k[1]), k[2]]), gT)
-func sage(s: String) -> void: rede = s; redeT = 5.5
+var stimme := ""
+func sage(s: String) -> void:
+	rede = s; redeT = 5.5; if stimme != "" and sp != null: Stimme.satz(sp, stimme, s, global_position)
 func _haltung(t: float) -> PackedFloat32Array:
 	var a := sin(t * 1.7 + saat)
 	match art:
