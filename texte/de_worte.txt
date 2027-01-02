@@ -2231,3 +2231,37 @@ Runs	Läufe
 Furthest room	Weitester Raum
 Most slain	Meiste Gegner
 Deeds	Taten
+WHAT'S NEW	WAS IST NEU
+CLOSE	SCHLIESSEN
+What's new in %s	Neu in %s
+Fewer buttons	Weniger Tasten
+The throwing needle is gone, and its button with it. The Binding Needle works with thread now.	Die Wurfnadel ist weg, und ihre Taste auch. Die Bindenadel arbeitet jetzt mit Faden.
+The title screen shows your numbers at the bottom right, clear of the menu.	Das Titelbild zeigt deine Zahlen unten rechts, frei vom Menü.
+This page.	Diese Seite.
+A fifth road through a palace of lacquer. Every run offers three of the five.	Ein fünfter Weg durch einen Palast aus Lack. Jeder Lauf bietet drei der fünf an.
+Masks fall from the courtiers. Wear one and you borrow its power for ten seconds.	Höflinge verlieren ihre Masken. Setz eine auf und du leihst dir zehn Sekunden ihre Kraft.
+The Chamberlain waits halfway, The Faceless Regent at the end.	Auf halbem Weg wartet der Kammerherr, am Ende der gesichtslose Regent.
+New music, conversations, pictures, a riddle and a last blow.	Neue Musik, Gespräche, Bilder, ein Rätsel und ein letzter Schlag.
+A fourth road where everything burns, and The Archivist at the end of it.	Ein vierter Weg, auf dem alles brennt, und an seinem Ende der Archivar.
+The whole game in German.	Das ganze Spiel auf Deutsch.
+Eighteen techniques, three for each weapon.	Achtzehn Techniken, drei je Waffe.
+Six memories to play, and a Weekly Scroll with its own rules.	Sechs spielbare Erinnerungen und eine Wochenrolle mit eigenen Regeln.
+The people of The Studio walk around, work and talk.	Die Leute im Atelier gehen umher, arbeiten und reden.
+Every run brings practice: thirty levels, five branches.	Jeder Lauf bringt Übung: dreißig Stufen, fünf Zweige.
+The studio and the road open up step by step.	Atelier und Weg öffnen sich Schritt für Schritt.
+Ten Lost Things to find and bring back.	Zehn verlorene Dinge zum Finden und Zurückbringen.
+More clothes, and small spirits that follow you.	Mehr Kleider und kleine Geister, die dir folgen.
+Updates are offered on the title screen.	Updates werden auf dem Titelbild angeboten.
+A chest full of clothes	Eine Truhe voller Kleider
+Garments, hats, scarves and cloths that move.	Gewänder, Hüte, Schals und Stoffe, die sich bewegen.
+All weapons are chosen in one place, The Arms Book.	Alle Waffen wählst du an einem Ort, im Waffenbuch.
+Seven new finishers, and a little milder fights.	Sieben neue Finisher und etwas mildere Kämpfe.
+The Studio has a face	Das Atelier bekommt ein Gesicht
+The great hall is one painting that grows with you.	Die große Halle ist ein Gemälde, das mit dir wächst.
+Runs can be continued where you left them.	Läufe lassen sich dort fortsetzen, wo du aufgehört hast.
+Tea for one run, your own seal, three wishes.	Tee für einen Lauf, dein eigenes Siegel, drei Wünsche.
+The Studio, rebuilt	Das Atelier, neu gebaut
+The Brush, a sixth weapon, and a second stance for every weapon.	Der Pinsel als sechste Waffe und eine zweite Haltung für jede Waffe.
+Companions you can call once per room.	Gefährten, die du einmal je Raum rufen kannst.
+Every master fights in phases.	Jeder Meister kämpft in Phasen.
+Copies of your profile, and updates from inside the game.	Kopien deines Profils und Updates aus dem Spiel heraus.

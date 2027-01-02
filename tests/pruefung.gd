@@ -25,6 +25,7 @@ func _process(_d: float) -> void:
 	if n == 3 and sp.argumente.has("angebot"):      # angebot=neu|laedt|fehler: das Blatt auf dem Titelbild
 		var F := sp.frisch; sp.zum_titel(); F.neu = "3.4.0"; F.groesse = 178471558; F.grund = "the download stopped"; F.adresse = "x"; F.neues = Auffrischung.schlagzeilen("**A chest full of clothes**\n**The Studio**\n**Fights**\n**Fixed**"); F.zustand = {"neu": Auffrischung.NEU, "laedt": Auffrischung.LAEDT, "fehler": Auffrischung.NEU}[sp.argumente["angebot"]]
 	if n == 3 and sp.argumente.has("bilanz"): sp.anzeige.titelseite.angebot.gefragt = true; sp.lauf.rekord = {"laeufe": 23, "siege": 5, "raum": 19, "tote": 37}; for k: String in Werk.TATEN.keys().slice(0, 20): Werk.taten[k] = true
+	if n == 60 and sp.argumente.has("neues"): sp.anzeige.titelseite.neues.auf(); sp.anzeige.titelseite.neues.wahl = int(sp.argumente["neues"])
 	if n == 200 and sp.argumente.has("angebot"): if sp.argumente["angebot"] == "fehler": sp.frisch.zustand = Auffrischung.FEHLER
 	if n == 200 and sp.argumente.get("angebot", "") == "laedt": sp.anzeige.titelseite.angebot.auf()
 	if sp.argumente.has("geste_") and n == 150: sp.ninja.gebaerde(sp.argumente["geste_"], sp.ninja.global_position + Vector3(0, 0, 1.2))
@@ -375,6 +376,8 @@ func _zerteil() -> void:
 func _titel_pruefen() -> void:
 	var T := sp.anzeige.titelseite; var tipp := func(k: Key) -> void: await _druck(_taste(k)); await _los(_taste(k)); await _warte(12)
 	sp.zum_titel(); await _warte(60); _ok("Titelbild steht, Anzeige ist weg, kein Kampf", T.visible and not sp.anzeige.visible and sp.gegner.is_empty() and sp.lauf.phase == Lauf.TITEL); await _druck(_maus(1)); await _los(_maus(1)); _ok("Klick ins Leere startet nichts", sp.titelbild and T.weg < 0.)
+	await tipp.call(KEY_N); _ok("N zeigt, was neu ist", T.neues.offen and T.neues.wahl == 0 and not Neues.ungelesen()); await tipp.call(KEY_DOWN); _ok("  eine Fassung weiter, das Menue steht still", T.neues.wahl == 1 and T.wahl == 0); await tipp.call(KEY_ESCAPE); _ok("  Escape schliesst das Blatt, nicht das Titelbild", not T.neues.offen and T.visible and sp.titelbild)
+	for V: Array in Neues.ALLE: for deutsch: bool in [false, true]: var war_ := Deutsch.an; Deutsch.schalte(deutsch); var b_ := T.neues._blatt(); var h_ := T.neues._hoch(V[2], 20, b_.size.x - 380.); Deutsch.schalte(war_); if h_ > 390.: _ok("Aenderungen %s passen aufs Blatt" % V[0], false)
 	for i in 3: await tipp.call(KEY_DOWN)
 	_ok("Pfeile waehlen Einstellungen", T.wahl == 3); await tipp.call(KEY_ENTER); _ok("Einstellungen vom Titelbild aus", sp.anzeige.m.visible and sp.anzeige.m.seite_ == "einst"); await tipp.call(KEY_ESCAPE); _ok("Escape fuehrt zurueck zum Titelbild", not sp.anzeige.m.visible and T.visible and not get_tree().paused and sp.titelbild)
 	sp.frei_wellen = true; await tipp.call(KEY_UP); await tipp.call(KEY_ENTER); _ok("Trials oeffnet die Pruefungen", sp.anzeige.m.visible and sp.anzeige.m.seite_ == "proben"); for i in 5: await tipp.call(KEY_DOWN)
