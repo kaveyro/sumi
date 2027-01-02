@@ -1,7 +1,7 @@
 class_name Uebungsheft extends Control
 # The Copybook als Seite: fuenf Zweige mit je fuenf Strichen, oben die Stufe, unten was der gewaehlte Strich bewirkt. Regeln und Werte: koennen.gd
 const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const ROT := Color(.8, .02, .04); const GELB := Color(.95, .72, .2)
-var sp: Spiel; var offen := false; var t := 0.; var wahl := "schaerfe"; var wt := 9.; var frage := 0.; var schein := {}; var _halt := false; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort")
+var sp: Spiel; var offen := false; var t := 0.; var wahl := "schaerfe"; var wt := 9.; var frage := 0.; var schein := {}; var _halt := false; var seite := -1; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort")
 func _ready() -> void: set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; visible = false; z_index = 6; process_mode = PROCESS_MODE_ALWAYS
 func auf() -> void: offen = true; visible = true; t = 0.; wt = 9.; frage = 0.; schein = {}; get_tree().paused = true; sp.klang.spiel("zieh", Vector3.ZERO, -9., .85)
 func zu() -> void:
@@ -17,9 +17,15 @@ func vergiss() -> void:
 	frage = 0.; Koennen.vergiss(); sp.klang.spiel("bruch", Vector3.ZERO, -8.)
 func _waehle(k: String) -> void: if k != wahl: wahl = k; wt = 0.; frage = 0.; sp.klang.spiel("blink", Vector3.ZERO, -13.)
 # Der naechste Knoten in dieser Richtung
+# Seitwaerts bleibt man in der Reihe, auf und ab geht es im Zweig genau eine Reihe weiter. An der Gabelung gilt die Seite, auf der man zuletzt war
 func _geh(d: Vector2) -> void:
-	var o := _ort(wahl); var best := ""; var l := INF
-	for k: String in Koennen.BAUM: var r := _ort(k) - o; var vor := r.dot(d); if k != wahl and vor > 20.: var s := vor + 2.4 * absf(r.dot(d.orthogonal())); if s < l: l = s; best = k
+	var K: Array = Koennen.BAUM[wahl]; var best := ""; var l := INF; if int(K[2]) != 0: seite = int(K[2])
+	for k: String in Koennen.BAUM:
+		var B: Array = Koennen.BAUM[k]; if k == wahl: continue
+		var s := INF
+		if d.x != 0.: if B[1] == K[1]: s = (_ort(k).x - _ort(wahl).x) * d.x
+		if d.y != 0.: if B[0] == K[0]: s = (int(B[1]) - int(K[1])) * d.y + (.1 if int(B[2]) == -seite else 0.)
+		if s > .5 and s < l: l = s; best = k
 	if best != "": _waehle(best)
 func ereignis(e: InputEvent) -> void:
 	if t < .15: return

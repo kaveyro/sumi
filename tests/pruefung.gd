@@ -1687,6 +1687,15 @@ func _koennen_pruefen() -> void:
 	var vor := N_.leben; Koennen.antwort = 0.; Koennen.pariert(N_); _ok("Fuenf Paraden heilen", vor == 2 and N_.leben == 3); _ok("Antwort nach der Parade, einmal", is_equal_approx(Koennen.schaden(N_), 1.39) and is_equal_approx(Koennen.schaden(N_), 1.09)); for i in 5: Koennen.pariert(N_)
 	_ok("nur einmal je Raum", N_.leben == 3); N_.unverwundbar = 0.; N_.leben = 1; N_.zustand = Ninja.FREI; sp.unsterblich = false; N_.treffer(N_.global_position + Vector3(0, 0, 2), 3); _ok("Not Yet: steht wieder auf", N_.leben == 2 and not sp.vorbei); _ok("und nur einmal", not sp.rette())
 	L.modus = "tag"; _ok("Tagesrolle ohne Baum", Koennen.w(L, "schaerfe") == 0); L.modus = ""; L.stufe = 6; sp.getoetet_n = 20; var v := Koennen.verdient(L); _ok("Ein halber Lauf bringt %d" % v, v > 80 and v < 260); Koennen.ep = Koennen.bis(3) - 5; Koennen.gib(L); _ok("und hebt die Stufe", Koennen.stufe() == 3 + int(Koennen.ep >= Koennen.bis(4)) and Koennen.vorher == 2)
+	# Von jedem Punkt aus muss man jeden anderen erreichen, und keine Reihe wird uebersprungen
+	var war_ := H.wahl; var erreicht := {"schaerfe": true}; var offen_ := ["schaerfe"]; var sprung := ""
+	while not offen_.is_empty():
+		var von: String = offen_.pop_back()
+		for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+			H.wahl = von; H._geh(d); if absi(int(Koennen.BAUM[H.wahl][1]) - int(Koennen.BAUM[von][1])) > 1: sprung = von
+			if not erreicht.has(H.wahl): erreicht[H.wahl] = true; offen_.append(H.wahl)
+	_ok("Alle 25 Punkte mit Tasten erreichbar (%d), keiner uebersprungen %s" % [erreicht.size(), sprung], erreicht.size() == 25 and sprung == "")
+	H.wahl = "schaerfe"; H._geh(Vector2.DOWN); var g1 := H.wahl; H._geh(Vector2.RIGHT); var g2 := H.wahl; H._geh(Vector2.DOWN); H._geh(Vector2.UP); _ok("Gabelung: links, rechts und zurueck auf dieselbe Seite", g1 == "gewicht" and g2 == "letzter" and H.wahl == "letzter"); H.wahl = war_
 	# Seite mit Tasten
 	sp.ins_atelier(); await _warte(140); _ok("Station mit Pult", L.orte.any(func(x: Dictionary) -> bool: return x["titel"] == "The Copybook") and Modell.gibt("heftpult")); Koennen.stand = {}; Koennen.ep = Koennen.bis(5); L._oeffne("koennen", Lauf.PULT); _ok("Seite offen", H.offen and get_tree().paused); await _warte(20)
 	var besucht := {}; for k: String in Koennen.BAUM: for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]: H.wahl = k; H._geh(d); if H.wahl != k: besucht[H.wahl] = true

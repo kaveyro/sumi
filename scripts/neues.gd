@@ -3,7 +3,7 @@ class_name Neues extends Control
 const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const ROT := Color(.8, .02, .04)
 # [Fassung, Ueberschrift, Zeilen], die neueste zuerst. Hoechstens sieben Zeilen, hoechstens sieben Fassungen
 const ALLE := [
-	["4.2", "Fewer buttons", ["The throwing needle is gone, and its button with it. The Binding Needle works with thread now.", "The title screen shows your numbers at the bottom right, clear of the menu.", "This page."]],
+	["4.2", "Fewer buttons", ["The throwing needle is gone, and its button with it. The Binding Needle works with thread now.", "The title screen shows your numbers at the bottom right, clear of the menu.", "In The Copybook the arrow keys no longer skip the fork.", "This page."]],
 	["4.1", "The Court of Masks", ["A fifth road through a palace of lacquer. Every run offers three of the five.", "Masks fall from the courtiers. Wear one and you borrow its power for ten seconds.", "The Chamberlain waits halfway, The Faceless Regent at the end.", "New music, conversations, pictures, a riddle and a last blow."]],
 	["4.0", "The Burning Library", ["A fourth road where everything burns, and The Archivist at the end of it.", "The whole game in German.", "Eighteen techniques, three for each weapon.", "Six memories to play, and a Weekly Scroll with its own rules.", "The people of The Studio walk around, work and talk."]],
 	["3.4", "The Copybook", ["Every run brings practice: thirty levels, five branches.", "The studio and the road open up step by step.", "Ten Lost Things to find and bring back.", "More clothes, and small spirits that follow you.", "Updates are offered on the title screen."]],

@@ -2265,3 +2265,4 @@ The Brush, a sixth weapon, and a second stance for every weapon.	Der Pinsel als 
 Companions you can call once per room.	Gefährten, die du einmal je Raum rufen kannst.
 Every master fights in phases.	Jeder Meister kämpft in Phasen.
 Copies of your profile, and updates from inside the game.	Kopien deines Profils und Updates aus dem Spiel heraus.
+In The Copybook the arrow keys no longer skip the fork.	Im Übungsheft überspringt die Auswahl die Abzweigung nicht mehr.
