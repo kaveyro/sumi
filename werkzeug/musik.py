@@ -207,6 +207,53 @@ def spieler():      # The Puppeteer: ein Uhrwerk aus Holz, darueber die Geige, d
         if ph == 0: s.melodie(M, streich, .5, .2, -1)
         else: s.melodie(M, streich, .66, -.15); s.melodie(M, streich, .34, .4); s.melodie(M, floete, .18, .2, 1)
         s.aus("spieler_%d" % (ph + 1), 2.4 - .5 * ph, .27 - .04 * ph, 5000, .8)
+def brand():      # The Burning Library: eine Lesemelodie, der das Papier unter den Fingern wegbrennt. Koto und tiefer Chor, im Kampf Trommeln wie stuerzende Regale
+    BPM, N = 120, 12; W = [0, 0, 3, 3, -2, -2, 1, 1, 0, 0, -1, -1]
+    K = ["0.3.5.3.0.3.5.3.", "0.3.6.3.0.3.5...", "1.3.5.3.1.3.5.3.", "1.3.6.5.3...1...", "b.0.3.0.b.0.3.0.", "b.0.5.3.0...b...", "0.3.5.3.0.3.6.3.", "0.5.6.5.3.1.0...", "3.5.8.5.3.5.8.5.", "3.5.6.5.3...1...", "b.1.3.1.b.1.3.1.", "a.b.1.b.a......."]
+    s = Stueck(BPM, N)
+    for t, z in enumerate(K):
+        s.zeile(t, z, koto, .42, -.25, -1 if t % 4 > 1 else 0); s.leg(chor(ton(W[t] - 10), 16 * s.s * 1.1, .9), t * 16, .26); s.leg(ODAIKO(), t * 16, .5)
+        if t % 2: s.leg(ODAIKO(), t * 16 + 10, .28); s.leg(streich(ton(W[t] - 5), 12 * s.s, .5), t * 16 + 4, .14, .4)
+        if t % 4 == 2: s.leg(floete(ton(W[t] + 5), 9 * s.s), t * 16 + 5, .16, .5)
+    s.aus("brand_grund", 3., .34, 4300, .7)
+    s = Stueck(BPM, N)
+    for t in range(N):
+        for i, g in ((0, 1.), (3, .7), (6, .85), (8, .5), (11, .8), (14, .6)): s.leg(ODAIKO(), t * 16 + i, .9 * g)
+        for i in range(16): s.leg(SHIME() if i % 4 else TAIKO(), t * 16 + i, .5 if i % 4 == 0 else (.24 if i % 2 == 0 else .13), .4 if i % 2 else -.4)
+        for i in (0, 3, 6, 8, 11, 14): s.leg(stoss(ton(W[t] - 10), .3), t * 16 + i, .6, .1)
+        for i, l in ((0, 6.), (6, 5.), (11, 5.)): s.leg(bass(ton(W[t] - 10), l * s.s), t * 16 + i, .42)
+        if t % 4 == 3: [s.leg(TAIKO(), t * 16 + i, .28 + .05 * (i - 8), -.2) for i in range(8, 16)]
+    s.aus("brand_kampf", 1.5, .2, 4600, .76)
+    s = Stueck(BPM, N); M = [(0, 0, 5, 3), (0, 3, 6, 1), (1, 0, 8, 4), (2, 0, 8, 1), (2, 1, 6, 1), (2, 2, 5, 2), (3, 0, 3, 4), (4, 0, 5, 3), (4, 3, 3, 1), (5, 0, 1, 2), (5, 2, 3, 2), (6, 0, 5, 2), (6, 2, 6, 2), (7, 0, 5, 4), (8, 0, 8, 2), (8, 2, 10, 2), (9, 0, 9, 1), (9, 1, 8, 1), (9, 2, 6, 2), (10, 0, 6, 1), (10, 1, 5, 1), (10, 2, 3, 2), (11, 0, 1, 3.8)]
+    s.melodie(M, streich, .6, .2); s.melodie(M, koto, .5, -.3); s.melodie(M, streich, .34, -.3, -1); s.melodie(M, floete, .2, .1); s.aus("brand_weise", 2.6, .3, 4900, .72)
+def archivar():      # The Archivist: er zaehlt. Ein Ostinato, das jede Runde eine Note mehr verzeichnet. Zweite Phase: das Verzeichnis brennt, alles doppelt
+    BPM, N = 140, 16; W = [0, 0, 0, 1, 3, 3, 1, 0, -2, -2, -1, -1, 1, 1, 3, 1]
+    M = [(0, 0, 5, 3), (0, 3, 6, 1), (1, 0, 8, 4), (2, 0, 9, 2), (2, 2, 8, 2), (3, 0, 6, 4), (4, 0, 8, 2), (4, 2, 10, 2), (5, 0, 9, 4), (6, 0, 6, 1), (6, 1, 5, 1), (6, 2, 3, 2), (7, 0, 5, 4)]; M = M + [(t + 8, v, n + (1 if t < 3 else 0), l) for t, v, n, l in M]
+    for ph in (0, 1):
+        s = Stueck(BPM, N)
+        for t in range(N):
+            z = ["0..0..1.0..0....", "0..0..1.0..3..1.", "0..0..1.0..3.5..", "0..0..1.3..5..6."][t % 4]; z = "".join(c if c == "." else "edcba0123456789"[max(0, min(14, "edcba0123456789".index(c) + W[t]))] for c in z)
+            s.zeile(t, z, shami, .62, -.2, -1); s.zeile(t, z, lambda f: koto(f, 1.), .3, .35); s.leg(bass(ton(W[t] - 10), 7 * s.s), t * 16, .42); s.leg(bass(ton(W[t] - 10), 6 * s.s), t * 16 + 8, .36)
+            for i, g in ((0, 1.), (3, .55), (8, .85), (11, .6)): s.leg(ODAIKO(), t * 16 + i, .95 * g)
+            if ph == 0: [s.leg(schlagk(900 if i % 8 else 620, .06, 80, .2, .5), t * 16 + i, .2, .5) for i in range(0, 16, 4)]
+            else:
+                for i in range(16): s.leg(SHIME() if i % 4 else TAIKO(), t * 16 + i, .58 if i % 4 == 0 else (.3 if i % 2 == 0 else .17), -.35 if i % 2 else .35)
+                for i in (0, 3, 6, 8, 11, 14): s.leg(stoss(ton(W[t] - 10), .28), t * 16 + i, .7)
+                if t % 2 == 0: [s.leg(chor(ton(W[t] + q), 32 * s.s * 1.03, .2, True), t * 16, .3, p) for q, p in ((-10, 0.), (-5, -.35), (0, .4))]
+            if t % 8 == 7: [s.leg(TAIKO(), t * 16 + i, .26 + .05 * (i - 6), 0) for i in range(6, 16)]
+        if ph == 0: s.melodie(M, streich, .5, .2, -1); s.melodie(M, chor, .2, -.2)
+        else: s.melodie(M, streich, .66, -.15); s.melodie(M, streich, .36, .4, -1); s.melodie(M, shami, .4, .3)
+        s.aus("archivar_%d" % (ph + 1), 2.4 - .5 * ph, .27 - .04 * ph, 5000, .8)
+def feuer():      # Brennende Regale: Glut, die knistert, ein Zug durch lange Gaenge, Seiten, die irgendwo herunterfallen
+    D_ = 16; n = D_ * SR; t = np.arange(n) / SR; well = lambda k, ph=0.: .5 + .5 * np.sin(TAU * k * t / D_ + ph)
+    def feld(L, m=.3, raum=1.8, hell=8000): b = np.zeros((2, n)); [[leg(b[c], x, tt, g * (1 + (p if c else -p)), True) for c in (0, 1)] for x, tt, g, p in L]; return hall(b, raum, m, hell, True)
+    knist = lambda a, dicht=.9996: np.array([filt((Z.random(n) > dicht) * R(n) * 40 + (Z.random(n) > .9985) * R(n) * 4, 800, 8000) for _ in (0, 1)]) * a
+    zug = lambda a, lo=70, hi=480: np.array([filt(R(n), lo, hi) * (.5 + .5 * well(5, c)) * (.7 + .3 * well(11, c * 2)) for c in (0, 2)]) * a
+    seite = lambda: filt(R(int(.35 * SR)), 1800, 8000) * huell(int(.35 * SR), .1, .2) * (.4 + .6 * np.abs(np.sin(TAU * 9 * T(.35)))); balken = lambda: filt(saege(Z.uniform(50, 75), .9, 2, .02, .05), 140, 1000) * huell(int(.9 * SR), .25, .45); sturz = lambda: filt(ODAIKO(), 0, 260)
+    schreib("ort_regale", knist(.55) + zug(.5) + feld([(balken(), a, .6, p) for a, p in ((3.4, -.6), (11.2, .5))] + [(seite(), a, .4, p) for a, p in ((1.6, .7), (6.9, -.4), (13.1, .2))], .4, 2.2), .32)
+    schreib("ort_lesesaal", knist(.28, .9998) + zug(.3) + feld([(seite(), a, .5, p) for a, p in ((2.2, -.5), (2.6, -.45), (8.8, .6), (14.1, .1))] + [(schlagk(620, .06, 90, .2, .5), 1. + 2 * i, .16, .5) for i in range(7)], .5, 3.), .28)
+    schreib("ort_zettelkasten", knist(.4) + zug(.3, 120, 900) + feld([(schlagk(300, .1, 30, .4, .4), a, .6, p) for a, p in ((1.2, -.6), (1.5, -.55), (5.9, .5), (9.4, -.2), (9.6, -.2), (9.8, -.15), (14.2, .7))] + [(seite(), 12., .4, 0.)], .45, 2.4), .3)
+    schreib("ort_archiv", knist(.6) + zug(.8, 50, 380) + feld([(sturz(), a, 1.3, p) for a, p in ((4.2, -.5), (12.6, .5))] + [(chor(ton(-10), 8., 2.5), 0., .3, 0.), (chor(ton(-9), 8., 2.5), 8., .26, 0.)], .5, 3.6), .34); print("feuer")
 def dunkel():      # Ein Haus ohne Zuschauer: Kerzen, knarrende Balken, Seile, ferne Klapper, Atem im Parkett
     D_ = 16; n = D_ * SR; t = np.arange(n) / SR; well = lambda k, ph=0.: .5 + .5 * np.sin(TAU * k * t / D_ + ph)
     def feld(L, m=.3, raum=1.8, hell=8000): b = np.zeros((2, n)); [[leg(b[c], x, tt, g * (1 + (p if c else -p)), True) for c in (0, 1)] for x, tt, g, p in L]; return hall(b, raum, m, hell, True)
@@ -325,4 +372,4 @@ def natur():
     rinnt = feld([(np.sin(TAU * (f * T(d) + f * 5 * T(d) ** 2)) * np.sin(np.pi * T(d) / d), Z.uniform(0, 16), Z.uniform(.05, .3), Z.uniform(-.2, .9)) for f, d in zip(Z.uniform(500, 1700, 420), Z.uniform(.015, .05, 420))], .25)
     tock = lambda: schlagk(420, .5, 13, .2, .5) + .6 * schlagk(655, .5, 20, .1, .2); schreib("ort_garten", rinnt * .8 + blaetter(.22) + feld([(tock(), 6., 1.6, .5), (tock(), 6.21, .4, .5), (vogel(3300), 1.7, .5, -.6), (vogel(3650, 1), 12.4, .4, -.4)], .4, 2.6), .34)
     knack = np.array([filt((Z.random(n) > .99975) * R(n) * 40 + (Z.random(n) > .998) * R(n) * 5, 700, 7000) for _ in (0, 1)]); schreib("ort_burg", knack * .5 + np.array([filt(R(n), 60, 420) * (.6 + .4 * well(7, c)) for c in (0, 2)]) * .5 + feld([(filt(ODAIKO(), 0, 300), a, 1.1, -.5) for a in (1., 1.9, 9., 9.9)], .5, 3.), .34); print("natur")
-for n in sys.argv[sys.argv.index("--") + 1:]: {"natur": natur, "kampf": kampf, "boss": boss, "reiher": reiher, "titel": titel, "glocke": glocke, "dorf": dorf, "nass": nass_, "pass": pass_, "zwilling": zwilling, "kalt": kalt, "theater": theater, "spieler": spieler, "dunkel": dunkel, "ungemalt": ungemalt, "shogun": shogun, "maler": maler, "leer": leer}[n]()
+for n in sys.argv[sys.argv.index("--") + 1:]: {"natur": natur, "kampf": kampf, "boss": boss, "reiher": reiher, "titel": titel, "glocke": glocke, "dorf": dorf, "nass": nass_, "pass": pass_, "zwilling": zwilling, "kalt": kalt, "theater": theater, "spieler": spieler, "dunkel": dunkel, "ungemalt": ungemalt, "shogun": shogun, "maler": maler, "leer": leer, "brand": brand, "archivar": archivar, "feuer": feuer}[n]()

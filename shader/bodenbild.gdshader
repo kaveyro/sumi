@@ -6,7 +6,7 @@ uniform sampler2D rausch : repeat_enable, filter_linear_mipmap; uniform sampler2
 uniform int art = 0; uniform float malt = 1.0; uniform int fertig = 0; uniform int eigen = 29; uniform int berge = 1; uniform vec2 mass = vec2(12.0, 12.5); uniform vec3 rot = vec3(0.62, 0.012, 0.018);
 const int MARKEN[8] = {30, 23, 33, 35, 50, 55, 56, 58};
 const vec3 TUSCHE = vec3(0.004, 0.0035, 0.005);
-float glyph(int nr, vec2 u) { return (u.x > 0.02 && u.y > 0.02 && u.x < 0.98 && u.y < 0.98) ? smoothstep(0.35, 0.6, textureLod(zeichen, (vec2(float(nr % 4), float(nr / 4)) + u) / vec2(4.0, 16.0), 1.0).r) : 0.0; }
+float glyph(int nr, vec2 u) { return (u.x > 0.02 && u.y > 0.02 && u.x < 0.98 && u.y < 0.98) ? smoothstep(0.35, 0.6, textureLod(zeichen, (vec2(float(nr % 4), float(nr / 4)) + u) / vec2(4.0, 18.0), 1.0).r) : 0.0; }
 // Siegel: gefuelltes Quadrat, das Zeichen bleibt frei
 float stempel(vec2 p, float g, int nr, float w) { p = mat2(vec2(cos(w), sin(w)), vec2(-sin(w), cos(w))) * p; vec2 q = abs(p) / (g * 0.5); float n = texture(rausch, p * 0.9 + float(nr)).r - 0.5, m = texture(rausch, p * 3.7).g; float k = pow(pow(q.x, 7.0) + pow(q.y, 7.0), 1.0 / 7.0) + n * 0.1; return smoothstep(1.0, 0.95, k) * (1.0 - glyph(nr, p / (g * 0.84) + 0.5)) * smoothstep(0.16, 0.3, m + 0.06); }
 void fragment() { NUR_BILD

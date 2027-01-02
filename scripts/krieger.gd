@@ -161,13 +161,13 @@ func _drohe(dt: float) -> void: super(dt); if typ == TOR: schild.material_overla
 # ---- Was fliegt
 func schiesse(o: Vector3, d: Vector3, tempo: float, art_: String) -> void:
 	d.y = 0.; d = d.normalized(); var m := MeshInstance3D.new(); m.mesh = Modell.netz(art_, Modell.lade(art_)); m.material_override = material(); m.top_level = true; add_child(m); m.set_instance_shader_parameter("akzent", FARBE[1] if typ == BOGEN else Vector3.ONE); m.scale = Vector3.ONE
-	var s := MeshInstance3D.new(); s.mesh = _kq; s.top_level = true; s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; s.extra_cull_margin = 3.; add_child(s); geschosse.append({"o": o, "d": d, "v": tempo, "t": 0., "m": m, "s": s, "zurueck": false, "knapp": false, "art": art_, "vor": global_position}); _lege(geschosse.back())
+	var s := MeshInstance3D.new(); s.mesh = _kq; s.top_level = true; s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; s.extra_cull_margin = 3.; add_child(s); geschosse.append({"o": o, "d": d, "v": tempo, "t": 0., "m": m, "s": s, "zurueck": false, "knapp": false, "art": art_, "vor": global_position, "bis": maxf(.35, (sp.ninja.global_position - global_position).length() / tempo + randf_range(-.06, .14)) if art_ == "brandseite" else 2.2}); _lege(geschosse.back())
 func _lege(x: Dictionary) -> void:
 	var o: Vector3 = x["o"]; var d: Vector3 = x["d"]; var q := d.cross(Vector3.UP).normalized(); var gr := 1.25; (x["m"] as Node3D).global_transform = Transform3D(Basis(q, d, q.cross(d)).scaled_local(Vector3.ONE * gr), o - d * .6 * gr); _stab(x["s"], o + d * .3, o - d * minf(3.2, .5 + float(x["t"]) * float(x["v"])), .2, 1., Spiel.JADE if x["zurueck"] else BLAU)
 func _fliege(dt: float) -> void:
 	var n := sp.ninja
 	for i in range(geschosse.size() - 1, -1, -1):
-		var x := geschosse[i]; var d: Vector3 = x["d"]; x["t"] += dt; x["o"] += d * float(x["v"]) * dt; var o: Vector3 = x["o"]; var vor: Vector3 = x["vor"]; x["vor"] = o; var fort: bool = x["t"] > 2.2
+		var x := geschosse[i]; var d: Vector3 = x["d"]; x["t"] += dt; x["o"] += d * float(x["v"]) * dt; var o: Vector3 = x["o"]; var vor: Vector3 = x["vor"]; x["vor"] = o; var fort: bool = x["t"] > float(x["bis"]) and (not x["zurueck"] or x["t"] > 2.2)
 		if x["zurueck"]:
 			var z := global_position + Vector3(0, 1.2, 0) - o
 			if z.length() < 1.1:
@@ -187,6 +187,7 @@ func _fliege(dt: float) -> void:
 				fremd = false
 			if Vector2(o.x, o.z).length() > Spiel.RAND + 1.: fort = true
 			for k: Array in sp.kreise: if Vector2(o.x - float(k[0]), o.z - float(k[1])).length() < float(k[2]) - .05: fort = true; sp.klang.spiel("schritt2", o, -6., 1.6); break
+		if fort and x["art"] == "brandseite" and not x["zurueck"] and Brand.drin(sp): sp.glut.lege(o, .35)
 		if fort: (x["m"] as Node).queue_free(); (x["s"] as Node).queue_free(); geschosse.remove_at(i)
 		else: _lege(x)
 	for i in range(faelle.size() - 1, -1, -1):

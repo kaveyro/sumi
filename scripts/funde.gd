@@ -12,7 +12,7 @@ const ALLE := {
 	"lampe": ["A Puppet's Lantern", "seller", 3, "No bigger than a fist. There is a hook for a tiny hand.", Vector3(5.7, 0, -5.1), -.3, "There was a very small merchant once, and people laughed in the right places."],
 	"buch": ["A Book of Debts", "seller", 4, "Rice, owed. Paper, owed. One candle, paid.", Vector3(4.3, 0, -6.1), -.3, "Every spring he wrote down: one merchant, cheerful. And crossed it out."],
 	"skizze": ["A Crumpled Sketch", "shade", 4, "A young man, badly frightened. Something is written under him.", Vector3(-9.3, 0, 3.9), 1.7, "First attempt at somebody brave."]}
-const ORTE := ["the Courtyards", "the Drowned Village", "the White Pass", "the Shadow Theatre", "the Unpainted"]; const LOHN := 15
+const ORTE := ["the Courtyards", "the Drowned Village", "the White Pass", "the Shadow Theatre", "the Unpainted", "the Burning Library"]; const LOHN := 15
 static var stand := {}      # 1 = eingesteckt, 2 = zurueckgegeben
 static var sicher := false      # Testlaeufe: im naechsten passenden Raum liegt etwas
 static func fehlt(g: int) -> Array: return ALLE.keys().filter(func(k: String) -> bool: return int(ALLE[k][2]) == g and not stand.has(k))

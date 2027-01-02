@@ -31,7 +31,7 @@ func _flamme(an: Samurai, o: Vector3, gr: float, dauer: float) -> void:
 	if _q == null: _q = QuadMesh.new(); _q.material = Bilder.stoff("flamme", 9)
 	var m := MeshInstance3D.new(); m.mesh = _q; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.extra_cull_margin = 2.; sp.add_child(m); m.global_position = o; m.set_instance_shader_parameter("saat", randf() * 9.); m.set_instance_shader_parameter("gr", gr); m.set_instance_shader_parameter("da", 0.); flammen.append({"m": m, "an": an, "o": o, "t": 0., "bis": dauer})
 func zuende(g: Samurai, d := BRAND_T) -> void:
-	if not _da(g) or g.luft > 1.: return
+	if not _da(g) or g.luft > 1. or g.feuerfest: return
 	if g.brand <= 0.: zahl += 1; g.brandT = .25; sp.klang.spiel("hieb2", g.global_position, -7., .6); for i in 3: _flamme(g, Vector3([0., -.22, .24][i], [.75, .35, .4][i], .1), [1.25, .8, .85][i] * g.scale.x, 99.)
 	g.brand = maxf(g.brand, d * (.6 if g.rang > 0 else 1.))
 func takt(dt: float) -> void:

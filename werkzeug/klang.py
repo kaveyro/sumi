@@ -5,7 +5,7 @@ def schreib(n, x, spitze=.85):
     if NUR and not (n.startswith("laut_") and "laute" in __import__("sys").argv): return
     x = np.atleast_2d(x); x = np.vstack([x, x]) if len(x) == 1 else x; x = np.tanh(x / np.abs(x).max() * 1.3) / np.tanh(1.3) * spitze
     with wave.open(os.path.join(O, n + ".wav"), "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x.T * 32767).astype("<i2").tobytes())
-NUR = bool({"laute", "welt"} & set(__import__("sys").argv))      # dann nur die Laute oder die Bruchklaenge am Ende schreiben
+NUR = bool({"laute", "welt", "boden"} & set(__import__("sys").argv))      # dann nur die Laute oder die Bruchklaenge am Ende schreiben
 def filt(x, lo=0, hi=SR / 2, k=4):
     f = np.fft.rfftfreq(x.shape[-1], 1 / SR) + 1e-6; g = (1 / (1 + (lo / f) ** k) if lo else 1) / (1 + (f / hi) ** k); return np.fft.irfft(np.fft.rfft(x) * g, x.shape[-1])
 def hall(x, s=1.6, m=.25, hell=5000, rund=False):
@@ -95,3 +95,21 @@ schreib("splitter", hall(misch(.8, (schlagk(120, .3, 15, 1.2, .5), 0, 1.5), (fil
 schreib("brocken", hall(misch(1., (schlagk(62, .5, 10, 1.6, .5), 0, 1.9), (filt(R(int(.09 * SR)), 250, 3800) * np.exp(-T(.09) * 42), 0, 2.), (knirsch(.75, .992, 300, 2600, 5.5), .03, 4.), (schlagk(190, .1, 30), .16, .6), (schlagk(150, .1, 30), .29, .45)), .8, .16, 5000), .85)
 schreib("scherbe", hall(misch(.8, (filt(R(int(.03 * SR)), 1800, 12000) * np.exp(-T(.03) * 110), 0, 2.), *[(metall(f, .18, 24), t, g) for f, t, g in ((1510, 0, .8), (2240, .02, .6), (3170, .06, .45), (1930, .13, .4), (2750, .21, .3))], (schlagk(170, .16, 24), 0, .9)), .6, .16, 9000), .65)
 print("Welt fertig")
+# Schritte je Untergrund und Treffer je Waffe (eigener Zufall).  Nur diese:  ... -- boden
+Z = np.random.default_rng(71); NUR = "laute" in __import__("sys").argv or "welt" in __import__("sys").argv
+for i in range(4):
+    f = 1 + .07 * i
+    schreib("schritt_holz%d" % i, misch(.2, (schlagk(168 * f, .12, 34, 1.1, .25), 0, 1.3), (schlagk(402 * f, .06, 62, .5, .2), .003, .5), (filt(R(int(.03 * SR)), 900, 5200) * np.exp(-T(.03) * 130), 0, .5)), .36)
+    schreib("schritt_schnee%d" % i, misch(.24, (knirsch(.2, .93, 900, 5200, 17 + i), 0, 1.5), (knirsch(.12, .9, 400, 2200, 22), .045, 1.2), (filt(R(int(.1 * SR)), 120, 500) * np.exp(-T(.1) * 40), 0, .6)), .34)
+    schreib("schritt_nass%d" % i, misch(.3, (filt(R(int(.14 * SR)), 500, 3800) * np.exp(-T(.14) * 26) * (1 - np.exp(-T(.14) * 300)), 0, 1.), *[(np.sin(TAU * ((520 + 210 * j + 60 * i) * T(.035) + 5200 * T(.035) ** 2)) * np.sin(np.pi * T(.035) / .035), .03 + .035 * j, .3) for j in range(3)], (schlagk(90 * f, .08, 45, 1, 0), 0, .5)), .34)
+    schreib("schritt_papier%d" % i, misch(.16, (filt(R(int(.1 * SR)), 1500, 8000) * np.exp(-T(.1) * 42) * (.5 + .5 * np.abs(np.sin(TAU * (24 + 5 * i) * T(.1)))), 0, 1.), (schlagk(130 * f, .06, 60, .8, .1), 0, .45)), .28)
+    schreib("schritt_stein%d" % i, misch(.16, (filt(R(int(.04 * SR)), 1200, 7000) * np.exp(-T(.04) * 120), 0, 1.), (schlagk(240 * f, .05, 80, .8, .2), 0, .7), (knirsch(.09, .97, 1500, 7000, 30), .012, .8)), .33)
+fleisch = lambda g=1.: filt(R(int(.16 * SR)), 180, 2600) * np.exp(-T(.16) * 24) * g
+schreib("treff_schwer", hall(misch(.6, (schlagk(58, .32, 13, 1.6, .5), 0, 1.9), (fleisch(), .004, 1.4), (filt(R(int(.05 * SR)), 1200, 8000) * np.exp(-T(.05) * 90), 0, 1.3), (knirsch(.22, .985, 500, 4200, 14), .03, 2.2)), .5, .12, 6000), .85)
+schreib("treff_kette", hall(misch(.7, *[(metall(f, .16, 30), t, g) for f, t, g in ((2150, 0, .8), (3020, .022, .6), (2610, .05, .5), (3480, .085, .35))], (schlagk(120, .14, 28, 1.2, .3), 0, 1.3), (fleisch(.8), .01, 1.)), .5, .14, 9000), .7)
+schreib("treff_leicht", hall(misch(.35, (filt(R(int(.05 * SR)), 2600, 13000) * np.exp(-T(.05) * 95), 0, 1.6), (fleisch(.7), .004, .9), (metall(3900, .14, 34), 0, .3)), .4, .1, 9500), .62)
+schreib("treff_faecher", hall(misch(.45, (filt(R(int(.12 * SR)), 1500, 9000) * np.exp(-T(.12) * 36) * (.4 + .6 * np.abs(np.sin(TAU * 34 * T(.12)))), 0, 1.5), (schlagk(310, .07, 50, .5, .3), 0, .9), (fleisch(.6), .01, .8)), .4, .12, 9000), .62)
+schreib("treff_pinsel", hall(misch(.5, (filt(R(int(.2 * SR)), 300, 2400) * np.exp(-T(.2) * 17) * (1 - np.exp(-T(.2) * 160)), 0, 1.5), *[(np.sin(TAU * ((380 + 170 * j) * T(.05) + 3800 * T(.05) ** 2)) * np.sin(np.pi * T(.05) / .05), .04 + .04 * j, .35) for j in range(4)], (schlagk(85, .16, 24, 1.3, .2), 0, 1.2)), .5, .12, 6000), .7)
+schreib("zuend", hall(misch(.9, (filt(R(int(.7 * SR)), 120, 2200) * np.exp(-T(.7) * 5.5) * (1 - np.exp(-T(.7) * 26)), 0, 1.6), (knirsch(.8, .9965, 900, 7000, 4), .06, 2.6), (schlagk(70, .2, 18, 1.4, .3), 0, .7)), .6, .14, 7000), .6)
+schreib("zisch", hall(misch(.8, (filt(R(int(.7 * SR)), 2600, 11000) * np.exp(-T(.7) * 6.5) * (1 - np.exp(-T(.7) * 90)), 0, 1.2), (filt(R(int(.3 * SR)), 300, 1500) * np.exp(-T(.3) * 14), 0, .6)), .5, .14, 9000), .5)
+print("Boden fertig")

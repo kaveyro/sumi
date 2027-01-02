@@ -18,7 +18,7 @@ const KETTEN := [
 var rang := 0      # 0 Samurai, 1 Hauptmann, 2 General
 var kette: Array = []; var kettenI := 0; var lebenMax := 5.; var punkte := 1; var serie := 0; var serieT := 0.; var blockN := 0; var blockMax := 3; var abgelenkt_ := false; var amEnde := false; var wut := false; var wild := 1.;
 # Haken fuer Bosse und Krieger mit eigenen Angriffen, siehe waechter.gd, krieger.gd und reiher.gd
-var satz := {}; var halt := 1.1; var wende := 1.; var sicht := 6.; var zaeh := .55; var boss := false; var bann := 0.; var hetze := 0.; var geerbt := false; var riss := 0.; var wisch := 0.; var falt := 0.; var tusch := 0; var tuschT := 0.; var wund := 0; var wundT := 0.; var festT := 0.; var nagelT := 0.; var zaehl := 0; var holte := false; var siegelF := 1.; var brand := 0.; var brandT := 0.; var wuchtT := 0.
+var satz := {}; var halt := 1.1; var wende := 1.; var sicht := 6.; var zaeh := .55; var boss := false; var bann := 0.; var hetze := 0.; var geerbt := false; var riss := 0.; var wisch := 0.; var falt := 0.; var tusch := 0; var tuschT := 0.; var wund := 0; var wundT := 0.; var festT := 0.; var nagelT := 0.; var zaehl := 0; var holte := false; var siegelF := 1.; var feuerfest := false; var brand := 0.; var brandT := 0.; var wuchtT := 0.
 func gerade() -> bool: return schlagart in ["stich", "stoss"]
 func _fein(q: PackedFloat32Array) -> PackedFloat32Array: return q
 var fass: Fassung; var sattel := 0.      # neue Fassung eines Meisters, siehe fassung.gd
@@ -173,6 +173,7 @@ func _gegenschlag() -> void:
 func treffer(schaden: float, richtung: Vector3, hiebdir: Vector3, ebene: Basis, hoehe: float, wucht: float) -> void:
 	if zustand in [FINAL, EIGEN]: return
 	leben -= schaden; haltung -= .35 * schaden; haltungT = 2.2; if hetze > 0.: schaden *= .75
+	if Klang.TREFFER.has(sp.ninja.waffe) and sp.ninja.zustand == Ninja.HIEB: var kl: Array = Klang.TREFFER[sp.ninja.waffe]; sp.klang.spiel(kl[0], global_position + Vector3(0, hoehe, 0), kl[1], kl[2])
 	serie += 1; serieT = 1.2; var o := global_position + Vector3(0, hoehe, 0); var d := (hiebdir * .8 + richtung * .5).normalized()
 	if leben <= .01:
 		if not helm and not boss: stirb(ebene, hoehe, d, wucht, 0.); return      # kein Hieb ueberspringt die Abschnitte eines Meisters

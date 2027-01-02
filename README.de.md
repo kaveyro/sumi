@@ -83,7 +83,7 @@ Werte: `LEBEN_`, `REIHEN` (Ketten je Phase), `NAH_` (Abstand, ab dem er angreift
 - **Drei Enden:** `_drei_wege()` und `AUSGAENGE` in `lauf.gd`, Texte und Schlussbild in `ausklang.gd`. Das dritte geht erst, wenn alle sechs Werkzeuge den Ninja gut kennen (`vertraut()`).
 
 ## Unterwegs (3.0)
-Begegnungen mit Entscheidung (`ereignis.gd`), Raumziele (`auftrag.gd`), der Dieb (`dieb.gd`), sechzehn versteckte Bilder (`bildrolle.gd`, gestellt mit `szene=aufnahme` in `tests/pruefung.gd`), die Rückseite des Papiers. Im Studio: Übungsraum gegen jeden bekannten Gegner (`uebung.gd`) und Laufchronik (`chronik.gd`).
+Begegnungen mit Entscheidung (`ereignis.gd`), Raumziele (`auftrag.gd`), der Dieb (`dieb.gd`), neunzehn versteckte Bilder (`bildrolle.gd`, gestellt mit `szene=aufnahme` in `tests/pruefung.gd`), die Rückseite des Papiers. Im Studio: Übungsraum gegen jeden bekannten Gegner (`uebung.gd`) und Laufchronik (`chronik.gd`).
 
 ## Das Studio, Begleiter, Haltungen (3.1)
 **Studio:** Gebäude und Garten in `werkzeug/arena.py` (`werkstatt()`, Einzelstücke `st_*`), Leben darin in `scripts/atelier.gd`: begehbare Flächen (`FLAECHE`, statt des Kreises der Arenen), Waffenkammer, Statuen besiegter Meister (`MEISTER`), Wohnplätze der Begleiter (`GARTEN`), Ausbau gegen Pigment (`AUSBAU`, gespeichert in `Werk.studio`), Koto mit den Liedern der Meister (`klang.platte`). `scripts/strohmann.gd`: Übungspuppen, die Schaden zählen und nur in der Nähe als Gegner gelten. `scripts/waffenwahl.gd`: Seite je Waffe mit Bild (eigener SubViewport, Tuscherand aus `shader/waffenbild.gdshader`), Werten, beiden Haltungen, Umbauten und Preis.

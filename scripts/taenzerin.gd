@@ -60,4 +60,4 @@ func rest() -> float:
 func reicht(o: Vector3) -> bool: return true if eigen and schlagart in ["wurf", "zug"] else super(o)
 # Der Faecher dreht sich flach durch die Luft
 func _lege(x: Dictionary) -> void: super(x); dreh_faecher(x)
-static func dreh_faecher(x: Dictionary) -> void: if x["art"] == "faecher": (x["m"] as Node3D).global_transform = Transform3D((Basis(Vector3.UP, float(x["t"]) * 24.) * Basis(Vector3.BACK, PI / 2.)).scaled_local(Vector3.ONE * .95), x["o"])
+static func dreh_faecher(x: Dictionary) -> void: if x["art"] in ["faecher", "brandseite"]: (x["m"] as Node3D).global_transform = Transform3D((Basis(Vector3.UP, float(x["t"]) * 24.) * Basis(Vector3.BACK, PI / 2.)).scaled_local(Vector3.ONE * .95), x["o"])

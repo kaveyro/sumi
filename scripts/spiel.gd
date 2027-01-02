@@ -5,7 +5,7 @@ var ninja: Ninja; var gegner: Array[Samurai] = []; var blut: Blut; var schnitt: 
 var zeit := 0.; var kombo := 0; var komboT := 0.; var besteKombo := 0; var getoetet_n := 0; var welle := 0; var pause := 0.; var zuSpawnen := 0; var spawnT := 0.; var vorbei := false; var vorbeiT := 0.
 var stopp := 0.; var lahm := 0.; var lahmF := 1.; var ruettel := 0.; var ruck := Vector3.ZERO; var zoom := 0.; var kamZiel := Vector3.ZERO; var umkehr := 0.; var gefahr := 0.
 var umkehrTon := Vector3.ONE; var blueten: ShaderMaterial; var zettel := MultiMeshInstance3D.new(); var schrittmass := 1.; var iai_opfer: Array[Samurai] = []; var spaeter: Array = []; var unsterblich := false; var frei_wellen := true; var stick := false; var angriffT := 0.; var zeichenpool: Array[MeshInstance3D] = []; var zi := 0; var pruefung := false; var nassF := {}; var warnpool: Array[MeshInstance3D] = []
-var arenaM := MeshInstance3D.new(); var laubM := MeshInstance3D.new(); var lauf: Lauf; var platz := Platz.new(self); var umbau := Umbau.new(self); var linien := Linien.new(self); var begleiter := Begleiter.new(self); var raetsel := Raetsel.new(self); var film := Film.new(self); var frisch := Auffrischung.new(); var welt := Welt.new(self); var wucht := Wucht.new(self); var lichtP := PackedVector4Array(); var huelle: StaticBody3D; var sicheln: Array[Dictionary] = []; var weitblick := 0.; var uhr := 0.; var funken: Array[MeshInstance3D] = []; var fi := 0; var kamF := 0.; var kamSoll := 0.; var kamYaw := 0.; var kamMitte := Vector3.ZERO; var ruettelAlt := 0.; var titelbild := false; var titelK := 0.; var uebung := false; var uebungRaum := Lauf.LAENGE; var argumente := {}; var verdeck: Array = []
+var arenaM := MeshInstance3D.new(); var laubM := MeshInstance3D.new(); var lauf: Lauf; var glut := Brand.new(self); var platz := Platz.new(self); var umbau := Umbau.new(self); var linien := Linien.new(self); var begleiter := Begleiter.new(self); var raetsel := Raetsel.new(self); var film := Film.new(self); var frisch := Auffrischung.new(); var welt := Welt.new(self); var wucht := Wucht.new(self); var lichtP := PackedVector4Array(); var huelle: StaticBody3D; var sicheln: Array[Dictionary] = []; var weitblick := 0.; var uhr := 0.; var funken: Array[MeshInstance3D] = []; var fi := 0; var kamF := 0.; var kamSoll := 0.; var kamYaw := 0.; var kamMitte := Vector3.ZERO; var ruettelAlt := 0.; var titelbild := false; var titelK := 0.; var uebung := false; var uebungRaum := Lauf.LAENGE; var argumente := {}; var verdeck: Array = []
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_PAUSABLE
@@ -15,7 +15,7 @@ func _ready() -> void:
 	var l := DirectionalLight3D.new(); l.rotation_degrees = Vector3(-47, -52, 0); l.shadow_enabled = true; l.directional_shadow_max_distance = 48.; l.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; l.shadow_blur = 2.2; l.shadow_bias = .03; l.shadow_normal_bias = 1.; add_child(l)
 	get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR; _fein(); get_window().size_changed.connect(_fein)
 	klang = Klang.new(); add_child(klang); if pruefung and not OS.has_feature("movie"): AudioServer.set_bus_mute(0, true)      # Tests sind doppelt stumm, nur Filme behalten ihre Tonspur
-	blut = Blut.new(); add_child(blut); schnitt = Schnitt.new(); schnitt.spiel = self; add_child(schnitt); add_child(welt)
+	blut = Blut.new(); add_child(blut); schnitt = Schnitt.new(); schnitt.spiel = self; add_child(schnitt); add_child(welt); add_child(glut)
 	var st: ShaderMaterial = Koerper.material().duplicate(); st.set_shader_parameter("karte_an", 1.); st.set_shader_parameter("karte", blut.karte.get_texture()); var lb: ShaderMaterial = Koerper.material().duplicate(); lb.set_shader_parameter("wind", 1.)
 	arenaM.material_override = st; laubM.material_override = lb; add_child(arenaM); add_child(laubM)
 	for n: String in Lauf.RAEUME: Modell.netz(Lauf.bau(n), Modell.lade(Lauf.bau(n))); Modell.netz(Lauf.laub(n), Modell.lade(Lauf.laub(n)))
@@ -46,8 +46,8 @@ func _ready() -> void:
 func _aufwaermen() -> void:
 	var d := ColorRect.new(); d.color = Color(.93, .925, .91); d.mouse_filter = Control.MOUSE_FILTER_IGNORE; d.set_anchors_preset(Control.PRESET_FULL_RECT); var c := CanvasLayer.new(); c.layer = 20; c.add_child(d); add_child(c)
 	var s := Samurai.new(); s.sp = self; add_child(s); s.global_position = Vector3(1.5, 0, 0); s.todgeweiht = true; s.setze("da", 1.); var w_ := Waechter.new(); w_.sp = self; add_child(w_); w_.global_position = Vector3(-1.5, 0, 0); w_.todgeweiht = true; w_.setze("da", 1.); w_.linie(Vector3.ZERO, Vector3.RIGHT); s.vorschau = true; var sl := MeshInstance3D.new(); sl.mesh = w_.schatten.mesh; w_.add_child(sl); w_.tausche("samurai_waechter", "kopf_waechter2", "naginata_kurz")
-	for F: Array in Krieger.FIGUR + [["samurai_reiher", "kopf_reiher", "nodachi"], ["samurai_ertrunken", "kopf_ertrunken", "katana"], ["samurai_moench", "kopf_moench", "wanderstab"], ["samurai_schatten", "kopf_schatten", "kodachi"], ["samurai_glocke", "kopf_glocke", "glockenhammer"], ["samurai_haendler", "kopf_haendler", "kunai"], ["samurai_alte", "kopf_tuschstein", "kunai"], ["samurai_laeufer", "kopf_laeufer", "katana"], ["samurai_wolf", "kopf_wolf", "kralle"], ["samurai_traeger", "kopf_traeger", "hammer"], ["samurai_zwilling", "kopf_zwilling", "kodachi"], ["samurai_puppe", "kopf_puppe", "katana"], ["samurai_puppe", "kopf_reiher2", "nodachi"], ["samurai_puppe", "kopf_schatten", "kodachi"], ["samurai_taenzerin", "kopf_taenzerin", "faecher"], ["samurai_spieler", "kopf_spieler", "kreuz"]]: Modell.netz(F[0] + "+" + F[1], Modell.misch(F[0], F[1]), true); Modell.netz(F[2], Modell.lade(F[2]))
-	for n: String in ["pfeil", "feder", "torschild"]: Modell.netz(n, Modell.lade(n))
+	for F: Array in Krieger.FIGUR + [["samurai_reiher", "kopf_reiher", "nodachi"], ["samurai_ertrunken", "kopf_ertrunken", "katana"], ["samurai_moench", "kopf_moench", "wanderstab"], ["samurai_schatten", "kopf_schatten", "kodachi"], ["samurai_glocke", "kopf_glocke", "glockenhammer"], ["samurai_haendler", "kopf_haendler", "kunai"], ["samurai_alte", "kopf_tuschstein", "kunai"], ["samurai_laeufer", "kopf_laeufer", "katana"], ["samurai_wolf", "kopf_wolf", "kralle"], ["samurai_traeger", "kopf_traeger", "hammer"], ["samurai_zwilling", "kopf_zwilling", "kodachi"], ["samurai_puppe", "kopf_puppe", "katana"], ["samurai_puppe", "kopf_reiher2", "nodachi"], ["samurai_puppe", "kopf_schatten", "kodachi"], ["samurai_taenzerin", "kopf_taenzerin", "faecher"], ["samurai_spieler", "kopf_spieler", "kreuz"], ["samurai_leser", "kopf_leser", "fackelstab"], ["samurai_hund", "kopf_hund", "kralle"]]: Modell.netz(F[0] + "+" + F[1], Modell.misch(F[0], F[1]), true); Modell.netz(F[2], Modell.lade(F[2]))
+	for n: String in ["pfeil", "feder", "torschild", "brandseite"]: Modell.netz(n, Modell.lade(n))
 	# Uebersetzt wird erst beim ersten Zeichnen: jeden Shader einmal klein vor die Kamera und unter die Abdeckung legen
 	var vp := Node3D.new(); var vk := Control.new(); vk.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(vp); c.add_child(vk); c.move_child(vk, 0); var pn := 0
 	for n in ResourceLoader.list_directory("res://shader"):
@@ -123,7 +123,7 @@ func neu() -> void:
 func raum(name: String) -> void:
 	klang.schauplatz(Lauf.NETZ.get(name, name)); schauplatz = name; var netz := Lauf.bau(name)
 	fassung = ""; abgrund.zurueck(); blickT = 0.; blick = 0.; fernB = 0.; blut.boden = 1.
-	arenaM.mesh = Modell.netz(netz, Modell.lade(netz)); var ln := Lauf.laub(name); laubM.mesh = Modell.netz(ln, Modell.lade(ln)); kreise = (Modell.lade(netz)["kopf"]["kreise"] as Array).filter(func(k: Array) -> bool: return Vector2(k[0], k[1]).length() - float(k[2]) < RAND + .6 or netz == "werkstatt"); welt.raum(netz, ln); _hindernisse(); _farben(name); blatt.set_shader_parameter("haus", 1. if netz == "werkstatt" else 0.); blatt.set_shader_parameter("dunstig", 0. if name == "werkstatt" else (.35 if name in Klang.DUNKEL else 1.)); blatt.set_shader_parameter("nacht", 1. if name in Klang.DUNKEL else 0.)
+	arenaM.mesh = Modell.netz(netz, Modell.lade(netz)); var ln := Lauf.laub(name); laubM.mesh = Modell.netz(ln, Modell.lade(ln)); kreise = (Modell.lade(netz)["kopf"]["kreise"] as Array).filter(func(k: Array) -> bool: return Vector2(k[0], k[1]).length() - float(k[2]) < RAND + .6 or netz == "werkstatt"); welt.raum(netz, ln); _hindernisse(); _farben(name); blatt.set_shader_parameter("haus", 1. if netz == "werkstatt" else 0.); blatt.set_shader_parameter("dunstig", 0. if name == "werkstatt" else (.35 if name in Klang.DUNKEL else .6 if name in Brand.RAEUME else 1.)); blatt.set_shader_parameter("nacht", 1. if name in Klang.DUNKEL or name in Brand.RAEUME else 0.); glut.raum()
 	schnitt.leere(); blut.leere(); spaeter.clear(); sicheln.clear(); _wuerfe_weg(); platz.raeume(); umbau.neu(); begleiter.neu(); raetsel.raum(); nassF.clear(); welle = 0; zuSpawnen = 0; for m in zeichenpool: m.visible = false
 	ninja.position = halte(Vector3(0, 0, 5.6) if lauf.stufe != 1 else Vector3.ZERO, .5); ninja.yaw = 0.; ninja.v = Vector3.ZERO; ninja.schal.fuss = Vector3.INF; ninja.unverwundbar = 1.; kamZiel = ninja.position; weitblick = 0.; gemalt.raum(name); for v: ShaderMaterial in verdeck: v.set_shader_parameter("gemalt_an", 1. if gemalt.an else 0.)
 # Farbklang je Schauplatz: Licht, Schatten, Laub, Leuchten der Linien im Boden
@@ -146,6 +146,10 @@ const FARBEN := {
 	"kulissen": [Vector3(.9, .97, 1.08), Vector3(.26, .3, .56), Vector3(.4, .6, .9), Vector3(.1, .55, 1.)],
 	"schnuerboden": [Vector3(.98, 1.02, .9), Vector3(.26, .4, .42), Vector3(.5, .7, .5), Vector3(0., .9, .4)],
 	"buehne": [Vector3(1.08, 1.0, .96), Vector3(.44, .28, .42), Vector3(.9, .1, .12), Vector3(1., .06, .06)],
+	"regale": [Vector3(1.12, .86, .62), Vector3(.5, .22, .26), Vector3(1., .5, .16), Vector3(1., .36, .03)],
+	"lesesaal": [Vector3(1.1, .9, .7), Vector3(.46, .26, .36), Vector3(1., .56, .2), Vector3(1., .5, .06)],
+	"zettelkasten": [Vector3(1.06, .88, .72), Vector3(.36, .24, .42), Vector3(1., .6, .3), Vector3(1., .4, .1)],
+	"archiv": [Vector3(1.14, .8, .56), Vector3(.5, .16, .2), Vector3(1., .42, .12), Vector3(1., .24, .02)],
 	"skizze": [Vector3(1.06, .99, .88), Vector3(.42, .5, .74), Vector3(.42, .7, .42), Vector3(0., .9, .4)],
 	"linien": [Vector3(.98, 1.01, 1.08), Vector3(.4, .46, .8), Vector3(.46, .62, .92), Vector3(.1, .5, 1.)],
 	"zelt": [Vector3(1.08, .95, .78), Vector3(.5, .36, .48), Vector3(.9, .52, .24), Vector3(1., .5, .05)],
@@ -155,7 +159,8 @@ const FARBEN := {
 var schauplatz := "arena"
 
 # Licht der Lampen, Regen, schwebende Punkte: [Kennung im Shader, Feuer, Regen, Punktfarbe, Punktzahl, Auftrieb]
-const ORTE := {"skizze": [20, Vector3(1., .6, .25), 0., Vector3(.1, .1, .1), 40, .25], "linien": [21, Vector3(1., .62, .3), 0., Vector3(.1, .3, .8), 34, .2], "zelt": [22, Vector3(1., .5, .12), 0., Vector3(1., .5, .1), 60, .8], "pult": [23, Vector3(1., .68, .34), 0., Vector3(.9, .06, .05), 46, .15],
+const ORTE := {"regale": [24, Vector3(1., .42, .07), 0., Vector3(1., .42, .05), 80, 1.3], "lesesaal": [25, Vector3(1., .5, .12), 0., Vector3(1., .5, .1), 56, .9], "zettelkasten": [26, Vector3(1., .48, .12), 0., Vector3(1., .55, .16), 60, 1.], "archiv": [27, Vector3(1., .38, .05), 0., Vector3(1., .34, .03), 90, 1.6],
+	"skizze": [20, Vector3(1., .6, .25), 0., Vector3(.1, .1, .1), 40, .25], "linien": [21, Vector3(1., .62, .3), 0., Vector3(.1, .3, .8), 34, .2], "zelt": [22, Vector3(1., .5, .12), 0., Vector3(1., .5, .1), 60, .8], "pult": [23, Vector3(1., .68, .34), 0., Vector3(.9, .06, .05), 46, .15],
 	"saal": [16, Vector3(1., .55, .2), 0., Vector3(1., .6, .2), 40, .2], "kulissen": [17, Vector3(1., .74, .42), 0., Vector3(.5, .8, 1.), 34, .1], "schnuerboden": [18, Vector3(1., .6, .25), 0., Vector3(.8, 1., .7), 46, -.1], "buehne": [19, Vector3(1., .62, .36), 0., Vector3(1., .2, .15), 60, .5],
 	"rueckseite": [15, Vector3(1., .6, .3), 0., Vector3(1., .6, .2), 50, .3], "arena": [1, Vector3(1., .45, .1), 0., Vector3(1., .5, .12), 16, .25], "hain": [2, Vector3(1., .52, .14), 0., Vector3(.55, 1., .12), 60, 0.], "graeber": [3, Vector3(.95, .5, .2), 1., Vector3(.12, .45, 1.), 26, .1], "garten": [4, Vector3(1., .42, .2), 0., Vector3(1., .42, .55), 22, .1], "burg": [5, Vector3(1., .36, .05), 0., Vector3(1., .3, .03), 70, 1.1], "mond": [4, Vector3(.7, .5, 1.), 0., Vector3(.8, .6, 1.), 60, .15],
 	"gasse": [6, Vector3(1., .55, .2), 1., Vector3(.2, .8, .9), 26, .1], "steg": [7, Vector3(1., .5, .16), .6, Vector3(1., .55, .2), 22, .1], "schrein": [8, Vector3(1., .4, .12), .7, Vector3(.1, 1., .5), 40, .2], "glocke": [9, Vector3(1., .5, .16), .35, Vector3(.2, .8, 1.), 70, .5], "werkstatt": [10, Vector3(1., .55, .2), 0., Vector3(1., .6, .2), 30, .15],
@@ -167,7 +172,7 @@ func _schwarm(n: String, zahl: int, g: Vector2) -> MultiMeshInstance3D:
 func _farben(name: String) -> void:
 	var O: Array = ORTE[name]; var LI: Array = Modell.lade(Lauf.bau(name))["kopf"].get("lichter", []); var P := PackedVector4Array(); for l: Array in LI.slice(0, 16): P.append(Vector4(l[0], l[1], l[2], l[3]))
 	var n_ := P.size(); P.resize(16); var rg: float = O[2] if not titelbild else 0.; for v: ShaderMaterial in verdeck: lichtP = P; v.set_shader_parameter("lichter", P); v.set_shader_parameter("licht_n", n_); v.set_shader_parameter("feuer", O[1]); v.set_shader_parameter("ort", O[0]); v.set_shader_parameter("regen", maxf(rg, 0.))
-	regen.visible = rg > 0.; flocken.visible = rg < 0.; flocken.multimesh.visible_instance_count = int(maxf(-rg, 0.) * 600.); var gm := (glimm.multimesh.mesh as QuadMesh).material as ShaderMaterial; gm.set_shader_parameter("ton", O[3]); gm.set_shader_parameter("steig", O[5]); glimm.multimesh.visible_instance_count = O[4]
+	regen.visible = rg > 0.; flocken.visible = rg < 0.; flocken.multimesh.visible_instance_count = int(maxf(-rg, 0.) * 600.); var gm := (glimm.multimesh.mesh as QuadMesh).material as ShaderMaterial; gm.set_shader_parameter("ton", O[3]); gm.set_shader_parameter("steig", O[5]); glimm.multimesh.visible_instance_count = mini(O[4], glimm.multimesh.instance_count)
 	var F: Array = FARBEN[name]; for v: ShaderMaterial in verdeck: v.set_shader_parameter("licht_ton", F[0]); v.set_shader_parameter("schatten_ton", F[1]); v.set_shader_parameter("laub_ton", F[2]); v.set_shader_parameter("ader_ton", F[3])
 	if blueten != null: blueten.set_shader_parameter("ton", (F[2] as Vector3).lerp(Vector3.ONE, .35)); (welt.spaene.multimesh.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("laub", F[2])
 	# Talismane: Kraenze um die Hindernisse, dazu Streifen am Rand des Platzes
@@ -180,7 +185,7 @@ func _farben(name: String) -> void:
 # Zerschlagene Lampen gehen aus, Zettel fallen mit dem, woran sie klebten
 func loesche(i: int) -> void:
 	if i >= lichtP.size(): return
-	lichtP[i].w = 0.; for v: ShaderMaterial in verdeck: v.set_shader_parameter("lichter", lichtP)
+	lichtP[i].w = 0.; glut.aus(i); raetsel.lampe(); for v: ShaderMaterial in verdeck: v.set_shader_parameter("lichter", lichtP)
 func zettel_ab(o: Vector3, r: float) -> void:
 	var mm := zettel.multimesh; for i in mm.instance_count: var x := mm.get_instance_transform(i); if absf(Vector2(x.origin.x - o.x, x.origin.z - o.z).length() - r - .04) < .03 and x.origin.y < 1.65: mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * .0001), Vector3(0, -40, 0)))
 func hat(id: String) -> int: return lauf.hat(id)
@@ -287,7 +292,7 @@ func waehle_finisher(hinten: bool, helm: bool) -> Dictionary:
 	if naechstesOpfer is Waechter: return Finisher.alle[["tor", "schaft", "stich"][naechstesOpfer.punkte - 1]]
 	if naechstesOpfer is Maler and naechstesOpfer.punkte == 2: return Finisher.alle["m_maler"]
 	if naechstesOpfer != null and naechstesOpfer.boss and naechstesOpfer.punkte == 1:
-		for k: Array in [[Zwilling, "zwilling"], [Schatten, "schatten"], [Glocke, "glocke"], [Puppenspieler, "puppen"], [Shogun, "shogun"], [Reiherin, "reiher"]]: if is_instance_of(naechstesOpfer, k[0]): return Finisher.alle["m_" + k[1]]
+		for k: Array in [[Zwilling, "zwilling"], [Schatten, "schatten"], [Glocke, "glocke"], [Puppenspieler, "puppen"], [Archivar, "archivar"], [Shogun, "shogun"], [Reiherin, "reiher"]]: if is_instance_of(naechstesOpfer, k[0]): return Finisher.alle["m_" + k[1]]
 	if naechstesOpfer != null and naechstesOpfer.punkte > 1: return Finisher.alle["stich"]      # der General steht danach wieder auf, also nichts, was ihn zerteilt
 	return Finisher.waehle(hinten, helm, ninja.waffe)
 # Beim letzten Gegner eines Raums geht die Kamera auf Schulterhoehe
@@ -335,6 +340,9 @@ func _vollendet(g: Samurai, F: Dictionary, orte: Array, d: Vector3) -> void:
 		for x in platz.nahe(o, 6.5):
 			if x.boss: x.haltung -= 1.5; x.haltungT = 2.
 			else: x.banne(1.6)
+	if hat("g_asche") > 0:
+		druckwelle(o, 4., Vector3(1., .5, .1), .5, true); klang.spiel("zuend", o, -2.)
+		for x in platz.nahe(o, 4.2): wucht.zuende(x)
 	if hat("g_rot") > 0 and ninja.leben == 1: ninja.leben = mini(2, ninja.maxLeben); klang.spiel("ting", o, -5., .7)
 	if hat("rueckkehr") > 0: ninja.nadeln = ninja.maxNadeln
 	if hat("f_duerre") > 0 and ninja.finisher % 2 == 0 and ninja.leben > 0: ninja.leben = mini(ninja.leben + 1, ninja.maxLeben); klang.spiel("ting", o, -6., .8)
@@ -626,7 +634,7 @@ func zeichen(o: Vector3, nr: int, dauer := .6, gr := .72, fleck := true) -> Mesh
 	m.set_meta("t", 0.); m.set_meta("d", dauer); m.set_meta("g", gr); m.visible = true; m.global_transform = Transform3D(kam.global_basis, o); m.set_instance_shader_parameter("nr", float(nr)); m.set_instance_shader_parameter("weg", 0.); if fleck: blut.stoss(o, Vector3.ZERO, 1.9 * gr, false, dauer * 1.25, true)
 	return m
 func schritt(k: Koerper, s: int, lautst: float) -> void:
-	klang.spiel("schritt%d" % (randi() % 4), k.global_position, -18. + 5. * lautst); var id := k.get_instance_id(); var o := k.global_transform * Vector3(.12 if s == 0 else -.12, 0, -.05)
+	var ug := klang.untergrund(); klang.spiel("schritt%s%d" % ["" if ug == "" else "_" + ug, randi() % 4], k.global_position, -18. + 5. * lautst); var id := k.get_instance_id(); var o := k.global_transform * Vector3(.12 if s == 0 else -.12, 0, -.05)
 	if blut.nass(o): nassF[id] = 9
 	elif nassF.get(id, 0) > 0: nassF[id] -= 1; var y := k.rotation.y; blut.fleck(o, Vector2(.27, .115), -1, -y - PI / 2., .25 + .07 * (9 - nassF[id]), .3)
 # an = woran der Aufruf haengt: ist es bis dahin weg, entfaellt er
@@ -655,10 +663,11 @@ func _fahrt(dt: float) -> void:
 func _spawne() -> void:
 	var wer: String = argumente.get("typ", ""); if wer == "" and naechsterRang == 0 and frei_wellen and lauf.folge != "": wer = lauf.folge[0]; lauf.folge = lauf.folge.substr(1)
 	elif wer == "" and naechsterRang == 0 and frei_wellen and lauf._theater(): wer = "P"
+	elif wer == "" and naechsterRang == 0 and frei_wellen and lauf._brand(): wer = "G"
 	elif wer == "" and naechsterRang == 0 and frei_wellen and lauf._pass(): wer = "W"      # Schwur der Menge: auch der Zusaetzliche gehoert auf den Pass
 	var g: Samurai
 	match naechsterRang:
-		0: g = Krieger.new() if wer in ["S", "B", "D"] else (Ertrunkener.new() if wer == "E" else (Moench.new() if wer == "M" else (Laeufer.new() if wer == "L" else (Wolf.new() if wer == "W" else (Traeger.new() if wer == "A" else (Puppe.new() if wer == "P" else (Taenzerin.new() if wer == "T" else (Entwurf.new() if wer == "U" else Samurai.new()))))))))
+		0: g = Krieger.new() if wer in ["S", "B", "D"] else (Ertrunkener.new() if wer == "E" else (Moench.new() if wer == "M" else (Laeufer.new() if wer == "L" else (Wolf.new() if wer == "W" else (Traeger.new() if wer == "A" else (Puppe.new() if wer == "P" else (Taenzerin.new() if wer == "T" else (Entwurf.new() if wer == "U" else (Leser.new() if wer == "Q" else (Aschehund.new() if wer == "G" else Samurai.new()))))))))))
 		2: g = Waechter.new()
 		3: g = Reiherin.new()
 		4: g = Schatten.new()
@@ -669,6 +678,8 @@ func _spawne() -> void:
 		9: g = Puppenspieler.new()
 		10: g = Shogun.new()
 		11: g = Maler.new()
+		12: g = Leser.new(); (g as Leser).meister = true
+		13: g = Archivar.new()
 		_: g = Samurai.new()
 	if naechsterRang == 0 and wer in ["S", "B", "D"]: (g as Krieger).typ = "SBD".find(wer)
 	g.sp = self; g.rang = naechsterRang; naechsterRang = 0; var o := Vector3.ZERO
@@ -702,7 +713,7 @@ func _process(dt: float) -> void:
 			spawnT -= dt; if spawnT <= 0 and gegner.size() < 11: spawnT = .28; zuSpawnen -= 1; _spawne()
 	if Input.is_action_just_pressed("wurf") and not vorbei and not titelbild and not _steht(): ninja.druecke("wurf")
 	if Input.is_action_just_pressed("ruf") and not vorbei and not titelbild and not _steht(): begleiter.ruf()
-	film.takt(); begleiter.takt(dt); raetsel.takt(dt); platz.takt(dt); umbau.takt(dt); wucht.takt(dt); _wuerfe_lauf(dt); _ringe_lauf(dt); _muenzen_lauf(echt)
+	film.takt(); begleiter.takt(dt); raetsel.takt(dt); platz.takt(dt); umbau.takt(dt); wucht.takt(dt); glut.takt(dt); _wuerfe_lauf(dt); _ringe_lauf(dt); _muenzen_lauf(echt)
 	for i in range(sicheln.size() - 1, -1, -1):
 		var c := sicheln[i]; c["t"] += dt; var vor: Vector3 = c["o"]; c["o"] += (c["d"] as Vector3) * 13. * dt; welt.bahn(vor, c["o"], .9 * float(c["gr"]))
 		for g: Samurai in gegner.duplicate(): if is_instance_valid(g) and not g in c["g"] and streift(vor + (c["d"] as Vector3) * .3, (c["o"] as Vector3) + (c["d"] as Vector3) * 1.1, g.global_position, 1.3 * float(c["gr"])): c["g"].append(g); (c["h"] as Hieb).blutig(); trifft(g, c["s"], c["d"])

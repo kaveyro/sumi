@@ -38,7 +38,7 @@ A ninja, a brush of blood, fourteen gates, and a blank page behind the last one.
 - **Lost things.** Ten things the painter hid in his pictures lie along the road. Each belongs to somebody in the Studio, who will tell you about it. One of them finishes the cat.
 - **Stop whenever you like.** A run waits for you: the title screen and The Studio let you continue it, in the room where you left. A fight you had not finished starts over, one you had won stays won.
 - **Your profile is safe.** The game keeps copies of its own, and you can save your profile to a file and load it elsewhere. The Windows version offers new releases by itself: one button loads the package from GitHub, checks it and starts again.
-- **Things on the road.** Strangers with a choice to make, rooms with a task, a thief, sixteen paintings hidden behind things you can break, and the back of the paper.
+- **Things on the road.** Strangers with a choice to make, rooms with a task, a thief, nineteen paintings hidden behind things you can break, and the back of the paper.
 - **Practice and logbook.** Spar with any foe you have met, as slow as you like, and read up on your last twenty runs.
 - **Trials.** A daily scroll that is the same for everyone, three masters in a row, and a road without end.
 

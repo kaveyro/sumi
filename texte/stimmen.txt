@@ -675,6 +675,46 @@ Puppets never learn. You cut off a hand and they bow. Cut what holds the hand.
 = kni_th1 | knife | gabe | 58 | s_spieler>=1
 String. Finally something that deserves me.
 
+# ================= THE ARCHIVIST: bewahrt alles, was gemalt wurde, und verbrennt es lieber, als es lesen zu lassen =================
+= arc_v1 | archivist | vor | 80 | t_archivar=0,s_archivar=0
+Quiet. You are dripping on the floor.
+Everything he ever painted is on these shelves. Everything he threw away as well. You are in both catalogues.
+= arc_v2 | archivist | vor | 70 | t_archivar>=1,s_archivar=0
+Your last visit has been entered. Under ashes, volume nine.
+= arc_v3 | archivist | vor | 72 | t_archivar>=2,s_archivar=0
+You ask why a librarian sets fire to books. A book that is ash can never be returned in poor condition.
+= arc_v4 | archivist | vor | 74 | s_archivar>=1
+I had to start the catalogue again. From memory. You are now filed under weather.
+= arc_v5 | archivist | vor | 76 | s_spieler>=2,s_archivar>=1
+The Puppeteer borrowed a book on string in the third year. I have not forgotten. I do not forget. That is all I am.
+= arc_v6 | archivist | vor | 78 | striche>=2
+Somebody has been drawing on page one. Do you know what we do with people who write in the margins?
+= arc_v7 | archivist | vor | 62 | mit=pinsel
+No brushes past this desk. I made that rule for him, and he laughed.
+= arc_n1 | archivist | nach | 80 | s_archivar=1
+There is a folder. Bottom shelf, behind the rain. Forty sketches of one face.
+None of them is finished. I told him they were lost. I could not watch him throw them out.
+= arc_n2 | archivist | nach | 70 | s_archivar>=2
+Take the folder this time. No? Then at least close the door. The draught feeds it.
+= arc_n3 | archivist | nach | 72 | s_archivar>=3
+I kept the wrong things. I kept the paper.
++ archivist | vor
+Your card has expired.
+Have you come to return yourself?
+Please do not run. It fans the flames.
++ archivist | nach
+Entered. Struck out.
+I shall need more shelves.
+= ink_ar1 | inkstone | studio | 62 | t_archivar>=1
+He burns them, yes. He used to sweep this room, did you know? He wept over every sheet that went into the stove.
+So he took the stove away with him.
+= sel_ar1 | seller | studio | 60 | s_archivar>=1
+I sell him matches. I sell you water. Do not look at me like that, I have a cart to feed.
+= pap_ar1 | brush | gabe | 58 | t_archivar>=1
+Fire does not like to be stepped through quickly. Dash, and it forgets what it was doing.
+= kni_ar1 | knife | gabe | 58 | s_archivar>=1
+He carries my big brother. All that steel, and he used it to open letters.
+
 # ================= Die restlichen Striche =================
 = ink_strich3 | inkstone | strich | 90 | striche=2
 A brow. People think it is the eyes that talk. It is what sits above them.

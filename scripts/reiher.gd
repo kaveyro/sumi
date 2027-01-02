@@ -6,7 +6,7 @@ const ABLAUF := [
 	[[["quer", .6], ["quer", .42], ["hoch", .62]], [["zug", .98]], [["federn", .85]], [["zug", .92], ["zug", .6]], [["sturz", 1.35]], [["tanz", .85]], [["feger", 1.1]], [["hoch", .64], ["zug", .74]]],
 	[[["zug", .8], ["zug", .46], ["zug", .46]], [["federn", .64], ["federn", .5], ["zug", .64]], [["sturm", .9]], [["sturz", 1.2], ["tanz", .66]], [["quer", .48], ["quer", .34], ["quer", .34], ["feger", 1.]], [["tanz", .72], ["zug", .62]], [["stich", 1.], ["quer", .52]]]]
 const NAH__ := {"quer": 3.3, "hoch": 3.2, "zug": 7.4, "federn": 9., "sturz": 10., "tanz": 4.4, "feger": 3.2, "sturm": 11., "stich": 4.9}
-var leben_ := [70., 80.]; var fest := FEST; var ton_ := TON; var flug := "feder"; var musik_ := "reiher"
+var leben_ := [70., 80.]; var fest := FEST; var ton_ := TON; var flug := "feder"; var fallart := "feder"; var musik_ := "reiher"
 func _ketten() -> Array: return ABLAUF[abschnitt]
 func _weit(k: String) -> float: return NAH__.get(k, 3.3)
 func _kraft(i: int) -> float: return leben_[i] * (1.04 if punkteMax < 3 or rang == 11 else .96) * zf()
@@ -39,7 +39,7 @@ func _bei(x: float) -> bool: return t >= x and altT < x
 func _beginne(n: String) -> void: szene = n; zustand = EIGEN; t = 0.; altT = -1.; marke = false; kette = []; start = p.duplicate(); start[Posen.DR] = 0.; von = global_position; von.y = 0.; siegel = 0; innen = 0.; direkt = false; luft = 0.; fort_ = false; eigen = false; bann = 0.; _raeume()
 func auftritt() -> void: global_position = Vector3(0, 0, -4.6); yaw = PI; stelle(S_["taucht"]); fx = PackedFloat32Array(); _beginne("auftritt"); von = Vector3(0, 0, -4.6); sp.ninja.unverwundbar = 3.; if get_script() == Reiherin: sp.auftritt("heron", self)
 func steht_auf(d: Vector3) -> void:
-	punkte -= 1; abschnitt += 1; lebenMax = _kraft(abschnitt); leben = lebenMax; amEnde = false; serie = 0; blockN = 0; letzte = -1; bl = .2; setze("blut", bl); schlagart = "hoch"; _beginne("maske"); ziel = d; zornig = abschnitt > 1 and rang != 11
+	punkte -= 1; abschnitt += 1; lebenMax = _kraft(abschnitt); leben = lebenMax; amEnde = false; serie = 0; blockN = 0; letzte = -1; bl = .2; setze("blut", bl); schlagart = "hoch"; _beginne("maske"); ziel = d; zornig = abschnitt > 1 and rang not in [11, 13]
 func _szene(dt: float) -> Vector3:
 	var n := sp.ninja; var o := global_position; o.y = 0.; var hin := o; n.unverwundbar = maxf(n.unverwundbar, .3)
 	match szene:
@@ -86,7 +86,7 @@ func _aus_eigen(dt: float, ab: float, r: Vector3) -> Vector3:
 			if _bei(.34): sp.klang.spiel("sprung", global_position, 0., .8)
 			if _bei(.46): fort_ = true; siegelT = maxf(siegelT, ausT); _stiebe(global_position + Vector3(0, 1.4, 0), 18)
 			if t >= .62:
-				if altT < .62: falle(sp.ninja.global_position, ausT - t, 2.35, "feder"); faelle.back()["los"] = true
+				if altT < .62: falle(sp.ninja.global_position, ausT - t, 2.35, fallart); faelle.back()["los"] = true
 				var f := faelle.back() as Dictionary if not faelle.is_empty() else {}; if not f.is_empty():
 					if t < ausT - .34: var z: Vector3 = f["o"]; z = sp.halte(z.lerp(sp.ninja.global_position, 1. - exp(-dt * 7.)), .5); z.y = 0.; f["o"] = z; (f["f"] as Node3D).global_position = z + Vector3(0, .1, 0)
 					ziel = f["o"]
@@ -121,7 +121,7 @@ func _schlag_eigen(dt: float, ab: float, r: Vector3) -> Vector3:
 			getan = treff >= T.size(); weiter_ = 1.02
 		"sturm":
 			direkt = true; luft = .9 + .1 * sin(t * 5.) if t < 2.6 else maxf(0., .9 - (t - 2.6) * 9.); dreh_ = 3.; if _bei(2.72): sp.klang.spiel("wumm", o, -3.); sp.druckwelle(o, 1.8, TON, .4, true)
-			for i in 7: if _bei(.1 + .34 * i): falle(n.global_position + n.v * (.2 + .06 * (i % 3)), .9, 1.35, "feder")
+			for i in 7: if _bei(.1 + .34 * i): falle(n.global_position + n.v * (.2 + .06 * (i % 3)), .9, 1.35, fallart)
 			if t > 2.75: direkt = false; getan = true; dreh_ = 0.
 			weiter_ = 9.
 		"sturz": weiter_ = .5

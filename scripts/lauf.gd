@@ -9,24 +9,26 @@ const ERSATZ := {"gasse": "graeber", "steg": "garten", "schrein": "arena", "gloc
 static func bau(n: String) -> String: var m: String = NETZ.get(n, n); return m if Modell.gibt(m) else ERSATZ[m]
 static func laub(n: String) -> String: var m: String = RAEUME[n][0]; return m if Modell.gibt(m) else str(RAEUME[ERSATZ[n]][0])
 const RAEUME := {"arena": ["laub", "Shrine of Arrows"], "hain": ["hain_laub", "Bamboo Grove"], "graeber": ["graeber_laub", "Silent Graves"], "garten": ["garten_laub", "Raked Garden"], "burg": ["burg_laub", "The Keep"], "mond": ["garten_laub", "Moonlit Garden"],
-	"gasse": ["gasse_laub", "Flooded Lane"], "steg": ["steg_laub", "The Piers"], "schrein": ["schrein_laub", "Sunken Shrine"], "glocke": ["glocke_laub", "The Bell Hall"], "werkstatt": ["werkstatt_laub", "The Studio"], "rueckseite": ["garten_laub", "The Other Side"], "saal": ["saal_laub", "The Empty House"], "kulissen": ["kulissen_laub", "Behind the Screens"], "schnuerboden": ["schnuerboden_laub", "The Fly Loft"], "buehne": ["buehne_laub", "The Last Stage"],
+	"gasse": ["gasse_laub", "Flooded Lane"], "steg": ["steg_laub", "The Piers"], "schrein": ["schrein_laub", "Sunken Shrine"], "glocke": ["glocke_laub", "The Bell Hall"], "werkstatt": ["werkstatt_laub", "The Studio"], "rueckseite": ["garten_laub", "The Other Side"], "saal": ["saal_laub", "The Empty House"], "kulissen": ["kulissen_laub", "Behind the Screens"], "schnuerboden": ["schnuerboden_laub", "The Fly Loft"], "buehne": ["buehne_laub", "The Last Stage"], "regale": ["regale_laub", "The Stacks"], "lesesaal": ["lesesaal_laub", "The Reading Room"], "zettelkasten": ["zettelkasten_laub", "The Index"], "archiv": ["archiv_laub", "The Last Shelf"],
 	"hang": ["hang_laub", "The Long Drift"], "kloster": ["kloster_laub", "Mute Monastery"], "eissee": ["eissee_laub", "Mirror Lake"], "gipfel": ["gipfel_laub", "The Blank Summit"],
 	"skizze": ["skizze_laub", "The First Sheet"], "linien": ["linien_laub", "Ruled Lines"], "zelt": ["zelt_laub", "The War Tent"], "pult": ["pult_laub", "The Desk"]}
-const GEBIETE := [["The Courtyards", 1, 8, ["arena", "hain", "graeber", "garten"]], ["The Drowned Village", 9, 14, ["gasse", "steg", "schrein"]], ["The White Pass", 9, 14, ["hang", "kloster", "eissee"]], ["The Shadow Theatre", 9, 14, ["saal", "kulissen", "schnuerboden"]], ["The Unpainted", 15, 19, ["skizze", "linien"]]]
-const WEGE := [DORF, SCHNEE, THEATER]; const ENDEN := [GLOCKE, WEISS, SPIELER]; const MEISTERARTEN := [KRANICH, KOENIG, GLOCKE, WEISS, SPIELER]
+const GEBIETE := [["The Courtyards", 1, 8, ["arena", "hain", "graeber", "garten"]], ["The Drowned Village", 9, 14, ["gasse", "steg", "schrein"]], ["The White Pass", 9, 14, ["hang", "kloster", "eissee"]], ["The Shadow Theatre", 9, 14, ["saal", "kulissen", "schnuerboden"]], ["The Unpainted", 15, 19, ["skizze", "linien"]], ["The Burning Library", 9, 14, ["regale", "lesesaal", "zettelkasten"]]]
+const WEGE := [DORF, SCHNEE, THEATER, BRAND]; const ENDEN := [GLOCKE, WEISS, SPIELER, ARCHIV]; const MEISTERARTEN := [KRANICH, KOENIG, GLOCKE, WEISS, SPIELER, ARCHIV]
 # Art eines Raums = Nummer des Schriftzeichens am Tor
 const KLINGE := 16; const WIND := 17; const LICHT := 18; const BLUT := 19; const HERZ := 20; const ONI := 21; const RAST := 22; const KOENIG := 23; const SIEGELART := 28; const KRANICH := 30
-const HAENDLER := 32; const DUELL := 33; const FLUCH := 34; const GLOCKE := 35; const DORF := 36; const NADEL := 37; const MEISTER := 38; const PAAR := 39; const WERKSTATT := 40; const AUFBRUCH := 44; const SCHNEE := 48; const WEISS := 50; const FREMDER := 52; const RUECKSEITE := 53; const THEATER := 43; const SPIELER := 55; const SHOGUN := 56; const UNGEMALT := 57; const MALER := 58; const TIEF := 19; const UMBAU := 900; const FUND := 901
+const HAENDLER := 32; const DUELL := 33; const FLUCH := 34; const GLOCKE := 35; const DORF := 36; const NADEL := 37; const MEISTER := 38; const PAAR := 39; const WERKSTATT := 40; const AUFBRUCH := 44; const SCHNEE := 48; const WEISS := 50; const FREMDER := 52; const RUECKSEITE := 53; const THEATER := 43; const SPIELER := 55; const BRAND := 64; const ARCHIV := 65; const SHOGUN := 56; const UNGEMALT := 57; const MALER := 58; const TIEF := 19; const UMBAU := 900; const FUND := 901
 const SCHULEN := [KLINGE, WIND, LICHT, BLUT, HERZ, NADEL]
 const SCHILD := {KLINGE: ["BLADE", "reach, edge and steel"], WIND: ["WIND", "dash and shadow"], LICHT: ["SEAL", "ink and thunder"], BLUT: ["BLOOD", "wounds that pay"], HERZ: ["HEART", "patience and paper"], ONI: ["ONI", "a captain waits, two gifts"], RAST: ["REST", "heal and breathe"], KOENIG: ["THE KEEP", "the Gatekeeper waits"], KRANICH: ["THE HERON", "she waits on one leg"], SIEGELART: ["SEAL ART", ""],
-	HAENDLER: ["INK SELLER", "spend your mon"], DUELL: ["DUEL", "one foe, a gift of double weight"], FLUCH: ["BLACK SHRINE", "power, at a price"], GLOCKE: ["THE BELL", "it tolls under water"], DORF: ["THE VILLAGE", "the road goes under"], SCHNEE: ["THE WHITE PASS", "the road goes up"], WEISS: ["THE SUMMIT", "nothing is painted here"], NADEL: ["NEEDLE", "threads and pins"], MEISTER: ["MASTER", ""], PAAR: ["PAIRED ART", ""], UMBAU: ["REFORGED", ""], FUND: ["BEHIND THE PAPER", ""], AUFBRUCH: ["THE ROAD", "begin a run"], FREMDER: ["SOMEONE", "waits, and not for a fight"], RUECKSEITE: ["THE OTHER SIDE", "behind the paper"], THEATER: ["THE THEATRE", "the road goes inside"], SPIELER: ["THE LAST STAGE", "someone holds the strings"], UNGEMALT: ["THE UNPAINTED", "the white past the last room"], WERKSTATT: ["THE STUDIO", "go home, this run is won"], SHOGUN: ["THE SHOGUN", "he has understood"], MALER: ["THE DESK", "someone is still painting"]}
-const SPRUCH := {"arena": "They broke their bows here.", "hain": "Listen before you cut.", "graeber": "No one lies deep.", "garten": "Leave only red footprints.", "burg": "One gate left.", "mond": "Do not move first.", "gasse": "The river came in and stayed.", "steg": "No boat left in time.", "schrein": "They prayed until it reached their lips.", "glocke": "It has not stopped tolling.", "hang": "Watch the shadows, not the snow.", "kloster": "They swore not to speak. No one is left to break it.", "eissee": "The one below walks when you walk.", "gipfel": "Paper, all the way down.", "werkstatt": "The brush is still wet.", "rueckseite": "He tried his colours here.", "saal": "Every seat is taken. No one is breathing.", "kulissen": "Not every shadow here belongs to someone.", "schnuerboden": "Look up before you look ahead.", "buehne": "Somebody is holding all of this.", "skizze": "It is only here because you are.", "linien": "He measured everything twice and drew it never.", "zelt": "One man down here read the picture to the end.", "pult": "There is a lamp. There is snow on the window."}
+	HAENDLER: ["INK SELLER", "spend your mon"], DUELL: ["DUEL", "one foe, a gift of double weight"], FLUCH: ["BLACK SHRINE", "power, at a price"], GLOCKE: ["THE BELL", "it tolls under water"], DORF: ["THE VILLAGE", "the road goes under"], SCHNEE: ["THE WHITE PASS", "the road goes up"], WEISS: ["THE SUMMIT", "nothing is painted here"], NADEL: ["NEEDLE", "threads and pins"], MEISTER: ["MASTER", ""], PAAR: ["PAIRED ART", ""], UMBAU: ["REFORGED", ""], FUND: ["BEHIND THE PAPER", ""], AUFBRUCH: ["THE ROAD", "begin a run"], FREMDER: ["SOMEONE", "waits, and not for a fight"], RUECKSEITE: ["THE OTHER SIDE", "behind the paper"], THEATER: ["THE THEATRE", "the road goes inside"], SPIELER: ["THE LAST STAGE", "someone holds the strings"], BRAND: ["THE LIBRARY", "the road goes through fire"], ARCHIV: ["THE LAST SHELF", "he keeps everything"], UNGEMALT: ["THE UNPAINTED", "the white past the last room"], WERKSTATT: ["THE STUDIO", "go home, this run is won"], SHOGUN: ["THE SHOGUN", "he has understood"], MALER: ["THE DESK", "someone is still painting"]}
+const SPRUCH := {"arena": "They broke their bows here.", "hain": "Listen before you cut.", "graeber": "No one lies deep.", "garten": "Leave only red footprints.", "burg": "One gate left.", "mond": "Do not move first.", "gasse": "The river came in and stayed.", "steg": "No boat left in time.", "schrein": "They prayed until it reached their lips.", "glocke": "It has not stopped tolling.", "hang": "Watch the shadows, not the snow.", "kloster": "They swore not to speak. No one is left to break it.", "eissee": "The one below walks when you walk.", "gipfel": "Paper, all the way down.", "werkstatt": "The brush is still wet.", "rueckseite": "He tried his colours here.", "saal": "Every seat is taken. No one is breathing.", "kulissen": "Not every shadow here belongs to someone.", "schnuerboden": "Look up before you look ahead.", "buehne": "Somebody is holding all of this.", "regale": "Every shelf leans toward the fire.", "lesesaal": "Quiet, please. It is listening.", "zettelkasten": "You are filed under something.", "archiv": "What he cannot keep, he burns.", "skizze": "It is only here because you are.", "linien": "He measured everything twice and drew it never.", "zelt": "One man down here read the picture to the end.", "pult": "There is a lamp. There is snow on the window."}
 # Wenige Gegner, dafuer Duelle. Zahl = so viele auf einmal, negativ = einer von Rang
-const HAUPTMANN := -1; const GENERAL := -2; const REIHER := -3; const SCHATTEN := -4; const TIEFE := -5; const LEERE := -6; const LAWINE := -7; const ZWEITE := -8; const FAEDEN := -9; const HERR := -10; const HAND := -11
+const HAUPTMANN := -1; const GENERAL := -2; const REIHER := -3; const SCHATTEN := -4; const TIEFE := -5; const LEERE := -6; const LAWINE := -7; const ZWEITE := -8; const FAEDEN := -9; const HERR := -10; const HAND := -11; const LESER := -12; const BUCH := -13
 const WELLEN := [[1, 1], [1, 2], [2, 1], [1, 2], [REIHER], [2, 2], [2, 3], [GENERAL], [1, 2], [2, 2], [SCHATTEN], [2, 3], [3, 3], [TIEFE]]
 # Wer kommt, in dieser Reihenfolge: . Schwert, S Speer, B Bogen, D Torschild, E Ertrunkener, M Moench
 const TRUPP := ["..", "S.S", "B.S", "DB.", "", "SBD.", "DSB.S", "", "EE.", "EMES", "", "EMSEB", "DEMEB.", ""]
 # Auf dem White Pass: L Schneelaeufer, W Wolf, A Lawinentraeger
+# In der Library: Q Leser, G Aschehund
+const TRUPP_Q := {9: "QGQ", 10: "GQGQ", 12: "QGGQG", 13: "GQGQQG"}
 const TRUPP_P := {9: "PTP", 10: "PPTT", 12: "TPPTP", 13: "PTPTPP"}
 const TRUPP_W := {9: "LWW", 10: "LLWW", 12: "WWALW", 13: "LALWWW"}
 # Kennung: [Schule, Name, hoechste Stufe, Text]
@@ -128,6 +130,7 @@ const GABEN := {
 	"g_antwort": [FUND, "The Answer", 1, "Every third deflection tolls: everyone near loses their footing.", 35],
 	"g_fuchs": [FUND, "The Other Half", 1, "A second fox repeats the last strike of your chain, twice.", 50],
 	"g_lampe": [FUND, "One Lamp", 1, "A finisher throws a long shadow: everyone near freezes for a moment.", 43],
+	"g_asche": [FUND, "The Last Warm Page", 1, "Fire no longer hurts you, and every finisher sets everyone near alight.", 66],
 	"g_rot": [FUND, "The Red", 1, "At one health you strike half again as hard, and a finisher closes a wound.", 19],
 	# Umbauten der Waffe, ein Platz je Waffe steht als letzter Wert (Umbau)
 	"u_scheide": [UMBAU, "Sheathed Edge", 1, "Hold back for a second, and your next strike cuts in a line across the field, twice as hard.", 16, "katana"],
@@ -192,9 +195,9 @@ func ziel() -> int: return {"bosse": 3, "rolle": 999, "werk": 0, "ring": 999}.ge
 var tief := false; var kniet := Vector3.ZERO
 func geht_tiefer() -> bool: return stufe == LAENGE and modus == "" and not sp.uebung and not tief and Stimmen.ganz()
 var weg := 0      # welcher Weg hinter dem Tor: 0 das Dorf, 1 der Pass
-func gebiet() -> int: return 4 if tief else 1 + weg if stufe > TOR1 and modus in ["", "tag", "woche"] else 0
+func gebiet() -> int: return 4 if tief else [1, 2, 3, 5][clampi(weg, 0, 3)] if stufe > TOR1 and modus in ["", "tag", "woche"] else 0
 func ende() -> int: return ENDEN[weg]
-func duell() -> String: return ["The Shade", "The Landslide", "The Understudy"][weg]
+func duell() -> String: return ["The Shade", "The Landslide", "The Understudy", "The Last Reader"][weg]
 # Wie weit der Lauf ist, fuer Leben und Tempo der Gegner. Nach dem ersten Gebiet waechst es nur noch halb so schnell
 func st() -> float:
 	if modus == "bosse": return 3. + stufe
@@ -258,12 +261,13 @@ func betrete(a: int, name := "") -> void:
 			GLOCKE: name = "glocke"
 			WEISS: name = "gipfel"
 			SPIELER: name = "buehne"
+			ARCHIV: name = "archiv"
 			SHOGUN: name = "zelt"
 			MALER: name = "pult"
 			RUECKSEITE: name = "rueckseite"
 			_:
 				if a in WEGE: beutel = []
-				if beutel.is_empty(): beutel = (GEBIETE[gebiet()][3] as Array).duplicate() if modus != "rolle" else GEBIETE[0][3] + GEBIETE[1][3] + GEBIETE[2][3] + GEBIETE[3][3]; mische(beutel); _ohne_harke(); if beutel[0] == raum: beutel.push_back(beutel.pop_front())
+				if beutel.is_empty(): beutel = (GEBIETE[gebiet()][3] as Array).duplicate() if modus != "rolle" else GEBIETE[0][3] + GEBIETE[1][3] + GEBIETE[2][3] + GEBIETE[3][3] + GEBIETE[5][3]; mische(beutel); _ohne_harke(); if beutel[0] == raum: beutel.push_back(beutel.pop_front())
 				name = beutel.pop_front()
 	raum = name; sp.raum(name); _spatzen(a); wellen.clear(); var n := sp.ninja; n.tinte = n.maxTinte if hat("tau") > 0 else 0. if Woche.schwur(self, "leer") and modus not in ["werk", "ring"] else minf(n.tinte + Netsuke.wert(self, "inkstone") + Koennen.w(self, "nass") / 3., n.maxTinte); Koennen.raum()
 	n.nadeln = n.maxNadeln; n.wachs = hat("zaeh") > 0
@@ -277,14 +281,15 @@ func betrete(a: int, name := "") -> void:
 			GLOCKE: wellen = [TIEFE]
 			WEISS: wellen = [LEERE]
 			SPIELER: wellen = [FAEDEN]
+			ARCHIV: wellen = [BUCH]
 			SHOGUN: wellen = [HERR]
 			MALER: wellen = [HAND]; if not sp.uebung: eigenEnde = _letzte_wahl
-			ONI: wellen = [HAUPTMANN, 2]; folge = str(TRUPP[i]).right(2) if not _pass() and not _theater() else (["WW", "LL", "LW"] if _pass() else ["PP", "TP", "TT"])[wurf.randi_range(0, 2)]
-			DUELL: wellen = [LAWINE if _pass() else ZWEITE if _theater() else SCHATTEN if stufe >= 6 or modus == "rolle" else HAUPTMANN]
+			ONI: wellen = [HAUPTMANN, 2]; folge = str(TRUPP[i]).right(2) if not _pass() and not _theater() and not _brand() else (["WW", "LL", "LW"] if _pass() else ["PP", "TP", "TT"] if _theater() else ["GG", "QG", "QQ"])[wurf.randi_range(0, 2)]
+			DUELL: wellen = [LAWINE if _pass() else ZWEITE if _theater() else LESER if _brand() else SCHATTEN if stufe >= 6 or modus == "rolle" else HAUPTMANN]
 			_:
 				if modus == "rolle": i = _rollenstufe()
 				if tief: wellen.assign([2, 2] if stufe <= LAENGE + 1 else [2, 3]); folge = "UUUUU"
-				else: wellen.assign(WELLEN[i]); folge = TRUPP[i] if not _pass() and not _theater() else str(TRUPP_P.get(i + 1, "PTPPT")) if _theater() else str(TRUPP_W.get(i + 1, "LWLWLW")); if folge != "" and Woche.schwur(self, "menge") and modus != "werk": wellen[-1] += 1
+				else: wellen.assign(WELLEN[i]); folge = TRUPP[i] if not _pass() and not _theater() and not _brand() else str(TRUPP_Q.get(i + 1, "GQGQG")) if _brand() else str(TRUPP_P.get(i + 1, "PTPPT")) if _theater() else str(TRUPP_W.get(i + 1, "LWLWLW")); if folge != "" and Woche.schwur(self, "menge") and modus != "werk": wellen[-1] += 1
 		if hat("g_still") > 0: n.wachs = true
 		phase = KAMPF; sp.pause = 1.3; if int(folgen.get("schirm", 0)) > 0: folgen["schirm"] -= 1; n.wachs = true
 		if folgen.has("glocke") and a not in MEISTERARTEN + [SHOGUN, MALER]: erschuettert = true; folgen.erase("glocke")
@@ -292,6 +297,7 @@ func betrete(a: int, name := "") -> void:
 	var ft: Vector3 = Spiel.FARBEN[name][3]; var z: String = SPRUCH[name]; if a in [RAST, HAENDLER, FLUCH, FREMDER]: z = {FREMDER: "No blades drawn. For once.", RAST: "Quiet. Drink, and choose.", HAENDLER: "Ink, steel and bad advice.", FLUCH: "Something here is still hungry."}[a]
 	sp.anzeige.raum(stufe, RAEUME[name][1], z, Color(ft.x, ft.y, ft.z).linear_to_srgb())
 func _pass() -> bool: return raum in GEBIETE[2][3]
+func _brand() -> bool: return raum in GEBIETE[5][3]
 func _theater() -> bool: return raum in GEBIETE[3][3]
 # In der endlosen Rolle: ein Kampf, der zur Tiefe passt, nie einer mit Meister
 func _rollenstufe() -> int: var L := [0, 1, 2, 3, 5, 6, 8, 9, 11, 12]; return L[clampi(stufe / 2 + wurf.randi_range(-1, 1), 0, L.size() - 1)]
@@ -370,8 +376,9 @@ func raum_fertig() -> void:
 	heil += int(sp.ninja.erlitten == erlittenVor)
 	if stufe < ziel() or geht_tiefer(): var n := sp.ninja; n.leben = mini(n.leben + (0 if Woche.schwur(self, "rastlos") else 3 + Koennen.w(self, "rast") if art == KOENIG else Koennen.w(self, "rast") + int(n.erlitten <= erlittenVor + 1 or n.leben == 1) if art == KRANICH else int(n.erlitten <= erlittenVor + 1 or n.leben == 1)), n.maxLeben); if hat("f_duerre") == 0: n.flaschen = n.maxFlaschen if art == KOENIG else mini(n.flaschen + (1 if stufe % 3 != 1 or art in MEISTERARTEN + [ONI, DUELL] else 0), n.maxFlaschen)
 func _meister_besiegt() -> void:
-	sp.tat({KRANICH: "reiher", KOENIG: "tor", GLOCKE: "glocke", WEISS: "weiss", SPIELER: "spieler", SHOGUN: "shogun", MALER: "maler"}[art]); if Werk.taten.has("glocke") and Werk.taten.has("weiss"): sp.tat("beide")
+	sp.tat({KRANICH: "reiher", KOENIG: "tor", GLOCKE: "glocke", WEISS: "weiss", SPIELER: "spieler", ARCHIV: "archivar", SHOGUN: "shogun", MALER: "maler"}[art]); if Werk.taten.has("glocke") and Werk.taten.has("weiss"): sp.tat("beide")
 	if Werk.taten.has("beide") and Werk.taten.has("spieler"): sp.tat("dreiwege")
+	if Werk.taten.has("dreiwege") and Werk.taten.has("archivar"): sp.tat("vierwege")
 	if not Werk.taten.has(sp.ninja.waffe): sp.tat(sp.ninja.waffe)
 	if bossOhne: sp.tat("rein")
 	if verflucht(): sp.tat("fluch")
@@ -458,10 +465,11 @@ func _meister(k: Array[String]) -> String:
 	if GABEN[k[0]][0] == SIEGELART and siegelart() == "": return "stamp"
 	return {KLINGE: "knife", WIND: "brush", LICHT: "stamp", BLUT: "cinnabar", HERZ: "paper", RAST: "paper", NADEL: "needle"}.get(art, "")
 # Zweiter Blick: einmal je Gebiet neu ziehen
-func darf_neu() -> bool: return ((Werk.hat.has("blick") and blicke <= gebiet()) or Netsuke.blicke > 0) and siegelart() != "" and art != FLUCH
+func _strecke() -> int: return 2 if tief else 1 if gebiet() > 0 else 0
+func darf_neu() -> bool: return ((Werk.hat.has("blick") and blicke <= _strecke()) or Netsuke.blicke > 0) and siegelart() != "" and art != FLUCH
 func neu_ziehen() -> void:
 	if not darf_neu(): return
-	if Werk.hat.has("blick") and blicke <= gebiet(): blicke = gebiet() + 1
+	if Werk.hat.has("blick") and blicke <= _strecke(): blicke = _strecke() + 1
 	else: Netsuke.blicke -= 1
 	var k := ziehe(art); sp.klang.spiel("wirbel", Vector3.ZERO, -8., 1.3); sp.anzeige.wahl.auf(k, sp.anzeige.wahl.meister)
 
@@ -469,7 +477,7 @@ func neu_ziehen() -> void:
 var redeStufe := -9; var traf := 0; var nachher := ""
 func zaehlt() -> bool: return modus == "" and not sp.uebung      # nur der richtige Weg treibt die Geschichte voran
 func heim() -> bool: return zaehlt()
-func gegner_im_duell() -> String: return ("schatten" if not _pass() and not _theater() else "") if art == DUELL and stufe >= 6 and modus == "" else str({KRANICH: "reiher", KOENIG: "tor", GLOCKE: "glocke", WEISS: "weiss", SPIELER: "spieler", SHOGUN: "shogun", MALER: "maler"}.get(art, ""))
+func gegner_im_duell() -> String: return ("schatten" if not _pass() and not _theater() and not _brand() else "") if art == DUELL and stufe >= 6 and modus == "" else str({KRANICH: "reiher", KOENIG: "tor", GLOCKE: "glocke", WEISS: "weiss", SPIELER: "spieler", ARCHIV: "archivar", SHOGUN: "shogun", MALER: "maler"}.get(art, ""))
 # Spricht jemand, oeffnet sich das Gespraech und es kommt true zurueck. Mitten im Kampf reden Duellgegner nur, solange sie Neues zu sagen haben oder jedes dritte Mal
 func worte(wer: String, anlass: String, danach := Callable(), halt := false) -> bool:
 	if Stimmen.stumm or not zaehlt(): return false
@@ -508,14 +516,14 @@ func _tore_auf() -> void:
 	elif modus in ["", "tag", "woche"] and n in [4, 7, 10, 13] and wurf.randf() < .35 and auf("fremde"): a[wurf.randi_range(0, 1)] = FREMDER
 	if modus == "bosse": a = [[KRANICH, KOENIG, GLOCKE][mini(stufe, 2)]]
 	elif modus == "rolle":
-		if n % 6 == 0: a = [MEISTERARTEN[(n / 6 - 1) % 5]]
+		if n % 6 == 0: a = [MEISTERARTEN[(n / 6 - 1) % MEISTERARTEN.size()]]
 		else: a.append([HAENDLER, RAST, ONI, DUELL, FLUCH if not verflucht() else ONI, FREMDER][wurf.randi_range(0, 5)])
 	elif tief and n > LAENGE + 2: a = [HAENDLER, RAST] if n == LAENGE + 3 else [SHOGUN] if n == TIEF - 1 else [MALER]
 	elif tief: pass
 	elif n == LAENGE + 1: a = [UNGEMALT, WERKSTATT]
 	elif n == LAENGE: a = [ende()]
 	elif n == TOR1: a = [KOENIG]
-	elif n == TOR1 + 1: a = WEGE.filter(func(x: int) -> bool: return x == DORF or auf("schnee" if x == SCHNEE else "theater")); _wege_zu()
+	elif n == TOR1 + 1: a = WEGE.filter(func(x: int) -> bool: return x == DORF or auf("schnee" if x == SCHNEE else "theater" if x == THEATER else "brand")); _drei(a); _wege_zu()
 	elif n == MITTE: a = [KRANICH]
 	elif n == MITTE2: a = [DUELL]
 	elif folgen.has("faehre"): folgen.erase("faehre"); a = [HAENDLER, a[0], RAST]
@@ -525,8 +533,16 @@ func _tore_auf() -> void:
 	if geheimweg != Vector3.INF: _hintertor()
 	sp.klang.spiel("gong", Vector3.ZERO, -9., 1.3); _halte_tore(); if not hinten and art != FREMDER: _begegnung()
 	_fund()
+# Drei Tore reichen. Ein Weg bleibt diesmal zu, aber nie der, den er noch nicht zu Ende gegangen ist
+func _drei(a: Array) -> void:
+	if a.size() < 4: return
+	var w := RandomNumberGenerator.new(); var P := a.duplicate(); if modus in ["tag", "woche"]: w.seed = hash(tagName + "wege")
+	elif sp.pruefung: w.seed = hash(str(sp.argumente.get("saat", "")) + "wege")
+	else: w.randomize(); P = P.filter(func(x: int) -> bool: return int(Stimmen.gewonnen.get(["glocke", "weiss", "spieler", "archivar"][WEGE.find(x)], 0)) > 0); P = P if not P.is_empty() else a.duplicate()
+	if sp.argumente.has("weg"): P.erase(WEGE[int(sp.argumente["weg"])])
+	a.erase(P[w.randi_range(0, P.size() - 1)])
 func _wege_zu() -> void:      # welcher Weg noch nicht gemalt ist, und was ihn oeffnet
-	for k: String in ["schnee", "theater"]: if not auf(k): sp.anzeige.meldung(Oeffnung.ALLE[k][2], "Not painted yet, " + Oeffnung.wie(k) + ".", false)
+	for k: String in ["schnee", "theater", "brand"]: if not auf(k): sp.anzeige.meldung(Oeffnung.ALLE[k][2], "Not painted yet, " + Oeffnung.wie(k) + ".", false)
 func _ort(w0: float) -> Vector3:
 	for i in 120:
 		var w := deg_to_rad(w0 + (i / 2) * 3. * (1. if i % 2 == 0 else -1.)); var o := Vector3(sin(w), 0, -cos(w)) * 8.5; if frei(o, 1.25) and not tore.any(func(t: Dictionary) -> bool: return (t["o"] as Vector3).distance_to(o) < 4.): return o
@@ -547,7 +563,7 @@ func _process(dt: float) -> void:
 		FERTIG:
 			warteT -= e
 			if warteT <= 0.:
-				var wer: String = {"reiher": "heron", "tor": "gate", "glocke": "bell", "weiss": "twin", "spieler": "puppeteer", "schatten": "shade", "shogun": "shogun"}.get(nachher, ""); nachher = ""; if wer != "" and worte(wer, "nach", func() -> void: phase = FERTIG): phase = REDE; return
+				var wer: String = {"reiher": "heron", "tor": "gate", "glocke": "bell", "weiss": "twin", "spieler": "puppeteer", "archivar": "archivist", "schatten": "shade", "shogun": "shogun"}.get(nachher, ""); nachher = ""; if wer != "" and worte(wer, "nach", func() -> void: phase = FERTIG): phase = REDE; return
 				if geht_tiefer(): _wahl()
 				elif stufe >= ziel() or (sp.uebung and stufe >= sp.uebungRaum): _siegen()
 				else: _wahl()
@@ -778,7 +794,7 @@ func _siegen() -> void: phase = ENDE; sieg = true; sp.vorbei = true; sp.vorbeiT 
 # Was der Lauf an Pigment bringt: Raeume und besiegte Meister, mehr mit Schwueren
 func _lohn() -> int:
 	if sp.uebung or modus == "werk": return 0
-	var r := stufe if sieg else stufe - 1; var x := r * 1.5; for a in route.slice(0, r): x += {KRANICH: 6., KOENIG: 14., GLOCKE: 24., WEISS: 26., SPIELER: 28., SHOGUN: 30., MALER: 60.}.get(a, 0.)
+	var r := stufe if sieg else stufe - 1; var x := r * 1.5; for a in route.slice(0, r): x += {KRANICH: 6., KOENIG: 14., GLOCKE: 24., WEISS: 26., SPIELER: 28., ARCHIV: 29., SHOGUN: 30., MALER: 60.}.get(a, 0.)
 	return maxi(1, roundi(x * Werk.faktor()))
 func _merke() -> void:
 	neu_rekord = false; lohn = _lohn(); if sp.uebung: return

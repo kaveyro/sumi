@@ -6,7 +6,8 @@ const ALLE := [
 	[["It tolled three times", "and nobody answered.", "Raise your blade once for each."], "g_antwort", "The Bell Tower", "wache"],
 	[["The second fox ran north.", "There is no one there to hit.", "Throw a needle after it anyway."], "g_fuchs", "The Den", "nadel"],
 	[["One lamp, one hand, a hundred shadows.", "Out, and back, and out again,", "three quick steps before the light can follow."], "g_lampe", "The Lamp Room", "dash"],
-	[["The black ran out before he did.", "You carry some. You are not even hurt.", "Give him a drink."], "g_rot", "The Dry Well", "trank"]]
+	[["The black ran out before he did.", "You carry some. You are not even hurt.", "Give him a drink."], "g_rot", "The Dry Well", "trank"],
+	[["Everything is kept here.", "Somebody left the lamps burning.", "Put one out before you go."], "g_asche", "The Cold Stove", "lampe"]]
 var sp: Spiel; var ruheT := 0.; var folge: Array[float] = []; var richt := Vector3.ZERO; var gelaufen: Array[int] = []; var stufe := 0; var offen := -1
 func _init(s: Spiel) -> void: sp = s
 func neu() -> void: gelaufen.clear(); offen = -1; raum()
@@ -44,6 +45,7 @@ func druck(a: String) -> void:
 func _schritt(soll: int) -> void:
 	folge.append(0.); _ton(folge.size()); if folge.size() >= soll: _loese()
 # Gemeldet, wenn es wirklich geschieht
+func lampe() -> void: if gilt() and art() == "lampe": _loese()
 func wurf(d: Vector3) -> void: if gilt() and art() == "nadel" and d.normalized().z < -.8: _loese()
 func dash(d: Vector3) -> void:
 	if not gilt() or art() != "dash": return

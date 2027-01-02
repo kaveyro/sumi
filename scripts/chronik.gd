@@ -1,7 +1,7 @@
 class_name Chronik extends Control
 # Das Buch im Studio: links die letzten zwanzig Laeufe, rechts der gewaehlte mit Waffe, Gaben und Ende. Zweites Blatt: die gefundenen Bilder
 const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); const ROT := Color(.8, .02, .04); const GRAU := Color(.42, .41, .4); const REIHEN := 10; const MERKT := 20
-const WEGE := ["The Drowned Village", "The White Pass", "The Shadow Theatre"]
+const WEGE := ["The Drowned Village", "The White Pass", "The Shadow Theatre", "The Burning Library"]
 var sp: Spiel; var offen := false; var t := 0.; var wahl := 0; var blatt := 0; var bild := 0; var fund := 0; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var _halt := false; var maus := Vector2.ZERO
 func _ready() -> void: set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; visible = false; z_index = 6
 func auf(b := 0) -> void: offen = true; visible = true; t = 0.; wahl = 0; blatt = b; get_tree().paused = true; maus = get_local_mouse_position(); sp.klang.spiel("zieh", Vector3.ZERO, -9., .8)
@@ -14,15 +14,18 @@ static func merke(L: Lauf) -> void:
 	if Werk.chronik.size() > MERKT: Werk.chronik.resize(MERKT)
 # Wer hat getroffen?  Der Gegner, der dem Ausgangspunkt des Schlags am naechsten steht
 static func taeter(sp_: Spiel, von: Vector3) -> String:
+	if sp_.glut != null and sp_.uhr - sp_.glut.traf < .05: return "the fire"
 	var best: Samurai = null; var l := 2.4; for g in sp_.gegner: if is_instance_valid(g): var d := Vector2(g.global_position.x - von.x, g.global_position.z - von.z).length(); if d < l: l = d; best = g
 	return nenne(best) if best != null else "something thrown"
 static func nenne(g: Samurai) -> String:
 	if g.boss or g.rang > 0: var w := g.titel.to_lower().split(" "); var r := PackedStringArray(); for x in w: r.append(x.capitalize() if x != "of" else x); return " ".join(r) if r[0] == "The" else "an " + " ".join(r)
 	if g is Laeufer: return "a Snow Runner"
+	if g is Aschehund: return "an Ash Hound"
 	if g is Wolf: return "a Wolf"
 	if g is Traeger: return "an Avalanche Bearer"
 	if g is Entwurf: return "a draft"
 	if g is Puppe: return "a Puppet"
+	if g is Leser: return "a Reader"
 	if g is Taenzerin: return "a Fan Dancer"
 	if g is Ertrunkener: return "one of the Drowned"
 	if g is Moench: return "a Bell Monk"
@@ -78,7 +81,7 @@ func ereignis(e: InputEvent) -> void:
 			KEY_RIGHT, KEY_D: _ruecke(1)
 func _lasche(i: int) -> Rect2: return Rect2(96. + i * 356., 62., 336., 62.)
 func _zeile(i: int) -> Rect2: return Rect2(96., 176. + (i - _ab()) * 76., size.x * .42, 68.)
-func _feld(i: int) -> Rect2: var b := (size.x * .5 - 96.) / 4.; return Rect2(96. + (i % 4) * b, 172. + (i / 4) * b * .74, b - 14., b * .74 - 14.)
+func _feld(i: int) -> Rect2: var b := (size.x * .5 - 96.) / 4.; var h := b * .6; return Rect2(96. + (i % 4) * b, 172. + (i / 4) * h, b - 14., h - 14.)
 func _ab() -> int: return clampi(wahl - REIHEN / 2, 0, maxi(0, Werk.chronik.size() - REIHEN))
 func _zeigt(p: Vector2) -> void:
 	for i in _zahl():
