@@ -25,6 +25,7 @@ instance uniform float da = 1.0; instance uniform float tarn = 0.0;      // tarn
 instance uniform float blitz = 0.0;
 instance uniform float saat = 0.0;
 instance uniform float tot = 0.0;
+instance uniform float tuch = 0.0;      // bewegter Stoff: 1 Tusche, 2 Glut, 3 Wellen, 4 Sterne, 5 Blueten, 6 Goldnaehte
 varying vec3 rp;
 varying vec3 wp;
 varying float v_ton;
@@ -57,6 +58,21 @@ float zuf(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); 
 float linie(float s, float breite) {
 	float f = fwidth(s); float d = abs(fract(s) - 0.5) * 2.0;
 	return (1.0 - smoothstep(breite - f * 1.4, breite + f * 1.4, d)) * (1.0 - smoothstep(0.35, 0.8, f));
+}
+
+// Muster auf dem Stoff. q in Metern, y zeigt nach oben. Farbe im Licht, a macht den Grund dunkler
+vec4 muster(vec2 q, float art) {
+	float T = TIME; int k = int(art + 0.5);
+	if (k == 1) { float f = texture(rausch, q * vec2(1.1, 0.34) + vec2(0.0, T * 0.07)).r * 0.6 + texture(rausch, q * vec2(1.9, 0.7) + vec2(0.3, T * 0.12)).g * 0.4; return vec4(mix(akzent, vec3(1.0), 0.15) * smoothstep(0.045, 0.02, abs(f - 0.5)) * 0.8, 0.6); }
+	if (k == 2) { float h = smoothstep(1.35, 0.2, schal > 0.5 ? 1.2 + q.y * 0.75 : q.y), f = texture(rausch, q * vec2(1.2, 0.9) - vec2(0.0, T * 0.09)).r + 0.05 * sin(T * 3.0 + q.x * 9.0), g = smoothstep(0.76 - 0.18 * h, 0.78 - 0.17 * h, f) * step(0.08, h); return vec4(mix(vec3(0.95, 0.1, 0.0), vec3(1.0, 0.62, 0.12), smoothstep(0.86 - 0.18 * h, 0.89 - 0.18 * h, f)) * g, 0.45); }
+	if (k == 3) {
+		vec2 p = q / vec2(0.15, 0.075); float d = 9.0; for (int j = 1; j >= -1; j--) { float r = floor(p.y) + float(j); vec2 z = vec2(floor(p.x - 0.5 * mod(r, 2.0)) + 0.5 + 0.5 * mod(r, 2.0), r); float e = length((p - z) * vec2(1.0, 0.5)); if (p.y >= z.y && e < 0.56) d = e; }
+		float s = smoothstep(0.24, 0.16, abs(fract(d * 5.2 - T * 0.35) - 0.5)) * step(d, 1.0), l = 0.3 + 0.7 * smoothstep(0.3, 1.0, sin(q.y * 7.0 + q.x * 3.0 + T * 1.8)); return vec4(akzent * s * l, 0.4);
+	}
+	if (k == 4) { vec3 s = akzent * 0.16 * smoothstep(0.45, 0.7, texture(rausch, q * 0.8 + T * 0.01).r); for (int i = 0; i < 2; i++) { vec2 p = q / (0.085 - 0.035 * float(i)) + float(i) * 5.3, z = floor(p); float u = zuf(z), e = length(p - z - 0.25 - 0.5 * vec2(zuf(z + 3.0), zuf(z + 7.0))); s += mix(vec3(1.0), akzent, 0.3 * u) * smoothstep(0.24, 0.1, e) * step(0.5, u) * (0.35 + 0.65 * pow(0.5 + 0.5 * sin(T * (1.0 + 2.5 * u) + u * 40.0), 2.0)); } return vec4(s, 0.65); }
+	if (k == 5) { float s = 0.0; for (int i = 0; i < 2; i++) { vec2 p = (q + vec2(0.03 * sin(T * 0.9 + q.y * 5.0 + float(i)), T * (0.1 + 0.05 * float(i)))) / (0.12 - 0.03 * float(i)) + float(i) * 3.7, z = floor(p); float u = zuf(z), w = T * (0.6 + u) + u * 6.3; vec2 e = p - z - 0.5; e = mat2(vec2(cos(w), sin(w)), vec2(-sin(w), cos(w))) * e; s = max(s, smoothstep(0.34, 0.28, length(e * vec2(1.0, 1.9)) + 0.12 * step(abs(e.y), 0.03) * step(0.1, e.x)) * step(0.35, u)); } return vec4(mix(vec3(1.0, 0.36, 0.5), akzent, 0.25) * s * 0.9, 0.3); }
+	vec2 p = q * vec2(8.0, 6.5), z = floor(p); float a = 9.0, b = 9.0; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 n = z + vec2(float(x), float(y)); float e = length(n + vec2(zuf(n), zuf(n + 4.0)) - p); if (e < a) { b = a; a = e; } else if (e < b) b = e; }
+	return vec4(vec3(1.0, 0.66, 0.16) * smoothstep(0.11, 0.05, b - a) * (0.5 + 0.7 * smoothstep(0.5, 1.0, sin(q.y * 4.0 - q.x * 2.0 + T * 1.6))), 0.25);
 }
 
 void fragment() {
@@ -170,9 +186,10 @@ void fragment() {
 		float blei = (m == 1 || m == 2) && wp.y < 0.3 ? 0.2 * max(linie(wp.x, 0.03), linie(wp.z, 0.03)) + 0.16 * linie(length(wp.xz) * 0.25, 0.014) : 0.15 * linie((rp.x + rp.y * 1.3 + rp.z * 0.7) * 5.0, 0.12) * step(0.55, n1); float saum = smoothstep(0.4, 0.44, gk) * (1.0 - gu);
 		v_ton = mix(0.99 - blei - 0.55 * saum, v_ton, gu); v_mal.a *= gu; v_schraff *= gu; v_laub *= gu; ader *= gu; v_feuer *= gu; v_blut = max(v_blut * mix(0.9, 1.0, gu), 0.0);
 	}
+	vec4 mu = vec4(0.0); if (tuch > 0.5 && (schal > 0.5 || m == 6)) { mu = muster(schal > 0.5 ? UV * vec2(0.12, -1.0) : vec2(rp.x + rp.z * 0.7, rp.y), tuch); mu *= (1.0 - v_blut) * (1.0 - tot); v_mal.a = mu.a; }      // bei Figuren ist v_mal frei
 	ALBEDO = vec3(1.0);
 	ROUGHNESS = kennung;
-	EMISSION = vec3(blitz * 2.0) + spiegel + v_feuer * mix(feuer * vec3(1.0, 0.55, 0.3), feuer * vec3(1.35, 1.25, 1.1) + 0.12, smoothstep(0.7, 0.95, t)) * 1.5 * (0.93 + 0.07 * sin(TIME * 7.0 + rp.x * 3.0 + rp.z * 5.0)) + glut * v_licht * 2.2 * (1.0 - tot) + ader_ton * ader * 0.55 + vec3(1.0, 0.5, 0.05) * 2.4 * riss_glut * smoothstep(0.085, 0.03, abs(rs)) * step(0.5, abs(bruch));
+	EMISSION = vec3(blitz * 2.0) + pow(mu.rgb, vec3(1.6)) + spiegel + v_feuer * mix(feuer * vec3(1.0, 0.55, 0.3), feuer * vec3(1.35, 1.25, 1.1) + 0.12, smoothstep(0.7, 0.95, t)) * 1.5 * (0.93 + 0.07 * sin(TIME * 7.0 + rp.x * 3.0 + rp.z * 5.0)) + glut * v_licht * 2.2 * (1.0 - tot) + ader_ton * ader * 0.55 + vec3(1.0, 0.5, 0.05) * 2.4 * riss_glut * smoothstep(0.085, 0.03, abs(rs)) * step(0.5, abs(bruch));
 	}
 }
 
@@ -206,7 +223,7 @@ void light() {
 			float ton = v_ton * mix(mix(0.3, 0.5, smoothstep(0.7, 0.9, v_ton)), 1.0, hell) + voll * (0.05 + 0.05 * dunkel);
 			float kante = smoothstep(0.56, 0.6, fr) * smoothstep(-0.25, -0.2, nl); ton = mix(ton, max(ton, 0.62), kante * dunkel * 0.8);      // Lichtkante trennt schwarz von schwarz
 			float gl = smoothstep(0.908, 0.913, dot(NORMAL, normalize(LIGHT + VIEW))) * v_glanz * hell; ton = mix(ton, 0.95, gl * 0.85);
-			rh = mix(0.55, 1.0, hell) + 0.35 * gl + 0.25 * kante; vec3 ak = akzent; c = schal > 0.5 ? ak * mix(0.5, 1.0, hell) : vec3(ton) * mix(vec3(1.0), ak * 1.25, v_akz * smoothstep(0.98, 0.5, v_ton)) + ak * 0.09 * v_akz;
+			rh = mix(0.55, 1.0, hell) + 0.35 * gl + 0.25 * kante; vec3 ak = akzent; c = schal > 0.5 ? ak * mix(0.5, 1.0, hell) : vec3(ton) * mix(vec3(1.0), ak * 1.25, v_akz * smoothstep(0.98, 0.5, v_ton)) + ak * 0.09 * v_akz; c *= 1.0 - v_mal.a;
 		}
 		vec3 rot = mix(vec3(0.86, 0.02, 0.03), vec3(0.5, 0.0, 0.01), smoothstep(0.35, 0.65, v_dick));
 		if (karte_an > 0.5) { rot = mix(vec3(0.8, 0.02, 0.03), vec3(0.52, 0.0, 0.01), smoothstep(0.45, 0.6, v_dick)); rot = mix(rot, vec3(0.3, 0.0, 0.0), v_rand); rot = mix(rot, vec3(1.0, 0.86, 0.86), v_nass * step(0.8, rh)); }

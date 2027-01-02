@@ -400,6 +400,7 @@ func getoetet(g: Samurai) -> void:
 	if hat("platzen") + hat("m_blut") > 0: nach(.09, func() -> void: _platzen(o))
 	if gegner.is_empty() and zuSpawnen == 0 and iai_opfer.is_empty(): _welle_ende()
 func _welle_ende() -> void:
+	ninja.schlag_ab()
 	if lauf.ring != null: return
 	if not frei_wellen or lauf.phase != Lauf.KAMPF or vorbei or lauf.modus == "lehre": return
 	if lauf.wellen.is_empty(): lahm = 1.1; lahmF = .22; zoom = 1.3; umkehr = maxf(umkehr, .06); klang.spiel("gong", Vector3.ZERO, -5.); lauf.raum_fertig()

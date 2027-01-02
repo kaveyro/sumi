@@ -12,6 +12,7 @@ func folge(n: Ninja, dt: float, mond: bool) -> void:
 		var s := n.schlag; var tr: float = s["treffer"]; var u := clampf((n.t - tr + .1) / .2, 0., 1.); var aus := smoothstep(tr - .14, tr - .02, n.t) * (1. - smoothstep(tr + .16, tr + .4, n.t)); var w := deg_to_rad(lerpf(s["w0"], s["w1"], u)); var R := float(s["radius"]) * n.sp.reichweite()
 		var B := Basis(Vector3.UP, Ninja.winkel(n.ziel)) * Basis(Vector3.BACK, deg_to_rad(float(s["kipp"]))); ziel = (n.global_position + Vector3(0, float(s["hoehe"]), 0) + B * Vector3(-sin(w), 0, -cos(w)) * R).lerp(h + vor * .5, 1. - aus); ziel.y = maxf(ziel.y, .12); hart = 60.
 		bauch = B * Vector3(cos(w), 0, -sin(w)) * (signf(float(s["w1"]) - float(s["w0"])) * .5 * aus * (1. - u)) + Vector3(0, -.08, 0)
+	elif n.zustand == Ninja.FINAL and n.fin.has("strang") and is_instance_valid(n.opfer) and n.t > float(n.fin["strang"][0]) and n.t < float(n.fin["strang"][1]): ziel = n.opfer.teil_ort(n.fin["strang"][2]); hart = 55.; bauch = Vector3(0, -.3 * (1. - smoothstep(.4, .55, n.t)), 0)
 	elif mond: ziel = n.global_position + Vector3(sin(dreh) * 2.2, 1. + .12 * sin(dreh * 2.), cos(dreh) * 2.2); bauch = Vector3(cos(dreh), 0, -sin(dreh)) * -.3; hart = 40.
 	elif n.zustand in [Ninja.WACHE, Ninja.PARADE]: ziel = n.global_transform * n.griff + n.klinge * .1; bauch = Vector3(0, -.3, 0)      # straff zwischen den Haenden
 	else: ziel = h - seit * .12 + (vor * cos(dreh) + Vector3.UP * sin(dreh)) * .4; hart = 45.; bauch = Vector3.ZERO

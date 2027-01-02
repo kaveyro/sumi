@@ -15,7 +15,7 @@ func _ready() -> void:
 func _baue() -> void:
 	if not bilder.is_empty(): return
 	for w: String in W:
-		var v := SubViewport.new(); v.own_world_3d = true; v.transparent_bg = true; v.size = Vector2i(1000, 1000); v.msaa_3d = Viewport.MSAA_4X; v.render_target_update_mode = SubViewport.UPDATE_DISABLED; add_child(v); var k := Camera3D.new(); k.projection = Camera3D.PROJECTION_ORTHOGONAL; k.size = 2.15; k.position = Vector3(0, 0, 4); v.add_child(k); var l := DirectionalLight3D.new(); l.rotation = Vector3(-.7, .6, 0); v.add_child(l)
+		var v := SubViewport.new(); v.own_world_3d = true; v.transparent_bg = true; v.size = Vector2i(1000, 1000); v.msaa_3d = Viewport.MSAA_4X; v.render_target_update_mode = SubViewport.UPDATE_DISABLED; add_child(v); var k := Camera3D.new(); k.projection = Camera3D.PROJECTION_ORTHOGONAL; k.size = 2.15; k.cull_mask = 0x7ffff; k.position = Vector3(0, 0, 4); v.add_child(k); var l := DirectionalLight3D.new(); l.rotation = Vector3(-.7, .6, 0); v.add_child(l)
 		var g := Node3D.new(); v.add_child(g); var m := MeshInstance3D.new(); var n: String = Werk.WAFFEN[w]["netz"]; m.mesh = Modell.netz(n, Modell.lade(n)); m.material_override = Koerper.material(); var a := m.mesh.get_aabb(); var s := 1.9 / maxf(a.size.z, maxf(a.size.y, a.size.x)); m.scale = Vector3.ONE * s; m.position = -(a.position + a.size * .5) * s; g.add_child(m); bilder.append(v); gelenk.append(g)
 func auf(w := "") -> void:
 	_baue(); offen = true; visible = true; t = 0.; wt = 0.; wahl = maxi(0, W.find(w if w != "" else Werk.waffe)); form = Werk.form(W[wahl]); get_tree().paused = true; sp.klang.spiel("zieh", Vector3.ZERO, -8., .9); for i in bilder.size(): bilder[i].render_target_update_mode = SubViewport.UPDATE_ALWAYS if i == wahl else SubViewport.UPDATE_ONCE; _stelle(i)

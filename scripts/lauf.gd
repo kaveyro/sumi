@@ -612,7 +612,7 @@ func _knie(o: Vector3) -> bool: noch = 1; sp.klang.spiel("gong", o, -2., .6); _w
 
 # ---- The Studio: hier faengt jeder Weg an
 # Wer hier wohnt: Kennung -> [Platz, Blickziel der Stelle, ab wann]. Die Einwohner kommen mit der Geschichte dazu
-const WOHNT := {"inkstone": Vector3(-2.9, 0, -4.9), "seller": Vector3(3.1, 0, -4.9), "heron": Vector3(-7.9, 0, -3.9), "gate": Vector3(7.7, 0, -4.1), "shade": Vector3(-7.2, 0, 5.2)}
+const WOHNT := {"inkstone": Vector3(-2.9, 0, -4.9), "seller": Vector3(3.1, 0, -4.9), "heron": Vector3(-7.9, 0, -3.9), "gate": Vector3(7.7, 0, -4.1), "shade": Vector3(-8.8, 0, 2.6)}
 var leute := {}
 func _da(wer: String) -> bool:
 	match wer:
@@ -669,16 +669,15 @@ func _waffenwahl(w: String) -> bool: sp.anzeige.waffen.auf(w); return false
 func _oeffne(seite: String, o: Vector3) -> bool:
 	if seite == "schwuere" and not Werk.taten.has("tor"): sp.klang.spiel("leer", o, -4.)
 	elif seite == "chronik": sp.anzeige.chronik.auf()
+	elif seite == "schale": sp.anzeige.kleider.auf()
 	else: sp.anzeige.menue(true, seite)
 	return false
 func _werkorte() -> void:
 	for x in orte: (x["z"] as Node).queue_free()
 	orte.clear(); nah = {}; var i := 0
-	for w: String in Werk.WAFFEN:
-		var W: Dictionary = Werk.WAFFEN[w]; var da := Werk.darf(w); var o: Vector3 = WAFFENPLATZ[i]; i += 1; var tr := sp.ninja.waffe == w; var preis := 0 if da else int(Werk.WERKE[w][2])
-		var hn: String = Formen.HALTUNG[w]["haltung"] if Werk.form(w) == 1 else ""; var fr := Werk.form_frei(w)
-		ort(o, W["zeichen"], W["name"], ("in your hand" + ("" if hn == "" else "  -  " + hn) if tr else str(W["zeile"]) if hn == "" else hn) if da or Werk.offen(w) else ("The Painter still holds it" if w == "pinsel" else str(W["zeile"])), "look", _waffenwahl.bind(w), 0, {"pigment": true, "preis": preis, "still": true, "ton": Spiel.JADE * 1.2 if tr else (Vector3.ONE * .95 if da else Vector3.ONE * .4)})
-	i = 0; for x: Array in [[WERKSTATT, "The Grinding Stone", "turn pigment into new possibilities", "werke"], [41, "The Oath Scroll", "make the road harder, and richer" if Werk.taten.has("tor") else "defeat the Gatekeeper to swear an oath", "schwuere"], [WIND, "The Dye Chest", "choose the colour of your scarf", "schale"], [24, "The Wall of Deeds", "%d of %d done" % [Werk.taten.size(), Werk.TATEN.size()], "taten"], [12, "The Empty Court", "choose a foe and practice, nothing counts", "ring"], [41, "The Logbook", "your last runs, and what you found on the way", "chronik"]]:
+	var hn: String = Formen.HALTUNG[sp.ninja.waffe]["haltung"] if Werk.form(sp.ninja.waffe) == 1 else ""; var frei_ := 0; for w: String in Werk.WAFFEN: frei_ += int(Werk.darf(w))
+	ort(WAFFENBUCH, Werk.WAFFEN[sp.ninja.waffe]["zeichen"], "The Arms Book", "%s in your hand, %d of %d weapons free" % [Werk.WAFFEN[sp.ninja.waffe]["name"] + ("" if hn == "" else ", " + hn), frei_, Werk.WAFFEN.size()], "choose a weapon", _waffenwahl.bind(""), 0, {"still": true})
+	for x: Array in [[WERKSTATT, "The Grinding Stone", "turn pigment into new possibilities", "werke"], [41, "The Oath Scroll", "make the road harder, and richer" if Werk.taten.has("tor") else "defeat the Gatekeeper to swear an oath", "schwuere"], [WIND, "The Clothes Chest", "%d of %d pieces, for body, head and neck" % [Tracht.zahl().x, Tracht.zahl().y], "schale"], [24, "The Wall of Deeds", "%d of %d done" % [Werk.taten.size(), Werk.TATEN.size()], "taten"], [12, "The Empty Court", "choose a foe and practice, nothing counts", "ring"], [41, "The Logbook", "your last runs, and what you found on the way", "chronik"]]:
 		ort(WERKPLATZ[i], x[0], x[1], x[2], "open", _oeffne.bind(x[3], WERKPLATZ[i]), 0, {"still": true}); i += 1
 	var f := Stimmen.fakten(sp, false)
 	for wer: String in leute:      # wer Neues zu sagen hat, leuchtet
@@ -686,11 +685,12 @@ func _werkorte() -> void:
 	var bg := Werk.begleiter if Werk.begleiter != "" and Begleiter.stufe(Werk.begleiter) > 0 else ""; ort(TUER, 19, "The Low Door", "nobody walks with you" if bg == "" else "%s walks with you" % Begleiter.WER[bg][0], "open", _oeffne.bind("freunde", TUER), 0, {"still": true, "ton": Spiel.JADE * 1.1 if bg != "" else Vector3.ONE * .95}); _gast(bg)
 	if Werk.angefangen.has(""): ort(ZURUECK, 46, "Where You Left Off", Fortgang.zeile(""), "continue", func() -> bool: sp.setze_fort(""); return false, 0, {"still": true, "ton": Spiel.GOLD * 1.1})
 	var nh := Netsuke.haengt; ort(KORDEL, 51, "The Cord Box", "nothing hangs from your belt" if nh == "" else "%s %s hangs from your belt" % [Netsuke.WERT[nh][0], roem(Netsuke.stufe(nh))], "open", _oeffne.bind("netsuke", KORDEL), 0, {"still": true, "ton": Spiel.JADE * 1.1 if nh != "" else Vector3.ONE * .95})
-	ort(Vector3(3.6, 0, 5.4), 26, "The Mirror", "look under the mask", "look", func() -> bool: sp.anzeige.gesicht.auf(Callable(), true); return false, 0, {"still": true})
+	ort(SPIEGEL, 26, "The Mirror", "look under the mask", "look", func() -> bool: sp.anzeige.gesicht.auf(Callable(), true); return false, 0, {"still": true})
 	if is_instance_valid(atelier): atelier.orte(self)
 	if Modell.gibt("katze"): ort(KATZE + Vector3(0, 0, .5), 20, "Half a Cat", "the rest was never painted", "pet", _streichle, 0, {"still": true, "ton": Vector3.ONE * .7})
+const WAFFENBUCH := Vector3(-14.4, 0, -3.1); const SPIEGEL := Vector3(7.7, 0, 8.6)
 const WAFFENPLATZ := [Vector3(-14.2, 0, -5.9), Vector3(-16.7, 0, -5.9), Vector3(-19.2, 0, -5.9), Vector3(-21.7, 0, -5.9), Vector3(-24.2, 0, -5.9), Vector3(-26.5, 0, -5.9)]
-const WERKPLATZ := [Vector3(-4.9, 0, 3.4), Vector3(5.4, 0, -1.9), Vector3(6.2, 0, 1.6), Vector3(16.1, 0, 4.3), Vector3(15.4, 0, 18.6), Vector3(23., 0, 3.8)]
+const WERKPLATZ := [Vector3(-5.6, 0, 3.4), Vector3(6.1, 0, -6.8), Vector3(7.3, 0, 2.9), Vector3(16.1, 0, 4.6), Vector3(15.4, 0, 18.6), Vector3(23., 0, 3.8)]
 
 
 # ---- Der letzte Tisch: The Painter legt den Pinsel weg, und jemand muss entscheiden

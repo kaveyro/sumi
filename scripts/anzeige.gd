@@ -8,11 +8,11 @@ func _ready() -> void:
 	for x: Array in [[Rect2(30, 22, 530, 100), .62], [Rect2(40, 88, 350, 52), .33]]: rahmen.append(_balken(x[0], x[1])); (rahmen.back().material as ShaderMaterial).set_shader_parameter("farbton", Vector3(.95, .945, .935))
 	bl = _balken(Rect2(54, 44, 470, 58), .1); for i in 5: tropfen_.append(_balken(Rect2(64 + i * 104, 100, 96, 30), .3 + i * .23))
 	zeichen_.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); zeichen_.mouse_filter = Control.MOUSE_FILTER_IGNORE; zeichen_.material = Bilder.stoff("tusche2d", 0, {"rausch": Bilder.hol("rausch")}); schilder.add_child(zeichen_); zeichen_.draw.connect(_stempelzeichen)
-	wisch.set_anchors_preset(Control.PRESET_FULL_RECT); wisch.mouse_filter = Control.MOUSE_FILTER_IGNORE; wisch.visible = false; wisch.material = Bilder.stoff("wische", 0, {"rausch": Bilder.hol("rausch"), "pinsel": Bilder.hol("pinsel")}); var cw := CanvasLayer.new(); cw.layer = 4; add_child(cw); cw.add_child(wisch); var ct := CanvasLayer.new(); ct.layer = 2; add_child(ct); titelseite.sp = sp; ct.add_child(titelseite); rede.sp = sp; add_child(rede); ausklang.sp = sp; add_child(ausklang); gesicht.sp = sp; add_child(gesicht); rolle.sp = sp; add_child(rolle); chronik.sp = sp; add_child(chronik); waffen.sp = sp; add_child(waffen); foto.sp = sp; add_child(foto); _menue_bau()
+	wisch.set_anchors_preset(Control.PRESET_FULL_RECT); wisch.mouse_filter = Control.MOUSE_FILTER_IGNORE; wisch.visible = false; wisch.material = Bilder.stoff("wische", 0, {"rausch": Bilder.hol("rausch"), "pinsel": Bilder.hol("pinsel")}); var cw := CanvasLayer.new(); cw.layer = 4; add_child(cw); cw.add_child(wisch); var ct := CanvasLayer.new(); ct.layer = 2; add_child(ct); titelseite.sp = sp; ct.add_child(titelseite); rede.sp = sp; add_child(rede); ausklang.sp = sp; add_child(ausklang); gesicht.sp = sp; add_child(gesicht); rolle.sp = sp; add_child(rolle); chronik.sp = sp; add_child(chronik); waffen.sp = sp; add_child(waffen); kleider.sp = sp; add_child(kleider); foto.sp = sp; add_child(foto); _menue_bau()
 func _balken(r: Rect2, saat: float) -> ColorRect: var c := ColorRect.new(); c.position = r.position; c.size = r.size; c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.material = Bilder.stoff("balken", 0, {"pinsel": Bilder.hol("pinsel"), "saat": saat}); add_child(c); return c
 
-var rede := Gespraech.new(); var gesicht := Gesicht.new(); var ausklang := Ausklang.new(); var rolle := Rolle.new(); var chronik := Chronik.new(); var waffen := Waffenwahl.new()
-func redet() -> bool: return rede.offen or gesicht.offen or ausklang.offen or chronik.offen or waffen.offen
+var rede := Gespraech.new(); var gesicht := Gesicht.new(); var ausklang := Ausklang.new(); var rolle := Rolle.new(); var chronik := Chronik.new(); var waffen := Waffenwahl.new(); var kleider := Garderobe.new()
+func redet() -> bool: return rede.offen or gesicht.offen or ausklang.offen or chronik.offen or waffen.offen or kleider.offen
 
 # Banner quer ueber die Seite: Boss (gross, gold) und Raumname (kleiner, Farbe des Schauplatzes)
 var bT := 99.; var bName := ""; var bZeile := ""; var bTon := Color.WHITE; var bG := 118; var bVor := ""
@@ -346,8 +346,6 @@ func _menue_bau() -> void:
 	m.seiten["tee"] = L + [zu]; L = []
 	for w: int in Werk.SIEGEL: L.append([Werk.SIEGEL[w], func() -> void: Werk.siegel = w; Werk.sichere(); sp.klang.spiel("ting", Vector3.ZERO, -5., .7); if is_instance_valid(sp.lauf.atelier): sp.lauf.atelier.zeichne(); sp.lauf.neue_orte(), func() -> String: return "yours" if Werk.siegel == w else "", Callable(), "A new stone. The circle stays the same."])
 	m.seiten["siegel"] = L + [zu]; L = []
-	for w: String in Werk.SCHALE: L.append([Werk.SCHALE[w][0], _faerbe.bind(w), func() -> String: return "worn" if Werk.schal == w else ("" if Werk.traegt(w) else "locked"), Callable(), "Wear it." if Werk.SCHALE[w][2] == "" else "%s: %s" % [Werk.TATEN[Werk.SCHALE[w][2]][0], Werk.TATEN[Werk.SCHALE[w][2]][1]]])
-	m.seiten["schale"] = L + [zu]; L = []
 	for w: String in Netsuke.WERT: L.append([Netsuke.WERT[w][0], _haenge.bind(w), func() -> String: return ("worn    " if Netsuke.haengt == w else "") + Lauf.roem(Netsuke.stufe(w)) if Netsuke.darf(w) else "locked", Callable(), Netsuke.zeile.bind(w)])
 	m.seiten["netsuke"] = L + [zu]; L = []
 	for w: String in Begleiter.WER: L.append([Begleiter.WER[w][0], func() -> void: sp.klang.spiel("zieh" if Begleiter.waehle(w) else "leer", sp.ninja.global_position, -6.); sp.lauf.neue_orte(), func() -> String: return ("walks with you    " if Werk.begleiter == w else "") + Lauf.roem(Begleiter.stufe(w)) if Begleiter.stufe(w) > 0 else "unknown", Callable(), Begleiter.zeile.bind(w)])
@@ -383,9 +381,6 @@ func _schwoere(_d: int, w: String) -> void:
 	Werk.sichere()
 func _haenge(w: String) -> void:
 	sp.klang.spiel("muenze" if Netsuke.haenge(w) else "leer", Vector3.ZERO, -5.); if sp.lauf.modus == "werk": sp.lauf._werkorte()
-func _faerbe(w: String) -> void:
-	if Werk.traegt(w): Werk.schal = w; Werk.sichere(); sp.ninja.farbe()
-	else: sp.klang.spiel("leer", Vector3.ZERO, -5.)
 func _rolle() -> void:
 	if Werk.hat.has("rolle"): menue(false); sp.beginne(false, 999, "rolle")
 	else: sp.klang.spiel("leer", Vector3.ZERO, -5.)
@@ -425,6 +420,7 @@ func _input(e: InputEvent) -> void:
 	sp.geraet(e)
 	if foto.offen: foto.ereignis(e); get_viewport().set_input_as_handled(); return
 	if waffen.offen: waffen.ereignis(e); get_viewport().set_input_as_handled(); return
+	if kleider.offen: kleider.ereignis(e); get_viewport().set_input_as_handled(); return
 	if chronik.offen: chronik.ereignis(e); get_viewport().set_input_as_handled(); return
 	if (rede.offen or gesicht.offen or ausklang.offen) and not m.visible:      # wer redet, bekommt alle Tasten
 		if rede.offen: rede.ereignis(e)

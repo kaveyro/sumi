@@ -68,6 +68,10 @@ func stelle(q: PackedFloat32Array, dt := 0.) -> void:
 	for i in D.size(): D[i] = dr * D[i]; skel.set_bone_pose_position(i, D[i].origin); skel.set_bone_pose_rotation(i, D[i].basis.get_rotation_quaternion())
 	var e0 := -(bl * Vector3.RIGHT).cross(kd); e0 = e0.rotated(kd, deg_to_rad(q[P.KO])); var y := klinge; var zz := dr.basis * e0; schwert.transform = Transform3D(Basis(y.cross(zz), y, zz), griff)
 
+# Wechselt Leib und Kopf, das Skelett bleibt
+func gewand(leib: String, kopf: String) -> void:
+	var n := leib + "+" + kopf; if n == name_: return
+	name_ = n; daten = Modell.misch(leib, kopf); netz.mesh = Modell.netz(n, daten, true)
 func setze(n: String, w: Variant) -> void: netz.set_instance_shader_parameter(n, w); schwert.set_instance_shader_parameter(n, w)
 
 # Gang: phase 0..1, tempo in Metern je Sekunde, richtung im Raum der Figur

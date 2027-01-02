@@ -188,6 +188,7 @@ Jede Version ist spielbar und wird veröffentlicht.
 | **3.0 The Unpainted** (**steht**) | Gebiet, The Shogun, The Painter, alle Striche, drei Enden | die Geschichte von Anfang bis Ende spielbar ist |
 | **3.1 Tiefe** | Waffenformen, 14 Schwüre, neue Fassungen der Meister, The Brush, Galerie. Gebaut, dazu Begleiter, Rätsel, Fotomodus, großes Studio, Waffenmenü, Profilkopien und Selbsterneuerung. Veröffentlicht am 01.01.2027 | es nach dem Ende noch lange trägt |
 | **3.2 Zuhause** | Studio mit Tuschekreis, Pinseltor und The Edge of the Page, Tee, Wunschtafeln, eigenes Siegel, Tageszeiten, Läufe fortsetzen, ruhige Beschriftung. Veröffentlicht am 02.01.2027. Rückmeldung danach: „fast zu schwer geworden“ | man gern nach Hause kommt |
+| **3.3 Kleider** | Milder (Mitte zwischen 3.0 und 3.1). Jede Station im Studio mit Gegenstand, Waffen nur noch an The Arms Book, The Picture Table, The Hot Spring, Entwürfe auf Staffeleien. Kleidertruhe mit 5 Gewändern, 5 Kopfbedeckungen, 7 Schalschnitten, 7 Stoffen (6 bewegt). Sieben neue Finisher (22), Ruhegesten, Drohgebärden. Gebaut am 02.01.2027, noch nicht veröffentlicht | Urteil steht aus |
 
 **Wenn es zu viel wird,** fallen zuerst War Fan und Zwischenmeister weg, dann The Shadow Theatre. Die sieben Striche, die Meister und The Unpainted bleiben in jedem Fall.
 

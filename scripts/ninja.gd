@@ -7,8 +7,8 @@ var sp: Spiel; var zustand := FREI; var t := 0.; var v := Vector3.ZERO; var yaw 
 var puffer := ""; var pufferT := 0.; var ziel := Vector3.FORWARD; var leben := LEBEN; var tinte := 1.; var unverwundbar := 0.; var sperre := 0.; var schal := Schal.new(); var haar := Schal.new(); var geister: Array[Dictionary] = []; var geistT := 0.; var fussp := 0; var nassT := 0.; var mische := 0.; var iaiVon := Vector3.ZERO; var iaiZu := Vector3.ZERO; var iaiG: Samurai; var iaiS := 0.; var hiebe := 0; var dashs := 0; var dashRuhe := 0.; var dashHit: Array = []; var maxLeben := LEBEN; var maxTinte := TINTE; var geladen := false; var tempo := 1.; var erlitten := 0
 var letzter := -9.; var pariertT := -1.; var parT := .26; var parArt := "hoch"; var paraden := 0; var opfer: Samurai; var fin := {}; var finI := 0; var finVon := Vector3.ZERO; var finO := Vector3.ZERO; var finGross := false; var finisher := 0; var finAb := false
 
-func _ready() -> void: Posen.bereite(); bau("ninja"); links.material_override = material(); links.visible = false; add_child(links); add_child(strang); haar.haar = true; haar.laenge = [.92, .74]; add_child(haar); add_child(schal); stelle(Posen.ninja["ruhe"]); setze("glut", Vector3(.05, 1., .62)); farbe()
-func farbe() -> void: var f: Vector3 = Werk.SCHALE[Werk.schal][1]; setze("akzent", f); schal.set_instance_shader_parameter("akzent", f)
+func _ready() -> void: Posen.bereite(); bau("leib_ninja", "hut_kasa"); links.material_override = material(); links.visible = false; add_child(links); add_child(strang); haar.haar = true; haar.laenge = [.92, .74]; add_child(haar); add_child(schal); stelle(Posen.ninja["ruhe"]); setze("glut", Vector3(.05, 1., .62)); farbe()
+func farbe() -> void: Tracht.kleide(self, schal, haar, Tracht.jetzt())
 func setze(n: String, w: Variant) -> void: super(n, w); if links.mesh != null: links.set_instance_shader_parameter(n, w)
 # Waffe wechseln: Netz, zweite Klinge und alle Schlagwerte aus Werk.WAFFEN
 func ruestung(w: String) -> void: waffe = w; form = 0 if sp == null else (int(sp.argumente["form"]) if sp.argumente.has("form") else (int(Uebung.w["form"]) if sp.uebung and sp.lauf != null and sp.lauf.ring != null else (0 if sp.lauf != null and sp.lauf.modus == "tag" else Werk.form(w)))); W = sp.umbau.werte(w) if sp != null else Werk.WAFFEN[w]; schwert.mesh = Modell.netz(_netz_n(), Modell.lade(_netz_n())); links.mesh = schwert.mesh if W["zwei"] else null; links.visible = W["zwei"]; farbe(); setze("glut", Vector3(.05, 1., .62)); kombo = 0
@@ -127,6 +127,7 @@ func _process(dt: float) -> void:
 	var at := sin(sp.zeit * 2.4); var ruhe := Posen.h(P["ruhe"], {"HY": -.17 + at * .018, "BN": 8. + at * 2.6, "GH": -.32 + at * .02, "HX": sin(sp.zeit * 1.1) * .025, "HR": sin(sp.zeit * 1.1) * 2.2, "KW": sin(sp.zeit * .7) * 7., "KS": -12. + sin(sp.zeit * 1.7) * 3.}); var gang_ := ruhe
 	if lauf > .01 and Bewegung.an: gang_ = Bewegung.misch(ruhe, Bewegung.lauf(phase, P["lauf"]), smoothstep(0., .6, lauf))
 	elif lauf > .01: gang_ = Posen.misch(ruhe, Koerper.gang(P["lauf"], phase, Vector3(0, 0, -1), schr * .62, .3, .42), smoothstep(0., .6, lauf))
+	gang_ = _geste(dt, gang_)
 	match zustand:
 		HIEB:
 			q = _spiel(schlag["name"]) if Bewegung.an and not schlag.has("hand") else Posen.ablauf(start, schlag["keys"], t); var ka: float = schlag["kette"]; if t > ka + .1: var qq := q.duplicate(); qq[Posen.DR] = fposmod(qq[Posen.DR] + 90., 360.) - 90.; q = Posen.misch(qq, gang_, smoothstep(ka + .1, float(schlag["ende"]), t)) if not Bewegung.an else Bewegung.misch(qq, gang_, smoothstep(ka + .1, float(schlag["ende"]), t))
@@ -152,7 +153,22 @@ func _process(dt: float) -> void:
 	tuch(dt)
 	setze("blitz", 1. if false else 0.); _schritte(); _geister(dt)
 func tuch(dt: float) -> void:
-	var hk := skel.global_transform * D[KOPF]; schal.visible = visible; schal.folge(hk * Transform3D(Basis(), Vector3(0, -.01, 0)), clampf(sp.kombo / 22., 0, 1), dt); haar.visible = visible; haar.folge(hk * Transform3D(Basis(), Vector3(0, .1, .0)), 0., dt)
+	var hk := skel.global_transform * D[KOPF]; schal.visible = visible; schal.folge(hk * Transform3D(Basis(), Vector3(0, -.01, 0)), clampf(sp.kombo / 22., 0, 1), dt); haar.visible = visible and not haar.kahl; haar.folge(hk * Transform3D(Basis(), Vector3(0, .1, .0)), 0., dt)
+
+# Steht niemand mehr im Weg, hat der Ninja Zeit fuer sich. Jede Bewegung bricht die Geste sofort ab
+var geste := ""; var gesteT := 0.; var stehtT := 0.; var naechste := 3.5
+func schlag_ab() -> void: geste = ""; stehtT = -1.; naechste = -.55
+func _geste(dt: float, q: PackedFloat32Array) -> PackedFloat32Array:
+	if zustand != FREI or lauf > .01 or sp.titelbild or sp.vorbei: geste = ""; stehtT = minf(stehtT, 0.); naechste = naechste if naechste < 0. else 3.5; return q
+	stehtT += dt
+	if geste == "":
+		if stehtT < naechste: return q
+		if naechste > 0. and sp.gegner.any(func(g: Variant) -> bool: return is_instance_valid(g) and g.global_position.distance_to(global_position) < 11.): stehtT = 0.; return q
+		geste = "ab" if naechste < 0. else "sitz" if stehtT > 15. else ["hut", "nacken", "schulter"].pick_random(); gesteT = 0.; geste = sp.argumente.get("geste", geste); naechste = stehtT + 6. if naechste > 0. else 4.
+	var vor := gesteT; gesteT += dt; var G: Array = Posen.gesten[geste]
+	if geste == "ab" and vor < .24 and gesteT >= .24: sp.klang.spiel("blink", global_position, -14., .7); if sp.lauf.modus != "werk": sp.blut.spritz(global_transform * (griff + klinge * .9), richt(yaw).rotated(Vector3.UP, -1.2), .35)
+	if gesteT > float(G[0]): geste = ""; return q
+	return Posen.misch(q, Posen.ablauf(q, G[1], gesteT), 1. - smoothstep(float(G[0]) - .4, float(G[0]), gesteT))
 
 # Zwei Klingen: die linke Hand spiegelt die rechte, so schneiden beide ueber Kreuz und stehen in der Wache als X
 func _zwei(q: PackedFloat32Array) -> void:

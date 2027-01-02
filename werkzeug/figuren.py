@@ -158,7 +158,7 @@ def maehne(H, L, ton, kante, breit=.02, dick=.01, art=.7, schritt=.03):
         d = V(sin(rad(az)) * cos(rad(el)), cos(rad(az)) * cos(rad(el)), sin(rad(el))); a = d * V(.086, .106, .128) * .94; z = np.array(ziel, float); m = (a + z) / 2 + d * bauch; q = np.cross(z - a, d); q /= np.linalg.norm(q) + 1e-9
         H.teil(straehne(a, m, z, breit * b, dick * b, q), ton, art, kante + schritt * (i % 3), 24)
 
-def fuchskopf(B, J):
+def fuchskopf(B, J, hut="kasa"):
     H, F0 = schaedel(B, J, .1, .5)
     # Fuchsmaske: weiss, spitze Schnauze, schwarze Zeichnung, gluehende Schlitze. Dahinter ist nichts (die Figur wurde nie fertig gemalt).
     f = gesichtsplatte([.085, .05, .0, -.04, -.075, -.105, -.13], [.07, .086, .094, .084, .062, .04, .014], [.098, .112, .116, .113, .108, .102, .09], 1.32, lambda w, z: .062 * math.exp(-(w / .36) ** 2) * math.exp(-((z + .06) / .034) ** 2) + .024 * math.exp(-(w / .2) ** 2) * math.exp(-((z + .01) / .05) ** 2) + .01 * math.exp(-((abs(w) - .55) / .25) ** 2) * math.exp(-((z - .045) / .02) ** 2), 41, 30)
@@ -173,6 +173,30 @@ def fuchskopf(B, J):
     H.teil(kugel((0, .176, -.052), (.011, .008, .008), 10, 8), .04, 0, .5)      # Nasenspitze
     H.teil(kugel((0, -.012, .006), (.093, .108, .13), 26, 18), .07, .7, .8, 60)      # Haar am Kopf
     maehne(H, [(a, 5, (sin(rad(a)) * .13, cos(rad(a)) * .15, -.1 - .03 * (i % 2)), .02, 1.) for i, a in enumerate((72, 95, 118, 142, 166, 190, 214, 238, 262, 288))], .06, .82, .024, .011)
+    if hut == "fuchs":      # ohne Hut: Fuchsohren, hoher Zopf
+        for s in (1, -1):
+            H.teil(straehne((s * .058, -.005, .085), (s * .1, -.02, .17), (s * .088, -.05, .262), .062, .026, (1, 0, 0), 9, .8, .6), .97, 0, .5); H.teil(straehne((s * .06, .012, .1), (s * .096, .0, .165), (s * .087, -.035, .228), .032, .016, (1, 0, 0), 9, .8, .6), .3, 0, .4)
+        for i, a in enumerate((-46, -24, 0, 24, 46)): H.teil(straehne((sin(rad(a)) * .02, -.09, .105), (sin(rad(a)) * .1, -.25, .17 - .02 * abs(i - 2)), (sin(rad(a)) * .2, -.36, -.12 - .05 * (i % 2)), .036, .018, (1, 0, 0), 10), .07, .7, .8 + .03 * (i % 3), 24)
+        H.teil(rohr([(0, -.07, .09), (0, -.115, .118)], [.03, .034], 12), .9, 0, .3); return
+    if hut == "kapuze":      # tiefe Kapuze, vorn spitz, hinten faellt sie in den Nacken
+        for d, t, k in ((0, .1, .35), (.012, .085, .45)):
+            P = [[V(sin(w) * (.128 + d) * (1 - .35 * u ** 3), -cos(w) * (.15 + d) * (1 - .25 * u ** 2) + .02 * u, -.16 + .36 * u ** .8 + .03 * (1 - abs(w) / 2.3) * u) for w in np.linspace(-2.25, 2.25, 31)] for u in np.linspace(0, .94, 12)]; H.teil(platte(P, .012), t, .3, k, 30)
+        P = [[V(sin(w) * .1 * (1 - u) , -cos(w) * .118 * (1 - u) + .012, .178 + .05 * u) for w in np.linspace(-pi, pi, 31)] for u in np.linspace(0, 1, 5)]; H.teil(platte(P, .014), .1, .3, .35, 30)
+        H.teil(straehne((0, -.05, .2), (0, -.14, .235), (0, -.25, .12), .06, .03, (1, 0, 0), 9, .9, .5), .1, .3, .35)
+        for s in (1, -1): H.teil(rohr([(s * .1, .096, -.15), (s * .112, .088, -.02), (s * .09, .088, .1), (s * .04, .09, .178), (0, .092, .192)], [.011] * 5, 8), .9, 0, .6)
+        return
+    if hut == "horn":      # zwei geschwungene Hoerner und eine lange Maehne
+        for s in (1, -1):
+            H.teil(rohr([(s * .05, .05, .09), (s * .105, .07, .15), (s * .135, .05, .225), (s * .11, .01, .31), (s * .07, -.02, .36)], [.027, .025, .02, .012, .003], 12), .93, .55, .5); [H.teil(rohr([(s * x, y, z), (s * (x + .007), y, z + .012)], [r, r], 12), .12, 0, .3) for x, y, z, r in ((.088, .064, .13, .029), (.122, .063, .18, .0265))]
+        maehne(H, [(a, 30 - 8 * (i % 3), (sin(rad(a)) * (.24 + .03 * (i % 2)), cos(rad(a)) * .26 - .05, -.2 - .07 * (i % 3)), .05, 1.4) for i, a in enumerate((64, 84, 104, 124, 144, 164, 184, 204, 224, 244, 264, 284, 298))], .93, .7, .034, .016); maehne(H, [(a, 62, (sin(rad(a)) * .17, cos(rad(a)) * .18 - .04, .1 - .04 * (i % 2)), .07, 1.3) for i, a in enumerate((40, 90, 140, 190, 240, 290, 330))], .9, .6, .034, .016); return
+    o_ = .032
+    if hut == "korb":      # Komuso: geflochtener Korb bis zum Kinn, hinter dem Schlitz glimmt es
+        pr = [(z, float(np.interp(z, [-.175, -.1, .02, .1, .15, .185, .2], [.15, .155, .15, .136, .112, .07, .012]))) for z in np.linspace(-.175, .2, 17)]; vs = [V(cos(TAU * k / 48) * r * m, o_ + sin(TAU * k / 48) * r * m * 1.1, z) for i, (z, r) in enumerate(pr) for k in range(48) for m in (1 + .022 * (1 if (k // 2 + i) % 2 else -1),)]
+        for g, tn in ((0, .84), (1, .52)): H.teil((np.array(vs), [(i * 48 + k, i * 48 + (k + 1) % 48, (i + 1) * 48 + (k + 1) % 48, (i + 1) * 48 + k) for i in range(16) for k in range(48) if (k // 3 + i // 2) % 2 == g]), tn, 0, .4, 40)
+        H.teil(rohr([(0, o_, -.19), (0, o_, -.165)], [(.158, .174)] * 2, 36), .2, 0, .6, 30)
+        P = [[V(sin(w) * .168, o_ + cos(w) * .18, z) for w in np.linspace(-.62, .62, 13)] for z in (-.005, .035)]; H.teil(platte(P, .008), .04, 0, .2)
+        for s in (1, -1): P = [[V(sin(w) * .176, o_ + cos(w) * .189, z) for w in np.linspace(.17, .42, 5) * s] for z in (.006, .024)]; H.teil(platte(P, .006), .97, .65, .5)
+        H.teil(rohr([(0, o_, .19), (0, o_, .212)], [.03, .02], 12), .12, 0); return
     # Kasa: spitz, geschwungen, hinten breit, vorn eingerissen, damit die Maske von oben zu sehen ist
     R = rot((1, 0, 0), .35); o = V(0, -.012, .066); n = 72; pr = [(1, 0), (.97, .008), (.8, .03), (.6, .058), (.4, .092), (.22, .135), (.1, .175), (.03, .2)]
     riss = lambda w: 1 - .5 * math.exp(-((w - pi / 2 - .1) / .5) ** 2) + .03 * sin(9 * w) * math.exp(-((w - pi / 2) / .7) ** 2) - .13 * max(0, 1 - abs(w - 3.9) / .1) - .1 * max(0, 1 - abs(w - 5.75) / .07)
@@ -261,26 +285,48 @@ def tengukopf(B, J):
     H.teil(rohr([(0, -.004, .062), (0, -.004, .076)], [(.096, .118), (.093, .115)], 28), .08, 0)
 
 # ---------- Koerper
-def ninja(B, J):
-    dk = .1; beine(B, J, .98, dk + .02, 6, .34, .12, .94)
+def ninja(B, J, kleid="ninja"):
+    dk = .1; voll = kleid == "ninja"; beine(B, J, 1.45 if kleid == "hakama" else .98, dk + .02, 6, .34, .12, .94)
     for n, s in SEITEN:
-        k, f = J["schien" + n], J["fuss" + n]; fuss(B, J, n, s, .08, .75); wickel(B, k, f, .42, 1.0, .066, .04, .9, GR["bein" + n], fest("schien" + n), 6)
+        k, f = J["schien" + n], J["fuss" + n]; fuss(B, J, n, s, .08, .75); wickel(B, k, f, .72 if kleid == "hakama" else .42, 1.0, .066 if kleid != "hakama" else .05, .04, .9, GR["bein" + n], fest("schien" + n), 6)
+        if kleid in ("hakama", "moench"): continue
         Q = [[k + V(x * (1 - abs(z) ** 1.6) * .056, .108 + .03 * (1 - x * x) - .02 * abs(z), .02 + z * .078) for x in np.linspace(-1, 1, 7)] for z in np.linspace(-.97, .97, 9)]; B.teil(platte(Q, .012), .3, 0, GR["bein" + n], kette(["bein" + n, "schien" + n], [(k, V(0, 0, -1))], .1), winkel=20)
     W = rumpf(B, J, dk, .98); kragen(B, W, .3, .026, .42, .93)
     P = [[V(x, VORN(x, z) + .016 + d, z + .022 * q) for q, d in ((-1, 0), (0, .006), (1, 0))] for x, z in zip(np.linspace(.14, -.13, 11), np.linspace(1.4, 1.13, 11))]; B.teil(platte(P, .01), .22, 0, 0, W, winkel=30)      # Schwertgurt
     bandring(B, 1.035, (.146, .12), .105, .93, W); bandring(B, 1.035, (.154, .128), .022, .1, W)
     for s, l in ((1, .3), (-1, .24)):      # Knoten mit spitzen Enden
         B.teil(straehne((.0, -.125, 1.04), (s * .09, -.175, 1.11), (s * .15, -.16, 1.05), .032, .014, (0, 0, 1)), .93, 0, 0, fest("bauch")); B.teil(straehne((s * .01, -.135, 1.02), (s * .05, -.2, .9), (s * .1, -.2, 1.02 - l), .03, .008), .93, 0, 0, fest("schossH"))
-    for wo, d, br, r1, z1, sp in (("V", -.42, .62, .2, .66, .1), ("V", .42, .62, .2, .66, .1), ("R", 0, .85, .21, .68, .07), ("L", 0, .85, .21, .68, .07), ("H", -.36, .74, .27, .5, .14), ("H", .36, .74, .27, .5, .14)): bahn(B, dk + .03, wo, d, .145, r1, 1.0, z1, br, sp, .02, saum=.5, welle=.01)
+    if kleid == "mantel":      # langer Mantel, vorn offen, hinten geschlitzt bis fast zum Boden, hoher Kragen
+        for wo, d, br, r1, z1 in (("H", -.42, .9, .4, .2), ("H", .42, .9, .4, .2), ("R", 0, 1.05, .33, .24), ("L", 0, 1.05, .33, .24), ("V", -.72, .5, .27, .27), ("V", .72, .5, .27, .27)): bahn(B, dk + .03, wo, d, .15, r1, 1.02, z1, br, .03, .015, saum=.5, welle=.014)
+        for s in (1, -1):
+            P = [[V(s * (.1 + .05 * u) * cos(.25 + .9 * v), -.02 + (.12 + .03 * u) * (.9 - 1.9 * v), 1.44 + .15 * u - .05 * v) for u in np.linspace(0, 1, 5)] for v in np.linspace(0, 1, 8)]; B.teil(platte(P, .014), dk + .02, .3, 0, fest("brust"), winkel=30)
+            P = [[V(x * s + d, VORN(x, z) + .022, z) for d in (-.03, .03)] for x, z in ((.045, 1.03), (.07, 1.15), (.095, 1.28), (.1, 1.4))]; B.teil(platte(P, .014), .5, 0, 0, W, winkel=30)
+    elif kleid == "hakama":      # weite Hose, Bahnen wie Panzerlaschen, beide Schultern gepanzert
+        for wo, d, br, r1, z1 in (("R", 0, .9, .24, .7), ("L", 0, .9, .24, .7), ("H", 0, 1., .25, .62)): bahn(B, .5, wo, d, .15, r1, 1.0, z1, br, .03, .0, saum=.93)
+        for z in (1.1, 1.17, 1.24, 1.31): bandring(B, z, (float(np.interp(z, [1.06, 1.31], [.142, .2])), float(np.interp(z, [1.06, 1.31], [.118, .148]))), .05, .17, W); bandring(B, z + .027, (float(np.interp(z, [1.06, 1.31], [.146, .204])), float(np.interp(z, [1.06, 1.31], [.121, .151]))), .012, .9, W)
+        seil(B, 1.0, (.166, .138), .026, .95, W)
+    elif kleid == "moench":      # Robe bis zur Wade, helle Kesa quer ueber die Brust, grosse Gebetskette
+        for wo, d, br, r1, z1 in (("V", -.4, .9, .27, .24), ("V", .4, .9, .27, .24), ("R", 0, 1., .29, .24), ("L", 0, 1., .29, .24), ("H", -.4, .9, .3, .2), ("H", .4, .9, .3, .2)): bahn(B, dk + .03, wo, d, .15, r1, 1.02, z1, br, .02, .0, saum=.3, welle=.01)
+        P = []
+        for u in np.linspace(0, 1, 15): x = .15 - .3 * u; z = 1.47 - .42 * u; P.append([V(x + a * .7, VORN(min(abs(x + a * .7), .17), z + a) + .028, z + a) for a in (-.07, -.035, 0, .035, .07)])
+        B.teil(platte(P, .014), .9, 0, 0, W, winkel=30); P = [[V(-q[0] * .96, -abs(q[1]) * .98 - .012, q[2]) for q in r] for r in P]; B.teil(platte(P, .014), .9, 0, 0, W, winkel=30)
+        ring = np.linspace(0, TAU, 17)[:-1]; [B.teil(kugel((cos(w) * .135, sin(w) * .115 + .045, 1.44 - .1 * sin(w) - .02), (.031, .031, .031), 10, 8), .2 if i % 4 else .95, 0, 0, fest("brust"), winkel=60) for i, w in enumerate(ring)]
+    elif kleid == "feder":      # Federmantel
+        for reihe, (m, l, z, r0, t) in enumerate(((17, .62, 1.3, .2, .1), (16, .5, 1.36, .195, .16), (14, .36, 1.42, .165, .1), (12, .22, 1.46, .12, .5))):
+            for i in range(m):
+                w = -pi / 2 + (i / (m - 1) * 2 - 1) * 2.15; ri = V(cos(w), sin(w) * .8, 0); p = V(0, 0, z) + ri * r0; q = p + ri * (.1 + .16 * l) + V(0, 0, -l * (1 - .12 * (i % 2))); B.teil(straehne(p, (p + q) / 2 + ri * .1 + V(0, 0, .04), q, .046, .008, np.cross(ri, UP), 8, .5, .55), t, .3 if t < .3 else 0, 0, fest("brust"), kante=.1 + .06 * ((i + reihe) % 3), winkel=20)
+        for wo, d, br in (("V", -.4, .62), ("V", .4, .62), ("R", 0, .8), ("L", 0, .8), ("H", 0, .9)): bahn(B, dk + .03, wo, d, .145, .21, 1.0, .7, br, .1, .02, saum=.5)
+    if kleid in ("ninja",):
+      for wo, d, br, r1, z1, sp in (("V", -.42, .62, .2, .66, .1), ("V", .42, .62, .2, .66, .1), ("R", 0, .85, .21, .68, .07), ("L", 0, .85, .21, .68, .07), ("H", -.36, .74, .27, .5, .14), ("H", .36, .74, .27, .5, .14)): bahn(B, dk + .03, wo, d, .145, r1, 1.0, z1, br, sp, .02, saum=.5, welle=.01)
     scheide(B, [V(-.145, .15, 1.03), V(-.165, .0, 1.0), V(-.19, -.25, .955), V(-.205, -.45, .935), V(-.21, -.6, .935)], .16, .93)
     a, b = V(.17, -.155, 1.06), V(-.2, -.175, 1.0); B.teil(rohr([a, (a + b) / 2, b], [(.02, .014)] * 2 + [(.012, .01)], 8, seite=(0, 0, 1)), .2, 0, 0, fest("bauch")); B.teil(rohr([a + V(.012, 0, .002), a + V(.13, .012, .022)], [.012, .014], 8), .9, 0, 0, fest("bauch"))      # kurze Klinge quer
     for n, s in SEITEN:
-        aermel(B, J, n, s, dk, (.05, .078, .07, .062, .056, .05, .044), .5, .07); e, h = J["unter" + n], J["hand" + n]; wickel(B, e, h, .2, 1.0, .05, .034, .9, GR["arm" + n], fest("unter" + n), 6); faust(B, J, n, s, .12, .86)
+        aermel(B, J, n, s, dk, (.05, .078, .07, .062, .056, .05, .044) if kleid not in ("mantel", "moench") else (.05, .085, .085, .085, .09, .105, .12), .5 if kleid not in ("mantel", "moench") else .78, .07); e, h = J["unter" + n], J["hand" + n]; wickel(B, e, h, .2, 1.0, .05, .034, .9, GR["arm" + n], fest("unter" + n), 6); faust(B, J, n, s, .12, .86)
         q = np.cross(AR * V(s, 1, 1), V(0, 1, 0)) * -s; P = [[e + (h - e) * (.22 + .66 * u) + (q * cos(w) + V(0, 1, 0) * sin(w)) * (.062 - .016 * u) for w in np.linspace(-.8, .8, 7)] for u in (0, .5, 1)]; B.teil(platte(P, .01), .2, 0, GR["arm" + n], fest("unter" + n), winkel=25)
+    if kleid == "hakama": [sode(B, J, n, s, .16, .9, .26, 3, .09, .0) for n, s in SEITEN]
     a = J["armL"]; ab, aus = V(-.55, 0, -.835), V(-.835, 0, .55)      # eine Schulter gepanzert
     def Pn(u, v): return a + V(-.018, 0, .05) + ab * (.2 * u) + V(0, 1, 0) * v * (.085 + .035 * u) + aus * (.045 + .03 * u * u - .045 * v * v), aus
-    stufen(B, Pn, 3, .16, .9, GR["armL"], fest("sodeL"), nv=9, kv=lambda v: .22 * (1 - abs(v)))
-    fuchskopf(B, J)
+    if voll or kleid == "mantel": stufen(B, Pn, 3, .16, .9, GR["armL"], fest("sodeL"), nv=9, kv=lambda v: .22 * (1 - abs(v)))
     for i, (z, r0, d) in enumerate(((1.468, .1, .033), (1.508, .084, .028))):      # Schalwulst
         ring = [V(cos(q) * r0 * 1.05, sin(q) * r0 + .004, z + .012 * sin(2 * q + i) + .008 * sin(q)) for q in np.linspace(0, TAU, 33)[:-1]]; vs = []
         for k, p in enumerate(ring):
@@ -374,7 +420,9 @@ def schwert(name, L, griff):
 
 def alles():
     ex = lambda J: {"knochen": KN, "gelenke": {k: [v[0], v[2], -v[1]] for k, v in J.items()}}
-    for name, bau, sch in (("ninja", ninja, .19), ("samurai_oni", oni, .205), ("samurai_ronin", ronin, .205), ("samurai_tengu", tengu, .205)): J = gelenke(sch); B = Bau(KN); bau(B, J); B.schreib(name, ex(J))
+    for kleid in ("ninja", "mantel", "hakama", "moench", "feder"): J = gelenke(.19); B = Bau(KN); ninja(B, J, kleid); B.schreib("leib_" + kleid, ex(J))
+    for hut in ("kasa", "fuchs", "kapuze", "horn", "korb"): B = Bau(KN); fuchskopf(B, J, hut); B.schreib("hut_" + hut, ex(J))
+    for name, bau, sch in (("samurai_oni", oni, .205), ("samurai_ronin", ronin, .205), ("samurai_tengu", tengu, .205)): J = gelenke(sch); B = Bau(KN); bau(B, J); B.schreib(name, ex(J))
     for name, bau in (("kopf_oni", onikopf), ("kopf_ronin", roninkopf), ("kopf_tengu", tengukopf), ("kopf_ronin_angst", lambda B, J: roninkopf(B, J, True))): B = Bau(KN); bau(B, J); B.schreib(name, ex(J))
     schwert("katana", .74, .27)
 if __name__ == "__main__": os.makedirs(ORT, exist_ok=True); alles()

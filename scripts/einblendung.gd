@@ -19,7 +19,7 @@ func zeige(wer: int, gross: bool, rechts: bool) -> void:
 	else: nr += 1; var g := nr % 2 == 1; _an(0, wer if g else 0, Vector2(W - 440, 262), Vector2(350, 98), -.05, .3, 0., .46, 0., 1.3 if g else .62, r)
 func _an(i: int, wer: int, mitte: Vector2, halb: Vector2, neig: float, schraeg: float, x: float, mass: float, warte: float, dauer: float, r: float) -> void:
 	var s := S[i]; var c: ColorRect = s["c"]; var m := c.material as ShaderMaterial; c.size = (halb + Vector2(110, 110 + absf(neig) * halb.x)) * 2.; c.position = mitte - c.size * .5; s["t"] = -warte; s["ende"] = dauer; s["cut"] = -1.; s["opfer"] = wer > 0; s["sd"] = SCHNITT if halb.x > 400. else SCHNITT_KLEIN; s["r"] = r; s["ort"] = Vector2(x, neig * x) + AUGE[wer] * mass * Vector2(r, 1.); s["weit"] = 26. if halb.x > 400. else 14.
-	if ResourceLoader.exists("res://texturen/gesicht_%s.png" % BILD[wer]): m.set_shader_parameter("gesicht", Bilder.hol("gesicht_" + BILD[wer]))
+	var bn: String = BILD[wer] if wer > 0 else Tracht.bild(); if ResourceLoader.exists("res://texturen/gesicht_%s.png" % bn): m.set_shader_parameter("gesicht", Bilder.hol("gesicht_" + bn))
 	for p: Array in [["mass", c.size], ["halb", halb], ["neig", neig], ["schraeg", schraeg], ["dunkel", 0. if wer > 0 else 1.], ["spiegel", r], ["bild", Vector2(1800, 720) * mass], ["kipp", -.42 * r], ["cut", 0.], ["weg", 0.], ["auf", 0.]]: m.set_shader_parameter(p[0], p[1])
 func schnitt() -> void:
 	for s in S:

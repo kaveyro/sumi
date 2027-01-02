@@ -114,6 +114,7 @@ func _process(dt: float) -> void:
 		ga = Bewegung.geh(ru, phase, ri, g_) if g_ > 0. else ru
 		if renn > 0.: ga = Bewegung.misch(ga, Bewegung.lauf(phase, S["lauf"]), renn); ga[Posen.ZH] = S["lauf"][Posen.ZH]
 	elif g_ > 0.: ga = Koerper.gang(ga, phase, ri * g_, sch * .55, .13 * g_ + .02 * te, .5)
+	if gestT > 0. or (sp.zeit > gestAb and zustand in [NAH, KREIS] and not marke and not boss and is_same(S, Posen.sam) and fass == null): ga = _geste(dt, ga, ab, S)
 	match zustand:
 		EIGEN: q = _pose_eigen()
 		AUS when eigen: q = _pose_eigen()
@@ -258,9 +259,22 @@ func _licht_bau() -> void:
 	if _hq == null: _hq = QuadMesh.new(); _hq.material = Bilder.stoff("haltung", 11, {"rausch": Bilder.hol("rausch")}); _sq = QuadMesh.new(); _sq.material = Bilder.stoff("glanz", 13)
 	if _zq == null: _zq = QuadMesh.new(); _zq.size = Vector2(.42, 1.); _zq.material = Bilder.stoff("talisman", 12, {"bild": Bilder.hol("zeichen"), "weht": 0.})
 	zettel.mesh = _zq; strichH.mesh = _hq; strichH.set_meta("a", 0.); stern.mesh = _sq; stern.set_meta("t", 2.); for m: MeshInstance3D in [strichH, stern, zettel, licht, strahl]: m.visible = false; m.top_level = true; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m)
+# Wer gerade nicht angreift, droht, winkt oder legt die Klinge auf die Schulter. Die Beine laufen weiter, und sobald es ernst wird, ist die Geste vorbei
+var gest := ""; var gestT := 0.; var gestD := 1.; var gestAb := randf_range(3., 9.)
+func _geste(dt: float, ga: PackedFloat32Array, ab: float, S: Dictionary) -> PackedFloat32Array:
+	if gestT <= 0.:
+		if gestAb < sp.zeit - 12.: gestAb = sp.zeit + randf_range(1., 6.); return ga
+		gestAb = sp.zeit + randf_range(5., 11.); if ab < 2.4: return ga
+		gest = ["g_zeig", "g_schulter", "g_wink"].pick_random(); gest = sp.argumente.get("gest", gest); gestD = randf_range(1.1, 1.9); gestT = gestD
+	if marke or zustand not in [NAH, KREIS] or not S.has(gest): gestT = 0.; return ga
+	gestT -= dt; var u := smoothstep(0., .28, gestD - gestT) * smoothstep(0., .3, gestT); var z := (S[gest] as PackedFloat32Array).duplicate()
+	if gest == "g_wink": z[Posen.LY] += .1 * sin(gestT * 13.); z[Posen.KN] += 5. * sin(gestT * 13.)
+	elif gest == "g_zeig": z[Posen.KS] += 5. * sin(gestT * 5.)
+	elif gest == "g_angst": z[Posen.GW] += 2.5 * sin(gestT * 61.); z[Posen.KS] += 3. * sin(gestT * 53.); z[Posen.HR] += 1.5 * sin(gestT * 47.)
+	return Posen.oben(ga, z, u)
 # Nach einem Finisher weichen alle zurueck
 func fuerchte(von: Vector3) -> void:
-	var r := global_position - von; r.y = 0; if r.length() < 7. and zustand in [NAH, KREIS]: marke = false; kette = []; warte = maxf(warte, randf_range(.7, 1.4)); v += r.normalized() * 3.; ruckeln(r.normalized(), .3)
+	var r := global_position - von; r.y = 0; if r.length() < 7. and zustand in [NAH, KREIS]: marke = false; kette = []; warte = maxf(warte, randf_range(.7, 1.4)); v += r.normalized() * 3.; ruckeln(r.normalized(), .3); gest = "g_angst"; gestD = randf_range(.9, 1.5); gestT = gestD; gestAb = sp.zeit + randf_range(5., 10.)
 # Wer neben einem Toten steht, zuckt zusammen
 func erschrick(von: Vector3) -> void:
 	var r := global_position - von; r.y = 0; if r.length() < 4.5 and zustand in [NAH, KREIS]: ruckeln(r.normalized(), .22); v += r.normalized() * 1.6

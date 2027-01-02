@@ -15,7 +15,12 @@ static func misch(a: PackedFloat32Array, b: PackedFloat32Array, t: float) -> Pac
 	for i in N: p[i] = a[i] + (b[i] - a[i]) * t
 	return p
 
-static var ninja := {}
+static var ninja := {}; static var gesten := {}
+# Nur Becken drehen, Rumpf, Kopf und Arme, damit die Beine weiterlaufen
+static func oben(q: PackedFloat32Array, z: PackedFloat32Array, u: float) -> PackedFloat32Array:
+	var r := q.duplicate()
+	for i in range(HW, FLX): r[i] = lerpf(q[i], z[i], u)
+	return r
 static var sam := {}
 static var speer := {}; static var bogen := {}; static var tor := {}; static var reiher := {}      # Krieger mit eigenen Waffen und The Heron
 static var wae := {}      # The Gatekeeper mit der Schwertlanze
@@ -84,6 +89,15 @@ static func bereite() -> void:
 	sam["prall"] = h(w, {"HY": -.1, "HZ": -.12, "HN": -22, "BN": -20, "HW": -18, "BW": -24, "KN": -14, "ZH": 0, "GW": -68, "GR": .42, "GH": .46, "KL": -122, "KS": 60, "LX": -.5, "LY": .14, "LZ": .1, "FRZ": -.3, "FLZ": .08})
 	sam["offen"] = h(w, {"HY": -.42, "HN": 22, "BN": 24, "KN": 30, "HR": 4, "HW": -8, "ZH": 0, "GW": -22, "GR": .44, "GH": -.42, "KL": -14, "KS": -50, "LX": -.22, "LY": -.46, "LZ": .22, "FRX": .16, "FRZ": .34, "FLX": -.15, "FLZ": -.3, "FLY": .03, "FLN": 62, "FLW": 12})
 
+	# Ruhegesten, nur fuers Auge: Blut abschlagen, Hut, Nacken, Klinge auf der Schulter, und wer lange wartet, kniet sich hin
+	var ab := h(g, {"HY": -.1, "HN": 6, "GW": -30, "GR": .5, "GH": .22, "KL": -24, "KS": 58, "BW": 10}); var ab2 := h(g, {"HY": -.22, "HN": 20, "HW": -36, "BW": -24, "GW": -92, "GR": .56, "GH": -.3, "KL": -104, "KS": -34, "KN": 10})
+	var hut := h(g, {"HY": -.1, "HN": 4, "BN": 2, "KN": 18, "LX": -.06, "LY": .5, "LZ": .3}); var auf1 := h(g, {"HY": -.05, "HN": 0, "BN": -2, "KN": -4, "HW": -14, "BW": -4, "GW": -44, "GR": .34, "GH": .06, "KL": -176, "KS": 42, "LX": -.3, "LY": -.34, "LZ": .02, "FLZ": .16, "FRZ": -.14, "FRW": -30})
+	var sitz := h(g, {"HY": -.56, "HN": 4, "HW": 0, "BW": 0, "BN": 4, "KN": 12, "GW": -62, "GR": .42, "GH": -.46, "KL": -8, "KS": -4, "LX": -.2, "LY": -.42, "LZ": .3, "FLX": -.14, "FLZ": -.34, "FLY": .06, "FLN": 72, "FLW": 0, "FRX": .14, "FRZ": -.34, "FRY": .06, "FRN": 72, "FRW": 0})
+	gesten = {"ab": [1.5, [[.2, ab, .7], [.3, ab2, 1.6], [.85, ab2, 1.], [1.5, g, 1.]]], "hut": [2.1, [[.35, hut, .7], [.9, h(hut, {"KN": 24, "LY": .46}), 1.], [1.4, h(hut, {"KW": 16}), 1.], [2.1, g, 1.]]], "nacken": [2.4, [[.5, h(g, {"HY": -.08, "HN": 4, "KW": 30, "KN": -6, "BR": -5}), .8], [1.2, h(g, {"HY": -.08, "HN": 4, "KW": -32, "KN": 8, "BR": 6}), .9], [1.7, h(g, {"HY": -.06, "HN": 0, "BN": -8, "KN": -18, "LX": -.44, "LY": -.2, "LZ": -.1}), .9], [2.4, g, 1.]]],
+		"schulter": [5., [[.5, auf1, .7], [2.2, h(auf1, {"KW": 24, "HX": .04, "HR": 3}), 1.], [4.2, h(auf1, {"KW": -22, "HX": -.04, "HR": -3}), 1.], [5., g, 1.]]], "sitz": [9999., [[.9, sitz, .8], [9999., h(sitz, {"KN": 16}), 1.]]]}
+	# Was Gegner tun, die gerade nicht dran sind. Nur der Oberkoerper, die Beine laufen weiter
+	sam["g_zeig"] = h(w, {"ZH": 0, "HW": -24, "BW": -20, "BN": -2, "KN": -4, "GW": 8, "GR": .6, "GH": .16, "KL": 4, "KS": 4, "LX": -.34, "LY": -.3, "LZ": .0}); sam["g_schulter"] = h(w, {"ZH": 0, "HW": -10, "BN": -6, "KN": -8, "GW": -46, "GR": .34, "GH": .08, "KL": -174, "KS": 44, "LX": -.4, "LY": -.14, "LZ": .2})
+	sam["g_wink"] = h(w, {"ZH": 0, "HW": 14, "BW": 14, "BN": 2, "GW": -84, "GR": .44, "GH": -.3, "KL": -120, "KS": -20, "LX": -.1, "LY": .1, "LZ": .56}); sam["g_angst"] = h(w, {"HN": -12, "BN": -14, "KN": 6, "GW": -4, "GR": .3, "GH": .02, "KL": 6, "KS": 52, "HW": -6})
 	_waechter(w); _krieger(w); _tiefe(w); _wolf(w)
 
 # Rechte Hand hinten an der Huefte, linke weit vorn am Schaft: die Schwingen gehen um den ganzen Koerper
