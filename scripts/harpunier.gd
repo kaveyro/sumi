@@ -5,7 +5,7 @@ const KETTEN_M := [[["wurf", .8], ["weit", .5]], [["weit", .74], ["weit", .54]],
 const KETTEN_W := [[["wurf", .66], ["wurf", .6]], [["weit", .6], ["stech", .42], ["weit", .5]], [["stoss", .86], ["weit", .5]], [["wurf", .62], ["weit", .44], ["stoss", .8]]]
 var meister := false; var seil_ := MeshInstance3D.new(); var leine := 0.; var spitzeO := Vector3.ZERO; var gezogen := 0
 func _gestalt() -> void:
-	typ = SPEER; super(); satz = Posen.speer.duplicate(); satz["wurf"] = (Posen.speer["stoss"] as Dictionary).duplicate(); wer = 42; titel = "THE HELMSMAN"; rang = 1 if meister else 0; punkte = 2 if meister else 1; punkteMax = punkte; fern = randf_range(4.6, 5.8); sicht = 11.; helm = meister; tempo_ = 4.6 if meister else 4.3; blockMax = 2
+	typ = SPEER; super(); satz = Posen.speer.duplicate(); satz["wurf"] = (Posen.speer["stoss"] as Dictionary).duplicate(); wer = 41; titel = "THE HELMSMAN"; rang = 1 if meister else 0; punkte = 2 if meister else 1; punkteMax = punkte; fern = randf_range(4.6, 5.8); sicht = 11.; helm = meister; tempo_ = 4.6 if meister else 4.3; blockMax = 2
 	lebenMax = (40. if meister else 9. + sp.lauf.st() * .95) * zf(); leben = lebenMax; bau("samurai_harpunier", "kopf_harpunier", "anker" if meister else "harpune"); scale = Vector3.ONE * (1.22 if meister else randf_range(1.02, 1.06)); griffweite = .42; spitze = 1.3
 	setze("saat", saat); setze("da", 0.); setze("akzent", Vector3(.9, .5, .16) if meister else Vector3(.2, .46, .7)); setze("glut", Vector3(1., .5, .16) if meister else Vector3(.5, .9, 1.1))
 	var b := BoxMesh.new(); b.size = Vector3(.028, 1., .028); b.material = sehnenstoff(); seil_.mesh = b; seil_.top_level = true; seil_.visible = false; seil_.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(seil_)

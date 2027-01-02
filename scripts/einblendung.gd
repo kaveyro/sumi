@@ -22,7 +22,7 @@ func _an(i: int, wer: int, mitte: Vector2, halb: Vector2, neig: float, schraeg: 
 	var bn: String = BILD[wer] if wer > 0 else Tracht.bild(); if ResourceLoader.exists("res://texturen/gesicht_%s.png" % bn): m.set_shader_parameter("gesicht", Bilder.hol("gesicht_" + bn))
 	for p: Array in [["mass", c.size], ["halb", halb], ["neig", neig], ["schraeg", schraeg], ["dunkel", 0. if wer > 0 else 1.], ["spiegel", r], ["bild", Vector2(1800, 720) * mass], ["kipp", -.42 * r], ["cut", 0.], ["weg", 0.], ["auf", 0.]]: m.set_shader_parameter(p[0], p[1])
 # Der Daemon bricht hervor: ein Streifen quer ueber die ganze Seite
-func form() -> void: leere(); var W := get_viewport_rect().size.x; var H := get_viewport_rect().size.y; _an(1, BILD.size() - 1, Vector2(W * .5, H * .76), Vector2(W * .5 + 120., 150), -.05, 0., W * .1, .62, 0., .95, 1.)
+func form() -> void: leere(); var W := get_viewport_rect().size.x; var H := get_viewport_rect().size.y; _an(1, BILD.find("daemon"), Vector2(W * .5, H * .76), Vector2(W * .5 + 120., 150), -.05, 0., W * .1, .62, 0., .95, 1.)
 func schnitt() -> void:
 	for s in S:
 		if float(s["t"]) > 5.: continue

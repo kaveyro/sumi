@@ -1004,7 +1004,7 @@ func _profil_pruefen() -> void:
 	for i in 20: c.set_value("werk", "pigment", 200 + i); c.save(S); Sicherung.merke()
 	for i in 20: var t := ConfigFile.new(); t.set_value("werk", "pigment", i); t.save(D + "/k/sumi_2026-11-%02d_10-00-00.sumi" % (i + 1))
 	c.set_value("werk", "pigment", 999); c.save(S); Sicherung.merke(); var L := Sicherung.liste(); _ok("Hoechstens zwoelf, die neuesten zuerst (%d)" % L.size(), L.size() == 12 and Sicherung.inhalt(L[0]).contains("999") and L[-1].contains("2026-11")); var aus := Sicherung.ausgabe(D + "/aus"); _ok("Datei zum Mitnehmen", aus != "" and Sicherung.inhalt(aus).contains("999"))
-	var A := sp.anzeige; A.menue(true, "einst"); await _warte(3); A.m._druck(7); await _warte(3); _ok("Seite Profil", A.m.seite_ == "profil" and A.m.eintraege.size() == 10); A.m.knopf[3].pressed.emit(); await _warte(2); _ok("Einspielen fragt nach", A.m.seite_ == "profil" and A.sicher == Sicherung.liste()[1]); await _druck(_taste(KEY_ESCAPE)); await _los(_taste(KEY_ESCAPE)); _ok("Esc: zurueck zu den Einstellungen", A.m.seite_ == "einst"); A.menue(false)
+	var A := sp.anzeige; A.menue(true, "einst"); await _warte(3); A.m._druck(8); await _warte(3); _ok("Seite Profil", A.m.seite_ == "profil" and A.m.eintraege.size() == 10); A.m.knopf[3].pressed.emit(); await _warte(2); _ok("Einspielen fragt nach", A.m.seite_ == "profil" and A.sicher == Sicherung.liste()[1]); await _druck(_taste(KEY_ESCAPE)); await _los(_taste(KEY_ESCAPE)); _ok("Esc: zurueck zu den Einstellungen", A.m.seite_ == "einst"); A.menue(false)
 	# Austausch: eine Probe-Exe in einem Ordner, das Paket kommt von Hand
 	var X := Auffrischung; _ok("Fassungen vergleichen", X.neuer("3.1.1", "3.1.0") and X.neuer("v3.10", "3.9.9") and not X.neuer("3.1", "3.1.0") and not X.neuer("3.0.9", "3.1.0")); var F := sp.frisch; F.ordner = D + "/neu"; F.programm = D + "/Sumi.exe"; F.startet = false; DirAccess.make_dir_recursive_absolute(F.ordner); var alt := FileAccess.open(F.programm, FileAccess.WRITE); alt.store_string("alt"); alt.close()
 	var exe := PackedByteArray(); exe.resize(1200000); exe[0] = 77; exe[1] = 90; exe[9] = 5; var z := ZIPPacker.new(); var zp := F.ordner + "/" + X.PAKET; var packe := func() -> void: z.open(zp); z.start_file("Sumi.exe"); z.write_file(exe); z.close_file(); z.close()
@@ -2045,7 +2045,7 @@ func _meer_pruefen() -> void:
 		_ok("Harpune%s: Seil da, Abstand %.1f -> %.1f" % [" pariert" if par else "", ab0, nah], seil and nah < 3.); _ok("%s" % ("Parade kostet ihn Haltung" if par else "Treffer verletzt"), h.haltung < H0 if par else N_.leben < N_.maxLeben); h.warte = 99.
 	# Taucher: nur bei Flut unter Wasser
 	sp.raum("kai"); L.phase = Lauf.KAMPF; N_.unverwundbar = 999.; var t_ := _einer("N", unten) as Taucher; t_.warte = 99.; var art_ := {}; for i in 40: t_._waehle_kette(); art_[t_.kette[0][0]] = true
-	_ok("Bei Ebbe taucht er nicht", not art_.has("tauch")); M_.ruf(true); await _warte(230); art_ = {}; for i in 60: t_._waehle_kette(); art_[t_.kette[0][0]] = true
+	_ok("Bei Ebbe taucht er nicht", not art_.has("tauch")); M_.ruf(true); await _warte(230); t_.global_position = unten; art_ = {}; for i in 60: t_._waehle_kette(); art_[t_.kette[0][0]] = true
 	_ok("Bei Flut schon", art_.has("tauch")); _schlag(t_, [["tauch", 1.1]]); await _warte(160); _ok("und er kommt wieder hoch", t_.zustand not in [Samurai.AUS] and t_.visible); _ok("Namen in der Chronik", Chronik.nenne(t_) == "a Pearl Diver" and Chronik.nenne(_einer("J", oben)) == "a Harpooner")
 	# High Tide
 	L.gaben = {"g_flut": 1}; sp.raum("arena"); L.stufe = 3; L.phase = Lauf.KAMPF; M_.ringsumDa = ""; N_.position = Vector3.ZERO; N_.zustand = Ninja.FREI; N_.unverwundbar = 0.; N_.leben = N_.maxLeben; var s2 := _einer("S", Vector3(0, 0, -2.)); s2.haltung = 50.; s2.warte = 99.; N_.treffer(s2.global_position, 1); await _warte(3); _ok("High Tide wirft um", s2.haltung < 50.); s2.haltung = 50.; await _warte(60); N_.unverwundbar = 0.; N_.treffer(s2.global_position, 1); await _warte(2); _ok("einmal je Raum", s2.zustand != Samurai.WEH); L.gaben = {}
@@ -2053,7 +2053,9 @@ func _meer_pruefen() -> void:
 	_stelle([]); sp.raum("flotte"); L.raum = "flotte"; L.phase = Lauf.KAMPF; sp.naechsterRang = 16; sp._spawne(); var lo: Harpunier = sp.gegner[0]; _ok("The Helmsman steht da (%s, %d, %d, %s)" % [lo.meister, lo.rang, lo.punkteMax, Chronik.nenne(lo)], lo.meister and lo.rang == 1 and lo.punkteMax == 2 and Chronik.nenne(lo) == "The Helmsman"); lo.punkte = 1; M_.phase = 0; M_.t = 0.; lo.steht_auf(Vector3.BACK); _ok("Er ruft die Flut", M_.phase == 1); lo.stirb(Basis(), 1.1, Vector3.RIGHT, .4, 0.); await _warte(3)
 	# The Ferryman
 	L.stufe = 13; L.route.resize(13); L.weg = 5; L.raum = "kai"; _ok("Am Ende wartet The Ferryman", L.ende() == Lauf.FAEHRE and L.duell() == "The Helmsman"); _stelle([]); sp.frei_wellen = true; N_.zustand = Ninja.FREI; L.betrete(Lauf.FAEHRE); await _warte(60); for i in 300: if sp.gegner.is_empty(): await _warte(1)
-	var b: Faehrmann = sp.gegner[0]; await _warte(20); _ok("Er steht im Boot (%s %s)" % [L.raum, b.szene], L.raum == "faehre" and b.boot.visible); await _warte(270); _ok("Nach dem Auftritt kaempft er, das Boot ist fort", b.zustand != Samurai.EIGEN and N_.zustand != Ninja.SZENE and not b.boot.visible and b.luft == 0.)
+	var b: Faehrmann = sp.gegner[0]; await _warte(20); _ok("Er steht im Boot (%s %s)" % [L.raum, b.szene], L.raum == "faehre" and b.boot.visible); var frei_ := false      # er darf danach gleich wieder ins Boot springen, es ist einer seiner Angriffe
+	for i in 420: frei_ = frei_ or (i > 60 and b.zustand != Samurai.EIGEN and N_.zustand != Ninja.SZENE and not b.boot.visible and b.luft == 0.); await _warte(0 if frei_ else 1)
+	_ok("Nach dem Auftritt kaempft er, das Boot ist fort", frei_)
 	for ph: int in [0, 1, 2]:
 		b.abschnitt = ph
 		for art: String in ["boot", "woge"]:
@@ -2070,9 +2072,13 @@ func _meer_pruefen() -> void:
 				_ok("%s %d: %s (%d von %d)" % [art, ph, "Dash rettet" if weicht else "stehen bleiben kostet", N_.leben, N_.maxLeben], N_.leben == N_.maxLeben if weicht else N_.leben < N_.maxLeben); b.warte = 99.; N_.unverwundbar = 99.; await _warte(24)
 			_ok("%s endet sauber" % art, not b.boot.visible and b.spur_ == null and b.luft == 0.)
 	for art: String in b.S_: if art in ["weit", "rueck", "spalt", "feger", "kreisel", "flut"]: b.abschnitt = 2; b.global_position = Vector3(0, 0, -3); N_.position = Vector3.ZERO; N_.unverwundbar = 999.; _schlag(b, [[art, .8]]); await _warte(100); b.warte = 99.
-	b.abschnitt = 0; M_.leere(); M_.phase = 0; b.punkte = 3; b.steht_auf(Vector3.BACK); await _warte(290); _ok("Zweite Phase: der Hut ist fort, das Wasser kommt (%d %d %d %.2f)" % [b.abschnitt, b.wer, b.zustand, M_.stand], b.abschnitt == 1 and b.wer == 45 and b.zustand != Samurai.EIGEN and M_.stand > .3)
+	b.abschnitt = 0; M_.leere(); M_.phase = 0; b.punkte = 3; b.steht_auf(Vector3.BACK); await _warte(290); _ok("Zweite Phase: der Hut ist fort, das Wasser kommt (%d %d %d %.2f)" % [b.abschnitt, b.wer, b.zustand, M_.stand], b.abschnitt == 1 and b.wer == 44 and b.zustand != Samurai.EIGEN and M_.stand > .3)
 	b.punkte = 2; M_.phase = 0; M_.stand = 0.; b.steht_auf(Vector3.BACK); await _warte(300); _ok("Dritte Phase: die Flut bleibt", b.abschnitt == 2 and M_.halten and M_.flut()); b.stirb(Basis(), 1.1, Vector3.RIGHT, .4, 0.); L.wellen.clear(); for i in 400: if not sp.vorbei: await _warte(1)
 	_ok("Meer geschafft: Sieg, und keine Welle mehr", L.sieg and sp.vorbei and M_.wellen.is_empty() and not M_.halten); _ok("Tat Paid in Full", Werk.taten.has("faehrmann")); await _warte(60)
+	# Im Streifen beim Finisher steht das richtige Gesicht
+	_ok("Einblendung: zu jedem Gesicht ein Augenmass", Einblendung.BILD.size() == Einblendung.AUGE.size())
+	for d: Array in [[Harpunier.new(), "harpunier"], [Taucher.new(), "taucher"], [Faehrmann.new(), "faehrmann"]]:
+		_stelle([]); var gx: Samurai = d[0]; gx.sp = sp; gx.position = Vector3(0, 0, -5); sp.add_child(gx); await _warte(2); _ok("Gesicht: %s" % d[1], Einblendung.BILD[gx.wer + 1] == d[1]); gx.queue_free(); await _warte(1)
 func _gegen(m: Meer, o: Vector3) -> Vector3:      # Laufrichtung der naechsten Welle
 	var b := Vector3(0, 0, 1); var l := 9.; for x in m.wellen: var a := absf(((o - (x["o"] as Vector3)) * Vector3(1, 0, 1)).dot(x["d"])); if a < l and not x["da"].has(sp.ninja): l = a; b = x["d"]
 	return b

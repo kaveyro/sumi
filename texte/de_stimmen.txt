@@ -1115,7 +1115,7 @@ Ich habe mit einem halben Gesicht geübt. Das hilft bei deinem. Ich achte nur au
 [schnitt=flamme] Drei Striche. Ich habe nur zwei bekommen.
 [letzter=schatten] Du oder ich, hieß es. Ich war's.
 [sieg=1] Du bist ans Ende gekommen. Ich war einen Schritt hinter dir. Wie immer.
-# ================= THE FERRYMAN =================
+# ================= THE FERRYMAN: wurde gemalt, um das letzte Blatt zu ueberqueren. Statt eines Gesichts bekam er eine Laterne =================
 = fer_v1 | ferry | vor | 80 | t_faehrmann=0,s_faehrmann=0
 Steig ein. Achtung bei der dritten Planke, die wurde in Eile gemalt.
 Eine Münze. Ich frage nicht, wofür. Mich hat auch noch nie jemand gefragt, wohin.

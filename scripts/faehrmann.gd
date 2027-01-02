@@ -10,7 +10,7 @@ var boot := MeshInstance3D.new(); var spur_: MeshInstance3D; var da_ := 0.; var 
 func _ketten() -> Array: return ABLAUF_F[abschnitt]
 func _weit(k: String) -> float: return 13. if k in ["woge", "boot"] else super(k)
 func _gestalt() -> void:
-	super(); rang = 17; wer = 44; titel = "THE FERRYMAN"; leben_ = [94., 102., 88.]; musik_ = "faehrmann"; ton_ = LATERNE; fest = ["woge", "boot", "flut", "kreisel"]; satz = Posen.glocke.duplicate(); satz["woge"] = Posen.glocke["laeuten"]; satz["boot"] = Posen.glocke["weit"]; lebenMax = _kraft(0); leben = lebenMax; griffweite = .46; dick = .6; spitze = 1.35; tempo_ = 4.2; fern = 4.4
+	super(); rang = 17; wer = 43; titel = "THE FERRYMAN"; leben_ = [94., 102., 88.]; musik_ = "faehrmann"; ton_ = LATERNE; fest = ["woge", "boot", "flut", "kreisel"]; satz = Posen.glocke.duplicate(); satz["woge"] = Posen.glocke["laeuten"]; satz["boot"] = Posen.glocke["weit"]; lebenMax = _kraft(0); leben = lebenMax; griffweite = .46; dick = .6; spitze = 1.35; tempo_ = 4.2; fern = 4.4
 	bau("samurai_faehrmann", "kopf_faehrmann", "ruder"); Modell.netz("samurai_faehrmann+kopf_faehrmann2", Modell.misch("samurai_faehrmann", "kopf_faehrmann2"), true); setze("saat", saat); setze("da", 1.); setze("akzent", Vector3(.95, .62, .2)); setze("glut", LATERNE); scale = Vector3.ONE * 1.42
 	boot.mesh = Modell.netz("geisterboot", Modell.lade("geisterboot")); boot.material_override = material(); boot.top_level = true; boot.visible = false; add_child(boot); boot.set_instance_shader_parameter("glut", LATERNE); boot.set_instance_shader_parameter("akzent", Vector3(.1, .42, .62))
 func gefaehrlich() -> bool: return schlagart in ["feger", "woge", "boot", "flut", "spalt"]
@@ -34,7 +34,7 @@ func _szene(dt: float) -> Vector3:
 			hin = von + ziel * 1.8 * (1. - exp(-t * 4.)); luft = 0.; if _bei(.1): _boot_weg()
 			if _bei(.4): sp.blicke(Vector3(o.x, 0, o.z + .3), 2.2, -26., 10.)
 			if _bei(1.2):
-				var k := global_transform * D[KOPF].origin; if wer == 44: wer = 45; tausche("samurai_faehrmann", "kopf_faehrmann2", "ruder")
+				var k := global_transform * D[KOPF].origin; if wer == 43: wer = 44; tausche("samurai_faehrmann", "kopf_faehrmann2", "ruder")
 				sp.funke(k + Vector3(0, .3, 0), 4., LATERNE); sp.klang.spiel("bruch", k, 3., 1.1); sp.klang.spiel("zuend", k, 1., .8); _toent(o, 1.3); sp.stopp = .12; sp.umkehr = .08; sp.umkehrTon = Vector3(1., .8, .5); sp.anzeige.einbl.zeige(45, false, true); setze("glut", LATERNE * (1.3 if abschnitt < 2 else 1.9))
 			if _bei(1.5): sp.meer.halten = abschnitt > 1; sp.meer.ruf(true); var d := (n.global_position - o).normalized(); sp.meer.welle(d, o, .7)
 			if t > 1.4: yaw = lerp_angle(yaw, Ninja.winkel(n.global_position - o), 1. - exp(-dt * 6.))
