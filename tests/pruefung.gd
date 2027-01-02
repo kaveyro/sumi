@@ -685,7 +685,7 @@ func _leben_spielen(saat: int) -> Array[String]:
 		var f := Stimmen.fakten(sp, false); f.merge(mehr, true); var x := Stimmen.gespraech(wer, anlass, f); if x.is_empty(): return false
 		Stimmen.kennt[x["id"]] = true; aus.append(x["id"]); return true
 	for lauf in 52:
-		var m := {"mit": w[z.randi() % w.size()], "schwur": z.randi() % 4, "verflucht": z.randi() % 2}; var koennen: float = [.05, .25, .45, .6][saat % 4] + lauf * .02 + z.randf() * .12; var rede := -9; var traf := 0
+		var m := {"mit": w[z.randi() % w.size()], "zweit": ["nadel", "stern", "bogen"].pick_random(), "schwur": z.randi() % 4, "verflucht": z.randi() % 2}; var koennen: float = [.05, .25, .45, .6][saat % 4] + lauf * .02 + z.randf() * .12; var rede := -9; var traf := 0
 		for r in range(1, 15):
 			m["raum"] = r; m["leben"] = z.randi_range(1, 6); var d: String = {5: "reiher", 8: "tor", 11: "schatten", 14: ["glocke", "weiss", "spieler", "archivar", "regent"][[lauf % 5, 0, 1, 2, 3, 4, z.randi() % 5][(saat / 4) % 7]]}.get(r, ""); var wer: String = {"reiher": "heron", "tor": "gate", "glocke": "bell", "weiss": "twin", "spieler": "puppeteer", "archivar": "archivist", "regent": "regent", "schatten": "shade"}.get(d, ""); var gw := int(Stimmen.gewonnen.get(d, 0)); m["fassung"] = int(gw >= 2 and gw % 2 == 0); if d != "": hoere.call(wer, "vor", m)
 			if z.randf() > (.1 if d == "tor" and saat % 4 == 3 and lauf < 15 else koennen ** (.16 if d == "" else .7)) : Stimmen.tode += 1; Stimmen.raum = r; Stimmen.letzter = d; if d != "": Stimmen.verloren[d] = int(Stimmen.verloren.get(d, 0)) + 1
@@ -704,7 +704,7 @@ func _leben_spielen(saat: int) -> Array[String]:
 		if Stimmen.raum >= 18 or Stimmen.letzter == "": gb.append(4)
 		for g: int in gb: var da := Fund.fehlt(g); if not da.is_empty() and z.randf() < .7: Fund.stand[da[z.randi() % da.size()]] = 1
 		for wer: String in Lauf.WOHNT: if sp.lauf._da(wer): var k := Fund.traegt(wer); if k != "": Fund.stand[k] = 2; Stimmen.kennt["fund_" + k] = true; aus.append("fund_" + k)
-		var n_ := {"mit": m["mit"], "schwur": m["schwur"], "raum": Stimmen.raum}; hoere.call("inkstone", "ankunft", n_)
+		var n_ := {"mit": m["mit"], "zweit": m["zweit"], "schwur": m["schwur"], "raum": Stimmen.raum}; hoere.call("inkstone", "ankunft", n_)
 		while Stimmen.strich_offen(): hoere.call("inkstone", "strich", n_); Stimmen.striche.append(0); hoere.call("inkstone", "gemalt", n_)
 		for wer: String in Lauf.WOHNT: if sp.lauf._da(wer): hoere.call(wer, "studio", n_); Stimmen.traf(wer)
 		Stimmen.raum = 0
@@ -2158,7 +2158,9 @@ func _schatten_pruefen() -> void:
 	for x in weg: nah = minf(nah, x.distance_to(L.mitlauf.k.global_position)); 
 	_ok("auf dem alten Weg (%.2f m daneben)" % nah, nah < .3); _ok("und ist zu sehen, ohne Gegner zu sein", L.mitlauf.k.visible and L.mitlauf.da > .9); await leer.call(); _ok("Schneller als er: %.1f s" % L.mitlauf.vorsprung, L.mitlauf.vorsprung > 1. and L.mitlauf.verglichen == 1); await _warte(60); _ok("dann geht er", L.mitlauf.k == null)
 	L.stufe = 2; L.mitlauf.ende(); _ok("Ein schlechterer Lauf ersetzt ihn nicht", int(Mitlauf.lies(Mitlauf.datei, L.tagName)["stufe"]) == 3); sp.beginne(false, Lauf.LAENGE, "tag"); await _warte(60); L.stufe = 0; L.betrete(Lauf.SCHULEN[2], "garten" if L.raum != "garten" else "hain"); _ok("Anderes Tor, kein Schatten", L.mitlauf.k == null)
-	_ok("Gestern gilt nicht", Mitlauf.lies(Mitlauf.datei, "2020-01-01").is_empty()); var f := FileAccess.open(Mitlauf.datei, FileAccess.WRITE); f.store_string("kaputt und noch mehr"); f.close(); _ok("Kaputte Datei stoert nicht", Mitlauf.lies(Mitlauf.datei, L.tagName).is_empty()); sp.beginne(false, Lauf.LAENGE, "rolle"); await _warte(60); _ok("Sonst nirgends", L.mitlauf == null)
+	_ok("Gestern gilt nicht", Mitlauf.lies(Mitlauf.datei, "2020-01-01").is_empty()); var f := FileAccess.open(Mitlauf.datei, FileAccess.WRITE); f.store_string("kaputt und noch mehr"); f.close()
+	for wn: String in Werk.WAFFEN: if not Modell.gibt(Werk.WAFFEN[wn]["netz"]): _ok("Modell fuer %s" % wn, false)
+	_ok("Kaputte Datei stoert nicht", Mitlauf.lies(Mitlauf.datei, L.tagName).is_empty()); sp.beginne(false, Lauf.LAENGE, "rolle"); await _warte(60); _ok("Sonst nirgends", L.mitlauf == null)
 	for p: String in [Mitlauf.datei, Mitlauf.halb]: if FileAccess.file_exists(p): DirAccess.remove_absolute(p)
 	sp.unsterblich = false
 

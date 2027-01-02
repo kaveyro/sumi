@@ -21,7 +21,7 @@ func raum() -> void:
 	_schluss(); _weg(); t = 0.; nT = 0.; n_ = 0; auf = PackedByteArray(); raumNr = L.stufe; wo = L.raum; was = L.art; laeuft = L.phase == Lauf.KAMPF; var x: Dictionary = (alt["raeume"] as Dictionary).get(raumNr, {}) if not alt.is_empty() else {}
 	von = x if laeuft and not x.is_empty() and str(x["raum"]) == L.raum and int(x["art"]) == L.art and (x["d"] as PackedByteArray).size() > 0 else {}
 	if von.is_empty(): return
-	k = Koerper.new(); add_child(k); k.bau("leib_ninja", "hut_kasa", alt["waffe"]); k.setze("da", 0.); k.setze("akzent", Vector3(.16, .5, .42)); k.setze("glut", Spiel.JADE); k.setze("tarn", .55); k.netz.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; k.schwert.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; da = 0.
+	k = Koerper.new(); add_child(k); k.bau("leib_ninja", "hut_kasa", Werk.WAFFEN[alt["waffe"]]["netz"]); k.setze("da", 0.); k.setze("akzent", Vector3(.16, .5, .42)); k.setze("glut", Spiel.JADE); k.setze("tarn", .55); k.netz.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; k.schwert.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; da = 0.
 func _weg() -> void: if is_instance_valid(k): k.queue_free(); k = null
 func takt(dt: float) -> void:
 	if laeuft and L.phase != Lauf.KAMPF: _fertig()
