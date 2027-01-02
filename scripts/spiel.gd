@@ -5,7 +5,7 @@ var ninja: Ninja; var gegner: Array[Samurai] = []; var blut: Blut; var schnitt: 
 var zeit := 0.; var kombo := 0; var komboT := 0.; var besteKombo := 0; var getoetet_n := 0; var welle := 0; var pause := 0.; var zuSpawnen := 0; var spawnT := 0.; var vorbei := false; var vorbeiT := 0.
 var stopp := 0.; var lahm := 0.; var lahmF := 1.; var ruettel := 0.; var ruck := Vector3.ZERO; var zoom := 0.; var kamZiel := Vector3.ZERO; var umkehr := 0.; var gefahr := 0.
 var umkehrTon := Vector3.ONE; var blueten: ShaderMaterial; var zettel := MultiMeshInstance3D.new(); var schrittmass := 1.; var iai_opfer: Array[Samurai] = []; var spaeter: Array = []; var unsterblich := false; var frei_wellen := true; var stick := false; var angriffT := 0.; var zeichenpool: Array[MeshInstance3D] = []; var zi := 0; var pruefung := false; var nassF := {}; var warnpool: Array[MeshInstance3D] = []
-var arenaM := MeshInstance3D.new(); var laubM := MeshInstance3D.new(); var lauf: Lauf; var glut := Brand.new(self); var hof := Hof.new(self); var meer := Meer.new(self); var siegelpaar := Siegelpaar.new(self); var konter := Konter.new(self); var beiname := Beiname.new(self); var blutkunst := Blutkunst.new(self); var platz := Platz.new(self); var umbau := Umbau.new(self); var schliff := Schliff.new(self); var zweit := Zweit.new(self); var linien := Linien.new(self); var begleiter := Begleiter.new(self); var raetsel := Raetsel.new(self); var film := Film.new(self); var frisch := Auffrischung.new(); var welt := Welt.new(self); var wucht := Wucht.new(self); var lichtP := PackedVector4Array(); var huelle: StaticBody3D; var sicheln: Array[Dictionary] = []; var weitblick := 0.; var uhr := 0.; var funken: Array[MeshInstance3D] = []; var fi := 0; var kamF := 0.; var kamSoll := 0.; var kamYaw := 0.; var kamMitte := Vector3.ZERO; var ruettelAlt := 0.; var titelbild := false; var titelK := 0.; var uebung := false; var uebungRaum := Lauf.LAENGE; var argumente := {}; var verdeck: Array = []
+var arenaM := MeshInstance3D.new(); var laubM := MeshInstance3D.new(); var lauf: Lauf; var glut := Brand.new(self); var hof := Hof.new(self); var meer := Meer.new(self); var siegelpaar := Siegelpaar.new(self); var konter := Konter.new(self); var beiname := Beiname.new(self); var koop := Koop.new(self); var blutkunst := Blutkunst.new(self); var platz := Platz.new(self); var umbau := Umbau.new(self); var schliff := Schliff.new(self); var zweit := Zweit.new(self); var linien := Linien.new(self); var begleiter := Begleiter.new(self); var raetsel := Raetsel.new(self); var film := Film.new(self); var frisch := Auffrischung.new(); var welt := Welt.new(self); var wucht := Wucht.new(self); var lichtP := PackedVector4Array(); var huelle: StaticBody3D; var sicheln: Array[Dictionary] = []; var weitblick := 0.; var uhr := 0.; var funken: Array[MeshInstance3D] = []; var fi := 0; var kamF := 0.; var kamSoll := 0.; var kamYaw := 0.; var kamMitte := Vector3.ZERO; var ruettelAlt := 0.; var titelbild := false; var titelK := 0.; var uebung := false; var uebungRaum := Lauf.LAENGE; var argumente := {}; var verdeck: Array = []
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_PAUSABLE
@@ -116,17 +116,20 @@ func setze_fort(m: String) -> void:
 	if not Werk.angefangen.has(m): return
 	anzeige.wische(func() -> void: titelbild = false; uebung = false; anzeige.titelseite.zu(); anzeige.visible = true; blatt.set_shader_parameter("sonne", Vector3.ZERO); lauf.modus = m; lauf.wieder = Werk.angefangen[m]; Fortgang.kleide(m); neu())
 func neu() -> void:
+	koop.heim()
 	for g in gegner: if is_instance_valid(g): g.queue_free()
-	gegner.clear(); schnitt.leere(); blut.leere(); spaeter.clear(); iai_opfer.clear(); _wuerfe_weg(); kombo = 0; besteKombo = 0; getoetet_n = 0; zweit.tote = 0; taeter = ""; vorbei = false; gefahr = 0; stopp = 0; lahm = 0; platz.neu(); umbau.neu(); schliff.neu(); begleiter.neu(); raetsel.neu(); film.leere(); blutkunst.neu(); ninja.neu_anfang(); anzeige.neu(); klang.ziel = 0.; lauf.neu()
+	gegner.clear(); schnitt.leere(); blut.leere(); spaeter.clear(); iai_opfer.clear(); _wuerfe_weg(); kombo = 0; besteKombo = 0; getoetet_n = 0; zweit.tote = 0; taeter = ""; vorbei = false; gefahr = 0; stopp = 0; lahm = 0; platz.neu(); umbau.neu(); schliff.neu(); begleiter.neu(); raetsel.neu(); film.leere(); blutkunst.neu(); ninja.neu_anfang(); koop.neu(); anzeige.neu(); klang.ziel = 0.; lauf.neu()
 
 # Anderer Raum: Netze, Hindernisse, sauberes Blatt, Ninja am Eingang
 func raum(name: String) -> void:
+	koop.heim()
 	klang.schauplatz(Lauf.NETZ.get(name, name)); schauplatz = name; var netz := Lauf.bau(name)
 	fassung = ""; abgrund.zurueck(); blickT = 0.; blick = 0.; fahrtK = []; fernB = 0.; blut.boden = 1.
 	arenaM.mesh = Modell.netz(netz, Modell.lade(netz)); var ln := Lauf.laub(name); laubM.mesh = Modell.netz(ln, Modell.lade(ln)); kreise = (Modell.lade(netz)["kopf"]["kreise"] as Array).filter(func(k: Array) -> bool: return Vector2(k[0], k[1]).length() - float(k[2]) < RAND + .6 or netz == "werkstatt"); welt.raum(netz, ln); _hindernisse(); _farben(name); blatt.set_shader_parameter("haus", 1. if netz == "werkstatt" else 0.); blatt.set_shader_parameter("dunstig", 0. if name == "werkstatt" else (.35 if name in Klang.DUNKEL else .6 if name in Brand.RAEUME else .7 if name in Hof.RAEUME else .45 if name in Meer.RAEUME else 1.)); blatt.set_shader_parameter("nacht", 1. if name in Klang.DUNKEL or name in Brand.RAEUME else 0.); glut.raum(); hof.leere(); meer.raum(name)
 	blut.ort = Vector2(Atelier.PUPPEN[0].x, Atelier.PUPPEN[0].z) if schauplatz == "werkstatt" else Vector2.ZERO; verdeck[0].set_shader_parameter("karte_ort", blut.ort)
 	schnitt.leere(); blut.leere(); spaeter.clear(); sicheln.clear(); _wuerfe_weg(); platz.raeume(); umbau.neu(); siegelpaar.raum(); konter.raum(); schliff.raum(); begleiter.neu(); blutkunst.raum(); raetsel.raum(); nassF.clear(); welle = 0; zuSpawnen = 0; for m in zeichenpool: m.visible = false
 	ninja.position = halte(Vector3(0, 0, 5.6) if lauf.stufe != 1 else Vector3.ZERO, .5); ninja.yaw = 0.; ninja.v = Vector3.ZERO; ninja.schal.fuss = Vector3.INF; ninja.unverwundbar = 1.; kamZiel = ninja.position; weitblick = 0.; gemalt.raum(name); for v: ShaderMaterial in verdeck: v.set_shader_parameter("gemalt_an", 1. if gemalt.an else 0.)
+	koop.raum()
 # Farbklang je Schauplatz: Licht, Schatten, Laub, Leuchten der Linien im Boden
 const FARBEN := {
 	"arena": [Vector3(1.04, .95, .8), Vector3(.34, .62, .72), Vector3(.98, .58, .16), Vector3(0., 1., .3)],
@@ -225,11 +228,13 @@ func draussen(o: Vector3, r := 0.) -> bool:
 	return Vector2(o.x, o.z).length() > RAND + r
 func eingabe() -> Vector3:
 	if vorbei or get_tree().paused or _steht(): return Vector3.ZERO
-	var e := Input.get_vector("links", "rechts", "vor", "zurueck"); return Vector3(e.x, 0, e.y)
+	if koop.drin and koop.still(): return Vector3.ZERO
+	var s := Tasten.suf; var e := Input.get_vector("links" + s, "rechts" + s, "vor" + s, "zurueck" + s); return Vector3(e.x, 0, e.y)
 
 # Womit wird gerade gespielt? Danach richten sich Zielen und Tastennamen
 var ps := false; var geraetNr := -1
 func geraet(e: InputEvent) -> void:
+	if koop.meins(e): return
 	if Finger.an and e.device in [Finger.GERAET, InputEvent.DEVICE_ID_EMULATION]: stick = true; return
 	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf((e as InputEventJoypadMotion).axis_value) > .3):
 		if stick and e.device == geraetNr: return
@@ -239,6 +244,7 @@ func geraet(e: InputEvent) -> void:
 	elif e is InputEventMouse or e is InputEventKey: stick = false
 func _unhandled_input(e: InputEvent) -> void:
 	if titelbild: anzeige.titelseite.ereignis(e); return
+	if koop.ereignis(e): return
 	if e.is_action_pressed("pause"): anzeige.menue(true); return
 	if vorbei:
 		var heim := lauf.heim(); if vorbeiT <= 1.4: return      # nach einem richtigen Lauf geht es zuerst ins Studio
@@ -258,7 +264,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 # ---- Parade und Finisher
 var wacheTest := false; var ohneTreffer := 0
-func haelt() -> bool: return not vorbei and (wacheTest or Input.is_action_pressed("wache") or (wacheAn and Einst.w["halten"]))
+func haelt() -> bool: return not vorbei and (wacheTest or Input.is_action_pressed("wache" + Tasten.suf) or (wacheAn and Einst.w["halten"]))
 var wacheAn := false; var abzug := {}; var haut := 0.
 # Wie viel Spielzeit je echter Sekunde vergeht, wenn nichts gebremst ist (Einstellungen, Hilfen)
 func grundtempo() -> float: return (1.18 if Woche.hat(lauf, "eile") else 1.) * [1., .9, .8, .7][int(Einst.w["hilf_tempo"])] * (lauf.ring.tempo() if lauf.ring != null else 1.) if lauf.phase == Lauf.KAMPF else 1.
@@ -558,11 +564,15 @@ func ring(o: Vector3, tempo: float, weit: float, ton := GOLD, echo := false) -> 
 func _ringe_lauf(dt: float) -> void:
 	for i in range(ringe.size() - 1, -1, -1):
 		var x := ringe[i]; x["r"] += float(x["v"]) * dt; var u: float = x["r"] / x["w"]; var m: MeshInstance3D = x["m"]; m.set_instance_shader_parameter("r", minf(u, 1.)); m.set_instance_shader_parameter("weg", smoothstep(.8, 1., u) if x["v"] > 0. and not x["echo"] else 0.)
-		if u >= 1. and x["echo"] and not vorbei: x["echo"] = false; x["v"] = -float(x["v"]) * .9; x["da"] = false; klang.spiel("glocke", x["o"], -4., 1.2); continue      # das Echo laeuft zurueck
+		if u >= 1. and x["echo"] and not vorbei: x["echo"] = false; x["v"] = -float(x["v"]) * .9; x["da"] = false; x["da2"] = false; klang.spiel("glocke", x["o"], -4., 1.2); continue      # das Echo laeuft zurueck
 		if u >= 1. or vorbei or x["r"] < .25: m.queue_free(); ringe.remove_at(i); continue
-		var d := ninja.global_position - (x["o"] as Vector3); d.y = 0.; if x["da"] or absf(d.length() - float(x["r"])) > .28 or ninja.zustand in [Ninja.FINAL, Ninja.TOT]: continue
-		if ninja.zustand == Ninja.SPRUNG: x["da"] = true; knapp()
-		elif ninja.unverwundbar <= 0.: x["da"] = true; ninja.treffer(x["o"], 1)
+		for n in koop.beide():
+			var da := "da" if n == koop.eins() else "da2"
+			var d := n.global_position - (x["o"] as Vector3); d.y = 0.; if x.get(da, false) or absf(d.length() - float(x["r"])) > .28 or n.zustand in [Ninja.FINAL, Ninja.TOT]: continue
+			var war := koop.als(n)
+			if n.zustand == Ninja.SPRUNG: x[da] = true; knapp()
+			elif n.unverwundbar <= 0.: x[da] = true; n.treffer(x["o"], 1)
+			koop.als(war)
 # Wie bald erreicht ein Ring den Ninja?
 func ring_rest() -> float:
 	var w := 9.; for x in ringe: var d := (ninja.global_position - (x["o"] as Vector3)) * Vector3(1, 0, 1); var r := (d.length() - float(x["r"])) * signf(x["v"]); if r > -.1 and not x["da"]: w = minf(w, r / absf(x["v"]))
@@ -650,7 +660,7 @@ func will_angreifen(g: Samurai) -> bool:
 	if lauf.paar != null: return lauf.paar.darf(g)
 	if lauf.jagd != null and lauf.jagd.da and g == lauf.jagd.g: angriffT = .5; return true      # der Jaeger fragt niemanden, die anderen warten auf ihn
 	var n := 0; for x in gegner: if is_instance_valid(x) and x != g and x.marke: n += 1
-	if n >= (1 if haerte() < 3.95 else 2) + int(Woche.schwur(lauf, "meute")): return false
+	if n >= (1 if haerte() < 3.95 else 2) + int(Woche.schwur(lauf, "meute")) + int(koop.an): return false
 	angriffT = maxf(.3, .77 - haerte() * .0575) * (.7 if Woche.schwur(lauf, "meute") else 1.); return true
 func warnung(g: Samurai, d: float) -> void:
 	if g.gefaehrlich(): klang.spiel("bruch", g.global_position, -8., 1.5); klang.spiel("ting", g.global_position, -3., .6); var w := zeichen(g.global_position, 27, d + .1, 1.05 if g.boss else .9, false); w.set_meta("an", g); w.set_meta("y", 4.1 if g is Waechter else (3.3 if g.boss else 2.75)); w.set_instance_shader_parameter("innen", GOLD * 1.25); return      # 危: nicht blocken
@@ -670,7 +680,7 @@ func schritt(k: Koerper, s: int, lautst: float) -> void:
 # an = woran der Aufruf haengt: ist es bis dahin weg, entfaellt er
 func nach(d: float, f: Callable, an: Object = null) -> void:
 	if d <= 0: f.call()
-	else: spaeter.append([d, f, weakref(an) if an != null else null])
+	else: spaeter.append([d, f, weakref(an) if an != null else null, koop.drin])
 
 var gemalt := Gemalt.new(self); var naechsterRang := 0; var abgrund := Abgrund.new(); var blickO := Vector3.ZERO; var blickT := 0.; var blick := 0.; var weiter := 0.
 # Kamera schaut eine Weile woanders hin
@@ -725,7 +735,8 @@ func _spawne() -> void:
 	g.sp = self; g.rang = naechsterRang; naechsterRang = 0; var o := Vector3.ZERO
 	for i in 24:
 		var w := randf() * TAU; o = halte(Vector3(cos(w), 0, sin(w)) * randf_range(4.5, 8.6), .8); if o.distance_to(ninja.global_position) > 4.2 and o.distance_to(ninja.global_position) < 9.: break
-	add_child(g); if g is Waechter or g is Reiherin: gegner.append(g); fassung = Fassung.art(g); fassung = fassung if Fassung.wann(self, fassung) else ""; if fassung != "": Fassung.neu(g, fassung)
+	add_child(g); if koop.an: var mehr := 1.5 if g.rang > 0 or g.boss else 1.3; g.leben *= mehr; g.lebenMax *= mehr
+	if g is Waechter or g is Reiherin: gegner.append(g); fassung = Fassung.art(g); fassung = fassung if Fassung.wann(self, fassung) else ""; if fassung != "": Fassung.neu(g, fassung)
 	if g is Waechter or g is Reiherin: g.call("auftritt"); return
 	if lauf.erschuettert and not g.boss: g.leben *= .62; g.innen = g.leben * .25; g.haltungT = 4.
 	o = blutkunst.entsteige(o) if g.rang == 0 and not welle < 2 else o; g.global_position = o; g.yaw = Ninja.winkel(ninja.global_position - o); gegner.append(g); if lauf.benannt and g.rang == 0 and not g is Puppe: lauf.benannt = false; g.helm = true; g.benenne()
@@ -742,7 +753,7 @@ func _process(dt: float) -> void:
 		Engine.time_scale = .02 if stopp > 0 else (lahmF if lahm > 0 else (move_toward(maxf(Engine.time_scale, .2), grundtempo(), echt * 5.) if lahm > -.25 else grundtempo()))
 	for i in range(spaeter.size() - 1, -1, -1):
 		if i >= spaeter.size(): continue
-		spaeter[i][0] -= dt; if spaeter[i][0] <= 0: var x: Array = spaeter[i]; spaeter.remove_at(i); if x[2] == null or (x[2] as WeakRef).get_ref() != null: (x[1] as Callable).call()
+		spaeter[i][0] -= dt; if spaeter[i][0] <= 0: var x: Array = spaeter[i]; spaeter.remove_at(i); if x[2] == null or (x[2] as WeakRef).get_ref() != null: var war_ := koop.als(koop.b if x[3] and koop.an else ninja); (x[1] as Callable).call(); koop.als(war_)
 	if lauf.geheim >= 0 and not vorbei: lauf.glitzert(dt)
 	if lauf.ring != null and not vorbei: lauf.ring.takt(dt)
 	if lauf.paar != null and not vorbei: lauf.paar.takt(dt)
@@ -758,7 +769,7 @@ func _process(dt: float) -> void:
 			spawnT -= dt; if spawnT <= 0 and gegner.size() < 11: spawnT = .28; zuSpawnen -= 1; _spawne()
 	if Input.is_action_just_pressed("daemon") and not vorbei and not titelbild and not _steht(): blutkunst.ruf()
 	if Input.is_action_just_pressed("ruf") and not vorbei and not titelbild and not _steht(): begleiter.ruf()
-	film.takt(); begleiter.takt(dt); raetsel.takt(dt); platz.takt(dt); umbau.takt(dt); schliff.takt(dt); siegelpaar.takt(dt); konter.takt(dt); beiname.takt(dt); zweit.takt(dt); wucht.takt(dt); glut.takt(dt); hof.takt(dt); meer.takt(dt); blutkunst.takt(dt); _wuerfe_lauf(dt); _ringe_lauf(dt); _muenzen_lauf(echt)
+	film.takt(); begleiter.takt(dt); raetsel.takt(dt); platz.takt(dt); umbau.takt(dt); schliff.takt(dt); siegelpaar.takt(dt); konter.takt(dt); beiname.takt(dt); koop.takt(dt); zweit.takt(dt); wucht.takt(dt); glut.takt(dt); hof.takt(dt); meer.takt(dt); blutkunst.takt(dt); _wuerfe_lauf(dt); _ringe_lauf(dt); _muenzen_lauf(echt)
 	for i in range(sicheln.size() - 1, -1, -1):
 		var c := sicheln[i]; c["t"] += dt; var vor: Vector3 = c["o"]; c["o"] += (c["d"] as Vector3) * 13. * dt; welt.bahn(vor, c["o"], .9 * float(c["gr"]))
 		for g: Samurai in gegner.duplicate(): if is_instance_valid(g) and not g in c["g"] and streift(vor + (c["d"] as Vector3) * .3, (c["o"] as Vector3) + (c["d"] as Vector3) * 1.1, g.global_position, 1.3 * float(c["gr"])): c["g"].append(g); (c["h"] as Hieb).blutig(); trifft(g, c["s"], c["d"]); if c.has("blut"): blutkunst.wirke(g)
@@ -771,15 +782,17 @@ func _process(dt: float) -> void:
 	# Kamera
 	if stick and not pruefung and ruettel > ruettelAlt + .08: var kr := clampf(ruettel, 0., 1.) * float(Einst.w["wackeln"]) * .1; for pad in Input.get_connected_joypads(): Input.start_joy_vibration(pad, kr * .6, kr if ruettel > .6 else 0., .1 + .16 * kr)      # der Controller spuert jeden Einschlag
 	ruettelAlt = ruettel; ruettel = maxf(0, ruettel - echt * 2.4); ruck = ruck.lerp(Vector3.ZERO, 1. - exp(-echt * 11.)); zoom = maxf(0., lerpf(zoom, 0., 1. - exp(-echt * (3.2 if lahm <= 0 else .9)))); umkehr -= echt; gefahr = maxf(0. if ninja.leben > 1 else .55, gefahr - echt * 1.3)
-	var zi_ := ninja.global_position + ninja.v * .16; var mi := Vector3.ZERO; var n := 0; for g in gegner: if is_instance_valid(g) and g.global_position.distance_to(ninja.global_position) < 8. + 8. * weiter: mi += g.global_position - ninja.global_position; n += 1
+	var zi_ := koop.mitte(ninja.global_position + ninja.v * .16); var zwei_ := zi_; var mi := Vector3.ZERO; var n := 0; for g in gegner: if is_instance_valid(g) and g.global_position.distance_to(ninja.global_position) < 8. + 8. * weiter: mi += g.global_position - ninja.global_position; n += 1
 	fernB = lerpf(fernB, clampf(absf(mi.z) + .5 * absf(mi.x) - 3.5, 0., 9.) * 1.1 * weiter, 1. - exp(-echt * 7.)); if n > 0: zi_ += (mi / n * (.34 + .18 * weiter)).limit_length(2.2 + 5. * weiter)      # im Duell beide im Bild halten
+	if koop.an: zi_ = zwei_.lerp(zi_, .4); fernK = lerpf(fernK, koop.fern(), 1. - exp(-echt * 4.))
+	else: fernK = 0.
 	var laden := lauf.phase == Lauf.TORE and not lauf.orte.is_empty(); weitblick = lerpf(weitblick, .7 if laden else 1. if lauf.phase == Lauf.TORE else (.45 if lauf.phase == Lauf.ORT else 0.), 1. - exp(-echt * 2.6)); if lauf.phase == Lauf.TORE: zi_ = _torblick(zi_, laden)
 	blickT -= echt; blick = move_toward(blick, 1. if blickT > 0. else 0., echt * 1.7); if blick > 0.: zi_ = zi_.lerp(blickO, blick * blick * (3. - 2. * blick))      # Auftritt und Szenen
 	weiter = lerpf(weiter, 1. if gegner.any(func(x: Variant) -> bool: return is_instance_valid(x) and x.boss) else 0., 1. - exp(-echt * 1.5))
 	kamZiel = kamZiel.lerp((Vector3(clampf(zi_.x, -6.8, 6.8), 0, clampf(zi_.z, -6. - 3. * blick, 7.)) if schauplatz != "werkstatt" else Vector3(clampf(zi_.x, -22.5, 22.5), 0, clampf(zi_.z, -6.2, 40.))), 1. - exp(-echt * (14. if ninja.zustand == Ninja.IAI else 5.))); var s2 := ruettel * ruettel * .055 * float(Einst.w["wackeln"]); var rt := zeit * 1. + Time.get_ticks_msec() * .001; var b := Basis(Vector3.RIGHT, deg_to_rad(-51)); var ver := b.x * sin(rt * 71.) * s2 + b.y * sin(rt * 83. + 1.) * s2
-	var fz := ninja.zustand == Ninja.FINAL and ninja.t < float(ninja.fin["ende"]) - .1; kamF = move_toward(kamF, kamSoll if fz else 0., echt * (4.6 if fz else 2.4) * maxf(kamSoll, .3)); var kf := kamF * kamF * (3. - 2. * kamF) if kamSoll > .5 else kamF
-	var bs := blick * blick * (3. - 2. * blick); b = Basis(Vector3.UP, kamYaw * kf) * Basis(Vector3.RIGHT, deg_to_rad(lerpf(lerpf(-51., blickN, bs), -13., kf))); var mitte := kamZiel.lerp((kamMitte + Vector3(ninja.global_position.x, 0, ninja.global_position.z)) * .5, kf)
-	kam.global_transform = Transform3D(b * Basis(Vector3.BACK, sin(rt * 57.) * s2 * .06), mitte + Vector3(0, lerpf(.75, 1.05 + .85 * weiter, kf), 0) + b.z * lerpf(lerpf(14.2 - zoom * 1.2 + 6.5 * weitblick + 2.6 * weiter + fernB, blickW, bs), 8.2 + 2.6 * weiter, kf) + ver + ruck * (1. - .6 * kf))
+	var fn := koop.finaler(); var fz := fn.zustand == Ninja.FINAL and fn.t < float(fn.fin["ende"]) - .1; kamF = move_toward(kamF, kamSoll if fz else 0., echt * (4.6 if fz else 2.4) * maxf(kamSoll, .3)); var kf := kamF * kamF * (3. - 2. * kamF) if kamSoll > .5 else kamF
+	var bs := blick * blick * (3. - 2. * blick); b = Basis(Vector3.UP, kamYaw * kf) * Basis(Vector3.RIGHT, deg_to_rad(lerpf(lerpf(-51., blickN, bs), -13., kf))); var mitte := kamZiel.lerp((kamMitte + Vector3(fn.global_position.x, 0, fn.global_position.z)) * .5, kf)
+	kam.global_transform = Transform3D(b * Basis(Vector3.BACK, sin(rt * 57.) * s2 * .06), mitte + Vector3(0, lerpf(.75, 1.05 + .85 * weiter, kf), 0) + b.z * lerpf(lerpf(14.2 - zoom * 1.2 + 6.5 * weitblick + 2.6 * weiter + maxf(fernB, fernK), blickW, bs), 8.2 + 2.6 * weiter, kf) + ver + ruck * (1. - .6 * kf))
 	_fahrt(echt); if titelbild: _titelkamera(echt)
 	RenderingServer.global_shader_parameter_set("spielerort", ninja.global_position + Vector3(0, .95, 0))
 	gemalt.takt(echt)
@@ -791,6 +804,7 @@ func _torblick(z: Vector3, laden: bool) -> Vector3:
 	var n := ninja.global_position; if not laden: return Vector3(z.x * .45, 0, maxf(z.z * .45 - 3.9, n.z - 4.))
 	var m := Vector3.ZERO; for x in lauf.orte: m += x["o"]
 	m /= lauf.orte.size(); var nah := 1. - smoothstep(3.5, 8., m.distance_to(n)); return n.lerp(m, .4 + .1 * nah) + Vector3(0, 0, -.9 if lauf.unten() else .3)
+var fernK := 0.
 # Tief stehende Kamera, die langsam um den Ninja pendelt, dahinter die rote Sonne
 func _titelkamera(echt: float) -> void:
 	titelK += echt; var K: PackedStringArray = str(argumente.get("tk", "1.75,-0.1,1.12,7.6,1.6")).split(","); var w := deg_to_rad(9. * sin(titelK * .11)) + float(K[4]) * 0.; var z := ninja.position + Vector3(float(K[1]) - float(K[0]), float(K[2]), 0); var b := Basis(Vector3.UP, w) * Basis(Vector3.RIGHT, deg_to_rad(float(K[4])))

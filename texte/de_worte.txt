@@ -2864,3 +2864,25 @@ A sixth road leads on from the keep.	Ein sechster Weg führt von der Burg weiter
 Overthrow	Umsturz
 Firecrackers	Knallfrösche
 Leech	Blutegel
+Two players	Zu zweit
+Two Players	Zu zweit
+TWO PLAYERS	ZU ZWEIT
+One is the ninja, one the shadow	Ninja und Schatten
+Second player	Zweite Person
+press a button on their controller	Knopf am zweiten Controller drücken
+playing	spielt mit
+nobody	niemand
+not here	hier nicht
+One plays the ninja, one plays the shadow. Both need their own controller, or one takes the keyboard.	Eine Person spielt den Ninja, eine den Schatten. Beide brauchen einen eigenen Controller, oder eine nimmt die Tastatur.
+Their scarf	Schal des Schattens
+So nobody asks which one is theirs.	Damit niemand fragen muss, wer wer ist.
+Their weapon	Waffe des Schattens
+the same as yours	dieselbe wie deine
+Any weapon from your rack.	Jede Waffe aus deinem Ständer.
+Fall, and the other can pick you up. Strike a broken foe together for a shared finisher.	Wer fällt, dem hilft der andere auf. Schlagt gemeinsam auf einen offenen Gegner, dann gibt es einen Finisher zu zweit.
+THE SHADOW	DER SCHATTEN
+Your shadow is down	Dein Schatten liegt am Boden
+The ninja is down	Der Ninja liegt am Boden
+Stand close to bring them back.	Stell dich dicht daneben, um aufzuhelfen.
+Two Brushes	Zwei Pinsel
+Strike a broken foe together.	Schlagt gemeinsam auf einen offenen Gegner.

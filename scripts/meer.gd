@@ -79,11 +79,16 @@ func takt(dt: float) -> void:
 	if stand > .5 and not trocken(n.global_position):
 		_s += n.v.length() * dt; if _s > 1.3: _s = 0.; sp.druckwelle(n.global_position, .9, TON * .7, .6, true); sp.klang.spiel("platsch", n.global_position, -17., randf_range(1.3, 1.7))
 func _trifft(x: Dictionary) -> void:
-	var d: Vector3 = x["d"]; var o: Vector3 = x["o"]; var n := sp.ninja; var l := ((n.global_position - o) * Vector3(1, 0, 1)).dot(d)
+	for n in sp.koop.beide(): var war := sp.koop.als(n); _spuelt(x, n); sp.koop.als(war)
+	_spuelt_gegner(x)
+func _spuelt(x: Dictionary, n: Ninja) -> void:
+	var d: Vector3 = x["d"]; var o: Vector3 = x["o"]; var l := ((n.global_position - o) * Vector3(1, 0, 1)).dot(d)
 	if absf(l) < .42 and not n in x["da"] and n.zustand not in [Ninja.FINAL, Ninja.TOT, Ninja.SZENE]:
 		if trocken(n.global_position): x["da"].append(n); sp.fontaene(n.global_position - d * .8, .5)
 		elif n.zustand == Ninja.SPRUNG or n.zustand == Ninja.IAI: x["da"].append(n); sp.knapp()
 		elif n.unverwundbar <= 0.: x["da"].append(n); traf = sp.uhr; n.treffer(n.global_position - d * 3.2, 1); n.v = d * 11.
+func _spuelt_gegner(x: Dictionary) -> void:
+	var d: Vector3 = x["d"]; var o: Vector3 = x["o"]
 	for g: Samurai in sp.gegner.duplicate():
 		if not is_instance_valid(g) or not g.lebt() or g in x["da"] or g.boss or _mit(g) or trocken(g.global_position): continue
 		if absf(((g.global_position - o) * Vector3(1, 0, 1)).dot(d)) < .5: x["da"].append(g); reisse(g, d)

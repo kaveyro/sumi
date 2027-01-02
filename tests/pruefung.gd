@@ -131,6 +131,15 @@ func _process(_d: float) -> void:
 		"gesichter": if n == 5: add_child((load("res://werkzeug/gesichter.gd") as GDScript).new()); bilder = [99999]
 		"probe": _probe()
 		"boss": _boss()
+		"titelblatt": if n == 2: sp.zum_titel()
+		"koop":      # zu zweit: raum= typ= rang= duett=1 liegt=1 studio=1
+			if n == 2: sp.frei_wellen = false; sp.anzeige.hinweis = 0.; sp.lauf.stufe = 6; sp.unsterblich = true; sp.raum(sp.argumente.get("raum", "hain")); sp.koop.komm(5); if sp.argumente.has("studio"): sp.ins_atelier()
+			if n == 20 and sp.argumente.has("rang"): sp.naechsterRang = int(sp.argumente["rang"]); sp._spawne()
+			if n == 20 and not sp.argumente.has("studio") and not sp.argumente.has("rang"): for i in 3: sp._spawne(); sp.gegner.back().global_position = [Vector3(-3, 0, -2), Vector3(3.2, 0, -1.6), Vector3(.5, 0, -4.)][i]
+			if n == 30 and not sp.argumente.has("studio"): sp.ninja.position = Vector3(-2.2, 0, 1); sp.koop.b.position = Vector3(2.6, 0, 1.4)
+			if n == 60 and sp.argumente.has("duett"): var f: Samurai = sp.gegner[0]; f.punkte = 1; f.global_position = Vector3(0, 0, 0); sp.ninja.position = Vector3(-1.7, 0, 0); sp.ninja.yaw = -PI / 2.; sp.koop.b.position = Vector3(2., 0, .3); f.brich(); f.zustand = Samurai.OFFEN; f.t = 0.
+			if n == 70 and sp.argumente.has("duett"): sp.ninja.druecke("hieb")
+			if n == 60 and sp.argumente.has("liegt"): sp.unsterblich = false; sp.koop.b.unverwundbar = 0.; sp.koop.b.leben = 1; sp.koop.b.treffer(Vector3(5, 0, 0)); sp.unsterblich = true; sp.ninja.position = sp.koop.b.position + Vector3(-1.1, 0, .3)
 		"meer":      # ort=kai typ=J|N rang=16|17 flut=1 schlag=boot: die Ink Sea im Bild
 			if n == 3: sp.frei_wellen = false; sp.raum(sp.argumente.get("ort", "kai")); sp.lauf.stufe = 10; sp.lauf.phase = Lauf.KAMPF; sp.lauf.raum = sp.schauplatz; sp.anzeige.hinweis = 0.; sp.unsterblich = true; for g in sp.gegner: g.queue_free()
 			if n == 4:
@@ -357,7 +366,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["meer", "siegel", "konter", "beiname", "hiebe", "menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "zweit", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
+	if teil in ["koop", "koopbot", "meer", "siegel", "konter", "beiname", "hiebe", "menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "zweit", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -402,6 +411,8 @@ func _eingabe() -> void:
 			"brand": await _brand_pruefen()
 			"hof": await _hof_pruefen()
 			"meer": await _meer_pruefen()
+			"koop": await _koop_pruefen()
+			"koopbot": await _koop_bot()
 			"guete": _guete_pruefen()
 			"sprache": _sprache_pruefen()
 			"studio": await _studio_pruefen()
@@ -462,12 +473,12 @@ func _titel_pruefen() -> void:
 	sp.zum_titel(); await _warte(60); _ok("Titelbild steht, Anzeige ist weg, kein Kampf", T.visible and not sp.anzeige.visible and sp.gegner.is_empty() and sp.lauf.phase == Lauf.TITEL); await _druck(_maus(1)); await _los(_maus(1)); _ok("Klick ins Leere startet nichts", sp.titelbild and T.weg < 0.)
 	await tipp.call(KEY_N); _ok("N zeigt, was neu ist", T.neues.offen and T.neues.wahl == 0 and not Neues.ungelesen()); await tipp.call(KEY_DOWN); _ok("  eine Fassung weiter, das Menue steht still", T.neues.wahl == 1 and T.wahl == 0); await tipp.call(KEY_ESCAPE); _ok("  Escape schliesst das Blatt, nicht das Titelbild", not T.neues.offen and T.visible and sp.titelbild)
 	for V: Array in Neues.ALLE: for deutsch: bool in [false, true]: var war_ := Deutsch.an; Deutsch.schalte(deutsch); var b_ := T.neues._blatt(); var h_ := T.neues._hoch(V[2], 20, b_.size.x - 380.); Deutsch.schalte(war_); if h_ > 390.: _ok("Aenderungen %s passen aufs Blatt" % V[0], false)
-	for i in 3: await tipp.call(KEY_DOWN)
-	_ok("Pfeile waehlen Einstellungen", T.wahl == 3); await tipp.call(KEY_ENTER); _ok("Einstellungen vom Titelbild aus", sp.anzeige.m.visible and sp.anzeige.m.seite_ == "einst"); await tipp.call(KEY_ESCAPE); _ok("Escape fuehrt zurueck zum Titelbild", not sp.anzeige.m.visible and T.visible and not get_tree().paused and sp.titelbild)
+	for i in 4: await tipp.call(KEY_DOWN)
+	_ok("Pfeile waehlen Einstellungen", T.wahl == 4); await tipp.call(KEY_ENTER); _ok("Einstellungen vom Titelbild aus", sp.anzeige.m.visible and sp.anzeige.m.seite_ == "einst"); await tipp.call(KEY_ESCAPE); _ok("Escape fuehrt zurueck zum Titelbild", not sp.anzeige.m.visible and T.visible and not get_tree().paused and sp.titelbild)
 	sp.frei_wellen = true; await tipp.call(KEY_UP); await tipp.call(KEY_ENTER); _ok("Trials oeffnet die Pruefungen", sp.anzeige.m.visible and sp.anzeige.m.seite_ == "proben"); for i in 6: await tipp.call(KEY_DOWN)
 	await tipp.call(KEY_ENTER); await _warte(70); _ok("Uebung: Burg, Torwaechter, Gaben dabei", sp.uebung and not sp.titelbild and sp.lauf.raum == "burg" and sp.lauf.stufe == Lauf.TOR1 and sp.lauf.gaben.size() == 6 and sp.anzeige.visible and not T.visible); await _warte(150); var lief: int = sp.lauf.rekord["laeufe"]
 	_ok("Uebung: der Torwaechter ist da", sp.gegner.size() == 1 and sp.gegner[0] is Waechter); sp.frei_wellen = false; sp.ninja.leben = 1; sp.ninja.unverwundbar = 0; sp.ninja.zustand = Ninja.FREI; sp.ninja.treffer(sp.ninja.position + Vector3.RIGHT); await _warte(130); _ok("Tod in der Uebung zaehlt nicht als Lauf", sp.vorbei and sp.lauf.rekord["laeufe"] == lief and sp.anzeige.ende_.visible); await _druck(_maus(1)); await _los(_maus(1)); _ok("Noch einmal: wieder beim Torwaechter", not sp.vorbei and sp.lauf.stufe == Lauf.TOR1 and sp.uebung)
-	await _druck(_taste(KEY_ESCAPE)); await _los(_taste(KEY_ESCAPE)); await _warte(4); sp.anzeige.m.knopf[4].pressed.emit(); await _warte(70); _ok("Pause: zurueck zum Titelbild", sp.titelbild and T.visible and sp.gegner.is_empty()); await _warte(60); await _lehre_pruefen(); sp.zum_titel(); await _warte(60); T.nimm(0); await _warte(70); _ok("Begin fuehrt ins Studio", not sp.titelbild and not sp.uebung and sp.lauf.modus == "werk"); sp.zum_titel(); await _warte(60); T.nimm(1); await _warte(70); _ok("Straight In startet einen echten Lauf", not sp.titelbild and not sp.uebung and sp.lauf.stufe == 1 and sp.lauf.gaben.is_empty()); await _warte(40)
+	await _druck(_taste(KEY_ESCAPE)); await _los(_taste(KEY_ESCAPE)); await _warte(4); sp.anzeige.m.knopf[5].pressed.emit(); await _warte(70); _ok("Pause: zurueck zum Titelbild", sp.titelbild and T.visible and sp.gegner.is_empty()); await _warte(60); await _lehre_pruefen(); sp.zum_titel(); await _warte(60); T.nimm(0); await _warte(70); _ok("Begin fuehrt ins Studio", not sp.titelbild and not sp.uebung and sp.lauf.modus == "werk"); sp.zum_titel(); await _warte(60); T.nimm(1); await _warte(70); _ok("Straight In startet einen echten Lauf", not sp.titelbild and not sp.uebung and sp.lauf.stufe == 1 and sp.lauf.gaben.is_empty()); await _warte(40)
 
 # Der allererste Start: alle acht Schritte der Uebung mit echten Tasten, danach steht man im Studio
 func _lehre_pruefen() -> void:
@@ -505,13 +516,13 @@ func _nah_pruefen() -> void:
 func _menue_pruefen() -> void:
 	sp.neu(); await _warte(30); var A := sp.anzeige; var M := A.m; var tipp := func(k: Key) -> void: await _druck(_taste(k)); await _los(_taste(k)); await _warte(4)
 	await tipp.call(KEY_ESCAPE); _ok("Escape oeffnet das Menue, Anzeige ist weg", M.visible and get_tree().paused and not A.visible and M.knopf[0].has_focus()); await _warte(30)
-	for i in 3: await tipp.call(KEY_DOWN)
-	_ok("Pfeil runter waehlt den vierten Eintrag", M.knopf[3].has_focus()); await tipp.call(KEY_ENTER); _ok("Enter oeffnet die Einstellungen", M.seite_ == "einst" and M.knopf.size() == 15 and M.knopf[0].has_focus()); var mu: int = Einst.w["musik"]
+	for i in 4: await tipp.call(KEY_DOWN)
+	_ok("Pfeil runter waehlt den fuenften Eintrag", M.knopf[4].has_focus()); await tipp.call(KEY_ENTER); _ok("Enter oeffnet die Einstellungen", M.seite_ == "einst" and M.knopf.size() == 15 and M.knopf[0].has_focus()); var mu: int = Einst.w["musik"]
 	await tipp.call(KEY_LEFT); await tipp.call(KEY_LEFT); _ok("Pfeil links macht die Musik leiser", int(Einst.w["musik"]) == mu - 2); await tipp.call(KEY_RIGHT); await tipp.call(KEY_RIGHT); _ok("Pfeil rechts macht sie wieder lauter", int(Einst.w["musik"]) == mu); await tipp.call(KEY_UP); _ok("Pfeil hoch springt ans Ende", M.knopf[14].has_focus()); var kw: int = Einst.w["knoepfe"]; (M.seiten["tasten"][12][1] as Callable).call(); _ok("Knopfsymbole von Hand gewaehlt", int(Einst.w["knoepfe"]) == 1 and A.pad("A") == "Cross"); Einst.w["knoepfe"] = kw; for i in 4: await tipp.call(KEY_UP)
-	await tipp.call(KEY_ENTER); _ok("Enter schaltet das Papier um", Einst.w["pergament"]); await tipp.call(KEY_ENTER); await tipp.call(KEY_ESCAPE); _ok("Escape fuehrt zurueck zur Pause", M.visible and M.seite_ == "pause" and M.knopf[3].has_focus())
+	await tipp.call(KEY_ENTER); _ok("Enter schaltet das Papier um", Einst.w["pergament"]); await tipp.call(KEY_ENTER); await tipp.call(KEY_ESCAPE); _ok("Escape fuehrt zurueck zur Pause", M.visible and M.seite_ == "pause" and M.knopf[4].has_focus())
 	var fehlt := []; for ps_: bool in [false, true]: sp.ps = ps_; for x: String in Tasten.KNOPF.values(): if not Knopf.kennt(A.pad(x)): fehlt.append(x)
 	sp.ps = false; _ok("Jede Controllertaste hat ein Symbol %s" % [fehlt], fehlt.is_empty() and Knopf.satzbreite(Bilder.schrift("wort"), "{Cross}  take", 24) > 60.)
-	var alle := true; for i in range(3, 5): await tipp.call(KEY_DOWN); alle = alle and M.knopf[i + 1].has_focus()
+	var alle := true; for i in range(4, 6): await tipp.call(KEY_DOWN); alle = alle and M.knopf[i + 1].has_focus()
 	_ok("Alle Eintraege der Reihe nach erreichbar", alle); await tipp.call(KEY_ESCAPE); _ok("Escape schliesst das Menue", not M.visible and not get_tree().paused and A.visible); await tipp.call(KEY_ESCAPE); await _warte(20)
 	var L := sp.lauf; L.gaben["laenge"] = 1; var mk := _maus(1) as InputEventMouseButton; mk.position = M.knopf[1].get_global_rect().get_center(); mk.global_position = mk.position; var mm := InputEventMouseMotion.new(); mm.position = mk.position; mm.global_position = mk.position; Input.parse_input_event(mm); await _warte(3); _ok("Maus darueber waehlt den Eintrag", M.knopf[1].has_focus())
 	await _druck(mk); var ml := mk.duplicate() as InputEventMouseButton; ml.pressed = false; await _druck(ml); await _warte(4); _ok("Klick auf New run beginnt neu", not M.visible and L.gaben.is_empty() and L.stufe == 1 and sp.ninja.zustand == Ninja.FREI)
@@ -522,11 +533,11 @@ func _pad_pruefen() -> void:
 	for b: int in [JOY_BUTTON_X, JOY_BUTTON_A]:
 		var n_ := "X" if b == JOY_BUTTON_X else "A"; var tipp := func(k: int) -> void: var e := _pad(k); e.device = geraet; await _druck(e); await _los(e); await _warte(6)
 		sp.neu(); await _warte(30); await tipp.call(JOY_BUTTON_START); await tipp.call(b); _ok("Controller %s: Resume" % n_, not M.visible and not get_tree().paused and sp.ninja.zustand == Ninja.FREI)
-		await tipp.call(JOY_BUTTON_START); for i in 3: await tipp.call(JOY_BUTTON_DPAD_DOWN)
+		await tipp.call(JOY_BUTTON_START); for i in 4: await tipp.call(JOY_BUTTON_DPAD_DOWN)
 		await tipp.call(b); _ok("Controller %s: Settings" % n_, M.visible and M.seite_ == "einst"); for i in 4: await tipp.call(JOY_BUTTON_DPAD_DOWN)
 		var bl: bool = Einst.w["blitze"]; await tipp.call(b); _ok("Controller %s: Schalter umlegen" % n_, Einst.w["blitze"] != bl); await tipp.call(b); await tipp.call(JOY_BUTTON_B); await tipp.call(JOY_BUTTON_B); _ok("Controller B fuehrt zurueck", not M.visible)
-		sp.zum_titel(); await _warte(60); for i in 3: await tipp.call(JOY_BUTTON_DPAD_DOWN)
-		await tipp.call(b); _ok("Controller %s: Einstellungen vom Titelbild" % n_, M.visible and M.seite_ == "einst"); await tipp.call(JOY_BUTTON_B); for i in 3: await tipp.call(JOY_BUTTON_DPAD_UP)
+		sp.zum_titel(); await _warte(60); for i in 4: await tipp.call(JOY_BUTTON_DPAD_DOWN)
+		await tipp.call(b); _ok("Controller %s: Einstellungen vom Titelbild" % n_, M.visible and M.seite_ == "einst"); await tipp.call(JOY_BUTTON_B); for i in 4: await tipp.call(JOY_BUTTON_DPAD_UP)
 		await tipp.call(b); await _warte(70); _ok("Controller %s: Begin" % n_, not sp.titelbild and sp.lauf.modus == "werk"); geraet = 1
 	# Belegung aendern, tauschen, abbrechen, zuruecksetzen
 	A.menue(true); M.auf("tasten"); await _warte(8); M.knopf[0].grab_focus(); await _warte(2); await _druck(_taste(KEY_ENTER)); await _los(_taste(KEY_ENTER)); _ok("Belegung: wartet auf eine Taste", M.hoert == "hieb"); await _druck(_taste(KEY_G)); await _los(_taste(KEY_G)); _ok("  G schlaegt", M.hoert == "" and Tasten.jetzt["hieb"][0] == [KEY_G] and M.seite_ == "tasten")
@@ -2550,3 +2561,61 @@ func _siegel_pruefen() -> void:
 	L.gaben = {"bersten": 1}; L.folgen = {}; L.art = Lauf.LICHT; L.stufe = 3; _ok("Vor Raum 4 kein zweites Siegel", not L._zweites_siegel()); L.stufe = 4; L.noch = 1; L.phase = Lauf.FERTIG; _stelle([]); L._wahl(); await _warte(40); _ok("Raum 4: drei andere Siegel zur Wahl", sp.anzeige.wahl.karten.size() == 3 and sp.anzeige.wahl.karten.all(func(k: String) -> bool: return Lauf.GABEN[k][0] == Lauf.SIEGELART and k != "bersten"))
 	Werk.hat["blick"] = true; _ok("neu ziehen geht hier nicht", not L.darf_neu()); Werk.hat.erase("blick"); if sp.anzeige.rede.offen: sp.anzeige.rede.zu() if sp.anzeige.rede.has_method("zu") else null
 	sp.anzeige.wahl.nimm(0); await _warte(60); _ok("Er traegt beide", L.siegelarten().size() == 2); _ok("und wird nicht noch einmal gefragt", not L._zweites_siegel())
+# ---- Zu zweit: die zweite Person sitzt an Controller 5
+func _zweiter(k: int, an := true) -> void: var e := _pad(k); e.device = 5; e.set("pressed", an); Input.parse_input_event(e)
+func _zweitstab(v: Vector2) -> void: for i in 2: var e := InputEventJoypadMotion.new(); e.device = 5; e.axis = i as JoyAxis; e.axis_value = v[i]; Input.parse_input_event(e)
+func _ztipp(k: int) -> void: _zweiter(k); await _warte(2); _zweiter(k, false); await _warte(2)
+func _koop_pruefen() -> void:
+	var K := sp.koop; var L := sp.lauf; sp.neu(); sp.frei_wellen = false; await _warte(70); var A := sp.ninja
+	sp.anzeige.menue(true, "koop"); await _warte(4); await _tipp(_taste(KEY_ENTER)); _ok("Menue wartet auf einen zweiten Controller", K.wartet); _zweiter(JOY_BUTTON_A); await _warte(4); _zweiter(JOY_BUTTON_A, false); await _warte(2); _ok("Der erste Knopf holt den Schatten dazu", K.an and K.b != null and K.geraet == 5 and not K.wartet)
+	sp.anzeige.menue(false); await _warte(30); if not K.an: return
+	var B := K.b; _ok("Er steht daneben, mit vollem Leben", B.position.distance_to(A.position) < 2.5 and B.leben == A.leben and sp.ninja == A)
+	var a0 := A.position; var b0 := B.position; _zweitstab(Vector2(1, 0)); await _warte(20); _zweitstab(Vector2.ZERO); await _warte(20); _ok("Sein Stick bewegt nur ihn", B.position.x > b0.x + .6 and A.position.distance_to(a0) < .05)
+	b0 = B.position; await _druck(_taste(KEY_A)); await _warte(20); await _los(_taste(KEY_A)); await _warte(14); _ok("Die Tastatur bewegt nur den Ninja %s %s" % [A.position - a0, B.position - b0], A.position.x < a0.x - .6 and B.position.distance_to(b0) < .1)
+	await _tipp(_taste(KEY_SPACE)); _ok("Dash der ersten Person", A.zustand == Ninja.SPRUNG and B.zustand == Ninja.FREI); await _warte(30); await _ztipp(JOY_BUTTON_A); _ok("Dash der zweiten", B.zustand == Ninja.SPRUNG and A.zustand == Ninja.FREI); await _warte(40)
+	# Jeder schlaegt, pariert und siegelt fuer sich
+	var ort := func() -> void: K.b.neu_anfang(); K.als(K.haupt); A.position = Vector3(-4, 0, 3); B.position = Vector3(3, 0, 0); B.yaw = 0.; B.unverwundbar = 0.; A.unverwundbar = 0.; B.tinte = 2.
+	var g: Samurai = _stelle([Vector3(3, 0, -1.6)])[0]; ort.call(); var l := g.haltung; await _warte(3); await _ztipp(JOY_BUTTON_X); await _warte(24); _ok("Sein Hieb trifft (%.1f)" % (l - g.haltung), g.haltung < l and A.zustand == Ninja.FREI and B.hiebe == 1)
+	await _warte(20); _ok("Der Gegner hat sich ihn ausgesucht", K.ziel(g) == B and g.process_priority == 11)
+	ort.call(); g.global_position = Vector3(3, 0, -1.8); g.zustand = Samurai.NAH; K.binde(g, B); B.letzter = -9.; _schlag(g, [["quer", .5]]); await _kurz_vor(g, .12); _zweiter(JOY_BUTTON_LEFT_SHOULDER); await _warte(24); _zweiter(JOY_BUTTON_LEFT_SHOULDER, false); _ok("Er pariert", B.paraden == 1 and A.paraden == 0 and B.leben == B.maxLeben); _ok("Sein Konter gehoert ihm", K.konter.g == g or K.konter.seit > 0. or K.konter.zahl != sp.konter.zahl)
+	ort.call(); g.global_position = Vector3(3, 0, -1.8); g.zustand = Samurai.NAH; K.binde(g, B); _schlag(g, [["quer", .5]]); l = B.leben; await _warte(70); _ok("Ohne Wache trifft es ihn, nicht den Ninja", B.leben < l and A.leben == A.maxLeben)
+	ort.call(); g.global_position = Vector3(3, 0, -3.5); g.zustand = Samurai.NAH; g.warte = 99.; L.gaben = {"bersten": 1}; await _ztipp(JOY_BUTTON_Y); await _warte(12); _ok("Sein Siegel", B.zustand == Ninja.IAI and B.tinte < 1. and A.zustand == Ninja.FREI); await _warte(50)
+	# Gemeinsamer Finisher
+	g = _stelle([Vector3(0, 0, -1.5), Vector3(2.6, 0, -2.6)], 30.)[0]; var g2: Samurai = sp.gegner[1]; ort.call(); A.position = Vector3(0, 0, .3); A.yaw = 0.; B.position = Vector3(0, 0, -3.6); g.brich(); g.zustand = Samurai.OFFEN; g.t = 0.; var d0 := K.duette; await _tipp(_taste(KEY_J)); _ok("Gemeinsamer Finisher: beide springen hinein", A.zustand == Ninja.FINAL and B.zustand == Ninja.FINAL and K.duette == d0 + 1 and B.ziel.dot(A.ziel) < -.99)
+	var um := false
+	for i in 300: if A.zustand == Ninja.FINAL: await _warte(1); um = um or not is_instance_valid(g2) or g2.liegt > 0. or g2.zustand in [Samurai.PRALL, Samurai.OFFEN]
+	_ok("  die Welle wirft den Zweiten um", um); _ok("  Tat vermerkt", Werk.taten.has("zuzweit")); await _warte(40); _ok("  danach sind beide frei", A.zustand == Ninja.FREI and B.zustand == Ninja.FREI)
+	# Andersherum
+	g = _stelle([Vector3(0, 0, -1.5)], 30.)[0]; ort.call(); B.position = Vector3(0, 0, .3); A.position = Vector3(7, 0, 5); g.brich(); g.zustand = Samurai.OFFEN; g.t = 0.; await _ztipp(JOY_BUTTON_X); _ok("Er allein: Finisher ohne den anderen", B.zustand == Ninja.FINAL and A.zustand == Ninja.FREI); await _warte(150); _ok("  und der Gegner ist tot", sp.gegner.is_empty() or not sp.gegner[0].lebt())
+	# Fallen und aufhelfen
+	_stelle([Vector3(-7, 0, -6)]); L.phase = Lauf.KAMPF; ort.call(); B.leben = 1; B.treffer(Vector3(3, 0, -1)); _ok("Er faellt, der Lauf geht weiter", B.zustand == Ninja.TOT and not sp.vorbei); await _warte(30); A.position = B.position + Vector3(1, 0, 0); await _warte(40); _ok("  Aufhelfen dauert", B.zustand == Ninja.TOT and K.hebt > .2); await _warte(160); _ok("  dann steht er mit halbem Leben", B.zustand == Ninja.FREI and B.leben == maxi(1, floori(B.maxLeben * .5)))
+	A.unverwundbar = 0.; A.leben = 1; A.treffer(Vector3(0, 0, -3)); _ok("Auch der Ninja darf fallen", A.zustand == Ninja.TOT and not sp.vorbei); await _warte(90); g = sp.gegner[0]; _ok("  dann gehen alle auf den Schatten", K.ziel(g) == B); B.unverwundbar = 0.; B.leben = 1; B.treffer(Vector3(0, 0, -3)); _ok("Liegen beide, ist es vorbei", sp.vorbei)
+	# Neuer Lauf, Raumwechsel, Heilung fuer beide
+	sp.neu(); await _warte(90); _ok("Neuer Lauf: beide stehen", A.zustand != Ninja.TOT and B.zustand != Ninja.TOT and B.leben == B.maxLeben and sp.ninja == A)
+	L.phase = Lauf.TORE; await _warte(4); B.leben = 2; A.leben = 2; await _warte(4); A.leben = 3; await _warte(4); _ok("Heilung im Hof gilt beiden", B.leben == 3); A.maxLeben += 1; A.leben = A.maxLeben; await _warte(4); _ok("Ein Herz mehr auch", B.maxLeben == A.maxLeben and B.leben == B.maxLeben)
+	B.leben = 0; B.zustand = Ninja.TOT; L.betrete(Lauf.KLINGE); await _warte(40); _ok("Im naechsten Raum steht er wieder", B.zustand != Ninja.TOT and B.leben >= 1 and B.position.distance_to(A.position) < 3.)
+	# Flut und Ringe treffen beide
+	_stelle([]); ort.call(); A.leben = 3; B.leben = 3; B.unverwundbar = 0.; A.unverwundbar = 0.; A.position = Vector3(-2, 0, 0); B.position = Vector3(2, 0, 0); sp.ring(Vector3.ZERO, 5., 6.); await _warte(40); _ok("Ein Ring trifft beide", A.leben < 3 and B.leben < 3)
+	# Zweitwaffe, Menue, Studio, gehen
+	_einer("", Vector3(3, 0, -4)); ort.call(); K.zweit.fuelle(); var v0 := K.zweit.vorrat; var v1 := sp.zweit.vorrat; K.zweit.knopfTest = true; await _warte(20); K.zweit.knopfTest = false; _ok("Seine Zweitwaffe, sein Vorrat", K.zweit.vorrat < v0 and is_equal_approx(sp.zweit.vorrat, v1))
+	Einst.w["koop_schal"] = "jade"; B.farbe(); Einst.w["koop_schal"] = "schnee"; B.farbe(); await _warte(2); sp.ins_atelier(); await _warte(200); _ok("Im Studio sind beide da", is_instance_valid(B) and B.position.distance_to(A.position) < 4. and sp.ninja == A); var o0 := B.position; _zweitstab(Vector2(0, 1)); await _warte(20); _zweitstab(Vector2.ZERO); _ok("  und er laeuft dort herum", B.position.distance_to(o0) > .5)
+	K.geh(); await _warte(5); _ok("Er geht wieder, alles wie vorher", not K.an and sp.ninja == A and Tasten.zweiter == -1 and not InputMap.has_action("hieb_2") and sp.gegner.all(func(x: Variant) -> bool: return x.process_priority == 0))
+	K.komm(5); await _warte(10); _ok("Und kommt zurueck", K.an); K.geh(); await _warte(5)
+# Beide spielen von selbst, in Raeumen und gegen Meister: nichts darf brechen
+func _koop_bot() -> void:
+	var K := sp.koop; sp.neu(); await _warte(60); K.komm(5); await _warte(10); var z := RandomNumberGenerator.new(); z.seed = 7; var W: Array = Werk.WAFFEN.keys(); var wo := 0
+	for art: Array in [[Lauf.KLINGE, 4, 0], [Lauf.MITTE, 5, 0], [Lauf.TOR1, 8, 0], [Lauf.GLOCKE, 14, 0], [Lauf.KLINGE, 10, 1], [Lauf.KLINGE, 10, 3], [Lauf.KLINGE, 10, 5], [0, 14, 1], [0, 14, 2], [0, 14, 3], [0, 14, 4], [0, 14, 5]]:
+		var L := sp.lauf; if sp.vorbei: sp.neu(); await _warte(60)
+		for g in sp.gegner: if is_instance_valid(g): g.queue_free()
+		sp.gegner.clear(); sp.zuSpawnen = 0; if sp.anzeige.wahl.offen: sp.anzeige.wahl.nimm(0); await _warte(40)
+		L.weg = art[2]; L.stufe = int(art[1]) - 1; L.route.resize(L.stufe); L.route.fill(Lauf.KLINGE); L.gaben = {"bersten": 1, "zehren": 1, "donner": 1, "eile": 1}; K.haupt.maxLeben = 40; K.haupt.leben = 40; K.b.maxLeben = 40; K.b.leben = 40; sp.frei_wellen = true; Einst.w["koop_waffe"] = W[wo % W.size()]; var war := K.als(K.b); sp.ninja.ruestung(""); K.als(war); wo += 1
+		L.betrete(int(art[0]) if int(art[0]) > 0 else int(Lauf.ENDEN[art[2]])); var tot := sp.getoetet_n
+		for i in 420:
+			await _warte(1); if sp.anzeige.rede.offen: sp.anzeige.rede.zu()
+			if sp.anzeige.wahl.offen: sp.anzeige.wahl.nimm(0)
+			if i % 7 == 0: _zweiter([JOY_BUTTON_X, JOY_BUTTON_X, JOY_BUTTON_X, JOY_BUTTON_A, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_DPAD_UP][z.randi() % 7]); K.haupt.druecke(["hieb", "hieb", "sprung", "iai", "wache"][z.randi() % 5])
+			if i % 7 == 4: for k: int in [JOY_BUTTON_X, JOY_BUTTON_A, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_DPAD_UP]: _zweiter(k, false)
+			if i % 40 == 0 and not sp.gegner.is_empty() and is_instance_valid(sp.gegner[0]): var d := sp.gegner[0].global_position - K.b.position; _zweitstab(Vector2(d.x, d.z).limit_length(1.)); K.zweit.knopfTest = z.randf() < .4
+			if i % 90 == 60 and not sp.gegner.is_empty() and is_instance_valid(sp.gegner[0]) and sp.gegner[0].lebt() and sp.gegner[0].zustand in [Samurai.NAH, Samurai.KREIS]: sp.gegner[0].brich()
+		_ok("Raum %s: beide spielen (%d besiegt, %d/%d Leben)" % [sp.schauplatz, sp.getoetet_n - tot, K.haupt.leben, K.b.leben], sp.ninja == K.haupt and Tasten.suf == "")
+	K.geh()

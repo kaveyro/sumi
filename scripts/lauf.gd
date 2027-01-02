@@ -741,7 +741,7 @@ func _werkstatt() -> void:
 	alltag = null; if not sp.pruefung or sp.argumente.has("alltag"): alltag = Alltag.new(); add_child(alltag); extra.append(alltag); alltag.beginne(sp, leute, atelier.bewohner); _werkorte()
 	if Stimmen.stumm: return
 	if not Stimmen.kommt and not Stimmen.strich_offen(): _gruss(); return
-	sp.ninja.position = sp.halte(Vector3(-1.9, 0, -3.1), .5); sp.ninja.yaw = Ninja.winkel((WOHNT["inkstone"] as Vector3) - sp.ninja.position); sp.kamZiel = sp.ninja.position; sp.anzeige.bT = 9.; sp.nach(.75, _ankunft)
+	sp.ninja.position = sp.halte(Vector3(-1.9, 0, -3.1), .5); sp.ninja.yaw = Ninja.winkel((WOHNT["inkstone"] as Vector3) - sp.ninja.position); sp.kamZiel = sp.ninja.position; sp.koop.raum(); sp.anzeige.bT = 9.; sp.nach(.75, _ankunft)
 var atelier: Atelier; var alltag: Alltag
 func _gruss() -> void: var w: String = leute.keys().pick_random(); (leute[w] as Statist).sage(Stimmen.satz(w, "studio", Stimmen.fakten(sp, false)))
 # Nach Tod oder Ende: The Inkstone hat dich neu gezeichnet. Steht ein Strich offen, folgt er gleich danach

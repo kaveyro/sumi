@@ -167,7 +167,7 @@ func _lege(x: Dictionary) -> void:
 func _fliege(dt: float) -> void:
 	var n := sp.ninja
 	for i in range(geschosse.size() - 1, -1, -1):
-		var x := geschosse[i]; var d: Vector3 = x["d"]; x["t"] += dt; x["o"] += d * float(x["v"]) * dt; var o: Vector3 = x["o"]; var vor: Vector3 = x["vor"]; x["vor"] = o; var fort: bool = x["t"] > float(x["bis"]) and (not x["zurueck"] or x["t"] > 2.2)
+		var x := geschosse[i]; n = sp.koop.nah(x["o"]); var d: Vector3 = x["d"]; x["t"] += dt; x["o"] += d * float(x["v"]) * dt; var o: Vector3 = x["o"]; var vor: Vector3 = x["vor"]; x["vor"] = o; var fort: bool = x["t"] > float(x["bis"]) and (not x["zurueck"] or x["t"] > 2.2)
 		if x["zurueck"]:
 			var z := global_position + Vector3(0, 1.2, 0) - o
 			if z.length() < 1.1:
@@ -192,7 +192,7 @@ func _fliege(dt: float) -> void:
 		if fort: (x["m"] as Node).queue_free(); (x["s"] as Node).queue_free(); geschosse.remove_at(i)
 		else: _lege(x)
 	for i in range(faelle.size() - 1, -1, -1):
-		var x := faelle[i]; x["t"] += dt; var u: float = x["t"] / x["d"]; var o: Vector3 = x["o"]; (x["f"] as MeshInstance3D).set_instance_shader_parameter("t", clampf(u, 0., 1.)); (x["f"] as Node3D).visible = u < 1.
+		var x := faelle[i]; n = sp.koop.nah(x["o"]); x["t"] += dt; var u: float = x["t"] / x["d"]; var o: Vector3 = x["o"]; (x["f"] as MeshInstance3D).set_instance_shader_parameter("t", clampf(u, 0., 1.)); (x["f"] as Node3D).visible = u < 1.
 		for j in (x["p"] as Array).size(): var m: MeshInstance3D = x["p"][j]; var y := maxf(0., (float(x["d"]) - float(x["t"]) + .012 * j) * 34.); m.visible = y < 9.; var ri := Vector3(.16 * sin(j * 2.1), -1., .16 * cos(j * 1.7)).normalized(); var q := ri.cross(Vector3.RIGHT).normalized(); m.global_transform = Transform3D(Basis(q, ri, q.cross(ri)).scaled_local(Vector3.ONE * 1.2), o + Vector3(sin(j * 2.4), 0, cos(j * 2.4)) * float(x["g"]) * (.62 if j > 0 else 0.) + Vector3(0, y + .8, 0) - ri * y * 0.); m.set_instance_shader_parameter("da", 1. - smoothstep(float(x["d"]) + .7, float(x["d"]) + 1.1, float(x["t"])))
 		if u >= 1. and not x["los"]:
 			x["los"] = true; sp.klang.spiel("stich", o, -4., 1.2); sp.klang.spiel("wumm", o, -9., 1.3); sp.druckwelle(o, float(x["g"]), Spiel.GOLD, .3, true); if (x["p"] as Array).is_empty(): sp.fontaene(o)

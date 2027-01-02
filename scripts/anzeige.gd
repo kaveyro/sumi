@@ -84,7 +84,7 @@ func _schilder() -> void:
 	_leiden(); _plaetze(); _technik()
 	if sp.lauf.gedenken != null and not sp.lauf.gedenken.kampf(): _rede(); _post(schilder.size); _satz(); return
 	if (sp.kamF * 1.6 < .6 or sp.kamSoll < .5) and sp.blutkunst.geht() and (sp.lauf.stufe > 0 or sp.uebung) and sp.ninja.visible: _daemon(Color(.96, .955, .945), Color(.03, .03, .03), Color(.83, .02, .04))
-	if sp.kamF * 1.6 < .6 or sp.kamSoll < .5: _flaschen(Color(.03, .03, .03), Color(.96, .955, .945)); _zweit(Color(.03, .03, .03), Color(.96, .955, .945)); _gross(schilder.size)
+	if sp.kamF * 1.6 < .6 or sp.kamSoll < .5: _flaschen(Color(.03, .03, .03), Color(.96, .955, .945)); _zweit(Color(.03, .03, .03), Color(.96, .955, .945)); _schattentafel(Color(.03, .03, .03), Color(.96, .955, .945)); _gross(schilder.size)
 	if sp.lauf.modus == "werk": _gegend(); _puppen(); _siegel(); _rede(); _post(schilder.size); _bildfund(schilder.size); return
 	if bT < 2.8: _banner(schilder.size)
 	tasten(schilder, zeilen, Vector2(schilder.size.x * .5, schilder.size.y - (62. if zeilen.size() < 5 else 160.)), zeilA)      # die lange Hilfszeile steht ueber den Gabenplaetzen
@@ -325,6 +325,17 @@ func _zweit(schwarz: Color, hell: Color) -> void:
 		var o := Vector2(68. + i * 44., y); var v := clampf(Z.vorrat - i, 0., 1.); var g := 1. + (.35 * neu if i == floori(Z.vorrat) - 1 else 0.); _wurfbild(w, o, 1.62 * g, hell); _wurfbild(w, o, 1.25 * g, schwarz if v >= 1. else Color(.62, .61, .59)); if v > .05 and v < 1.: schilder.draw_rect(Rect2(o + Vector2(-13, 15), Vector2(26. * v, 4)), schwarz)
 	var k := Vector2(68. + n * 44. + 8., y); if sp.stick: Knopf.male(schilder, pad(Tasten.name("zweit", 1)), k, 15.)
 	else: _taste(k + Vector2(-14, 0), Tasten.name("zweit", 0), hell, schwarz)
+# Der Schatten der zweiten Person unten links: Leben, innerer Schaden, Tusche, Flaschen. Liegt er, steht dort, wie man ihm hilft
+func _schattentafel(schwarz: Color, hell: Color) -> void:
+	if not sp.koop.an: return
+	var b := sp.koop.b; var f := Bilder.schrift("laut"); var o := Vector2(64., schilder.size.y - 118.); var B := 300.; var z := Koop.schalfarbe(); var c := Color(z.x, z.y, z.z).linear_to_srgb().lightened(.1)
+	Bilder.kasten(schilder, Rect2(o + Vector2(-8, -40), Vector2(f.get_string_size(Deutsch.t("THE SHADOW"), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 46., 31)), schwarz, 3., hell); schilder.draw_rect(Rect2(o + Vector2(4, -31), Vector2(12, 13)), c); schilder.draw_string(f, o + Vector2(24, -17), Deutsch.t("THE SHADOW"), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, hell)
+	Bilder.kasten(schilder, Rect2(o, Vector2(B, 24)), schwarz, 4., hell); var v := clampf(float(b.leben) / maxf(1., b.maxLeben), 0., 1.); if v > 0.: Bilder.kasten(schilder, Rect2(o + Vector2(5, 5), Vector2((B - 10.) * v, 14)), hell)
+	var iw := (B - 10.) * b.innen / maxf(1., b.maxLeben); if iw > 1. and v > 0.: Bilder.kasten(schilder, Rect2(o + Vector2(5. + (B - 10.) * v - iw, 5), Vector2(iw, 14)), Color(.05, .72, .5))
+	for i in ceili(b.maxTinte): var w := clampf(b.tinte - i, 0., 1.); Bilder.raute(schilder, o + Vector2(12. + i * 28., 42.), 11., w >= 1., Color(.05, .72, .5) if w >= 1. else schwarz, hell)
+	for i in b.maxFlaschen: schilder.draw_circle(o + Vector2(B - 12. - i * 24., 42.), 9., schwarz); schilder.draw_circle(o + Vector2(B - 12. - i * 24., 42.), 6., hell if i < b.flaschen else schwarz)
+	if sp.koop.hebt > 0.: var l := b if b.zustand == Ninja.TOT else sp.ninja; var p := blatt_ort(l.global_position + Vector3(0, 1.9, 0)); schilder.draw_arc(p, 30., 0., TAU, 40, schwarz, 14.); schilder.draw_arc(p, 30., -PI * .5, -PI * .5 + TAU * sp.koop.hebt / Koop.HEBT, 40, hell, 7.)
+func blatt_ort(o: Vector3) -> Vector2: return sp.kam.unproject_position(o) / Vector2(get_window().get_visible_rect().size) * schilder.size
 func _wurfbild(w: String, o: Vector2, g: float, c: Color) -> void:
 	if w == "stern":
 		var P := PackedVector2Array(); for i in 8: P.append(o + Vector2.from_angle(TAU * i / 8. - PI * .5) * (15. if i % 2 == 0 else 5.) * g)
@@ -401,7 +412,7 @@ func _menue_bau() -> void:
 	var zahl_ := func(k: String) -> Callable: return func() -> int: return int(Einst.w[k])
 	var stufe := func(k: String, n: int) -> Callable: return func(d := 1) -> void: Einst.setze(sp, k, posmod(int(Einst.w[k]) + d, n))
 	var wort := func(k: String, ja: String, nein: String) -> Callable: return func() -> String: return ja if Einst.w[k] else nein
-	m.sp = sp; m.seiten = {"pause": [["Resume", func() -> void: menue(false)], ["New run", func() -> void: menue(false); sp.neu()], ["The Studio", func() -> void: menue(false); sp.ins_atelier(), func() -> String: return "this run waits for you" if sp.lauf.gehalten else ""], ["Settings", func() -> void: m.zeige("einst")], ["Title screen", func() -> void: menue(false); wische(sp.zum_titel), func() -> String: return "this run waits for you" if sp.lauf.gehalten else ""], ["Photo mode", func() -> void: menue(false); foto.auf()], ["Last finisher", func() -> void: if sp.film.da(): menue(false); foto.auf(true), func() -> String: return "again, slowly" if sp.film.da() else "none in this room"], ["Quit", func() -> void: get_tree().quit(), func() -> String: return "this run waits for you" if sp.lauf.gehalten else ""]],
+	m.sp = sp; m.seiten = {"pause": [["Resume", func() -> void: menue(false)], ["New run", func() -> void: menue(false); sp.neu()], ["The Studio", func() -> void: menue(false); sp.ins_atelier(), func() -> String: return "this run waits for you" if sp.lauf.gehalten else ""], ["Two players", func() -> void: m.zeige("koop"), func() -> String: return "on" if sp.koop.an else "off"], ["Settings", func() -> void: m.zeige("einst")], ["Title screen", func() -> void: menue(false); wische(sp.zum_titel), func() -> String: return "this run waits for you" if sp.lauf.gehalten else ""], ["Photo mode", func() -> void: menue(false); foto.auf()], ["Last finisher", func() -> void: if sp.film.da(): menue(false); foto.auf(true), func() -> String: return "again, slowly" if sp.film.da() else "none in this room"], ["Quit", func() -> void: get_tree().quit(), func() -> String: return "this run waits for you" if sp.lauf.gehalten else ""]],
 		"einst": [["Music", rund.call("musik"), zahl_.call("musik"), regler.call("musik"), "Drums, flute and strings."], ["Effects", rund.call("effekte"), zahl_.call("effekte"), regler.call("effekte"), "Steel, steps and everything wet."], ["Voices", rund.call("stimmen"), zahl_.call("stimmen"), func(d: int) -> void: regler.call("stimmen").call(d); sp.klang.mund.sprich.callv([["heron", "Come. The moon is waiting."], ["brush", "Faster, darling."], ["gate", "Nobody passes."], ["knife", "Less."]].pick_random()), "Everyone speaks Japanese, in talk and in battle."], ["Screen shake", rund.call("wackeln"), zahl_.call("wackeln"), regler.call("wackeln"), "How hard the page shakes when a blow lands."],
 			["Flashes", schalter.call("blitze"), wort.call("blitze", "on", "off"), schalter.call("blitze"), "Inverted frames on heavy blows. Turn off if flicker bothers you."], ["Controls", func() -> void: m.zeige("tasten"), func() -> String: return "%s, %s ..." % [Tasten.name("hieb", 0), Tasten.name("wache", 0)], Callable(), "Every key and button, yours to change."], ["Assists", func() -> void: m.zeige("hilfen"), func() -> String: return "on" if Einst.w["hilf_haut"] or Einst.w["halten"] or int(Einst.w["hilf_tempo"]) + int(Einst.w["hilf_fenster"]) > 0 else "off", Callable(), "More time, a wider guard, a softer road. Nothing is taken away for it."],
 			["Profile", func() -> void: sicher = ""; profilWort = ""; _profil_bau(); m.zeige("profil"), func() -> String: return "copies, updates", Callable(), "Automatic copies of your progress, a file to take along, and new versions."],
@@ -445,6 +456,12 @@ func _menue_bau() -> void:
 	for x: Array in [["Foe", "gegner"], ["Guise", "fassung"], ["How many", "zahl"], ["Only this blow", "hieb"], ["Weapon", "waffe"], ["Stance", "form"], ["Reforging", "umbau"], ["Seal", "siegel"], ["On your strike", "p0"], ["On your deflect", "p1"], ["On your dash", "p2"], ["On your seal", "p3"], ["Speed", "tempo"], ["Wounds", "wund"]]: L.append([x[0], Uebung.dreh.bind(x[1], 1), Uebung.wert.bind(x[1]), func(d: int) -> void: Uebung.dreh(x[1], d), Uebung.satz.bind(x[1])])
 	m.seiten["ring"] = [["Begin", func() -> void: menue(false); sp.beginne(true, 99, "ring"), Callable(), Callable(), "Step out. Pause to change your mind or go home."]] + L + [zu]
 	_profil_bau()
+	var kfarbe := func(d := 1) -> void: var F := Werk.SCHALE.keys(); Einst.setze(sp, "koop_schal", F[posmod(F.find(Einst.w["koop_schal"]) + d, F.size())]); if sp.koop.an: sp.koop.b.farbe()
+	var kwaffe := func(d := 1) -> void: var W: Array = [""] + Werk.WAFFEN.keys().filter(func(x: String) -> bool: return Werk.darf(x)); Einst.setze(sp, "koop_waffe", W[posmod(W.find(Einst.w["koop_waffe"]) + d, W.size())]); if sp.koop.an and not sp.koop.b.zustand in [Ninja.FINAL, Ninja.SZENE]: var war := sp.koop.als(sp.koop.b); sp.ninja.ruestung(""); sp.koop.als(war)
+	m.seiten["koop"] = [["Second player", sp.koop.schalte, func() -> String: return "press a button on their controller" if sp.koop.wartet else "playing" if sp.koop.an else "nobody" if sp.koop.erlaubt() else "not here", Callable(), "One plays the ninja, one plays the shadow. Both need their own controller, or one takes the keyboard."],
+		["Their scarf", kfarbe, func() -> String: return Werk.SCHALE[Einst.w["koop_schal"]][0], kfarbe, "So nobody asks which one is theirs."],
+		["Their weapon", kwaffe, func() -> String: return "the same as yours" if Einst.w["koop_waffe"] == "" else str(Werk.WAFFEN[Einst.w["koop_waffe"]]["name"]), kwaffe, "Any weapon from your rack."],
+		["Back", func() -> void: sp.koop.wartet = false; _zurueck(3), Callable(), Callable(), "Fall, and the other can pick you up. Strike a broken foe together for a shared finisher."]]
 	m.seiten["hilfen"] = [["Game speed", stufe.call("hilf_tempo", 4), func() -> String: return ["100%", "90%", "80%", "70%"][int(Einst.w["hilf_tempo"])], stufe.call("hilf_tempo", 4), "How fast fights run, for you and for them."],
 		["Deflect window", stufe.call("hilf_fenster", 3), func() -> String: return ["normal", "wide", "very wide"][int(Einst.w["hilf_fenster"])], stufe.call("hilf_fenster", 3), "How early you may guard and still deflect."],
 		["Guard", schalter.call("halten"), wort.call("halten", "press once", "hold"), schalter.call("halten"), "Hold the button, or press once to raise and once to lower."],
@@ -492,9 +509,9 @@ func _lade_kopie() -> void:
 		_rueckruf = JavaScriptBridge.create_callback(func(a: Array) -> void: _uebernimm(str(a[0]))); JavaScriptBridge.get_interface("window").SUMI_KOPIE = _rueckruf
 		JavaScriptBridge.eval("(() => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.sumi'; i.onchange = async () => { const f = i.files[0]; if (f && f.size < 4194304) window.SUMI_KOPIE(await f.text()); }; i.click(); })()"); return
 	if DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE): DisplayServer.file_dialog_show("Load a Sumi profile", OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS) + "/Sumi", "", false, DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, PackedStringArray(["*.sumi;Sumi profile"]), func(ja: bool, P: PackedStringArray, _f: int) -> void: if ja and not P.is_empty(): _uebernimm(FileAccess.get_file_as_string(P[0])))
-func _zurueck() -> void:
+func _zurueck(fokus := 4) -> void:
 	if sp.titelbild: menue(false)
-	else: m.zeige("pause", 3)
+	else: m.zeige("pause", fokus)
 # Solange die Menueseite offen ist, verschwindet die uebrige Anzeige, damit das angehaltene Bild sauber ist
 func _gedenke(k: String) -> void:
 	if not Erinnerung.offen(k): sp.klang.spiel("leer", Vector3.ZERO, -4.); return
@@ -504,6 +521,7 @@ func menue(auf: bool, blatt_ := "pause") -> void:
 	get_tree().paused = auf; visible = not auf and not sp.titelbild; titelseite.visible = not auf and titelseite.offen; m.visible = auf; if auf: m.auf(blatt_); sp.klang.spiel("zieh", Vector3.ZERO, -9.)
 func _input(e: InputEvent) -> void:
 	if finger.ereignis(e): get_viewport().set_input_as_handled(); return
+	if sp.koop.horcht(e): m.zeige("koop"); get_viewport().set_input_as_handled(); return
 	sp.geraet(e)
 	if foto.offen: foto.ereignis(e); get_viewport().set_input_as_handled(); return
 	if waffen.offen: waffen.ereignis(e); get_viewport().set_input_as_handled(); return

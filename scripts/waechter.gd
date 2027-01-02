@@ -122,6 +122,7 @@ func _schlag_eigen(dt: float, ab: float, r: Vector3) -> Vector3:
 		if schlagart == "linien": _linie_schlaegt(treff)
 		else:
 			var w := absf(angle_difference(Ninja.winkel(r), yaw)); if ab < float(art["radius"]) + .25 and w < deg_to_rad(float(art["winkel"])): _trifft(n)
+			sp.koop.auch(self, float(art["radius"]) + .25, deg_to_rad(float(art["winkel"])))
 			if schlagart in ["welle", "welle2"]: _welle(ab)
 		treff += 1; angriffe += 1; getan = treff >= T.size(); if zustand != SCHLAG: return Vector3.ZERO
 	if getan and kettenI + 1 < kette.size() and t > float(T.back()) + .2: kettenI += 1; start[Posen.DR] = 0.; _hole_aus()

@@ -38,7 +38,7 @@ func stab() -> Vector2:
 	if stabTest != Vector2.ZERO: return stabTest
 	if finger != Vector2.ZERO: return finger
 	if Tasten.ohnePad: return Vector2.ZERO
-	var b := Vector2.ZERO; for p in Input.get_connected_joypads(): var s := Vector2(Input.get_joy_axis(p, JOY_AXIS_RIGHT_X), Input.get_joy_axis(p, JOY_AXIS_RIGHT_Y)); if s.length() > b.length(): b = s
+	var b := Vector2.ZERO; for p in Input.get_connected_joypads().filter(func(p_: int) -> bool: return not sp.koop.an or (p_ == sp.koop.geraet) == sp.koop.drin): var s := Vector2(Input.get_joy_axis(p, JOY_AXIS_RIGHT_X), Input.get_joy_axis(p, JOY_AXIS_RIGHT_Y)); if s.length() > b.length(): b = s
 	return b
 func _sicht(a: Vector3, b: Vector3) -> bool:
 	for k: Array in sp.kreise: if Spiel.streift(a, b, Vector3(float(k[0]), 0, float(k[1])), float(k[2])): return false
@@ -64,7 +64,7 @@ func takt(dt: float) -> void:
 	if sp.gegner.is_empty(): vorrat = maxf(vorrat, minf(_daheim(), vorrat + dt * 2.))
 	elif sp.blutkunst.form: lade(dt * 1.2)
 	elif art() == "stern": lade(dt / SCHARF)
-	var s := stab(); var steht: bool = sp._steht() or sp.titelbild; var an := s.length() > .5 and not steht; var knopf := (knopfTest or Input.is_action_pressed("zweit")) and not steht; zielt_ = an and n.zustand in [Ninja.FREI, Ninja.SPRUNG]
+	var s := stab(); var steht: bool = sp._steht() or sp.titelbild; var an := s.length() > .5 and not steht; var knopf := (knopfTest or Input.is_action_pressed("zweit" + Tasten.suf)) and not steht; zielt_ = an and n.zustand in [Ninja.FREI, Ninja.SPRUNG]
 	if art() == "bogen": _ziehe(n, s, an, an or knopf, dt); return
 	zug = 0.; if not (an or knopf): _leer = false; return
 	if an: ziel = _richtung(s)

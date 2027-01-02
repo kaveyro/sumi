@@ -87,6 +87,7 @@ func _process(dt: float) -> void:
 			dreh = 0; soll = Ninja.richt(yaw) * (ausfall / .1 if t < .1 else 0.)      # Ausfallschritt
 			if t > float(art["treffer"]) and not getan:
 				getan = true; sp.welt.faecher(global_position, yaw, -70., 70., float(art["radius"]) * .85); var w := absf(angle_difference(Ninja.winkel(r), yaw)); if ab < float(art["radius"]) + .25 and (w < deg_to_rad(float(art["winkel"])) or ab < .75): _trifft(n)      # wer in ihm steht, entgeht ihm nicht
+				sp.koop.auch(self, float(art["radius"]) + .25, deg_to_rad(float(art["winkel"])))
 			if getan and kettenI + 1 < kette.size() and t > .24: kettenI += 1; _hole_aus()
 			elif getan and abgelenkt_ and t > .1 and kettenI + 1 >= kette.size(): zustand = PRALL; t = 0; start = p.duplicate(); mische = 0
 			elif t > float(art["ende"]): _los()

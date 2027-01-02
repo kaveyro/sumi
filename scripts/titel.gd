@@ -9,7 +9,7 @@ func _ready() -> void:
 	for c: Control in [tinte, text]: c.set_anchors_and_offsets_preset(PRESET_FULL_RECT); c.mouse_filter = MOUSE_FILTER_IGNORE
 	for c: Control in [saum, tinte, zug, text]: add_child(c)
 	angebot.sp = sp; add_child(angebot); neues.sp = sp; add_child(neues)
-	tinte.draw.connect(_tinte); text.draw.connect(_male); fest_ = [["Begin", "The studio, then the road", func() -> void: sp.anfang()], ["Straight In", "Skip the studio, take the road", func() -> void: sp.beginne(false)], ["Trials", "Daily scroll, masters, practice", Callable()], ["Settings", "Sound, screen and motion", Callable()], ["Quit", "Leave the road", func() -> void: get_tree().quit()]]; if OS.has_feature("web"): fest_.pop_back()
+	tinte.draw.connect(_tinte); text.draw.connect(_male); fest_ = [["Begin", "The studio, then the road", func() -> void: sp.anfang()], ["Straight In", "Skip the studio, take the road", func() -> void: sp.beginne(false)], ["Two Players", "One is the ninja, one the shadow", Callable()], ["Trials", "Daily scroll, masters, practice", Callable()], ["Settings", "Sound, screen and motion", Callable()], ["Quit", "Leave the road", func() -> void: get_tree().quit()]]; if OS.has_feature("web"): fest_.pop_back()
 	if sp.argumente.has("nurtitel"): fest_.clear()      # Titelbild der Webseite und der README
 	_liste()
 # Liegt ein angefangener Lauf bereit, steht er ganz oben
@@ -23,7 +23,7 @@ func zu() -> void: offen = false; visible = false; angebot.offen = false; angebo
 func nimm(i: int) -> void:
 	if weg >= 0. or t < .5: return
 	wahl = i
-	if eintraege[i][0] in ["Trials", "Settings"]: sp.klang.spiel("zieh", Vector3.ZERO, -8.); sp.anzeige.menue(true, "einst" if eintraege[i][0] == "Settings" else "proben"); return
+	if eintraege[i][0] in ["Trials", "Settings", "Two Players"]: sp.klang.spiel("zieh", Vector3.ZERO, -8.); sp.anzeige.menue(true, {"Settings": "einst", "Trials": "proben"}.get(eintraege[i][0], "koop")); return
 	if eintraege[i].size() > 3: sp.klang.spiel("ting", Vector3.ZERO, -8.); (eintraege[i][2] as Callable).call(); return
 	weg = 0.; danach = eintraege[i][2]; sp.klang.spiel("iai", Vector3.ZERO, -2.); sp.klang.spiel("gong", Vector3.ZERO, -8.); danach.call()
 # Liegt eine neue Fassung bereit, steht sie als letzter Eintrag da

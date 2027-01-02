@@ -2,7 +2,7 @@ class_name Brand extends Node3D
 # Das Feuer der Burning Library frisst sich von Feld zu Feld. Erst verkohlt die Stelle und glimmt am Rand, dann brennt sie. Wer hindurchspringt oder hineinschlaegt, loescht sie.
 const ZELLE := 1.5; const WARNT := 1.3; const BRENNT := 5.2; const RAEUME := ["regale", "lesesaal", "zettelkasten", "archiv"]
 static var _q: QuadMesh; static var _b: PlaneMesh
-var sp: Spiel; var felder := {}; var asche := {}; var zier: Array[Dictionary] = []; var naechst := 5.; var wund := 0.; var traf := -9.; var geloescht := 0; var ruhe := 0.
+var sp: Spiel; var felder := {}; var asche := {}; var zier: Array[Dictionary] = []; var naechst := 5.; var wund := 0.; var wund2 := 0.; var traf := -9.; var geloescht := 0; var ruhe := 0.
 func _init(s: Spiel) -> void: sp = s
 static func drin(s: Spiel) -> bool: return s.schauplatz in RAEUME or s.lauf != null and s.lauf.fremdweg == 3
 func leere() -> void:
@@ -64,6 +64,9 @@ func takt(dt: float) -> void:
 		elif t > WARNT: for g in sp.platz.nahe(x["o"], .7): if not g.feuerfest and not g.boss: sp.wucht.zuende(g)
 	if kampf and n.zustand != Ninja.SPRUNG and n.zustand != Ninja.FINAL and n.unverwundbar <= 0. and sp.hat("g_asche") == 0 and brennt(n.global_position): heiss = true
 	wund = wund + dt if heiss else maxf(0., wund - dt * 2.)
+	if sp.koop.an and kampf:
+		var b := sp.koop.b; var h2 := b.zustand not in [Ninja.SPRUNG, Ninja.FINAL, Ninja.TOT] and b.unverwundbar <= 0. and sp.hat("g_asche") == 0 and brennt(b.global_position); wund2 = wund2 + dt if h2 else maxf(0., wund2 - dt * 2.)
+		if wund2 > .38: wund2 = 0.; traf = sp.uhr; if b.treffer(b.global_position - Ninja.richt(b.yaw) * .2, 1): loesche(b.global_position, 1.3)
 	if wund > .38: wund = 0.; traf = sp.uhr; var o := n.global_position - Ninja.richt(n.yaw) * .2; if n.treffer(o, 1): loesche(n.global_position, 1.3); sp.anzeige.gelernt("feuer")
 # Ein Feld weiter. Ohne Nachbarn faengt es an den Regalen neu an
 func _breite() -> void:

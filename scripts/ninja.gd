@@ -30,6 +30,7 @@ static func richt(w: float) -> Vector3: return Vector3(-sin(w), 0, -cos(w))
 static func winkel(r: Vector3) -> float: return atan2(-r.x, -r.z)
 
 func druecke(a: String) -> void:
+	if sp.ninja != self and sp.koop.an: var war := sp.koop.als(self); druecke(a); sp.koop.als(war); return
 	if sp.lauf.gedenken != null and sp.lauf.gedenken.druck(a): return
 	sp.raetsel.druck(a)
 	match a:
@@ -49,15 +50,18 @@ func _wache() -> void:
 	sp.klang.spiel("hieb1", global_position, -17., 1.4)
 # Was wird aus dem Schlag von g?  0 trifft, 1 geblockt (innerer Schaden), 2 pariert
 func wehrt(g: Samurai) -> int:
+	if sp.ninja != self and sp.koop.an: var war := sp.koop.als(self); var r_ := wehrt(g); sp.koop.als(war); return r_
 	var d := g.global_position - global_position; d.y = 0; d = d.normalized()
 	if sp.umbau.begegnet(self, g): return 2
 	if zustand not in [WACHE, PARADE] or richt(yaw).dot(d) < -.1 or g.gefaehrlich(): return 0
 	return 2 if wacheT <= fenster or sp.hof.haelt() else 1
 func pariert(g: Samurai) -> void:
+	if sp.ninja != self and sp.koop.an: var war := sp.koop.als(self); pariert(g); sp.koop.als(war); return
 	var d := g.global_position - global_position; d.y = 0; ziel = d.normalized(); yaw = winkel(ziel); parArt = "hoch" if float(g.art["kipp"]) > 45. else "quer"
 	_merke(); zustand = PARADE; t = 0; pariertT = 0.; gelungen = true; unverwundbar = .1; v = -ziel * 2.6; paraden += 1; paradeU = sp.uhr; sp.blutkunst.lade(.022); if Woche.hat(sp.lauf, "wache"): tinte = minf(tinte + 1., maxTinte)
 	Waffenprobe.zaehl(sp, "parade"); Waffenprobe.blinke(self, "antwort"); sp.parade(self, g); sp.konter.pariert(g); Koennen.pariert(self); if sp.lauf.ring != null: sp.lauf.ring.pariert(wacheT, fenster)
 func geblockt(g: Samurai) -> void:
+	if sp.ninja != self and sp.koop.an: var war := sp.koop.als(self); geblockt(g); sp.koop.als(war); return
 	var d := g.global_position - global_position; d.y = 0; ziel = d.normalized(); yaw = winkel(ziel); geblockt_n += 1; unverwundbar = .06; v = -ziel * 4.; ruckeln(-ziel, .7); innenT = 1.6; innen += (1.3 if g.helm else 1.) * maxf(.15, 1. - .3 * sp.hat("fels") - .01 * Koennen.w(sp.lauf, "weich")); sp.block_klang(self, g); sp.platz.block(g); if sp.lauf.ring != null: sp.lauf.ring.geblockt(wacheT, fenster)
 	if innen >= leben: innen = leben * .6; _merke(); zustand = WANK; t = 0; v = -ziel * 6.; puffer = ""; sp.ninja_gebrochen()
 # Eigener Schlag vom Gegner abgelenkt: kurz aus dem Tritt
@@ -69,7 +73,12 @@ func vollstrecke() -> bool:
 	sp.naechstesOpfer = g; fin = sp.waehle_finisher(hinten, g.helm); opfer = g; if W["zwei"]: dashs = 0
 	if sp.hat("rausch") > 0 or Koennen.w(sp.lauf, "schwung") > 0: rauschT = 5.
 	finI = 0; finVon = global_position; finO = g.global_position; finAb = false; _merke(); zustand = FINAL; t = 0; yaw = winkel(ziel); puffer = ""; kombo = 0; unverwundbar = 9.; finisher += 1; Waffenprobe.zaehl(sp, "finisher"); if g.boss and g.punkte == 1 or g is Maler and g.punkte == 2: Waffenprobe.zaehl(sp, "meister")
-	g.stell_dich(ziel, hinten, fin); finGross = sp.finisher_beginn(self, g); return true
+	sp.koop.binde(g, self); g.stell_dich(ziel, hinten, fin); finGross = sp.finisher_beginn(self, g); gross_ = finGross
+	sp.koop.duett(self, g); return true
+# Zu zweit: derselbe Finisher von der Gegenseite, siehe Koop.duett
+var gross_ := false
+func stimm_ein(n: Ninja) -> void:
+	_merke(); fin = n.fin.duplicate(); fin["ablauf"] = []; opfer = n.opfer; finI = 0; finVon = global_position; finO = n.finO; finAb = false; ziel = -n.ziel; yaw = winkel(ziel); zustand = FINAL; t = 0.; puffer = ""; kombo = 0; unverwundbar = 9.; gross_ = false
 func _final(dt: float, e: Vector3) -> void:
 	if fin.has("weg"): var da := t < float(fin["weg"][0]) or t > float(fin["weg"][1]); visible = da
 	var W: Array = fin["W"]; var q := Vector3(-ziel.z, 0, ziel.x); var o := finO + ziel * Finisher.spur(W, t, 1) + q * Finisher.spur(W, t, 2); var u := smoothstep(0., .1, t); o = finVon.lerp(o, u); var y := Finisher.spur(W, t, 3); o = sp.halte(o, .3); v = ((o - Vector3(position.x, 0, position.z)) / maxf(dt, .001)).limit_length(16.); position = o + Vector3(0, y + sp.meer.hoehe(o), 0); if v.length() > 11.: geistT -= dt; if geistT <= 0.: geistT = .02; _geist()
@@ -284,6 +293,7 @@ func _schlage(hn: String, tk: String, e: Vector3, war: int) -> void:
 		if zustand == HIEB and schlag.has("krallen"): sp.blutkunst.krallen(self, schlag, rw))
 
 func treffer(von: Vector3, schaden := 1) -> bool:
+	if sp.ninja != self and sp.koop.an: var war := sp.koop.als(self); var r_ := treffer(von, schaden); sp.koop.als(war); return r_
 	if zustand == TOT or sp.unsterblich: return false
 	if unverwundbar > 0:
 		if zustand == SPRUNG: sp.knapp()
@@ -298,7 +308,9 @@ func treffer(von: Vector3, schaden := 1) -> bool:
 	if wachs: wachs = false; schaden = 0; sp.druckwelle(global_position + Vector3(0, 1.1, 0), 1.1, Vector3(1., .8, .5), .4)
 	innen = 0.; leben -= schaden; erlitten += 1; if leben <= 0 and sp.rette(): leben = mini(sp.rettet, maxLeben)
 	var r := (global_position - von); r.y = 0; r = r.normalized(); _merke(); v = r * 7.; t = 0; unverwundbar = .7 * (1. + .01 * Koennen.w(sp.lauf, "narbe")); Koennen.fuenf = 0; sp.blut.spritz(global_position + Vector3(0, 1.15, 0), r, .7); setze("blut", .55 * (1. - float(leben) / maxLeben)); sp.ninja_verletzt(); if leben > 0: sp.beiname.verletzt(von)
-	if leben <= 0: leben = 0; zustand = TOT; sp.beiname.besiegt_von(wars); sp.ninja_tot(r)
+	if leben <= 0:
+		leben = 0; zustand = TOT
+		if not sp.koop.faellt(self): sp.beiname.besiegt_von(wars); sp.ninja_tot(r)
 	else: zustand = WEH; yaw = winkel(-r)
 	return true
 
