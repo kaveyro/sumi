@@ -2527,7 +2527,7 @@ Without the stick it finds the nearest foe by itself.	Ohne Stick findet sie den 
 Goes where the pointer is, no matter where you run.	Fliegt zum Zeiger, egal wohin du läufst.
 Hold to draw, let go to shoot. It goes where the pointer is, no matter where you run.	Halten spannt, loslassen schießt. Fliegt zum Zeiger, egal wohin du läufst.
 Near enough is enough: it finds the foe beside the pointer.	Ungefähr reicht: Sie findet den Gegner neben dem Zeiger.
-It always comes back. Two are enough for anyone.	Er kommt immer zurück. Zwei reichen für alle.
+A caught star is blunt for three seconds. Cuts and deflections sharpen it sooner.	Ein gefangener Stern ist drei Sekunden stumpf. Hiebe und Paraden schärfen ihn schneller.
 with any blade	mit jeder Klinge
 at your side	an deiner Seite
 AT YOUR SIDE	AN DEINER SEITE
@@ -2566,3 +2566,203 @@ The ink demon has claws now: a chain, a dash and a way of standing of its own.	D
 Five finishers only the demon knows. Blood thorns stay low, so you can see who stands in them.	Fünf Finisher, die nur der Dämon kennt. Blutdornen bleiben niedrig, damit man sieht, wer darin steht.
 Everyone speaks now, in Japanese. Whole conversations, and shouts in battle. Skip a line and the voice stops.	Alle sprechen jetzt, auf Japanisch. Ganze Gespräche, und Rufe im Kampf. Wer weiterblättert, schneidet die Stimme ab.
 The Copybook has seven branches, 45 levels and 14 masteries, one of two in every branch.	The Copybook hat sieben Zweige, 45 Stufen und 14 Meisterschaften, je Zweig eine von zweien.
+Loose Sheets	Lose Blätter
+Twenty gifts he crossed out. Five on every sheet.	Zwanzig Gaben, die er durchgestrichen hat. Fünf auf jedem Blatt.
+Back to the Grinding Stone.	Zurück zum Schleifstein.
+LOOSE SHEETS	LOSE BLÄTTER
+%d of 4	%d von 4
+at %d mon	ab %d Mon
+Painted further.	Weitergemalt.
+paint more	weitermalen
+engrave	gravieren
+ways	Arten
+choose way	Art wählen
+ranks, reforgings	Ränge, Umbauten
+RANKS	RÄNGE
+ENGRAVE  %d	GRAVIEREN  %d
+COMPLETE	VOLLENDET
+LEARN  %d	LERNEN  %d
+CHOSEN	GEWÄHLT
+CHOOSE	WÄHLEN
+IT LISTENS	ER HÖRT ZU
+WAYS TO THROW	WURFARTEN
+WAYS TO SHOOT	SCHUSSARTEN
+HOW IT COMES OUT	WIE ER HERAUSKOMMT
+in your blood	in deinem Blut
+This is how it will come out.	So wird er herauskommen.
+Call it when the horned bar is full.	Ruf ihn, wenn die Leiste mit den Hörnern voll ist.
+Once more while it is awake, and it leaves with a burst.	Noch einmal, solange er wach ist, und er geht mit einem Ausbruch.
+Blood fills the bar: pools, hits, finishers, and whoever falls.	Blut füllt die Leiste: Lachen, Treffer, Finisher und jeder, der fällt.
+Answer Cut	Antwortschnitt
+After a deflection, your next strike sends a blade of ink ahead.	Nach einer Parade schickt dein nächster Hieb eine Tuscheklinge voraus.
+Even Breath	Ruhiger Atem
+Every finisher puts one more stroke of ink on your brush.	Jeder Finisher bringt einen weiteren Strich Tinte auf den Pinsel.
+Third Bow	Dritte Verbeugung
+Every third chain you finish shakes the stance of everyone near.	Jede dritte vollendete Kette erschüttert die Haltung aller in der Nähe.
+No Wasted Motion	Keine Bewegung zu viel
+Three clean deflections, and your next strike hits three times as hard.	Drei saubere Paraden, und dein nächster Hieb trifft dreimal so hart.
+Heavy Air	Schwere Luft
+The last strike pushes everyone near off balance.	Der letzte Hieb bringt alle in der Nähe aus dem Gleichgewicht.
+Wide Grave	Breites Grab
+Whoever you slay makes your next strike half again as hard.	Wen du fällst, der macht deinen nächsten Hieb um die Hälfte härter.
+The Plough	Der Pflug
+The last strike tears a row of thorns out of the ground ahead.	Der letzte Hieb reißt vor dir eine Reihe Dornen aus dem Boden.
+Mountain's Patience	Geduld des Berges
+Wait a second, and your next strike crushes the stance of all it hits.	Warte eine Sekunde, und dein nächster Hieb zerdrückt die Haltung aller Getroffenen.
+Quick Feet	Flinke Füße
+After a finisher you strike a quarter faster for four seconds.	Nach einem Finisher schlägst du vier Sekunden lang ein Viertel schneller.
+Needlework	Nadelarbeit
+The last cut of your chain leaves the foe Bleeding.	Der letzte Schnitt deiner Kette lässt den Gegner bluten.
+Between Two Beats	Zwischen zwei Schlägen
+Every deflection gives your dash back.	Jede Parade gibt dir den Dash zurück.
+Storm of Two	Sturm zu zweit
+Every twelfth hit sends a blade of ink to either side.	Jeder zwölfte Treffer schickt nach beiden Seiten eine Tuscheklinge.
+The last blow drags in everyone near, not only those it hits.	Der letzte Schlag zieht alle in der Nähe heran, nicht nur die Getroffenen.
+Ringing Chain	Klingende Kette
+A deflection lashes the three nearest foes.	Eine Parade peitscht die drei nächsten Gegner.
+Dead Calm	Windstille
+Foes caught by the last blow are Smudged.	Wen der letzte Schlag erwischt, der ist verwischt.
+Whirlpool	Strudel
+After the last blow the weight circles you once more.	Nach dem letzten Schlag kreist das Gewicht noch einmal um dich.
+Tailwind	Rückenwind
+Every shot you send home puts half a stroke of ink on your brush.	Jedes zurückgeschickte Geschoss bringt einen halben Strich Tinte auf den Pinsel.
+Updraft	Aufwind
+The last stroke sends a small blade of ink to either side.	Der letzte Schlag schickt nach beiden Seiten eine kleine Tuscheklinge.
+Light Step	Leichter Schritt
+After a deflection you strike a quarter faster for three seconds.	Nach einer Parade schlägst du drei Sekunden lang ein Viertel schneller.
+Typhoon	Taifun
+Every third chain ends in a gust that throws foes over.	Jede dritte Kette endet in einer Böe, die Gegner umwirft.
+Wet Edge	Nasse Kante
+The last stroke leaves the foe Bleeding.	Der letzte Strich lässt den Gegner bluten.
+Blot	Klecks
+Whoever you slay leaves a deep pool behind.	Wen du fällst, der hinterlässt eine tiefe Lache.
+Second Coat	Zweiter Anstrich
+The last stroke sends a blade of ink ahead.	Der letzte Strich schickt eine Tuscheklinge voraus.
+The last stroke plants a seal, at most every six seconds.	Der letzte Strich setzt ein Siegel, höchstens alle sechs Sekunden.
+Three at a time. They stay in, and a cut sets them off.	Drei auf einmal. Sie bleiben stecken, und ein Hieb sprengt sie.
+Fish Hooks	Angelhaken
+Two at a time. When they burst, the foe is left Bleeding.	Zwei auf einmal. Wenn sie platzen, blutet der Gegner.
+Open Fan	Offener Fächer
+Five in a wide fan. They do not fly far.	Fünf in einem weiten Fächer. Sie fliegen nicht weit.
+Copper	Kupfer
+One throw less. Bursting needles leap on to the two nearest foes.	Ein Wurf weniger. Platzende Nadeln springen auf die zwei nächsten Gegner über.
+Leaps from foe to foe and comes home.	Springt von Gegner zu Gegner und kommt heim.
+Long Wing	Langer Flügel
+Does not leap. Flies far and straight through everyone, there and back.	Springt nicht. Fliegt weit und gerade durch alle hindurch, hin und zurück.
+Stays where it strikes and grinds for a second.	Bleibt, wo er trifft, und mahlt eine Sekunde lang.
+Twins	Zwillinge
+Two at once. Each leaps one time less.	Zwei auf einmal. Jeder springt einmal weniger.
+Quick String	Schnelle Sehne
+A full draw goes through everyone in a row.	Voll gespannt geht der Pfeil durch alle in einer Reihe.
+Draws almost twice as fast. Two more arrows, softer hits.	Spannt fast doppelt so schnell. Zwei Pfeile mehr, schwächere Treffer.
+Paper Arrow	Papierpfeil
+A full draw seals the first foe it strikes.	Voll gespannt versiegelt der Pfeil den ersten Getroffenen.
+Long Rain	Langer Regen
+A full draw stops at the first foe, and arrows rain down around them.	Voll gespannt regnet es Pfeile um den ersten Getroffenen.
+It is angry, and it has twelve seconds.	Er ist wütend, und er hat zwölf Sekunden.
+The Hungry One	Der Hungrige
+Wakes for eight seconds. Every foe it slays feeds it two more.	Wacht acht Sekunden lang. Jeder Gefällte nährt ihn für zwei weitere.
+Thornback	Dornenrücken
+Two seconds less, but every strike tears up thorns.	Zwei Sekunden weniger, aber jeder Hieb reißt Dornen aus dem Boden.
+The Last Word	Das letzte Wort
+Leaves with a burst all by itself, and any burst closes a wound.	Geht von selbst mit Ausbruch, und jeder Ausbruch heilt eine Wunde.
+The Ink Demon	Der Tintendämon
+What comes out when the horned bar is full. Choose what it is like.	Er kommt, wenn die Hörnerleiste voll ist. Such dir aus, wie er ist.
+It Drinks	Er trinkt
+Blood on the ground and every blow you land fill its bar.	Blut am Boden und jeder deiner Treffer füllen seine Leiste.
+It Takes the Wounds	Er nimmt die Wunden
+While it is awake, blows cost it time, not you health.	Solange er wach ist, kosten Treffer ihn Zeit und dich kein Leben.
+It Goes Loudly	Er geht laut
+Call it again while it is awake and it bursts, harder the earlier.	Ruf ihn noch einmal, und er bricht aus, je früher, desto härter.
+The Till	Die Kasse
+%d mon inside. Every run adds to it	%d Mon darin. Jeder Lauf legt etwas dazu
+%d mon inside, something new at %d	%d Mon darin, etwas Neues ab %d
+%d mon. All you bring home goes in, half if you fall.	%d Mon. Was du heimbringst, kommt hinein, die Hälfte, wenn du fällst.
+In the till	In die Kasse
+In the till, %d to go	In die Kasse, noch %d
+A Stool by the Stand	Ein Hocker am Stand
+Everything the Ink Seller lays out costs a tenth less.	Alles, was der Tuschehändler auslegt, kostet ein Zehntel weniger.
+Shake the Cloth	Das Tuch ausschütteln
+Once per stand you can have other wares laid out, for 15 mon.	Einmal je Stand kannst du für 15 Mon andere Waren auslegen lassen.
+everything off, and other wares on	alles herunter, und andere Waren darauf
+shake	ausschütteln
+Fine. But I am not folding it again.	Gut. Aber noch einmal falte ich es nicht.
+The Wide Cloth	Das breite Tuch
+There is always one more gift on the stand.	Es liegt immer eine Gabe mehr aus.
+Under the Counter	Unter der Theke
+One gift on the stand counts double.	Eine Gabe am Stand zählt doppelt.
+  (two ranks at once)	  (zwei Ränge auf einmal)
+Something for the Road	Etwas für den Weg
+You set out with 30 mon.	Du brichst mit 30 Mon auf.
+The Good Drawer	Die gute Schublade
+The Ink Seller also sells a reforging for your blade.	Der Tuschehändler verkauft auch einen Umbau für deine Klinge.
+A Reforging	Ein Umbau
+the Inkstone taught him. Do not tell it how much he takes	der Tuschstein hat es ihm beigebracht. Sag ihm nicht, was es hier kostet
+a painted screen behind it. The demon's bar starts a quarter full	eine bemalte Stellwand dahinter. Die Dämonenleiste beginnt ein Viertel voll
+flowers and light beside it. The demon's bar starts half full	Blüten und Licht daneben. Die Dämonenleiste beginnt halb voll
+round lanterns on every post. Once per run, draw other cards	runde Laternen an jedem Pfosten. Einmal je Lauf andere Karten ziehen
+strings across the whole garden. Twice per run, draw other cards	Schnüre quer über den Garten. Zweimal je Lauf andere Karten ziehen
+stone lanterns around the water. You set out with 25 mon	Steinlaternen am Wasser. Du brichst mit 25 Mon auf
+lotus, and a golden carp. You set out with 50 mon	Lotus und ein goldener Karpfen. Du brichst mit 50 Mon auf
+a rope for the spirit in the tree. Beating a master closes one more wound	ein Seil für den Geist im Baum. Ein besiegter Meister schließt eine Wunde mehr
+lanterns in the branches. You set out with one more health	Laternen in den Zweigen. Du brichst mit einem Leben mehr auf
+more colours for the court. Runs bring a tenth more pigment	mehr Farben für den Hof. Läufe bringen ein Zehntel mehr Pigment
+fire bowls beside them. Runs bring a fifth more pigment	Feuerschalen daneben. Läufe bringen ein Fünftel mehr Pigment
+Second Wind	Zweiter Wind
+Slaying a foe gives your dash back.	Ein gefällter Gegner gibt dir den Dash zurück.
+Notch	Kerbe
+Every hit on the same foe lands 4% harder than the last, up to six times.	Jeder Treffer auf denselben Gegner sitzt 4% härter als der vorige, bis zu sechsmal.
+Afterglow	Nachglühen
+For four seconds after a seal bursts, your strikes deal 20% more damage.	Vier Sekunden lang nach einem geborstenen Siegel richten deine Hiebe 20% mehr Schaden an.
+Salt	Salz
+Your blade deals 20% more to foes who are Bleeding.	Deine Klinge richtet bei blutenden Gegnern 20% mehr Schaden an.
+Warm Bowl	Warme Schale
+Clear a room unhurt, and an old wound closes.	Räume einen Raum ohne Wunde, und eine alte schließt sich.
+Wake	Kielwasser
+Your dash ends in a ring that shoves foes away and shakes their stance.	Dein Dash endet in einem Ring, der Gegner wegstößt und ihre Haltung erschüttert.
+Curtain Call	Schlussapplaus
+A finisher ends in a full turn of the blade.	Ein Finisher endet in einer vollen Drehung der Klinge.
+Tight Weave	Dichtes Gewebe
+Whoever you deflect is Pinned for a moment.	Wen du parierst, der ist kurz festgesteckt.
+Blood Ink	Bluttinte
+Every 20th hit gives a stroke of ink. At rank II, every 12th.	Jeder 20. Treffer gibt einen Strich Tinte. Auf Rang II jeder 12.
+Bitter Tea	Bitterer Tee
+While you drink and a moment longer, nothing can touch you.	Solange du trinkst und einen Moment länger kann dich nichts berühren.
+Forked Stroke	Gegabelter Strich
+Every 8th hit leaps on to two more foes. At rank II, to three.	Jeder 8. Treffer springt auf zwei weitere Gegner über. Auf Rang II auf drei.
+Red Harvest	Rote Ernte
+Foes who die Bleeding leave a deep pool and feed the ink demon.	Wer blutend stirbt, hinterlässt eine tiefe Lache und nährt den Tintendämon.
+Long Memory	Langes Gedächtnis
+Every room you clear unhurt adds 4% damage, up to ten times. One wound, and it is forgotten.	Jeder Raum ohne Wunde bringt 4% mehr Schaden, bis zu zehnmal. Eine Wunde, und alles ist vergessen.
+Whirl	Wirbel
+Every fourth dash ends in a full turn of the blade.	Jeder vierte Dash endet in einer vollen Drehung der Klinge.
+Puppet Strings	Puppenfäden
+A finisher drags everyone nearby towards you.	Ein Finisher zieht alle in der Nähe zu dir.
+Echoing Steel	Hallender Stahl
+The last strike of your chain sends blades of ink in all four directions.	Der letzte Hieb deiner Kette schickt Tuscheklingen in alle vier Richtungen.
+Last Rites	Letzte Ehre
+Once per room, a deflection at one health closes a wound.	Einmal je Raum schließt eine Parade bei einem Leben eine Wunde.
+Gilded	Vergoldet
+Every 10 mon you carry add 1% damage, up to 15%. At rank II, up to 30%.	Je 10 Mon bei dir bringen 1% mehr Schaden, bis zu 15%. Auf Rang II bis zu 30%.
+Thousand Stitches	Tausend Stiche
+Hits on a Pinned foe run on through a thread to the next one.	Treffer auf Festgesteckte laufen an einem Faden weiter zum Nächsten.
+Open Letter	Offener Brief
+Every fourth deflection plants a seal for free.	Jede vierte Parade setzt ein Siegel umsonst.
+Loose Sheet I	Loses Blatt I
+Loose Sheet II	Loses Blatt II
+Loose Sheet III	Loses Blatt III
+Loose Sheet IV	Loses Blatt IV
+Five new gifts on the road: Second Wind, Notch, Afterglow, Salt, Warm Bowl.	Fünf neue Gaben auf dem Weg: Zweiter Wind, Kerbe, Nachglühen, Salz, Warme Schale.
+Five more: Wake, Curtain Call, Tight Weave, Blood Ink, Bitter Tea.	Fünf weitere: Kielwasser, Schlussapplaus, Dichtes Gewebe, Bluttinte, Bitterer Tee.
+Five more: Forked Stroke, Red Harvest, Long Memory, Whirl, Puppet Strings.	Fünf weitere: Gegabelter Strich, Rote Ernte, Langes Gedächtnis, Wirbel, Puppenfäden.
+The last five: Echoing Steel, Last Rites, Gilded, Thousand Stitches, Open Letter.	Die letzten fünf: Hallender Stahl, Letzte Ehre, Vergoldet, Tausend Stiche, Offener Brief.
+FOUND ON THE ROAD	UNTERWEGS ZU FINDEN
+Cuts, deflections and finishers fill your sleeve again.	Hiebe, Paraden und Finisher füllen deinen Ärmel wieder.
+The Long Savings	Lange gespart
+The mon you have left goes into The Till in the studio. All of it when you win, half when you fall.	Übriges Mon kommt in die Kasse im Studio. Alles, wenn du gewinnst, die Hälfte, wenn du fällst.
+A fuller till makes the Ink Seller's stand better, in six steps.	Je voller die Kasse, desto besser der Stand des Tuschehändlers, in sechs Stufen.
+Every weapon has four ranks to engrave, in The Arms Book.	Jede Waffe hat vier Ränge zum Gravieren, im Waffenbuch.
+Needles, star, bow and ink demon each learn three other ways. A caught star needs a moment before it flies again.	Nadeln, Stern, Bogen und Tintendämon lernen je drei andere Arten. Ein gefangener Stern braucht einen Moment, bevor er wieder fliegt.
+Four loose sheets bring twenty new gifts to the road.	Vier lose Blätter bringen zwanzig neue Gaben auf den Weg.
+Every painted corner of the studio can be painted twice more, and helps you set out.	Jede gemalte Ecke im Studio lässt sich zweimal weitermalen und hilft dir beim Aufbruch.
+Prices climb more evenly. What you already own stays yours.	Die Preise steigen gleichmäßiger. Was dir schon gehört, bleibt deins.

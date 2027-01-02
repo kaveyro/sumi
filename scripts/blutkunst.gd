@@ -89,6 +89,7 @@ func hieb(n: Ninja, f: float, letzt: bool) -> float:
 	var m := 1.
 	if form and letzt and not n.ausDash: var vorn := n.global_position + n.ziel * 1.9; sp.nach(.03, func() -> void: dornen(vorn, 1.9, 12, .8 * f); sp.stopp = maxf(sp.stopp, .07); sp.ruettel = minf(sp.ruettel + .4, 1.); sp.druckwelle(vorn, 2.6, ROT, .4, true))
 	elif form and letzt: sp._sichel(n.global_position, n.ziel, 1.1 * f, 1.35, .6); (sp.sicheln[-1]["h"] as Hieb).blutig()
+	if form and spiel() == "stachel" and not (letzt and not n.ausDash): var wo := n.global_position + n.ziel * 1.7; sp.nach(.04, func() -> void: if not sp.vorbei: dornen(wo, .8, 5, .45 * f))
 	if hiebe <= 0: return m
 	hiebe -= 1; m = 1.45 + .01 * Koennen.w(sp.lauf, "rotklinge"); jetzt = true; sp._sichel(n.global_position, n.ziel, .7 * f, 1.15, .42); sp.sicheln[-1]["blut"] = true; var h: Hieb = sp.sicheln[-1]["h"]; if wegart() == "": h.blutig()
 	else: h.faerbe(ton())
@@ -169,7 +170,8 @@ func bricht_aus() -> void:
 	sp.druckwelle(o, 6., ROT, .7, true); sp.druckwelle(o + Vector3(0, 1.1, 0), 2.6, ROT, .5); sp.klang.spiel("wumm", o, 4., .7); sp.klang.spiel("spalt", o, 1., .6); sp.klang.spiel("laut_tief", o, 4., .8); sp.klang.spiel("gong", o, -1., .45); sp.tat("daemon")
 	for i in 7: var w := TAU * i / 7.; sp.blut.spritz(o + Vector3(0, 1.1, 0), Vector3(cos(w), .25, sin(w)), .9)
 	sp.welt.rund(o, 3.4, 2); for g: Samurai in sp.platz.nahe(o, 5.5): var d := g.global_position - o; d.y = 0.; _trifft(g, 1., d, 1.5); if is_instance_valid(g) and g.lebt(): g.umgeworfen(d.normalized(), 8., 1., true)
-func dauer() -> float: return DAUER + 3. * sp.hat("t_daemon") + Koennen.w(sp.lauf, "lange")
+func spiel() -> String: return Ausbau.spielart(sp.lauf, "daemon")
+func dauer() -> float: return DAUER + float({"hunger": -4., "stachel": -2.}.get(spiel(), 0.)) + 3. * sp.hat("t_daemon") + Koennen.w(sp.lauf, "lange")
 func macht() -> float: return 1.5 * (1. + .01 * Koennen.w(sp.lauf, "hoerner")) if form else 1.
 func labt() -> void: if form: rest = minf(rest + Koennen.w(sp.lauf, "fest"), dauer())
 func eile() -> float: return 1.18 if form else 1.
@@ -180,14 +182,14 @@ func faengt(schaden: int) -> bool:
 	var n := sp.ninja; rest -= 2.2 * schaden; n.unverwundbar = .45; sp.blut.stoss(n.global_position + Vector3(0, 1.1, 0), Vector3.ZERO, 1.8, true, .3); sp.klang.spiel("bruch", n.global_position, -3., .8); sp.ruettel = minf(sp.ruettel + .3, 1.); return true
 func getoetet(_g: Samurai) -> void:
 	lade(.05); if not form: return
-	opfer += 1; rest = minf(rest + .7, dauer()); faden(_g.global_position, sp.ninja.global_position + Vector3(0, 1., 0), 20, .3); if opfer % 4 == 0 and sp.ninja.leben > 0 and sp.ninja.leben < sp.ninja.maxLeben: sp.ninja.leben += 1; sp.klang.spiel("ting", sp.ninja.global_position, -5., .7)
+	opfer += 1; rest = minf(rest + (2.7 if spiel() == "hunger" else .7), maxf(dauer(), DAUER)); faden(_g.global_position, sp.ninja.global_position + Vector3(0, 1., 0), 20, .3); if opfer % 4 == 0 and sp.ninja.leben > 0 and sp.ninja.leben < sp.ninja.maxLeben: sp.ninja.leben += 1; sp.klang.spiel("ting", sp.ninja.global_position, -5., .7)
 # Der letzte Ausbruch: alles auf einmal. Je mehr Zeit uebrig war, desto schwerer
 func flut() -> void:
 	var n := sp.ninja; rest = maxf(rest, 1.); n._merke(); n.zustand = Ninja.WANDEL; n.wandelArt = "flut"; n.t = 0.; n.puffer = ""; n.v = Vector3.ZERO; n.kombo = 0; n.unverwundbar = 1.6; sp.zoom = 1.2; sp.klang.spiel("laut_tief", n.global_position, 2., 1.1); sp.klang.spiel("einzug", n.global_position, -1., .7); for i in 3: var w := TAU * i / 3.; faden(n.global_position + Vector3(cos(w), 0, sin(w)) * 3.5, n.global_position + Vector3(0, 1., 0), 10, .3)
 # Er schlaegt auf
 func flute() -> void:
 	if not form: return
-	var n := sp.ninja; var o := n.global_position; o.y = 0.; var s := 2. + .32 * rest; sp.stopp = .12; sp.umkehr = .08; sp.umkehrTon = Vector3(1., .5, .45); sp.zoom = 1.4; sp.klang.spiel("wumm", o, 4., .6); sp.klang.spiel("wirbel", o, 0., .6); n.unverwundbar = 1.1; if n.leben > 0: n.leben = mini(n.leben + Koennen.w(sp.lauf, "ebbe"), n.maxLeben)
+	var n := sp.ninja; var o := n.global_position; o.y = 0.; var s := 2. + .32 * rest; sp.stopp = .12; sp.umkehr = .08; sp.umkehrTon = Vector3(1., .5, .45); sp.zoom = 1.4; sp.klang.spiel("wumm", o, 4., .6); sp.klang.spiel("wirbel", o, 0., .6); n.unverwundbar = 1.1; if n.leben > 0: n.leben = mini(n.leben + Koennen.w(sp.lauf, "ebbe") + int(spiel() == "wort"), n.maxLeben)
 	dornen(o, 2.2, 14, s); for i in 2: sp.nach(.12 + .13 * i, func() -> void: _kranz(o, 3.5 + 1.5 * i, 16 + 8 * i, s * (.8 - .2 * i)))
 	_ende(true)
 func _kranz(o: Vector3, r: float, zahl: int, schaden: float) -> void:
@@ -214,7 +216,9 @@ func takt(dt: float) -> void:
 		_tropf -= dt; n.schwert.set_instance_shader_parameter("blut", .95); n.links.set_instance_shader_parameter("blut", .95); sp.nassF[n.get_instance_id()] = 9
 		if _tropf <= 0. and n.visible: _tropf = .03; var w := randf() * TAU; var o := n.global_position + Vector3(cos(w) * .45, randf_range(.1, 1.5), sin(w) * .45); sp.blut.tropfen(o, Vector3(-sin(w) * 1.6, randf_range(1.6, 3.6), cos(w) * 1.6) + n.v * .6, randf_range(.025, .06), randf() < .75)
 		n.setze("blitz", .16 if rest < 2.5 and fmod(rest, .4) < .12 else 0.)
-		if rest <= 0. or n.zustand == Ninja.TOT: n.setze("blitz", 0.); _ende(true)
+		if rest <= 0. and spiel() == "wort" and sp.lauf.phase == Lauf.KAMPF and n.zustand not in [Ninja.TOT, Ninja.WANDEL]:
+			rest = .01; if n.zustand not in [Ninja.FINAL, Ninja.SZENE, Ninja.IAI]: flut()
+		elif rest <= 0. or n.zustand == Ninja.TOT: n.setze("blitz", 0.); _ende(true)
 	var k := 0
 	for i in range(D.size() - 1, -1, -1): D[i]["t"] += dt; if float(D[i]["t"]) > 1.15: D.remove_at(i)
 	for d in D:

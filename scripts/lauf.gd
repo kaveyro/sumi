@@ -108,6 +108,27 @@ const GABEN := {
 	"n_knoten": [NADEL, "Double Knot", 2, "Whoever you Pin stays Pinned a third longer."],
 	"n_stramm": [NADEL, "Pulled Tight", 3, "Your blade deals 25% more to foes who are Pinned."],
 	"n_saum": [NADEL, "Basting Stitch", 1, "A finisher leaves everyone close by Pinned."],
+	# Neue Gaben auf losen Blaettern (Ausbau.PAKET), gewirkt wird in Schliff
+	"x_atem": [WIND, "Second Wind", 1, "Slaying a foe gives your dash back."],
+	"x_kerbe": [KLINGE, "Notch", 2, "Every hit on the same foe lands 4% harder than the last, up to six times."],
+	"x_glut": [LICHT, "Afterglow", 2, "For four seconds after a seal bursts, your strikes deal 20% more damage."],
+	"x_salz": [BLUT, "Salt", 2, "Your blade deals 20% more to foes who are Bleeding."],
+	"x_schale": [HERZ, "Warm Bowl", 1, "Clear a room unhurt, and an old wound closes."],
+	"x_sog": [WIND, "Wake", 2, "Your dash ends in a ring that shoves foes away and shakes their stance."],
+	"x_ring": [KLINGE, "Curtain Call", 2, "A finisher ends in a full turn of the blade."],
+	"x_heft": [NADEL, "Tight Weave", 2, "Whoever you deflect is Pinned for a moment."],
+	"x_ader": [LICHT, "Blood Ink", 2, "Every 20th hit gives a stroke of ink. At rank II, every 12th."],
+	"x_bitter": [HERZ, "Bitter Tea", 1, "While you drink and a moment longer, nothing can touch you."],
+	"x_gabel": [WIND, "Forked Stroke", 2, "Every 8th hit leaps on to two more foes. At rank II, to three."],
+	"x_ernte": [BLUT, "Red Harvest", 2, "Foes who die Bleeding leave a deep pool and feed the ink demon."],
+	"x_mut": [HERZ, "Long Memory", 1, "Every room you clear unhurt adds 4% damage, up to ten times. One wound, and it is forgotten."],
+	"x_kreisel": [KLINGE, "Whirl", 1, "Every fourth dash ends in a full turn of the blade."],
+	"x_faeden": [NADEL, "Puppet Strings", 2, "A finisher drags everyone nearby towards you."],
+	"x_echo": [KLINGE, "Echoing Steel", 1, "The last strike of your chain sends blades of ink in all four directions."],
+	"x_rest": [HERZ, "Last Rites", 1, "Once per room, a deflection at one health closes a wound."],
+	"x_gold": [HERZ, "Gilded", 2, "Every 10 mon you carry add 1% damage, up to 15%. At rank II, up to 30%."],
+	"x_stich": [NADEL, "Thousand Stitches", 2, "Hits on a Pinned foe run on through a thread to the next one."],
+	"x_brief": [LICHT, "Open Letter", 1, "Every fourth deflection plants a seal for free."],
 	"p_stahl": [PAAR, "Signed Steel", 1, "The last strike of your chain plants a seal.", 28, [KLINGE, LICHT]],
 	"p_sturm": [PAAR, "Crimson Gale", 1, "Dashing over blood sends a crescent ahead of you.", 17, [WIND, BLUT]],
 	"p_donner": [PAAR, "Thunder Step", 1, "Your dash bursts where it began.", 14, [WIND, LICHT]],
@@ -237,7 +258,7 @@ func neu() -> void:
 		weg = sp.uebungWeg; if stufe >= TOR1: route.append_array([KOENIG, WEGE[weg], KLINGE, DUELL, LICHT, RAST]); gaben.merge({"schaerfe": 2, "eile": 1, "m_klinge": 1, "geduld": 1}, true)
 		n.leben = n.maxLeben; n.flaschen = n.maxFlaschen; betrete(KOENIG if stufe < TOR1 else ende()); return
 	if modus == "woche": Woche.beginn(self)
-	Koennen.beginn(self); if zaehlt() and Werk.tee != "" and not sp.titelbild: _tee()
+	Koennen.beginn(self); Ausbau.beginn(self); if zaehlt() and Werk.tee != "" and not sp.titelbild: _tee()
 	betrete(0, sp.argumente.get("raum", "arena")); vorab = Werk.hat.has("anfang") and not sp.pruefung; if vorab: phase = FERTIG; warteT = 1.1
 # Schriftzeichen einer Gabe in Listen
 static func bild(id: String) -> int: return GABEN[id][4] if GABEN[id][0] in [UMBAU, FUND] else GABEN[id][0]
@@ -382,6 +403,7 @@ func _wolf() -> void:
 func raum_fertig() -> void:
 	if eigenEnde.is_valid(): var c := eigenEnde; eigenEnde = Callable(); sp.klang.ziel = .2; c.call(); return
 	if auftrag != null: auftrag.schluss()
+	sp.schliff.raum_fertig()
 	Mischung.geschafft(self)
 	phase = FERTIG; warteT = 2.; sp.klang.ziel = .2; sp.tat("erste"); nachher = gegner_im_duell(); var nr := Netsuke.wachse(self)
 	if nr > 0: sp.anzeige.meldung("%s %s" % [Netsuke.WERT[Netsuke.haengt][0], roem(nr)], Netsuke.text(Netsuke.haengt, nr)); sp.klang.spiel("gong", sp.ninja.global_position, -8., 1.5)
@@ -400,6 +422,7 @@ func _meister_besiegt() -> void:
 	if not Werk.taten.has(sp.ninja.waffe): sp.tat(sp.ninja.waffe)
 	if bossOhne: sp.tat("rein")
 	if verflucht(): sp.tat("fluch")
+	if Ausbau.gilt(self) and Ausbau.stufe("baum") > 0 and sp.ninja.leben > 0: sp.ninja.leben = mini(sp.ninja.leben + 1, sp.ninja.maxLeben)
 	if art == KOENIG and not sp.uebung:
 		if not getrunken: sp.tat("trocken")
 		if Woche.zahl(self) >= 3: sp.tat("schwur")
@@ -419,7 +442,7 @@ func _offen(k: String) -> bool:
 		PAAR: return Werk.hat.has("paare") and (G[5] as Array).all(func(x: int) -> bool: return traegt(x) > 0)
 		MEISTER, FLUCH, HAENDLER, UMBAU, FUND: return false
 	if k in ["z_nadel", "z_stern", "z_bogen"]: return k == "z_" + Werk.zweit
-	return k != "kuerbis" or hat("f_duerre") == 0
+	return Ausbau.frei(self, k) and (k != "kuerbis" or hat("f_duerre") == 0)
 # Liegt auf dem Platz dieser Gabe schon eine andere?  Dann tauscht sie, der Rang bleibt
 func ersetzt(k: String) -> String:
 	if not Platz.WO.has(k) or hat(k) > 0: return ""
@@ -483,11 +506,12 @@ func _meister(k: Array[String]) -> String:
 	return {KLINGE: "knife", WIND: "brush", LICHT: "stamp", BLUT: "cinnabar", HERZ: "paper", RAST: "paper", NADEL: "needle"}.get(art, "")
 # Zweiter Blick: einmal je Gebiet neu ziehen
 func _strecke() -> int: return 2 if tief else 1 if gebiet() > 0 else 0
-func darf_neu() -> bool: return ((Werk.hat.has("blick") and blicke <= _strecke()) or Netsuke.blicke > 0) and siegelart() != "" and art != FLUCH
+func darf_neu() -> bool: return ((Werk.hat.has("blick") and blicke <= _strecke()) or Netsuke.blicke > 0 or int(folgen.get("glanz", 0)) > 0) and siegelart() != "" and art != FLUCH
 func neu_ziehen() -> void:
 	if not darf_neu(): return
 	if Werk.hat.has("blick") and blicke <= _strecke(): blicke = _strecke() + 1
-	else: Netsuke.blicke -= 1
+	elif Netsuke.blicke > 0: Netsuke.blicke -= 1
+	else: folgen["glanz"] = int(folgen["glanz"]) - 1
 	var k := ziehe(art); sp.klang.spiel("wirbel", Vector3.ZERO, -8., 1.3); sp.anzeige.wahl.auf(k, sp.anzeige.wahl.meister)
 
 # ---- Worte
@@ -650,16 +674,33 @@ func _laden() -> void:
 	_tore_auf(); var P := Vector3(-6.2, 0, -.4)
 	for o: Vector3 in [P, Vector3(6.2, 0, -.4), Vector3(-5.6, 0, 2.6), Vector3(5.6, 0, 2.6), Vector3(0, 0, -4.2)]: if frei(o, 1.5): P = o; break
 	var hin := (Vector3(0, 0, .8) - P).normalized(); _ding("stand", P - hin * .7, atan2(hin.x, hin.z) + PI); var f := _figur("samurai_haendler", "kopf_haendler", "", P + hin * .35); f.stimme = "seller"; f.sage(SPRUECHE.pick_random())
-	var waren: Array[Dictionary] = []; var pool: Array = GABEN.keys().filter(func(k: String) -> bool: return _offen(k) and GABEN[k][0] != SIEGELART); mische(pool)
-	for k: String in pool.slice(0, 3 if Werk.hat.has("laden") else 2): waren.append({"id": k, "preis": 42 + 14 * hat(k) + (18 if GABEN[k][0] == PAAR else 0)})
+	_auslage(P, hin, f, false)
+# Was auf dem Tuch liegt. Die Kasse im Studio (Ausbau.KASSE) macht es mehr und billiger
+func _auslage(P: Vector3, hin: Vector3, f: Statist, zweites: bool) -> void:
+	var ks := Ausbau.laden(self); var waren: Array[Dictionary] = []; var pool: Array = GABEN.keys().filter(func(k: String) -> bool: return _offen(k) and GABEN[k][0] != SIEGELART); mische(pool); pool = pool.slice(0, (3 if Werk.hat.has("laden") else 2) + int(ks >= 3)); var zwei := ""
+	if ks >= 4: for k: String in pool: if hat(k) + 2 <= int(GABEN[k][2]) and ersetzt(k) == "": zwei = k; break
+	for k: String in pool: waren.append({"id": k, "preis": roundi((42 + 14 * hat(k) + (18 if GABEN[k][0] == PAAR else 0)) * (1.6 if k == zwei else 1.))})
 	waren.append({"id": "schliff", "preis": 45 + 15 * hat("schliff")}); if Werk.hat.has("laden") and hat("leben") < 2: waren.append({"id": "leben", "preis": 65})
-	waren.append({"id": "", "preis": 22}); for w in waren: w["preis"] = Woche.preis(self, w["preis"])
-	for i in waren.size():
-		var w := (i - (waren.size() - 1) * .5) * .62; var o := P + hin.rotated(Vector3.UP, w) * 3.1; var id: String = waren[i]["id"]
-		if id == "": ort(o, HERZ, "Rice and Water", "closes two wounds, fills your gourds", "buy", _speise.bind(f), waren[i]["preis"]); continue
-		var G: Array = GABEN[id]; ort(o, G[4] if G.size() > 4 else G[0], G[1], G[3] + ("" if ersetzt(id) == "" else "  (replaces %s)" % GABEN[ersetzt(id)][1]), "buy", _kauf.bind(id, f), waren[i]["preis"])
+	if ks >= 6 and sp.umbau.anzahl() < 2: waren.append({"id": "umbau", "preis": 110})
+	waren.append({"id": "", "preis": 22}); if ks >= 2 and not zweites: waren.append({"id": "tuch", "preis": 15})
+	for w in waren: w["preis"] = Woche.preis(self, w["preis"]) if ks < 1 else roundi(Woche.preis(self, w["preis"]) * .9)
+	var n_ := waren.size(); var weit := 3.1 if n_ < 7 else 3.5; var eng := minf(.62, 3.6 / (n_ - 1))
+	for i in n_:
+		var o := P + hin.rotated(Vector3.UP, (i - (n_ - 1) * .5) * eng) * weit; var id: String = waren[i]["id"]; var p: int = waren[i]["preis"]
+		match id:
+			"": ort(o, HERZ, "Rice and Water", "closes two wounds, fills your gourds", "buy", _speise.bind(f), p)
+			"tuch": ort(o, HAENDLER, "Shake the Cloth", "everything off, and other wares on", "shake", _schuettle.bind(P, hin, f), p)
+			"umbau": ort(o, UMBAU, "A Reforging", "the Inkstone taught him. Do not tell it how much he takes", "buy", _schmiede, p)
+			_: var G: Array = GABEN[id]; ort(o, G[4] if G.size() > 4 else G[0], G[1], G[3] + ("  (two ranks at once)" if id == zwei else "" if ersetzt(id) == "" else "  (replaces %s)" % GABEN[ersetzt(id)][1]), "buy", _kauf.bind(id, f, 2 if id == zwei else 1), p)
+func _schuettle(P: Vector3, hin: Vector3, f: Statist) -> bool:
+	for x in orte: (x["z"] as Node).queue_free()
+	orte.clear(); nah = {}; sp.klang.spiel("wirbel", P, -5., 1.2); f.sage("Fine. But I am not folding it again."); _auslage(P, hin, f, true); return true
+func _schmiede() -> bool:
+	var u: Array[String] = []; var U := sp.umbau.fuer(sp.ninja.waffe); mische(U); u.assign(U.slice(0, 3)); noch = 1; doppelt = false; phase = WAHL; sp.klang.spiel("gong", sp.ninja.global_position, -5., 1.2); sp.anzeige.wahl.auf(u, "inkstone", Umbau.SPRUECHE[wurf.randi_range(0, Umbau.SPRUECHE.size() - 1)]); return true
 func _speise(f: Statist) -> bool: var n := sp.ninja; n.leben = mini(n.leben + 2, n.maxLeben); n.flaschen = n.maxFlaschen; f.sage("Slowly. It was expensive to steal."); return true
-func _kauf(id: String, f: Statist) -> bool: gib(id); f.sage(["Good eye. Well. Good mask.", "No returns.", "He would have painted you smarter.", "A pleasure, faceless one."].pick_random()); return true
+func _kauf(id: String, f: Statist, mal := 1) -> bool:
+	for i in mal: gib(id)
+	f.sage(["Good eye. Well. Good mask.", "No returns.", "He would have painted you smarter.", "A pleasure, faceless one."].pick_random()); return true
 
 # ---- Der schwarze Schrein
 func _schrein() -> void:
@@ -684,6 +725,7 @@ func _werkstatt() -> void:
 	elif Modell.gibt("katze"): _ding("katze", KATZE, -.7); halbe = extra.back()
 	_ding("kordel", KORDEL, .25); _ding("heftpult", PULT + Vector3(.1, 0, -.95), 0.); sp.kreise.append([PULT.x + .1, PULT.z - .95, .75]); _werkorte()
 	if Koennen.gewinn > 0: var g := Koennen.gewinn; var st := Koennen.stufe(); Koennen.gewinn = 0; sp.nach(1.2, func() -> void: sp.anzeige.meldung("Level %d" % st if st > Koennen.vorher else "Practice", "+%d practice. %s" % [g, "A new point for the Copybook." if st > Koennen.vorher else "Every line counts."], true), atelier)
+	if Ausbau.neu > 0: var ks := Ausbau.neu; Ausbau.neu = 0; sp.nach(1.4, func() -> void: sp.anzeige.meldung(Ausbau.KASSE[ks - 1][1], Ausbau.KASSE[ks - 1][2], true), atelier)
 	alltag = null; if not sp.pruefung or sp.argumente.has("alltag"): alltag = Alltag.new(); add_child(alltag); extra.append(alltag); alltag.beginne(sp, leute, atelier.bewohner); _werkorte()
 	if Stimmen.stumm: return
 	if not Stimmen.kommt and not Stimmen.strich_offen(): _gruss(); return
@@ -778,11 +820,12 @@ func _werkorte() -> void:
 	var kp := Koennen.punkte(); ort(PULT, 46, "The Copybook", "level %d, %d point%s to spend" % [Koennen.stufe(), kp, "" if kp == 1 else "s"] if kp > 0 else "level %d, practice makes the line" % Koennen.stufe(), "practice", _oeffne.bind("koennen", PULT), 0, {"still": true, "ton": Spiel.GOLD * 1.1 if kp > 0 else Vector3.ONE * .95})
 	if Erinnerung.zahl() > 0: var nn := Erinnerung.neue(); ort(WANDSCHIRM, 57, "The Folding Screen", "%d of %d memories open%s" % [Erinnerung.zahl(), Erinnerung.ALLE.size(), ", %d not played yet" % nn if nn > 0 else ""], "remember", _oeffne.bind("erinnerungen", WANDSCHIRM), 0, {"still": true, "ton": Spiel.GOLD * 1.1 if nn > 0 else Vector3.ONE * .95})
 	else: ort(WANDSCHIRM, 57, "The Folding Screen", "six empty panels. Bring somebody a Lost Thing", "", func() -> bool: return false, 0, {"still": true, "ton": Vector3.ONE * .6})
+	ort(KASSE, HAENDLER, "The Till", "%d mon inside. Every run adds to it" % Ausbau.kasse if Ausbau.kassenstufe() >= Ausbau.KASSE.size() else "%d mon inside, something new at %d" % [Ausbau.kasse, Ausbau.KASSE[Ausbau.kassenstufe()][0]], "open", _oeffne.bind("kasse", KASSE), 0, {"still": true})
 	ort(SPIEGEL, 26, "The Mirror", "look under the mask", "look", func() -> bool: sp.anzeige.gesicht.auf(Callable(), true); return false, 0, {"still": true})
 	if is_instance_valid(atelier): atelier.orte(self)
 	if is_instance_valid(katze): ort(katze.global_position, 20, "The Cat", "finished, and not grateful", "pet", _streichle, 0, {"still": true, "ton": Vector3.ONE * .7})
 	elif Modell.gibt("katze"): ort(KATZE + Vector3(0, 0, .5), 20, "Half a Cat", "the rest was never painted", "pet", _streichle, 0, {"still": true, "ton": Vector3.ONE * .7})
-const WANDSCHIRM := Vector3(-22.4, 0, 5.9); const WAFFENBUCH := Vector3(-14.4, 0, -3.1); const SPIEGEL := Vector3(7.7, 0, 8.6); const PULT := Vector3(2.4, 0, 7.4)
+const KASSE := Vector3(5.3, 0, -4.); const WANDSCHIRM := Vector3(-22.4, 0, 5.9); const WAFFENBUCH := Vector3(-14.4, 0, -3.1); const SPIEGEL := Vector3(7.7, 0, 8.6); const PULT := Vector3(2.4, 0, 7.4)
 const WAFFENPLATZ := [Vector3(-14.2, 0, -5.9), Vector3(-16.25, 0, -5.9), Vector3(-18.3, 0, -5.9), Vector3(-20.35, 0, -5.9), Vector3(-22.4, 0, -5.9), Vector3(-24.45, 0, -5.9), Vector3(-26.5, 0, -5.9)]
 const WERKPLATZ := [Vector3(-5.6, 0, 3.4), Vector3(6.1, 0, -6.8), Vector3(7.3, 0, 2.9), Vector3(16.1, 0, 4.6), Vector3(15.4, 0, 18.6), Vector3(23., 0, 3.8)]
 
@@ -815,9 +858,9 @@ func _lohn() -> int:
 	if sp.uebung or modus == "werk": return 0
 	if modus == "duo": return 3 if not sieg else 12 + (40 if Paar.zeit(Paar.wahl) <= 0. else 0)
 	var r := stufe if sieg else stufe - 1; var x := r * 1.5; for a in route.slice(0, r): x += {KRANICH: 6., KOENIG: 14., GLOCKE: 24., WEISS: 26., SPIELER: 28., ARCHIV: 29., THRON: 30., SHOGUN: 30., MALER: 60.}.get(a, 0.)
-	return maxi(1, roundi(x * (1. if modus == "woche" else Werk.faktor())))
+	return maxi(1, roundi(x * (1. if modus == "woche" else Werk.faktor()) * (Ausbau.lohn() if Ausbau.gilt(self) else 1.)))
 func _merke() -> void:
-	neu_rekord = false; lohn = _lohn(); if sp.uebung: return
+	neu_rekord = false; lohn = _lohn(); Ausbau.zahle_ein(self); if sp.uebung: return
 	Fortgang.ende(self); if zaehlt(): Werk.erinnere(gaben); Aushang.zaehle(self)
 	Chronik.merke(self)
 	Koennen.gib(self); Oeffnung.pruefe(); if Koennen.stufe() >= 10: sp.tat("stufe10")

@@ -20,18 +20,22 @@ const SCHALE := {
 # Freischaltungen in der Werkstatt: [Name, Erklaerung, Preis, Voraussetzung]
 const WERKE := {
 	"nodachi": ["Nodachi", "A second weapon: slow, huge, crushes a raised guard.", 30, ""],
-	"kodachi": ["Twin Kodachi", "A third weapon: five fast cuts from close range.", 60, "nodachi"],
-	"kusarigama": ["Kusarigama", "A fourth weapon: a sickle on a long chain that drags foes in.", 80, "kodachi"],
-	"faecher": ["War Fan", "A fifth weapon: an iron fan that sends arrows home.", 100, "kusarigama"],
-	"pinsel": ["The Brush", "A sixth weapon: what you paint stays standing in the air.", 120, "maler"],
-	"stern": ["Throwing Star", "For your sleeve: leaps from foe to foe and comes home.", 35, ""],
-	"bogen": ["Short Bow", "For your back: draw it on the run, and let one arrow take a whole row.", 75, "stern"],
-	"paare": ["Paired Arts", "Gifts born from two schools at once enter the scroll.", 45, ""],
+	"kodachi": ["Twin Kodachi", "A third weapon: five fast cuts from close range.", 80, "nodachi"],
+	"kusarigama": ["Kusarigama", "A fourth weapon: a sickle on a long chain that drags foes in.", 140, "kodachi"],
+	"faecher": ["War Fan", "A fifth weapon: an iron fan that sends arrows home.", 200, "kusarigama"],
+	"pinsel": ["The Brush", "A sixth weapon: what you paint stays standing in the air.", 280, "maler"],
+	"stern": ["Throwing Star", "For your sleeve: leaps from foe to foe and comes home.", 40, ""],
+	"bogen": ["Short Bow", "For your back: draw it on the run, and let one arrow take a whole row.", 110, "stern"],
+	"paare": ["Paired Arts", "Gifts born from two schools at once enter the scroll.", 60, ""],
 	"blick": ["Second Glance", "Once per region, redraw the cards you are offered.", 35, ""],
 	"laden": ["The Long Shelf", "The Ink Seller lays out two more wares.", 30, ""],
-	"fluch": ["The Black Shrine", "Shrines appear that trade power for a curse.", 40, ""],
-	"anfang": ["First Stroke", "Choose a gift before the first room.", 70, "blick"],
-	"rolle": ["The Long Scroll", "A trial without end. How far does the paper reach?", 50, ""]}
+	"fluch": ["The Black Shrine", "Shrines appear that trade power for a curse.", 55, ""],
+	"anfang": ["First Stroke", "Choose a gift before the first room.", 120, "blick"],
+	"rolle": ["The Long Scroll", "A trial without end. How far does the paper reach?", 60, ""],
+	"blatt1": ["Loose Sheet I", "Five new gifts on the road: Second Wind, Notch, Afterglow, Salt, Warm Bowl.", 80, ""],
+	"blatt2": ["Loose Sheet II", "Five more: Wake, Curtain Call, Tight Weave, Blood Ink, Bitter Tea.", 120, "blatt1"],
+	"blatt3": ["Loose Sheet III", "Five more: Forked Stroke, Red Harvest, Long Memory, Whirl, Puppet Strings.", 170, "blatt2"],
+	"blatt4": ["Loose Sheet IV", "The last five: Echoing Steel, Last Rites, Gilded, Thousand Stitches, Open Letter.", 230, "blatt3"]}
 
 # Schwuere: machen den Weg haerter, jeder bringt ein Fuenftel mehr Pigment
 const SCHWUERE := {
@@ -71,7 +75,7 @@ static func erinnere(gaben: Dictionary) -> void:
 	letzte = {}; for k: String in gaben: var s: int = Lauf.GABEN[k][0]; s = Lauf.LICHT if s == Lauf.SIEGELART else s; if s in Lauf.SCHULEN: letzte[s] = int(letzte.get(s, 0)) + int(gaben[k])
 
 static func lade(pruefung: bool) -> void:
-	fest = pruefung; pigment = 0; hat = {}; taten = {}; schwur = {}; waffe = "katana"; zweit = "nadel"; formen = {}; freunde = {}; begleiter = ""; geloest = {}; schal = "jade"; angefangen = {}; tee = ""; siegel = 29; laune = 0; Aushang.lies(null); Tracht.lies(null); Fund.lies(null); Erinnerung.lies(null); Koennen.lies(null); Waffenprobe.lies(null); Oeffnung.lies(null); frisch = []; letzte = {}; chronik = []; bilder = {}; Netsuke.raeume = {}; Netsuke.haengt = ""; if fest: return
+	fest = pruefung; pigment = 0; hat = {}; taten = {}; schwur = {}; waffe = "katana"; zweit = "nadel"; formen = {}; freunde = {}; begleiter = ""; geloest = {}; schal = "jade"; angefangen = {}; tee = ""; siegel = 29; laune = 0; Aushang.lies(null); Tracht.lies(null); Fund.lies(null); Erinnerung.lies(null); Koennen.lies(null); Waffenprobe.lies(null); Oeffnung.lies(null); Ausbau.lies(null); frisch = []; letzte = {}; chronik = []; bilder = {}; Netsuke.raeume = {}; Netsuke.haengt = ""; if fest: return
 	var c := ConfigFile.new(); if c.load(DATEI) != OK: return
 	pigment = int(c.get_value("werk", "pigment", 0)); waffe = str(c.get_value("werk", "waffe", "katana")); schal = str(c.get_value("werk", "schal", "jade"))
 	for x: String in c.get_value("werk", "hat", []): if WERKE.has(x): hat[x] = true
@@ -94,17 +98,17 @@ static func lade(pruefung: bool) -> void:
 	studio = {}; for x: String in c.get_value("werk", "studio", []): if Atelier.AUSBAU.has(x): studio[x] = true
 	for x: String in c.get_value("werk", "formen", []): if WAFFEN.has(x): formen[x] = true
 	if not SCHALE.has(schal) or not traegt(schal): schal = "jade"
-	Tracht.lies(c); Fund.lies(c); Erinnerung.lies(c); Koennen.lies(c); Waffenprobe.lies(c); Oeffnung.lies(c)
+	Tracht.lies(c); Fund.lies(c); Erinnerung.lies(c); Koennen.lies(c); Waffenprobe.lies(c); Oeffnung.lies(c); Ausbau.lies(c)
 static func sichere() -> void:
 	if fest: return
 	var c := ConfigFile.new(); c.load(DATEI); c.set_value("werk", "pigment", pigment); c.set_value("werk", "waffe", waffe); c.set_value("werk", "zweit", zweit); c.set_value("werk", "formen", formen.keys()); c.set_value("werk", "freunde", freunde); c.set_value("werk", "studio", studio.keys()); c.set_value("werk", "angefangen", angefangen); c.set_value("werk", "tee", tee); c.set_value("werk", "siegel", siegel); c.set_value("werk", "laune", laune); c.set_value("werk", "aushang", Aushang.haengt); c.set_value("werk", "begleiter", begleiter); c.set_value("werk", "geloest", geloest.keys()); c.set_value("werk", "schal", schal); c.set_value("werk", "hat", hat.keys()); c.set_value("werk", "taten", taten.keys()); c.set_value("werk", "schwur", schwur.keys())
-	Tracht.schreib(c); c.set_value("werk", "funde", Fund.stand); c.set_value("werk", "erinnerungen", Erinnerung.gespielt.keys()); Koennen.schreib(c); Waffenprobe.schreib(c); Oeffnung.schreib(c); c.set_value("werk", "letzte", letzte); c.set_value("netsuke", "raeume", Netsuke.raeume); c.set_value("netsuke", "haengt", Netsuke.haengt)
+	Tracht.schreib(c); c.set_value("werk", "funde", Fund.stand); c.set_value("werk", "erinnerungen", Erinnerung.gespielt.keys()); Koennen.schreib(c); Waffenprobe.schreib(c); Oeffnung.schreib(c); Ausbau.schreib(c); c.set_value("werk", "letzte", letzte); c.set_value("netsuke", "raeume", Netsuke.raeume); c.set_value("netsuke", "haengt", Netsuke.haengt)
 	c.set_value("chronik", "laeufe", chronik); c.set_value("chronik", "bilder", bilder.keys())
 	for k: String in summe: c.set_value("summe", k, summe[k])
 	for k: String in beste: c.set_value("beste", k, beste[k])
 	Sicherung.schreibe(c, DATEI)
 
-static func darf(w: String) -> bool: return w in ["katana", "nadel"] or hat.has(w)
+static func darf(w: String) -> bool: return w in ["katana", "nadel", "daemon"] or hat.has(w)
 static var zweit := "nadel"      # was er im Aermel traegt
 static func traegt(s: String) -> bool: return SCHALE[s][2] == "" or taten.has(SCHALE[s][2])
 static func offen(w: String) -> bool: return WERKE[w][3] == "" or hat.has(WERKE[w][3]) or (not WERKE.has(WERKE[w][3]) and taten.has(WERKE[w][3]))

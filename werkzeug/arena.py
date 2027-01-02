@@ -1220,6 +1220,84 @@ def st_banner():
     anfang(227); B, R, L = Bau(), Roh(), Roh(); _IN[0] = 1
     for x, t in ((-2.3, .2), (-1.5, .95), (1.5, .95), (2.3, .2)): banner(B, R, V(x, 0, 0), 0, t, 3.3)
     _IN[0] = 0; R.in_bau(B); B.schreib("st_banner")
+def st_kasse():
+    """Die Kasse des Ink Sellers: Lacktruhe mit Schlitz, ein Turm Muenzen, ein Schemel daneben"""
+    anfang(229); B, R = Bau(), Roh(); G = Lage(B, R, R, (0, 0, 0)); G.teil(quader(V(0, 0, .3), (.95, .62, .48)), .16, .2, fase=.03); G.teil(quader(V(0, 0, .6), (1.03, .7, .14)), .2, .2, fase=.03); G.teil(quader(V(0, 0, .675), (.34, .05, .012)), .02, 0)
+    for x in (-.4, .4): G.teil(quader(V(x, -.318, .32), (.07, .02, .46)), .8, .2); G.teil(quader(V(x, 0, .676), (.07, .7, .012)), .8, .2)
+    G.teil(quader(V(0, -.325, .46), (.2, .03, .2)), .85, .2, fase=.01); G.viel([V(cos(w) * .03, -.342, .47 + sin(w) * .03) for w in np.linspace(0, TAU, 13)[:-1]][::-1], .03, 0, .5, None, V(0, -1, 0))
+    muenze = lambda p, r=.085: [B.teil(rohr([p, p + UP * .022], [r, r], 14), .9, .2), R.viel([p + UP * .0235 + V(s * .022, t * .022, 0) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))], .05, 0, .5, None, UP)]
+    for x, y, n in ((.36, .16, 5), (.3, -.06, 3), (-.34, .12, 7)): [muenze(V(x + Z.normal(0, .006), y + Z.normal(0, .006), .67 + .024 * i)) for i in range(n)]
+    for x, y in ((.66, -.3), (.8, -.1), (.62, .05)): muenze(V(x, y, .0))
+    for w in np.linspace(0, TAU, 5)[:-1] + .4: G.teil(rohr([V(-1.05 + cos(w) * .2, .05 + sin(w) * .2, 0), V(-1.05 + cos(w) * .14, .05 + sin(w) * .14, .34)], [.03, .03], 8), .24, .35)
+    B.teil(rohr([V(-1.05, .05, .33), V(-1.05, .05, .4)], [.25, .25], 24), .42, .35, winkel=40); R.in_bau(B); B.schreib("st_kasse")
+# Stufen im Studio (Ausbau.STUDIO), Ursprung wie der Ausbau, zu dem sie gehoeren
+def st_koto_2():
+    """Bemalte Stellwand hinter der Koto"""
+    anfang(231); B, R = Bau(), Roh(); stellwand(B, R, V(0, 1.15, 0), 0, 4, .8, 1.25); R.in_bau(B); B.schreib("st_koto_2")
+def st_koto_3():
+    """Bluetenzweige in Vasen und eine Stehlaterne"""
+    anfang(233); B, R = Bau(), Roh(); _IN[0] = 1
+    for s in (1, -1):
+        o = V(1.72 if s > 0 else -1.5, -.05, 0)
+        if s > 0: andon(B, V(2.1, .75, 0))      # links steht schon das Pinselgestell
+        o = o * 1.; topf(B, o, .17, .25)
+        for k in range(4):
+            w = Z.uniform(0, TAU); A = [o + UP * .28, o + V(cos(w) * .12, sin(w) * .1, .7), o + V(cos(w) * .32, sin(w) * .22, 1.02 + .1 * k)]; B.teil(rohr(A, [.018, .014, .006], 6), .22, .35)
+            for j in range(7):
+                p = A[1] + (A[2] - A[1]) * (j / 6) + V(Z.normal(0, .035), Z.normal(0, .035), .02); g = Z.uniform(.05, .075); [R.viel([p, p + V(cos(c - .4), sin(c - .4), .2) * g, p + V(cos(c), sin(c), .25) * g * 1.2, p + V(cos(c + .4), sin(c + .4), .2) * g], .97, 0, .5, None, UP) for c in np.linspace(0, TAU, 6)[:-1]]
+    _IN[0] = 0; R.in_bau(B); B.schreib("st_koto_3")
+PF = [(-13.8, -15.2), (-4.6, -13.), (4.6, -13.), (13.8, -15.2), (13.8, -24.4), (0, -26.), (-13.8, -24.6)]
+def st_lichter_2():
+    """Runde Laternen an jedem Pfosten"""
+    anfang(235); B = Bau(); _IN[0] = 1
+    for x, y in PF:
+        d = V(-x, -19.5 - y, 0); d = d / np.linalg.norm(d); p = V(x, y, 0); B.teil(rohr([p + UP * 2.7, p + d * .42 + UP * 2.78], [.03, .025], 7), .24, .35); q = p + d * .4 + UP * 2.3; B.teil(rohr([q + UP * .24, q + UP * .48], [.008] * 2, 5), .1, 0); lampion(B, q, .95)
+    _IN[0] = 0; B.schreib("st_lichter_2")
+def st_lichter_3():
+    """Schnuere quer ueber den ganzen Garten"""
+    anfang(237); B = Bau(); _IN[0] = 1; P = [V(x, y, 3.25) for x, y in PF]
+    for a, b in ((0, 4), (3, 6), (1, 5), (2, 5)): schnur(B, P[a], P[b], 7, .4)
+    _IN[0] = 0; B.schreib("st_lichter_3")
+TEICH2 = [(-2.4, 3.05), (2.4, 3.05), (-4.6, -.6)]
+def st_teich_2():
+    """Steinlaternen am Ufer"""
+    anfang(239); B = Bau(); _IN[0] = 1
+    for x, y in TEICH2: laterne(B, V(x, y, 0), .62)
+    _IN[0] = 0; B.schreib("st_teich_2")
+def st_teich_3():
+    """Lotus: grosse Blaetter und offene Blueten"""
+    anfang(241); B, R = Bau(), Roh()
+    for w, a, r in ((.3, .62, .46), (1.5, .8, .38), (2.4, .7, .5), (3.7, .78, .42), (5.1, .72, .48)):
+        x, y = cos(w) * 3.5 * a, sin(w) * 2.5 * a; seerose(R, x, y, -.285, r); o = V(x + .1, y + .05, -.26); B.teil(rohr([o, o + UP * .1], [.03, .05], 8), .8, .2)
+        for k, (n, l, h) in enumerate(((9, .3, .1), (8, .24, .2), (6, .15, .27))):
+            for i in range(n): c = TAU * i / n + .3 * k; d = V(cos(c), sin(c), 0); q = V(-sin(c), cos(c), 0); P = [o + UP * .03, o + d * l * .55 + q * .06 + UP * h * .5, o + d * l + UP * h, o + d * l * .55 - q * .06 + UP * h * .5][::-1]; R.viel(P, .98 - .05 * k, 0, .5, None, UP)
+    R.in_bau(B); B.schreib("st_teich_3")
+def st_baum_2():
+    """Strohseil mit Papierstreifen um den Stamm"""
+    anfang(243); B, R = Bau(), Roh(); f = lambda w: V(.22 + cos(w) * .47, .04 + sin(w) * .47, 1.02 + .04 * sin(3 * w)); W = np.linspace(0, TAU, 49)
+    for v in (0, pi): B.teil(rohr([f(w) + V(cos(w), sin(w), 0) * .035 * cos(9 * w + v) + UP * .035 * sin(9 * w + v) for w in W], [.05] * 49, 8), .82, .3, winkel=50)
+    for i in range(6):
+        w = TAU * (i + .5) / 6; o = f(w) * V(1, 1, 1) + V(cos(w), sin(w), 0) * .07; d = V(-sin(w), cos(w), 0); n = V(cos(w), sin(w), 0)
+        for k in range(3): p = o + d * (.05 if k % 2 else -.05) - UP * (.05 + .15 * k) + n * .004 * k; R.viel([p - d * .055 - UP * .17, p + d * .055 - UP * .14, p + d * .055, p - d * .055 - UP * .03], .97, 0, .5, None, n)
+    R.in_bau(B); B.schreib("st_baum_2")
+def st_baum_3():
+    """Laternen in den Zweigen"""
+    anfang(245); B = Bau(); _IN[0] = 1
+    for x, y, z, s in ((1.9, -.7, 1.75, .8), (-1.7, -.9, 1.7, .9), (.5, -2.1, 1.55, .75), (-2.3, .9, 1.9, .7), (1.5, 1.5, 1.9, .7)): q = V(x, y, z); B.teil(rohr([q + UP * .2, q + UP * 1.15], [.008] * 2, 5), .1, 0); lampion(B, q, s)
+    _IN[0] = 0; B.schreib("st_baum_3")
+def st_banner_2():
+    """Zwei weitere Paare Banner, nach aussen gestaffelt"""
+    anfang(247); B, R = Bau(), Roh(); _IN[0] = 1
+    for x, y, t in ((-3.1, .25, .95), (-3.85, .5, .2), (3.1, .25, .95), (3.85, .5, .2)): banner(B, R, V(x, y, 0), 0, t, 3.3)
+    _IN[0] = 0; R.in_bau(B); B.schreib("st_banner_2")
+def st_banner_3():
+    """Feuerschalen auf drei Beinen"""
+    anfang(249); B, R = Bau(), Roh()
+    for s in (1, -1):
+        o = V(s * 1.95, -.95, 0); [B.teil(rohr([o + V(cos(w) * .3, sin(w) * .3, 0), o + V(cos(w) * .12, sin(w) * .12, .72)], [.03, .03], 7), .12, .3) for w in np.linspace(0, TAU, 4)[:-1] + .5]
+        B.teil(rohr([o + UP * z for z in (.62, .68, .82, .92, .9, .76)], [.06, .2, .32, .36, .32, .2], 20), .13, .25, winkel=40); [kiesel(Lage(B, R, R, (0, 0, 0)), o + V(Z.normal(0, .09), Z.normal(0, .09), .86), .08, .05, .2) for _ in range(6)]
+        for k in range(9): w = TAU * k / 9; h = Z.uniform(.3, .55); d = V(cos(w), sin(w), 0); q = V(-sin(w), cos(w), 0); p = o + d * .12 + UP * .84; R.viel([p - q * .1, p + q * .1, p + d * .06 + q * .05 + UP * h * .55, p - d * .04 + UP * h, p + d * .05 - q * .07 + UP * h * .5], .99, 0, .5, None, d)
+    R.in_bau(B); B.schreib("st_banner_3")
 def haendlerstand():
     """Kleiner Stand der Tuschehaendlerin: Theke, Bretterdach, Laterne, Rollen und Toepfe. Vorderseite nach -y (im Spiel zur Kamera)"""
     anfang(151); B, R, L = Bau(), Roh(), Roh(); G = Lage(B, R, R, (0, 0, 0))
@@ -1244,5 +1322,5 @@ def haendlerstand():
     kiste(B, R, V(-1.55, -.35, 0), .5, .2); topf(B, V(1.62, -.2, 0), .22, .36); topf(B, V(1.5, .3, 0), .16, .62, False); KREIS[:0] = [[-.75, 0, .85], [0, 0, .85], [.75, 0, .85]]; R.in_bau(B); B.schreib("stand", {"kreise": [[x, -y, r] for x, y, r in KREIS], "lichter": [[x, z, -y, s] for x, y, z, s in LICHT]})
 
 
-ALLE = {"schrein": schrein, "hain": hain, "graeber": graeber, "garten": garten, "burg": burg, "tor": tor, "gasse": gasse, "steg": steg, "schreinwasser": versunken, "glocke": glockenhof, "werkstatt": werkstatt, "stand": haendlerstand, "st_teich": st_teich, "st_koi": st_koi, "st_baum": st_baum, "st_lichter": st_lichter, "st_koto": st_koto, "st_banner": st_banner, "st_schirm": st_schirm, "tor_pinsel": tor_pinsel, "st_plan": st_plan, "st_schal": st_schal, "st_eid": st_eid, "st_trommel": st_trommel, "st_marke": st_marke, "st_bogen": st_bogen, "st_quelle": st_quelle}
+ALLE = {"schrein": schrein, "hain": hain, "graeber": graeber, "garten": garten, "burg": burg, "tor": tor, "gasse": gasse, "steg": steg, "schreinwasser": versunken, "glocke": glockenhof, "werkstatt": werkstatt, "stand": haendlerstand, "st_teich": st_teich, "st_koi": st_koi, "st_baum": st_baum, "st_lichter": st_lichter, "st_koto": st_koto, "st_banner": st_banner, "st_kasse": st_kasse, "st_koto_2": st_koto_2, "st_koto_3": st_koto_3, "st_lichter_2": st_lichter_2, "st_lichter_3": st_lichter_3, "st_teich_2": st_teich_2, "st_teich_3": st_teich_3, "st_baum_2": st_baum_2, "st_baum_3": st_baum_3, "st_banner_2": st_banner_2, "st_banner_3": st_banner_3, "st_schirm": st_schirm, "tor_pinsel": tor_pinsel, "st_plan": st_plan, "st_schal": st_schal, "st_eid": st_eid, "st_trommel": st_trommel, "st_marke": st_marke, "st_bogen": st_bogen, "st_quelle": st_quelle}
 for n in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ALLE): ALLE[n]()

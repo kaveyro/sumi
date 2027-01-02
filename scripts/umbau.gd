@@ -140,7 +140,7 @@ func faechle(n: Ninja) -> void:
 		var K := g as Krieger; for x in K.geschosse.duplicate():
 			if x["zurueck"]: continue
 			var r: Vector3 = (x["o"] as Vector3) - o; r.y = 0.; if r.length() > w or (r.length() > .6 and n.ziel.dot(r.normalized()) < -.1): continue
-			x["zurueck"] = true; x["t"] = 0.; x["v"] = 27.; var wo: Vector3 = x["o"]; sp.funke(wo, 1.5, STAHL); sp.klang.spiel("parade", wo, -3., 1.5); sp.stopp = maxf(sp.stopp, .03); sp.ninja.tinte = minf(sp.ninja.tinte + .25, sp.ninja.maxTinte); Waffenprobe.zaehl(sp, "pfeile"); sp.anzeige.gelernt("pfeil")
+			x["zurueck"] = true; x["t"] = 0.; x["v"] = 27.; var wo: Vector3 = x["o"]; sp.funke(wo, 1.5, STAHL); sp.klang.spiel("parade", wo, -3., 1.5); sp.stopp = maxf(sp.stopp, .03); sp.ninja.tinte = minf(sp.ninja.tinte + .25, sp.ninja.maxTinte); Waffenprobe.zaehl(sp, "pfeile"); sp.schliff.geworfen(); sp.anzeige.gelernt("pfeil")
 			if hat("u_tanz"): _tanze(n)
 			if hat("u_spiegelf"): for i in 2: var d := n.ziel.rotated(Vector3.UP, .42 if i == 0 else -.42); var ab := o + Vector3(0, wo.y, 0) + d * .6; sp.platz._strich(ab, ab + d * 7., STAHL, .3); for h in sp.platz.nahe(o, 7.5): var z := h.global_position - o; z.y = 0.; var u := z.dot(d); if h != g and u > 0. and u < 7.5 and (z - d * u).length() < 1.1: sp.trifft(h, 1.5 * sp.macht(), d, .8)
 func _tanze(n: Ninja) -> void:

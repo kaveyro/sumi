@@ -182,7 +182,7 @@ func _fliege(dt: float) -> void:
 				fremd = true; if art.is_empty(): art = Posen.sam["quer"]
 				match n.wehrt(self):
 					1: n.geblockt(self); fort = true
-					2: n.pariert(self); Waffenprobe.zaehl(sp, "pfeile"); x["zurueck"] = true; x["t"] = 0.; x["v"] = 27.; sp.anzeige.gelernt("pfeil")
+					2: n.pariert(self); Waffenprobe.zaehl(sp, "pfeile"); x["zurueck"] = true; x["t"] = 0.; x["v"] = 27.; sp.schliff.geworfen(); sp.anzeige.gelernt("pfeil")
 					_: n.treffer(o, 1); fort = true
 				fremd = false
 			if sp.draussen(o, 1.): fort = true

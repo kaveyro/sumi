@@ -95,7 +95,7 @@ func _szene(dt: float) -> void:
 	if t >= float(sz["ende"]): position.y = 0.; rotation.x = 0.; unverwundbar = .4; _frei()
 
 func _process(dt: float) -> void:
-	var e := sp.eingabe(); pufferT -= dt / maxf(Engine.time_scale, .05); unverwundbar -= dt; sperre -= dt; rauschT -= dt; tempo = float(W["tempo"]) * (float(schlag.get("tempo", 1.)) if zustand == HIEB else 1.) * (1. + .12 * sp.hat("eile")) * sp.blutkunst.eile() * (1. + .3 * sp.hat("rausch") + .01 * Koennen.w(sp.lauf, "schwung") if rauschT > 0. else 1.) * sp.umbau.tempo(self) * (1. + .1 * sp.hat("w_siegel") if sp.platz.wind > 0. else 1.); t += dt * (tempo if zustand == HIEB else 1.)
+	var e := sp.eingabe(); pufferT -= dt / maxf(Engine.time_scale, .05); unverwundbar -= dt; sperre -= dt; rauschT -= dt; tempo = float(W["tempo"]) * (float(schlag.get("tempo", 1.)) if zustand == HIEB else 1.) * (1. + .12 * sp.hat("eile")) * sp.blutkunst.eile() * (1. + .3 * sp.hat("rausch") + .01 * Koennen.w(sp.lauf, "schwung") if rauschT > 0. else 1.) * sp.umbau.tempo(self) * sp.schliff.tempo() * (1. + .1 * sp.hat("w_siegel") if sp.platz.wind > 0. else 1.); t += dt * (tempo if zustand == HIEB else 1.)
 	if zustand != SPRUNG: dashRuhe -= dt; if dashRuhe <= 0.: dashs = 0
 	if pufferT <= 0: puffer = ""
 	var q := PackedFloat32Array(); var P := Posen.ninja

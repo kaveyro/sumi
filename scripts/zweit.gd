@@ -8,7 +8,7 @@ const ARTEN := {
 		"rat": [["Three Leaps", "It finds the next foe by itself, three times."], ["The Way Home", "It cuts again on its way back. Stand where that hurts them."], ["Warm Steel", "For two seconds after a catch your next cut deals 40% more."]]},
 	"bogen": {"name": "Short Bow", "zeile": "Hold to draw while you keep running, let go to shoot. A full draw goes through everyone.", "netz": "yumi", "zahl": 3, "takt": .22, "weit": 15., "v": 34.,
 		"rat": [["Whole Row", "Fully drawn, one arrow goes through everyone in its way."], ["The Flash", "Let go in the moment it flashes and the arrow turns gold."], ["Keep Running", "Drawing never stops your feet, and a dash does not break it."]]}}
-const ZUG := [.24, .62]; const BLITZ := .22; const KRAFT := [.55, 1.15, 2.5]; const SCHMAL := .5; const HAFTET := 7.; const NEUN := 9
+const SCHARF := 3.; const ZUG := [.24, .62]; const BLITZ := .22; const KRAFT := [.55, 1.15, 2.5]; const SCHMAL := .5; const HAFTET := 7.; const NEUN := 9
 var sp: Spiel; var vorrat := 0.; var ziel := Vector3.FORWARD; var wurfT := 9.; var kalt := 0.; var zug := 0.; var stufe := 0; var fangT := 0.; var finger := Vector2.ZERO; var zielt_ := false; var _leer := false; var tote := 0
 var stabTest := Vector2.ZERO; var knopfTest := false
 var fliegt: Array[Dictionary] = []; var steck: Array[Dictionary] = []; var haft: Array[Dictionary] = []; var trifft_ := false
@@ -16,11 +16,14 @@ var sehne: Array[MeshInstance3D] = []; var pfeilM := MeshInstance3D.new(); var b
 func _init(s: Spiel) -> void: sp = s
 func art() -> String: return Werk.zweit
 func gilt() -> bool: return sp.ninja.visible and sp.ninja.kostuem.is_empty() and sp.lauf.modus != "erinnerung"
-func voll() -> int: return int(ARTEN[art()]["zahl"]) + sp.hat("z_mehr") + Koennen.w(sp.lauf, "tasche")
-func fuelle() -> void: vorrat = maxf(0., voll() - fliegt.filter(func(x: Dictionary) -> bool: return x["art"] == "stern").size())
+func spiel() -> String: return Ausbau.spielart(sp.lauf, art())
+func voll() -> int: return int(ARTEN[art()]["zahl"]) + int({"kupfer": -1, "schnell": 2}.get(spiel(), 0)) + sp.hat("z_mehr") + Koennen.w(sp.lauf, "tasche")
+func _daheim() -> float: return maxf(0., voll() - fliegt.filter(func(x: Dictionary) -> bool: return x["art"] == "stern" and not x.has("zwilling")).size())
+func fuelle() -> void: vorrat = _daheim()
 func flink() -> float: return 1. + .01 * Koennen.w(sp.lauf, "sehne")
 func _preis() -> float: return 0. if randf() < .01 * Koennen.w(sp.lauf, "gratis") and art() != "stern" else .5 if sp.blutkunst.form else 1.
-func lade(w: float) -> void: if art() != "stern": vorrat = minf(voll(), vorrat + w * (1. + .01 * Koennen.w(sp.lauf, "griffbereit")))
+# Ein gefangener Stern ist stumpf und wird von selbst wieder scharf (SCHARF Sekunden je Stern), mit Hieben und Paraden schneller. Was noch fliegt, zaehlt nicht
+func lade(w: float) -> void: vorrat = maxf(vorrat, minf(_daheim(), vorrat + w * (1. + .01 * Koennen.w(sp.lauf, "griffbereit"))))
 func neu() -> void:
 	for x in fliegt + steck: _weg(x)
 	for x in haft: if is_instance_valid(x["m"]): (x["m"] as Node).queue_free()
@@ -58,8 +61,9 @@ func _vorhalt(g: Samurai, o: Vector3) -> Vector3: var d := g.global_position - o
 # ---- Jeden Augenblick
 func takt(dt: float) -> void:
 	_flug(dt); _stecken(dt); wurfT += dt; kalt -= dt; fangT -= dt; var n := sp.ninja; if not gilt() or sp.vorbei: zug = 0.; zielt_ = false; return
-	if sp.gegner.is_empty() or (art() == "stern" and fliegt.is_empty()): vorrat = minf(voll(), vorrat + dt * 2.)
+	if sp.gegner.is_empty(): vorrat = maxf(vorrat, minf(_daheim(), vorrat + dt * 2.))
 	elif sp.blutkunst.form: lade(dt * 1.2)
+	elif art() == "stern": lade(dt / SCHARF)
 	var s := stab(); var steht: bool = sp._steht() or sp.titelbild; var an := s.length() > .5 and not steht; var knopf := (knopfTest or Input.is_action_pressed("zweit")) and not steht; zielt_ = an and n.zustand in [Ninja.FREI, Ninja.SPRUNG]
 	if art() == "bogen": _ziehe(n, s, an, an or knopf, dt); return
 	zug = 0.; if not (an or knopf): _leer = false; return
@@ -70,8 +74,21 @@ func takt(dt: float) -> void:
 func _nichts() -> void: if not _leer: _leer = true; sp.klang.spiel("leer", sp.ninja.global_position, -9., 1.5)
 func _wirf(d: Vector3, dash: bool) -> void:
 	var n := sp.ninja; if sp.vorbei: return
-	sp.raetsel.hieb(d); var o := n.global_position; if art() == "stern": sp.klang.spiel("wirbel", o, -9., 1.7); fliege(d, .62, 0, false, false, {"sprung": 3 + 3 * sp.hat("z_stern")}); return
-	sp.klang.spiel("hieb%d" % (randi() % 3), o, -11., 2.1); var m := 5 if dash else 3; for i in m: fliege(d.rotated(Vector3.UP, deg_to_rad((i - (m - 1) * .5) * (9. if dash else 4.))), .2, 0, false, false)
+	sp.raetsel.hieb(d); var o := n.global_position; if art() == "stern": sp.klang.spiel("wirbel", o, -9., 1.7); _sterne(d); return
+	sp.klang.spiel("hieb%d" % (randi() % 3), o, -11., 2.1); var a := spiel(); var m := (5 if dash else 3) + int({"haken": -1, "streu": 2}.get(a, 0)); for i in m: fliege(d.rotated(Vector3.UP, deg_to_rad((i - (m - 1) * .5) * (13. if a == "streu" else 9. if dash else 4.))), .2, 0, false, false, {"weit": 6.5} if a == "streu" else {})
+func _sterne(d: Vector3) -> void:
+	var s := 3 + 3 * sp.hat("z_stern")
+	match spiel():
+		"moewe": fliege(d, .62, 0, false, false, {"gerade": true, "weit": 15.})
+		"muehle": fliege(d, .62, 0, false, false, {"sprung": 1, "mahlt": 1.05})
+		"paar": for i in 2: fliege(d.rotated(Vector3.UP, .2 * (1. if i == 0 else -1.)), .62, 0, false, false, {"sprung": s - 1} if i == 0 else {"sprung": s - 1, "zwilling": true})
+		_: fliege(d, .62, 0, false, false, {"sprung": s})
+# Er bleibt, wo er getroffen hat, und mahlt. true = noch nicht fertig
+func _mahle(x: Dictionary, dt: float) -> bool:
+	if not x.get("sitzt", false): return false
+	x["mahlt"] = float(x["mahlt"]) - dt; x["t"] += dt; x["takt"] = float(x.get("takt", 0.)) - dt; if float(x["mahlt"]) <= 0.: x.erase("sitzt"); _heim(x); return false
+	if float(x["takt"]) <= 0.: x["takt"] = .2; var o: Vector3 = x["o"]; sp.funke(o, .7, Umbau.STAHL); sp.klang.spiel("stich", o, -11., 1.7); for g in sp.platz.nahe(o, 1.5): sp.platz._stoss(g, float(x["sd"]) * .32, g.global_position - o, .2)
+	return true
 
 # ---- Der kurze Bogen
 func _ziehe(n: Ninja, s: Vector2, an: bool, will: bool, dt: float) -> void:
@@ -82,14 +99,14 @@ func _ziehe(n: Ninja, s: Vector2, an: bool, will: bool, dt: float) -> void:
 		zug = .001; stufe = 0; sp.klang.spiel("zieh", n.global_position, -15., 1.7)
 	if n.zustand not in [Ninja.FREI, Ninja.SPRUNG, Ninja.PARADE]: zug = 0.; return
 	if will:
-		ziel = _richtung(s if an else Vector2.ZERO); zug += dt * flink()
+		ziel = _richtung(s if an else Vector2.ZERO); zug += dt * flink() * (1.8 if spiel() == "schnell" else 1.)
 		for i in 2: if stufe == i and zug >= float(ZUG[i]): stufe = i + 1; var o := n.global_position + Vector3(0, 1.25, 0) + ziel * .8; sp.klang.spiel("ting" if i == 1 else "blink", o, -8. if i == 1 else -16., 1.6 if i == 1 else 1.2); if i == 1: sp.funke(o, 1.3, Spiel.GOLD)
 		return
 	if zug < .07: zug += dt; return
 	var ganz := stufe == 2; var gold := ganz and zug - float(ZUG[1]) < BLITZ; zug = 0.; kalt = float(ARTEN["bogen"]["takt"]) / flink(); wurfT = 0.; vorrat -= _preis(); sp.anzeige.gelernt("zweit"); sp.raetsel.hieb(ziel); var p := n.global_position
 	sp.klang.spiel("hieb1", p, -5. if ganz else -9., 1.6 if ganz else 1.9); sp.klang.spiel("stich", p, -10. if ganz else -15., 1.4); sp.ruck -= ziel * (.4 if ganz else .12)
 	if ganz: sp.ruettel = minf(sp.ruettel + .15, .8); sp.druckwelle(p + Vector3(0, 1.1, 0) + ziel * .7, 1., Spiel.GOLD if gold else Umbau.STAHL, .25)
-	for w: float in ([0., -9., 9.] if ganz and sp.hat("z_bogen") > 0 else [0.]): fliege(ziel.rotated(Vector3.UP, deg_to_rad(w)), float(KRAFT[stufe]) * (1.3 if gold else 1.) * (1. if w == 0. else .6), 99 if ganz else 0, ganz, gold)
+	for w: float in ([0., -9., 9.] if ganz and sp.hat("z_bogen") > 0 else [0.]): fliege(ziel.rotated(Vector3.UP, deg_to_rad(w)), float(KRAFT[stufe]) * (1.3 if gold else 1.) * (1. if w == 0. else .6) * (.7 if spiel() == "schnell" else 1.), 0 if spiel() == "regen" else 99 if ganz else 0, ganz, gold)
 
 # ---- Was fliegt. Von der Koerpermitte aus: auch wer direkt vor ihm steht, wird getroffen
 func kraft() -> float: return (1. + .3 * sp.hat("schaerfe")) * sp.macht() * (1. + .01 * Koennen.w(sp.lauf, "wurfarm"))
@@ -109,7 +126,8 @@ func _lege(x: Dictionary) -> void:
 func _flug(dt: float) -> void:
 	for i in range(fliegt.size() - 1, -1, -1):
 		if i >= fliegt.size(): continue      # ein Treffer kann den Raum beenden
-		var x := fliegt[i]; var d: Vector3 = x["d"]; var vor: Vector3 = x["vor"]; var n := sp.ninja; var stern: bool = x["art"] == "stern"
+		var x := fliegt[i]; if x.has("mahlt") and _mahle(x, dt): _lege(x); continue
+		var d: Vector3 = x["d"]; var vor: Vector3 = x["vor"]; var n := sp.ninja; var stern: bool = x["art"] == "stern"
 		if x["heim"]: d = n.global_position + Vector3(0, 1.1, 0) - (x["o"] as Vector3)
 		elif is_instance_valid(x["jagt"]) and (x["jagt"] as Samurai).lebt(): d = (x["jagt"] as Samurai).global_position - (x["o"] as Vector3)
 		d.y = 0.; d = d.normalized() if d.length() > .05 else x["d"]; x["d"] = d
@@ -118,7 +136,9 @@ func _flug(dt: float) -> void:
 		var L := sp.gegner.filter(func(g: Variant) -> bool: return is_instance_valid(g) and (g as Samurai).lebt() and not g in (x["g"] as Array) and Spiel.streift(vor, o, (g as Samurai).global_position, SCHMAL + (g as Samurai).dick * .6) and ((g as Samurai).global_position - vor).dot(d) > -.35)
 		L.sort_custom(func(a: Samurai, b: Samurai) -> bool: return (a.global_position - vor).dot(d) < (b.global_position - vor).dot(d))
 		for g: Samurai in L:
-			(x["g"] as Array).append(g); var weiter := treffe(g, x); if stern: if fliegt.size() > i and fliegt[i] == x and not x["heim"]: _springe(x, g)
+			(x["g"] as Array).append(g); var weiter := treffe(g, x); if fliegt.size() <= i or fliegt[i] != x: break
+			if stern and x.get("gerade", false): continue
+			if stern: if not x["heim"]: _springe(x, g)
 			if stern: break
 			if not weiter or (x["g"] as Array).size() > int(x["durch"]): fort = true; x["o"] = g.global_position * Vector3(1, 0, 1) + Vector3(0, 1.2, 0); boden = false; if weiter and is_instance_valid(g) and g.lebt(): _haengt(g, x)
 			if fort: break
@@ -138,6 +158,7 @@ func _traenke(x: Dictionary) -> void:
 	x["blut"] = true; x["sd"] = float(x["sd"]) * 1.45; var o: Vector3 = x["o"]; (x["m"] as MeshInstance3D).set_instance_shader_parameter("blut", .95); sp.klang.spiel("platsch", o, -17., 2.); for i in 6: sp.blut.tropfen(o - Vector3(0, .7, 0), (x["d"] as Vector3) * randf_range(3., 8.) + Vector3.UP * randf_range(1., 3.), randf_range(.02, .05))
 # Der Stern sucht den naechsten, den er noch nicht hatte
 func _springe(x: Dictionary, g: Samurai) -> void:
+	if x.has("mahlt") and is_instance_valid(g): x["sitzt"] = true; x["o"] = g.global_position * Vector3(1, 0, 1) + Vector3(0, 1.15, 0); return
 	var o: Vector3 = x["o"]; var best: Samurai = null; var l := 7.; for z in sp.gegner: if is_instance_valid(z) and z.lebt() and z.zustand != Samurai.KOMMT and not z in (x["g"] as Array) and z.global_position.distance_to(o) < l: l = z.global_position.distance_to(o); best = z
 	if int(x["sprung"]) <= 1 or best == null:
 		if int(x["sprung"]) > 1 and is_instance_valid(g) and g.lebt(): sp.nach(.1, func() -> void: if g.lebt(): sp.trifft(g, float(x["sd"]) * .35, x["d"], .5), g)      # allein mit ihm: er dreht sich noch einmal in ihm
@@ -145,7 +166,7 @@ func _springe(x: Dictionary, g: Samurai) -> void:
 	x["sprung"] = int(x["sprung"]) - 1; x["jagt"] = best; x["weg"] = 0.; x["weit"] = l + 4.; sp.klang.spiel("ting", o, -13., 1.9)
 func _heim(x: Dictionary) -> void: x["heim"] = true; x["g"] = []; x["v"] = 27.; x["weg"] = 1.; x["sd"] = float(x["sd"]) * .8
 func _fange() -> void:
-	var o := sp.ninja.global_position + Vector3(0, 1.1, 0); vorrat = minf(voll(), vorrat + 1.); fangT = 2.; sp.klang.spiel("einzug", o, -12., 1.7); sp.klang.spiel("ting", o, -12., 1.3); sp.funke(o, .8, Spiel.JADE)
+	var o := sp.ninja.global_position + Vector3(0, 1.1, 0); fangT = 2.; sp.klang.spiel("einzug", o, -12., 1.7); sp.klang.spiel("ting", o, -12., 1.3); sp.funke(o, .8, Spiel.JADE)
 # Naechster Hieb nach dem Fangen
 func hieb() -> float:
 	if fangT <= 0.: return 1.
@@ -170,8 +191,19 @@ func platze(g: Samurai) -> void:
 	var o := g.global_position; var sd := .15 * z * kraft() * (1. + .01 * Koennen.w(sp.lauf, "nadelkissen")); sp.klang.spiel("laut_glas", o, -9., 1.5); sp.druckwelle(o + Vector3(0, 1.1, 0), .7 + .12 * z, Umbau.STAHL, .25); sp.blut.stoss(o + Vector3(0, 1.1, 0), Vector3.UP, .5 + .14 * z, true, .3)
 	sp.nach(.05, func() -> void:
 		if not g.lebt(): return
-		g.riss = maxf(g.riss, .05); sp.trifft(g, sd, g.global_position - sp.ninja.global_position, .5 + .1 * z); if g.lebt(): _wanke(g, .3 * z), g)
+		g.riss = maxf(g.riss, .05); sp.trifft(g, sd, g.global_position - sp.ninja.global_position, .5 + .1 * z); if g.lebt(): _wanke(g, .3 * z); if spiel() == "haken": sp.platz.wund(g, 1), g)
+	if spiel() == "kupfer": for x in sp.platz.nahe(o, 5., g).slice(0, 2): sp.platz._strich(o, x.global_position, Platz.ton("seller") if Stimmen.LEUTE.has("seller") else Umbau.STAHL, .25); sp.nach(.09, _leite.bind(x, x.global_position - o, mini(z, 3)), x)
 	if sp.hat("z_nadel") > 0: for x in sp.platz.nahe(o, 3.4, g): sp.platz._strich(o, x.global_position, Umbau.STAHL, .25); sp.nach(.09, func() -> void: x.riss = maxf(x.riss, .05); sp.trifft(x, sd * .6, x.global_position - o, .5), x)
+# Kupfer: was aus einem herausspringt, steckt gleich im naechsten
+func _leite(g: Samurai, d: Vector3, zahl: int) -> void:
+	if not g.lebt(): return
+	d.y = 0.; d = d.normalized() if d.length() > .05 else Vector3.FORWARD
+	for i in zahl: var x := _ding("nadel"); x.merge({"art": "nadel", "d": d, "blut": false}); _haengt(g, x); _weg(x)
+# Ein Schauer um den Getroffenen
+func _regen(o: Vector3, sd: float) -> void:
+	for i in 7: sp.nach(.12 + .09 * i, func() -> void:
+		if sp.vorbei: return
+		var w := randf() * TAU; var p := sp.halte(o + Vector3(cos(w), 0, sin(w)) * 1.9 * sqrt(randf()), .2); var x := _ding("bogen"); x.merge({"art": "bogen", "d": Vector3(.25, 0, .1).normalized(), "o": p + Vector3(0, .6, 0), "t": 0.}); _stecke(x, true); sp.druckwelle(p + Vector3(0, .1, 0), .9, Umbau.STAHL, .2, true); for g in sp.platz.nahe(p, 1.15): sp.platz._stoss(g, sd * .3, g.global_position - p, .4))
 func _wanke(g: Samurai, w: float) -> void: g.haltung -= w; g.haltungT = 2.2; if g.haltung <= 0. and g.zustand not in [Samurai.PRALL, Samurai.OFFEN, Samurai.FINAL] and g.lebt(): g.brich()
 # Die Klinge hat getroffen, oder der Ninja hat ihn abgewehrt
 func klinge(g: Samurai) -> void: lade(.34); platze(g)
@@ -195,6 +227,9 @@ func treffe(g: Samurai, x: Dictionary) -> bool:
 	sp.stopp = maxf(sp.stopp, .09 if ganz else .012 if nadel else .04); sp.ruettel = minf(sp.ruettel + (.28 if ganz else .03 if nadel else .1) + (.15 if tot else 0.), .8); sp.ruck += d * (.3 if ganz else .04); if tot: tote += 1; sp.klang.spiel("wumm", wo, -3.); sp.lahm = .12; sp.lahmF = .55
 	if weit > 7.: Waffenprobe.zaehl(sp, "fern")
 	if tot: if tote >= 25: sp.tat("fern")
+	if ganz and x["art"] == "bogen" and (x["g"] as Array).size() <= 1:
+		if spiel() == "regen": _regen(wo, sd)
+		elif spiel() == "siegel" and not tot and g.siegel == 0: sp._siegle(g, 1, .7)
 	if tot: return true
 	if x["blut"]: sp.blutkunst.wirke(g)
 	return true

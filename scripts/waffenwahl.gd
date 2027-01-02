@@ -5,7 +5,7 @@ const SCHWARZ := Color(.03, .03, .03); const HELL := Color(.96, .955, .945); con
 const WERTE := [["Damage", "schaden", .4, 1.75], ["Speed", "tempo", .6, 1.45], ["Reach", "weite", .6, 1.8], ["Breaks stances", "bruch", .5, 2.6], ["Deflect window", "fenster", .55, 1.15]]
 # Ein Satz dazu, fuer wen sie taugt
 const RAT := {"katana": "Start here. It forgives, and it teaches the parry.", "nodachi": "For crowds and shields. Commit, or do not swing.", "kodachi": "Stay close, dash often, finish often.", "kusarigama": "Keep them at arm's length, then pull one in.", "faecher": "Archers hate it. So does anyone who throws things.", "pinsel": "Draw first, then let them come to you."}
-var sp: Spiel; var offen := false; var t := 0.; var wahl := 0; var form := 0; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var K_: Array = Werk.WAFFEN.keys(); var W: Array = K_ + Zweit.ARTEN.keys(); var _halt := false; var dreh := 0.; var wt := 0.
+var sp: Spiel; var offen := false; var t := 0.; var wahl := 0; var form := 0; var laut := Bilder.schrift("laut"); var wort := Bilder.schrift("wort"); var K_: Array = Werk.WAFFEN.keys(); var W: Array = K_ + Zweit.ARTEN.keys() + ["daemon"]; var umbauten := false; var spielart := 0; var _halt := false; var dreh := 0.; var wt := 0.
 var bilder: Array[SubViewport] = []; var gelenk: Array[Node3D] = []; var zeichen := Control.new(); var vorn := Control.new(); var oben := Control.new()
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; visible = false; z_index = 6
@@ -22,14 +22,14 @@ func _baue() -> void:
 			if not klein(w): s *= 1.9 / 1.7
 			m.transform = Transform3D(b.scaled(Vector3.ONE * s), -(b * (a.position + a.size * .5)) * s + Vector3(0, (1 - j) * .34 if faecher > 1 else 0., 0)); g.add_child(m)
 		bilder.append(v); gelenk.append(g)
-static func _daten(w: String) -> Dictionary: return Zweit.ARTEN[w] if Zweit.ARTEN.has(w) else Werk.WAFFEN[w]
-func klein(w := "") -> bool: return Zweit.ARTEN.has(w if w != "" else waffe())      # eine fuer den Aermel, keine Klinge
+static func _daten(w: String) -> Dictionary: return Ausbau.DAEMON if w == "daemon" else Zweit.ARTEN[w] if Zweit.ARTEN.has(w) else Werk.WAFFEN[w]
+func klein(w := "") -> bool: return not Werk.WAFFEN.has(w if w != "" else waffe())      # fuer den Aermel oder der Daemon, keine Klinge
 func _form(w: String) -> int: return 0 if klein(w) else Werk.form(w)
 func _reihe(unten: bool) -> void:
 	if unten == klein(): return
 	_waehle(W.find(Werk.zweit if unten else sp.ninja.waffe))
 func auf(w := "") -> void:
-	_baue(); offen = true; visible = true; t = 0.; wt = 0.; wahl = maxi(0, W.find(w if w != "" else Werk.waffe)); form = _form(W[wahl]); get_tree().paused = true; sp.klang.spiel("zieh", Vector3.ZERO, -8., .9); for i in bilder.size(): bilder[i].render_target_update_mode = SubViewport.UPDATE_ALWAYS if i == wahl else SubViewport.UPDATE_ONCE; _stelle(i)
+	_baue(); offen = true; visible = true; t = 0.; wt = 0.; wahl = maxi(0, W.find(w if w != "" else Werk.waffe)); form = _form(W[wahl]); _merkt(); get_tree().paused = true; sp.klang.spiel("zieh", Vector3.ZERO, -8., .9); for i in bilder.size(): bilder[i].render_target_update_mode = SubViewport.UPDATE_ALWAYS if i == wahl else SubViewport.UPDATE_ONCE; _stelle(i)
 func zu() -> void:
 	if not offen: return
 	offen = false; visible = false; get_tree().paused = false; sp.klang.spiel("blink", Vector3.ZERO, -14.); for v in bilder: v.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -38,11 +38,35 @@ func waffe() -> String: return W[wahl]
 func _ruecke(d: int) -> void: var n0 := K_.size(); _waehle(n0 + posmod(wahl - n0 + d, W.size() - n0) if klein() else posmod(wahl + d, n0))
 func _waehle(i: int) -> void:
 	if i == wahl: return
-	bilder[wahl].render_target_update_mode = SubViewport.UPDATE_ONCE; wahl = i; bilder[i].render_target_update_mode = SubViewport.UPDATE_ALWAYS; form = _form(W[i]); wt = 0.; sp.klang.spiel("blink", Vector3.ZERO, -12.)
+	bilder[wahl].render_target_update_mode = SubViewport.UPDATE_ONCE; wahl = i; bilder[i].render_target_update_mode = SubViewport.UPDATE_ALWAYS; form = _form(W[i]); _merkt(); wt = 0.; sp.klang.spiel("blink", Vector3.ZERO, -12.)
 func _haltung(f: int) -> void: if f != form and not klein(): form = f; sp.klang.spiel("blink", Vector3.ZERO, -12., 1.2)
+# ---- Unten rechts: Raenge der Klinge oder ihre Umbauten, beim Aermel und beim Daemon die Spielarten
+func _arten() -> Array: return (Ausbau.ART[waffe()] as Dictionary).keys()
+func _merkt() -> void: umbauten = false; spielart = _arten().find(Ausbau.art(waffe())) if klein() else 0
+func _weiter() -> void:
+	if klein(): spielart = (spielart + 1) % _arten().size()
+	else: umbauten = not umbauten
+	sp.klang.spiel("blink", Vector3.ZERO, -12., 1.2)
+# Was der kleine Knopf tut: [Wort, geht es]
+func handel() -> Array:
+	var w := waffe()
+	if not klein():
+		if Ausbau.r(w) >= 4: return ["COMPLETE", false]
+		return ["ENGRAVE  %d" % Ausbau.rangpreis(w), Werk.darf(w) and Werk.pigment >= Ausbau.rangpreis(w)]
+	var k: String = _arten()[spielart]; if Ausbau.hat_art(w, k): return ["CHOSEN", false] if Ausbau.art(w) == k else ["CHOOSE", Werk.darf(w)]
+	return ["LEARN  %d" % Ausbau.ART[w][k][1], Werk.darf(w) and Werk.pigment >= int(Ausbau.ART[w][k][1])]
+func handle() -> void:
+	var w := waffe(); var ja := false
+	if not klein(): umbauten = false; ja = Ausbau.kaufe_rang(w)
+	else: var k: String = _arten()[spielart]; ja = Ausbau.waehle_art(w, k) if Ausbau.hat_art(w, k) else Ausbau.kaufe_art(w, k)
+	if not ja: sp.klang.spiel("leer", Vector3.ZERO, -4.); return
+	sp.klang.spiel("bruch", Vector3.ZERO, -6.); sp.klang.spiel("ting", Vector3.ZERO, -5., .7); if klein(): sp.zweit.neu()
+func _unten() -> float: return 690. if not klein() else 592.
+func _kaufknopf() -> Rect2: var b := 236.; return Rect2(size.x - 90. - b, _unten() - 27., b, 38.)
+func _zeile(i: int) -> Rect2: return Rect2(_rechts(), _unten() + 12. + i * 38., size.x - _rechts() - 90., 38.)
 # Nehmen, freischalten oder die Haltung wechseln
 func nimm() -> void:
-	var w := waffe(); var L := sp.lauf
+	var w := waffe(); var L := sp.lauf; if w == "daemon": handle(); return
 	if not Werk.darf(w):
 		if not Werk.kaufe(w): sp.klang.spiel("leer", Vector3.ZERO, -4.); wt = 0.; return
 		sp.klang.spiel("bruch", Vector3.ZERO, -6.); sp.anzeige.meldung(_daten(w)["name"], "Yours now.", true)
@@ -53,7 +77,7 @@ func nimm() -> void:
 	Werk.waffe = w; Werk.sichere(); sp.ninja.ruestung(w); sp.klang.spiel("zieh", Vector3.ZERO); sp.funke(sp.ninja.global_position + Vector3(0, 1.2, 0), 1.6, Spiel.JADE); L.neue_orte(); zu()
 # Was unter dem Knopf passiert: [Wort, geht es, Grund]
 func lage() -> Array:
-	var w := waffe()
+	var w := waffe(); if w == "daemon": var H := handel(); return [H[0] if H[0] != "CHOSEN" else "IT LISTENS", H[1] or H[0] == "CHOSEN", "You have %d pigment." % Werk.pigment if str(H[0]).begins_with("LEARN") else "This is how it will come out."]
 	if not Werk.darf(w):
 		var p := int(Werk.WERKE[w][2])
 		if not Werk.offen(w): return ["LOCKED", false, "Unlock the %s first." % Werk.braucht(w) if Werk.WERKE.has(Werk.WERKE[w][3]) else "The Painter still holds it. Bring him to his knees."]
@@ -69,7 +93,9 @@ func ereignis(e: InputEvent) -> void:
 	if e is InputEventJoypadButton and e.is_pressed():
 		match (e as InputEventJoypadButton).button_index:
 			JOY_BUTTON_B: zu()
-			JOY_BUTTON_A, JOY_BUTTON_X: nimm()
+			JOY_BUTTON_A: nimm()
+			JOY_BUTTON_X: handle()
+			JOY_BUTTON_RIGHT_STICK: _weiter()
 			JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_LEFT_SHOULDER: _ruecke(-1)
 			JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_RIGHT_SHOULDER: _ruecke(1)
 			JOY_BUTTON_DPAD_UP: _reihe(false)
@@ -90,11 +116,16 @@ func ereignis(e: InputEvent) -> void:
 		elif b == MOUSE_BUTTON_LEFT:
 			for i in W.size(): if _feld(i).has_point(p): _waehle(i); return
 			for i in 2: if _karte(i).has_point(p): _haltung(i); return
-			if _knopf().has_point(p): nimm()
+			if _knopf().has_point(p): nimm(); return
+			if _kaufknopf().has_point(p): handle(); return
+			if not klein(): if Rect2(_rechts(), _unten() - 27., 460., 38.).has_point(p): _weiter()
+			if klein(): for i in _arten().size(): if _zeile(i).has_point(p): spielart = i; sp.klang.spiel("blink", Vector3.ZERO, -12., 1.2); return
 		return
 	if e is InputEventKey and (e as InputEventKey).pressed:
 		match (e as InputEventKey).physical_keycode:
 			KEY_ENTER, KEY_SPACE, KEY_E: if not e.is_echo(): nimm()
+			KEY_Q: if not e.is_echo(): handle()
+			KEY_R: if not e.is_echo(): _weiter()
 			KEY_TAB: if not e.is_echo(): _haltung(1 - form)
 			KEY_UP, KEY_W: _reihe(false)
 			KEY_DOWN, KEY_S: _reihe(true)
@@ -134,22 +165,38 @@ func _oben() -> void:
 		var re: String = {"pause": "AFTER A PAUSE", "antwort": "AFTER A DEFLECT", "siegel": "AFTER A SEAL DASH"}[A[2]] if fr else "%d / %d" % [Waffenprobe.zahl(waffe(), i), A[4]]; var rb := laut.get_string_size(Deutsch.t(re), HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x; _o(laut, r.position + Vector2(r.size.x - rb - 16., 25.), re, 20, Color(.1, .85, .6) if fr else Color(.95, .72, .2))
 	for i in W.size():
 		var r := _feld(i); r.position.y += (1. - a) * 300.; var frei := Werk.darf(W[i])
+		for k in Ausbau.r(W[i]): Bilder.raute(oben, r.position + Vector2(14. + k * 15., r.size.y - 13.), 6., true, Color(.95, .72, .2))
 		if W[i] in [sp.ninja.waffe, Werk.zweit]: Bilder.raute(oben, r.position + Vector2(r.size.x - 10., 12.), 11., true, JADE)
 		if not frei: var ps := str(Werk.WERKE[W[i]][2]) if Werk.offen(W[i]) else "-"; var pb := laut.get_string_size(Deutsch.t(ps), HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x; Bilder.kasten(oben, Rect2(r.end.x - pb - 24., r.end.y - 32., pb + 18., 28.), Color(.95, .72, .2), 0., HELL, .15); _o(laut, Vector2(r.end.x - pb - 15., r.end.y - 10.), ps, 23, SCHWARZ)
 # Was eine Waffe fuer den Aermel kann
 func _drei(P: Rect2, i: int) -> void:
-	var A: Array = Zweit.ARTEN[waffe()]["rat"][i]; var r := Rect2(P.position.x + 18., P.end.y - 204. + i * 62., P.size.x - 36., 56.); Bilder.kasten(oben, r, SCHWARZ, 0., SCHWARZ, .04); Bilder.raute(oben, r.position + Vector2(24., 28.), 10., true, JADE, HELL); _o(laut, r.position + Vector2(48., 25.), str(A[0]).to_upper(), 23, HELL); _o(wort, r.position + Vector2(48., 47.), A[1], _gr(A[1], 20, r.size.x - 62.), Color(.86, .855, .84))
+	var A: Array = _daten(waffe())["rat"][i]; var r := Rect2(P.position.x + 18., P.end.y - 204. + i * 62., P.size.x - 36., 56.); Bilder.kasten(oben, r, SCHWARZ, 0., SCHWARZ, .04); Bilder.raute(oben, r.position + Vector2(24., 28.), 10., true, JADE, HELL); _o(laut, r.position + Vector2(48., 25.), str(A[0]).to_upper(), 23, HELL); _o(wort, r.position + Vector2(48., 47.), A[1], _gr(A[1], 20, r.size.x - 62.), Color(.86, .855, .84))
 # Rechts daneben: wie man sie wirft
 func _gebrauch(x: float, br: float) -> void:
-	var w := waffe(); var b := w == "bogen"; var y := 280.; var T := [["Right stick", "Push it where you want to hit. Your feet keep running wherever they like." if not b else "Push to draw, let it spring back to shoot. Your feet keep running wherever they like."], [sp.anzeige.pad(Tasten.name("zweit", 1)), "Without the stick it finds the nearest foe by itself."]] if sp.stick else [[Tasten.name("zweit", 0), "Goes where the pointer is, no matter where you run." if not b else "Hold to draw, let go to shoot. It goes where the pointer is, no matter where you run."], [Tasten.name("zweit", 0), "Near enough is enough: it finds the foe beside the pointer."]]
-	T.append(["", "Cuts, deflections and finishers fill your sleeve again." if w != "stern" else "It always comes back. Two are enough for anyone."])
+	var w := waffe(); var b := w == "bogen"; var y := 267.; var T := [["Right stick", "Push it where you want to hit. Your feet keep running wherever they like." if not b else "Push to draw, let it spring back to shoot. Your feet keep running wherever they like."], [sp.anzeige.pad(Tasten.name("zweit", 1)), "Without the stick it finds the nearest foe by itself."]] if sp.stick else [[Tasten.name("zweit", 0), "Goes where the pointer is, no matter where you run." if not b else "Hold to draw, let go to shoot. It goes where the pointer is, no matter where you run."], [Tasten.name("zweit", 0), "Near enough is enough: it finds the foe beside the pointer."]]
+	if w == "daemon": T = [[sp.anzeige.pad(Tasten.name("daemon", 1)) if sp.stick else Tasten.name("daemon", 0), "Call it when the horned bar is full."], [sp.anzeige.pad(Tasten.name("daemon", 1)) if sp.stick else Tasten.name("daemon", 0), "Once more while it is awake, and it leaves with a burst."]]
+	T.append(["", "Blood fills the bar: pools, hits, finishers, and whoever falls." if w == "daemon" else "Cuts, deflections and finishers fill your sleeve again." if w != "stern" else "A caught star is blunt for three seconds. Cuts and deflections sharpen it sooner."])
 	for i in T.size():
-		var r := Rect2(x, y + i * 118., br, 104.); Bilder.kasten(self, r, Color(.15, .15, .15), 2., Color(.4, .4, .4), .04); var q := 150.; var k: String = T[i][0]
-		if k == "": Bilder.raute(self, r.position + Vector2(q * .5, 52.), 15., true, JADE, HELL)
-		elif sp.stick and Knopf.kennt(k): Knopf.male(self, k, r.position + Vector2(q * .5, 52.), 26.)
-		else: _s(laut, r.position + Vector2(8., 62.), k, 30, Color(.95, .72, .2), HORIZONTAL_ALIGNMENT_CENTER, q - 16.)
-		_absatz(r.position + Vector2(q, 46.), T[i][1], 25, HELL, br - q - 24., 2)
-	_s(laut, Vector2(x, 690.), "FOUND ON THE ROAD", 24, Color(.95, .72, .2)); _gabe("z_mehr", x, 726., br); _gabe("z_" + w, x, 764., br)
+		var r := Rect2(x, y + i * 98., br, 88.); Bilder.kasten(self, r, Color(.15, .15, .15), 2., Color(.4, .4, .4), .04); var q := 150.; var k: String = T[i][0]
+		if k == "": Bilder.raute(self, r.position + Vector2(q * .5, 44.), 15., true, JADE, HELL)
+		elif sp.stick and Knopf.kennt(k): Knopf.male(self, k, r.position + Vector2(q * .5, 44.), 26.)
+		else: _s(laut, r.position + Vector2(8., 55.), k, 30, Color(.95, .72, .2), HORIZONTAL_ALIGNMENT_CENTER, q - 16.)
+		var ein := wort.get_string_size(Deutsch.t(T[i][1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x < br - q - 24.; _absatz(r.position + Vector2(q, 52. if ein else 37.), T[i][1], 24, HELL, br - q - 24., 2)
+	_ueberschrift(x, ["HOW IT COMES OUT" if w == "daemon" else "WAYS TO THROW" if not b else "WAYS TO SHOOT"]); var K := _arten()
+	for i in K.size():
+		var A: Array = Ausbau.ART[w][K[i]]; var r := _zeile(i); r.position.x = x; var an := i == spielart; var hat_ := Ausbau.hat_art(w, K[i]); if an: Bilder.kasten(self, r, HELL, 3., ROT, .1)
+		Bilder.raute(self, Vector2(x + 22., r.position.y + 20.), 9., Ausbau.art(w) == K[i], JADE, SCHWARZ if an else HELL); _s(laut, Vector2(x + 44., r.position.y + 28.), str(A[0]).to_upper(), 24, SCHWARZ if an else HELL if hat_ else Color(.66, .65, .63)); var nb := laut.get_string_size(Deutsch.t(str(A[0]).to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		var ps := "" if hat_ else str(A[1]); _s(wort, Vector2(x + 62. + nb, r.position.y + 28.), A[2], _gr(A[2], 22, br - nb - 130.), Color(.2, .2, .2) if an else Color(.8, .795, .78)); _s(laut, Vector2(x, r.position.y + 28.), ps, 23, ROT if an else Color(.95, .72, .2), HORIZONTAL_ALIGNMENT_RIGHT, br - 14.)
+	_s(laut, Vector2(x, 794.), "FOUND ON THE ROAD", 24, Color(.95, .72, .2)); if w == "daemon": _gabe("t_daemon", x, 830., br)
+	else: _gabe("z_mehr", x, 830., br); _gabe("z_" + w, x, 868., br)
+# Zeile ueber der Liste: ein oder zwei Namen, der gewaehlte leuchtet. Rechts der kleine Knopf
+func _ueberschrift(x: float, N_: Array, an := 0) -> void:
+	var o := x; for i in N_.size(): _s(laut, Vector2(o, _unten()), N_[i], 24, Color(.95, .72, .2) if i == an else Color(.5, .5, .49)); o += laut.get_string_size(Deutsch.t(N_[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 28.
+	var H := handel(); var K := _kaufknopf(); K.position.x += x - _rechts(); Bilder.kasten(self, K, Color(.95, .72, .2) if H[1] else Color(.3, .3, .3), 3., HELL if H[1] else Color(.45, .45, .45), .15); _s(laut, K.position + Vector2(0., 28.), H[0], 23, SCHWARZ if H[1] else Color(.75, .74, .73), HORIZONTAL_ALIGNMENT_CENTER, K.size.x)
+func _raenge(w: String, x: float, br: float) -> void:
+	for i in 4:
+		var R: Array = Ausbau.RANG[w][i]; var da := Ausbau.r(w) > i; var y := _unten() + 40. + i * 38.; Bilder.raute(self, Vector2(x + 10., y - 8.), 9., da, JADE, HELL if da or Ausbau.r(w) == i else Color(.45, .45, .45)); var f := HELL if da else Color(.72, .71, .69) if Ausbau.r(w) == i else Color(.5, .5, .49)
+		_s(laut, Vector2(x + 30., y), str(R[0]).to_upper(), 24, f); var b := laut.get_string_size(Deutsch.t(str(R[0]).to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x; _s(wort, Vector2(x + 48. + b, y), R[1], _gr(R[1], 23, br - b - 52.), f)
 func Spiel_gold() -> Color: return Color(.95, .72, .2)
 func _gr(s: String, g: int, b: float) -> int:
 	while g > 14 and wort.get_string_size(Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, g).x > b: g -= 1
@@ -167,10 +214,10 @@ func _draw() -> void:
 	var ys := "AT YOUR SIDE"; _s(laut, Vector2(70. - (1. - a) * 900., size.y - 138.), ys, 27, Color(.95, .72, .2)); _s(wort, Vector2(70. - (1. - a) * 900., size.y - 112.), "with any blade", 21, Color(.72, .71, .69))
 	# Was sie kann
 	var x := _rechts() + (1. - a) * 900.; var br := size.x - _rechts() - 90.; _s(laut, Vector2(x, 176.), str(D["name"]).to_upper(), 76, HELL); var nb := laut.get_string_size(Deutsch.t(str(D["name"]).to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, 76).x
-	_s(wort, Vector2(x + nb + 26., 172.), "at your side", 26, Color(.72, .71, .69)) if klein() else _klinge(w, D, x, nb, br, a, c); _absatz(Vector2(x, 216.), str(D["zeile"]), 28, HELL, br, 2)
+	_s(wort, Vector2(x + nb + 26., 172.), "in your blood" if w == "daemon" else "at your side", 26, Color(.72, .71, .69)) if klein() else _klinge(w, D, x, nb, br, a, c); _absatz(Vector2(x, 216.), str(D["zeile"]), 28, HELL, br, 2)
 	if klein(): _gebrauch(x, br)
 	var La := lage(); var K := _knopf(); K.position.x += (1. - a) * 900.; Bilder.kasten(self, K, (HELL if La[1] else Color(.34, .34, .34)), 5., ROT if La[1] else Color(.5, .5, .5), .2); _s(laut, K.position + Vector2(0., 46.), La[0], 36, SCHWARZ, HORIZONTAL_ALIGNMENT_CENTER, K.size.x); _s(wort, K.position + Vector2(K.size.x + 34., 43.), La[2], 25, HELL)
-	sp.anzeige.tasten(self, [["D-pad side" if sp.stick else "A  D", "weapon"], ["D-pad up" if sp.stick else "W  S", "blade or sleeve"]] + ([] if klein() else [[sp.anzeige.pad("Y") if sp.stick else "Tab", "stance"]]) + [ [sp.anzeige.pad("A") if sp.stick else "E", "choose"], [sp.anzeige.pad("B") if sp.stick else "Esc", "close"]], Vector2(size.x * .5, size.y - 46.), a)
+	sp.anzeige.tasten(self, [["D-pad side" if sp.stick else "A  D", "weapon"], ["D-pad up" if sp.stick else "W  S", "blade or sleeve"]] + ([] if klein() else [[sp.anzeige.pad("Y") if sp.stick else "Tab", "stance"]]) + [[sp.anzeige.pad("RS") if sp.stick else "R", "ways" if klein() else "ranks, reforgings"], [sp.anzeige.pad("X") if sp.stick else "Q", "choose way" if klein() else "engrave"]] + [ [sp.anzeige.pad("A") if sp.stick else "E", "choose"], [sp.anzeige.pad("B") if sp.stick else "Esc", "close"]], Vector2(size.x * .5, size.y - 46.), a)
 func _klinge(w: String, D: Dictionary, x: float, nb: float, br: float, a: float, c: float) -> void:
 	var n := (Formen.HALTUNG[w]["folge"] as Array).size() if form == 1 else (D["folge"] as Array).size(); _s(wort, Vector2(x + nb + 26., 172.), "%d-blow chain" % n, 26, Color(.72, .71, .69));
 	for i in WERTE.size():
@@ -180,8 +227,9 @@ func _klinge(w: String, D: Dictionary, x: float, nb: float, br: float, a: float,
 		var r := _karte(i); r.position.x += (1. - a) * 900.; var an := i == form; var frei := i == 0 or Werk.form_frei(w); Bilder.kasten(self, r, HELL if an else Color(.15, .15, .15), 4. if an else 2., ROT if an else Color(.4, .4, .4), .05); var f := SCHWARZ if an else Color(.86, .855, .84); _s(laut, r.position + Vector2(22., 42.), "FIRST STANCE" if i == 0 else str(Formen.HALTUNG[w]["haltung"]).to_upper(), 30, f)
 		if not frei: _s(laut, r.position + Vector2(0., 40.), "SEALED", 22, ROT if an else Color(1., .36, .3), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 22.)
 		_absatz(r.position + Vector2(22., 76.), RAT[w] if i == 0 else str(Formen.HALTUNG[w]["satz"]) + ("" if frei else " Win a boss duel with it."), 23, f, r.size.x - 48., 4)
-	# Wie man sie unterwegs umschmieden kann
-	_s(laut, Vector2(x, 690.), "REFORGED ON THE ROAD", 24, Color(.95, .72, .2)); var y := 726.
+	# Raenge aus Pigment, oder wie man sie unterwegs umschmieden kann
+	_ueberschrift(x, ["RANKS", "REFORGED ON THE ROAD"], int(umbauten)); if not umbauten: _raenge(w, x, br); return
+	var y := _unten() + 36.
 	for id: String in Lauf.GABEN:
 		var G: Array = Lauf.GABEN[id]; if G[0] != Lauf.UMBAU or G.size() < 6 or G[5] != w: continue
 		_gabe(id, x, y, br); y += 38.

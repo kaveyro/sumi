@@ -9,7 +9,7 @@ const ALLE := {
 	"feder": ["A White Feather", "heron", 2, "Not painted. This one fell off a real bird.", Vector3(-8.7, 0, -2.8), 1.2, "Forty mornings at the river, to see how a heron waits."],
 	"kreisel": ["A Spinning Top", "gate", 2, "A name is cut into the wood, in small crooked letters.", Vector3(9., 0, -3.2), -1.1, "A boy stood in a doorway with a stick and said: nobody passes."],
 	"maske": ["Half a Mask", "shade", 3, "Torn down the middle. It fits over a face you know.", Vector3(-9.3, 0, 1.2), 1.3, "The first one. Everything else was traced from it."],
-	"lampe": ["A Puppet's Lantern", "seller", 3, "No bigger than a fist. There is a hook for a tiny hand.", Vector3(5.7, 0, -5.1), -.3, "There was a very small merchant once, and people laughed in the right places."],
+	"lampe": ["A Puppet's Lantern", "seller", 3, "No bigger than a fist. There is a hook for a tiny hand.", Vector3(6.55, 0, -5.15), -.3, "There was a very small merchant once, and people laughed in the right places."],
 	"buch": ["A Book of Debts", "seller", 4, "Rice, owed. Paper, owed. One candle, paid.", Vector3(4.3, 0, -6.1), -.3, "Every spring he wrote down: one merchant, cheerful. And crossed it out."],
 	"skizze": ["A Crumpled Sketch", "shade", 4, "A young man, badly frightened. Something is written under him.", Vector3(-9.3, 0, 3.9), 1.7, "First attempt at somebody brave."]}
 const ORTE := ["the Courtyards", "the Drowned Village", "the White Pass", "the Shadow Theatre", "the Unpainted", "the Burning Library", "the Court of Masks"]; const LOHN := 15

@@ -102,7 +102,8 @@ func baue() -> void:
 	_wandschirm(); _leben(); _spanne()
 	for k: String in AUSBAU:
 		if Werk.studio.has(k): _errichte(k)
-		else: entwurf[k] = _netz("st_plan", (AUSBAU[k][4] as Vector3) + Vector3(0, 0, -.95)); (entwurf[k] as MeshInstance3D).material_override = sp.arenaM.material_override
+		_plan(k)
+	_netz("st_kasse", KASSENPLATZ).material_override = sp.arenaM.material_override; sp.kreise.append([KASSENPLATZ.x, KASSENPLATZ.z, .62])
 	for k: String in GARTEN:
 		if Begleiter.stufe(k) <= 0: continue
 		var F: Array = Begleiter.WER[k][3]; var f := Statist.new(); f.sp = sp; add_child(f); f.richte(F[0], F[1], F[2]); f.global_position = GARTEN[k]; f.setze("akzent", F[3]); f.setze("glut", F[4]); f.scale = Vector3.ONE * .96 * float(F[5]); f.hoehe = 3.5 * float(F[5]); f.stimme = Begleiter.stimme_(k); bewohner[k] = f
@@ -166,11 +167,26 @@ func _errichte(k: String) -> void:
 		rosa = (sp.laubM.material_override as ShaderMaterial).duplicate(); rosa.set_shader_parameter("laub_ton", Vector3(1.12, .7, .8)); (gebaut[k] as MeshInstance3D).material_override = rosa; sp.verdeck.append(rosa)
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; var q := QuadMesh.new(); q.size = Vector2(.1, .07); var s := StandardMaterial3D.new(); s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; s.albedo_color = Color(1., .86, .88); s.cull_mode = BaseMaterial3D.CULL_DISABLED; q.material = s; mm.mesh = q; mm.instance_count = 34
 		blueten = MultiMeshInstance3D.new(); blueten.multimesh = mm; blueten.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(blueten)
+	for i in Ausbau.stufe(k): _stufe(k, i + 1)
+const KASSENPLATZ := Vector3(5.3, 0, -5.05)
+# Wo der naechste Entwurf steht: erst der Ausbau selbst, dann seine zweite und dritte Stufe. Koto und Teich haben an ihrem Platz schon etwas zu tun
+static func tafel(k: String) -> Vector3: return AUSBAU[k][4] if not Werk.studio.has(k) else ({"koto": Vector3(-4.1, 0, 8.25), "teich": Vector3(-1.9, 0, 21.5)}.get(k, AUSBAU[k][4]) as Vector3)
+func _plan(k: String) -> void:
+	if entwurf.has(k): (entwurf[k] as Node).queue_free(); entwurf.erase(k)
+	if Werk.studio.has(k) and Ausbau.stufe(k) >= 2: return
+	entwurf[k] = _netz("st_plan", tafel(k) + Vector3(0, 0, -.95)); (entwurf[k] as MeshInstance3D).material_override = sp.arenaM.material_override
+func _stufe(k: String, i: int) -> void:
+	var n := "st_%s_%d" % [k, i + 1]; gebaut[n] = _netz(n, AUSBAU[k][6]); (gebaut[n] as MeshInstance3D).material_override = sp.arenaM.material_override
+	if k == "teich" and i == 2 and koi.size() > 4: koi[4].scale *= 1.25; koi[4].set_instance_shader_parameter("akzent", Vector3(4.2, 2.5, .3))
+func erweitere(k: String) -> bool:
+	if not Ausbau.kaufe_stufe(k): return false
+	_stufe(k, Ausbau.stufe(k)); _plan(k); _feiere(k, "Painted further."); return false
+func _feiere(k: String, was: String) -> void:
+	var o: Vector3 = AUSBAU[k][6]; if k == "lichter": o = Vector3(0, 0, 16.)
+	sp.klang.spiel("gong", o, -3., 1.1); sp.blut.stoss(o + Vector3(0, 1.2, 0), Vector3.ZERO, 4., false, .7); sp.druckwelle(Vector3(o.x, 0, o.z), 4., Spiel.JADE, .8, true); sp.anzeige.meldung(AUSBAU[k][0], was, true); sp.lauf.neue_orte()
 func kaufe(k: String) -> bool:
 	if Werk.studio.has(k): return false
-	Werk.pigment -= int(AUSBAU[k][1]); Werk.studio[k] = true; Werk.sichere(); if entwurf.has(k): (entwurf[k] as Node).queue_free(); entwurf.erase(k)
-	_errichte(k); var o: Vector3 = AUSBAU[k][6]; if k == "lichter": o = Vector3(0, 0, 16.)
-	sp.klang.spiel("gong", o, -3., 1.1); sp.blut.stoss(o + Vector3(0, 1.2, 0), Vector3.ZERO, 4., false, .7); sp.druckwelle(Vector3(o.x, 0, o.z), 4., Spiel.JADE, .8, true); sp.anzeige.meldung(AUSBAU[k][0], "Painted back in.", true); sp.lauf.neue_orte(); return false
+	Werk.pigment -= int(AUSBAU[k][1]); Werk.studio[k] = true; Werk.sichere(); _errichte(k); _plan(k); _feiere(k, "Painted back in."); return false
 # Die Lieder besiegter Meister, der Reihe nach, am Ende wieder Stille
 func lied() -> bool:
 	var L: Array = [""] + LIEDER.keys().filter(func(x: String) -> bool: return besiegt(LIEDER[x][0])); var i := (L.find(sp.klang.platte) + 1) % L.size(); sp.klang.platte = L[i]
@@ -241,6 +257,7 @@ func orte(L: Lauf) -> void:
 		if not Werk.studio.has(k): L.ort(A[4], A[3], A[0], A[2], "paint it back", kaufe.bind(k), int(A[1]), {"still": true, "pigment": true, "ton": Vector3.ONE * .45})
 		elif k == "koto": L.ort(A[4], A[3], A[0], "silent" if sp.klang.platte == "" else "the theme of %s" % LIEDER[sp.klang.platte][1], "play", lied, 0, {"still": true, "ton": Spiel.JADE * 1.1 if sp.klang.platte != "" else Vector3.ONE * .95})
 		elif k == "teich": L.ort(A[4], A[3], A[0], "they remember faces. You have none.", "feed them", fuettere, 0, {"still": true})
+		if Werk.studio.has(k) and Ausbau.stufe(k) < 2: L.ort(tafel(k), A[3], A[0], Ausbau.STUDIO[k][Ausbau.stufe(k)][1], "paint more", erweitere.bind(k), Ausbau.stufenpreis(k), {"still": true, "pigment": true, "ton": Vector3.ONE * .45})
 	for k: String in bewohner: var mit := Werk.begleiter == k; var p: Vector3 = (bewohner[k] as Statist).global_position; L.ort(p + Vector3(0, 0, 1.3), Begleiter.WER[k][2], Begleiter.WER[k][0], "walks with you" if mit else Begleiter.WER[k][1], "stay here" if mit else "come along", _geh_mit.bind(k), 0, {"still": true, "ton": Spiel.JADE * 1.1 if mit else Vector3.ONE * .8}); L.orte.back()["wer"] = k
 func _geh_mit(k: String) -> bool:
 	if Werk.begleiter == k: Werk.begleiter = ""; Werk.sichere()

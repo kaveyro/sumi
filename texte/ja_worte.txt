@@ -61,6 +61,7 @@ puppe	I do this one by myself now.	これ、もう一人でできるの。
 shade	Left is mine.	左は僕がやる。
 shade	I know how you move. I was you.	君の動きは知ってる。僕は君だったから。
 shade	Do not get used to it.	これに慣れるなよ。
+seller	Fine. But I am not folding it again.	仕方ないねえ。でも、もう畳み直さないよ。
 seller	Mon first. Then we are friends.	まず銭。お友達になるのは、それから。
 seller	I sold a brush to the painter once. He never paid.	昔、先生に筆を一本売ったよ。まだ払ってもらってない。
 seller	Everything here was found. Mostly.	全部、拾ったものだよ。だいたいはね。

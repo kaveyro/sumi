@@ -398,8 +398,11 @@ func _menue_bau() -> void:
 	var zu := ["Back", func() -> void: menue(false), Callable(), Callable(), "Back to where you were."]
 	# Werkstatt: Freischaltungen, Schwuere, Schals. Prueffungen auf dem Titelbild
 	var L: Array = []
-	for w: String in Werk.WERKE: L.append([Werk.WERKE[w][0], _schleife.bind(w), func() -> String: return "yours" if Werk.hat.has(w) else ("needs " + Werk.braucht(w) if not Werk.offen(w) else "%d pigment" % Werk.WERKE[w][2]), Callable(), Werk.WERKE[w][1]])
-	m.seiten["werke"] = L + [zu]; L = []
+	var bl: Array = []; for w: String in Werk.WERKE: (bl if w.begins_with("blatt") else L).append([Werk.WERKE[w][0], _schleife.bind(w), func() -> String: return "yours" if Werk.hat.has(w) else ("needs " + Werk.braucht(w) if not Werk.offen(w) else "%d pigment" % Werk.WERKE[w][2]), Callable(), Werk.WERKE[w][1]])
+	L.append(["Loose Sheets", func() -> void: m.zeige("blaetter"), func() -> String: return "%d of 4" % Werk.hat.keys().filter(func(w: String) -> bool: return w.begins_with("blatt")).size(), Callable(), "Twenty gifts he crossed out. Five on every sheet."])
+	m.seiten["werke"] = L + [zu]; m.seiten["blaetter"] = bl + [["Back", func() -> void: m.zeige("werke", L.size() - 1), Callable(), Callable(), "Back to the Grinding Stone."]]; L = []
+	for i in Ausbau.KASSE.size(): L.append([Ausbau.KASSE[i][1], func() -> void: sp.klang.spiel("muenze" if Ausbau.kassenstufe() > i else "leer", Vector3.ZERO, -5.), func() -> String: return "yours" if Ausbau.kassenstufe() > i else "at %d mon" % Ausbau.KASSE[i][0], Callable(), Ausbau.KASSE[i][2]])
+	m.seiten["kasse"] = L + [zu]; L = []
 	for w: String in Werk.SCHWUERE: L.append([Werk.SCHWUERE[w][0], _schwoere.bind(0, w), func() -> String: return "sworn" if Werk.schwur.has(w) else "-" if Werk.schwoerbar(w) else "sealed", _schwoere.bind(w), func() -> String: return Werk.SCHWUERE[w][1] if Werk.schwoerbar(w) else "Win a run to break this seal."])
 	m.seiten["schwuere"] = L + [zu]; L = []
 	for i in 3: L.append([func() -> String: return Aushang.ALLE[Aushang.haengt[i][0]][0], func() -> void: var x := Aushang.hole(i); sp.klang.spiel("muenze" if x > 0 else "leer", Vector3.ZERO, -5.); sp.lauf.neue_orte(), func() -> String: var x: Array = Aushang.haengt[i]; return "take %d pigment" % Aushang.ALLE[x[0]][3] if Aushang.fertig(i) else "%d of %d" % [x[1], Aushang.ALLE[x[0]][2]], Callable(), func() -> String: var x: Array = Aushang.haengt[i]; return "%s  Worth %d pigment." % [Aushang.ALLE[x[0]][1] % Aushang.ALLE[x[0]][2], Aushang.ALLE[x[0]][3]]])
