@@ -164,6 +164,7 @@ func _hole_aus(schnell := 1.) -> void:
 	ausT = float(kette[kettenI][1]) * randf_range(.95, 1.08) * maxf(.78, 1.055 - sp.haerte() * .03) * (.86 if Woche.schwur(sp.lauf, "schnell") else 1.) * (.9 if sp.hat("f_gier") > 0 else 1.) * (.88 if hetze > 0. else 1.) * schnell * (.92 if wild < 1. else 1.) * (1.15 if wisch > 0. else 1.); sp.warnung(self, ausT); stern.set_instance_shader_parameter("ton", Spiel.GOLD if gefaehrlich() else BLAU)
 # Mein Schlag kommt an: pariert, geblockt oder getroffen
 func _trifft(n: Ninja) -> void:
+	if sp.koop.netz and sp.koop.wartet_noch(self, n): return
 	match n.wehrt(self):
 		1: n.geblockt(self)
 		2: n.pariert(self)

@@ -11,6 +11,7 @@
   document.addEventListener('visibilitychange', () => { for (const t of toene) if (document.hidden) { if (t.state === 'running') { t.still = true; t.suspend(); } } else if (t.still) { t.still = false; t.resume(); } });
   // Geht die Grafikkarte verloren (Treiber, Ruhezustand, wenig Speicher), sagt die Startseite, was hilft.
   addEventListener('webglcontextlost', e => { if (e.target !== $('canvas')) return; e.preventDefault(); e.stopImmediatePropagation(); $('start').classList.remove('weg'); $('start').inert = false; $('lade').hidden = false; stand('The graphics card lost the picture. Reloading helps.'); $('voll').hidden = true; const b = $('los'); b.firstElementChild.textContent = 'Reload'; b.hidden = false; b.onclick = () => location.reload(); b.focus(); }, true);
+  if (window.GAST) return;      // zu Gast bei jemandem, siehe mit.js
   $('ps5').onclick = () => PS5()
   const gl = document.createElement('canvas').getContext('webgl2'); if (!gl || typeof DecompressionStream === 'undefined') { stand('This browser is too old for Sumi: ' + (gl ? 'DecompressionStream' : 'WebGL 2') + ' is missing.'); return; } gl.getExtension('WEBGL_lose_context')?.loseContext();
 

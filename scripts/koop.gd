@@ -24,7 +24,8 @@ func komm(g: int) -> void:
 	Tasten.zweiter = g; Tasten.bau(); _auf(); sp.klang.spiel("zieh", b.global_position, -3.); sp.druckwelle(b.global_position, 1.6, Vector3.ONE * .9, .5, true)
 func geh() -> void:
 	wartet = false; if not an: return
-	heim(); an = false; for g: Variant in sp.gegner: if is_instance_valid(g): (g as Node).process_priority = 0
+	heim(); an = false; if netz: netz = false; ruft = false; offen.clear(); if OS.has_feature("web"): JavaScriptBridge.eval("MIT.trenne()")
+	stab = Vector2.ZERO; for g: Variant in sp.gegner: if is_instance_valid(g): (g as Node).process_priority = 0
 	for w in weichen: w.queue_free()
 	weichen.clear(); zweit.neu(); b.raeum(); b.queue_free(); b = null; geraet = -1; Tasten.zweiter = -1; Tasten.bau(); ziele = {}; duo = {}
 	if haupt.zustand == Ninja.TOT and not sp.vorbei: _erhebt(haupt, 1)
@@ -117,7 +118,7 @@ func _duett() -> void:
 # ---- Jedes Bild, im Namen des Ninja
 func takt(dt: float) -> void:
 	if not an: return
-	_duett(); _teile(); wahlT -= dt
+	_duett(); _teile(); _offene(dt); wahlT -= dt
 	if wahlT <= 0.: wahlT = .2; for g: Variant in sp.gegner: if is_instance_valid(g): _waehle(g)
 	if sp.vorbei: return
 	var l := haupt.global_position.distance_to(b.global_position); if l > LEINE and b.zustand == Ninja.FREI: b.position = sp.halte(haupt.position + Vector3(1.2, 0, .6), .5); b.schal.fuss = Vector3.INF; sp.blut.stoss(b.position + Vector3(0, 1., 0), Vector3.ZERO, 1.4, false, .4)
@@ -147,3 +148,54 @@ func finaler() -> Ninja: return b if an and b.zustand == Ninja.FINAL and b.gross
 static func schalfarbe() -> Vector3: return (Werk.SCHALE.get(str(Einst.w["koop_schal"]), [0, Vector3(.95, .95, .92)]) as Array)[1]
 static func waffe() -> String: var w := str(Einst.w["koop_waffe"]); return w if w != "" and Werk.WAFFEN.has(w) and hat(w) else Werk.waffe
 static func hat(w: String) -> bool: return Werk.darf(w)
+
+# ---- Ueber das Netz: die zweite Person sitzt an einem anderen Rechner, sieht das Bild von hier und schickt Stick und Knoepfe (web/quelle/mit.js).
+# Ihre Knoepfe kommen als Controller FERN an. Was sie sieht, ist schon einen Augenblick alt, deshalb warten Schlaege gegen sie so lange, wie ihre Antwort braucht
+const FERN := 17; const KNOEPFE := [0, 1, 2, 3, 9, 10, 104, 105, 4, 6, 7, 8, 11, 12, 13, 14, 5]; const SEITE := "https://sumi-b2h.pages.dev"
+var ruft := false; var netz := false; var stand := 0; var rtt := 0.; var stab := Vector2.ZERO; var _zahl := PackedInt32Array(); var _halt := 0; var offen: Array[Dictionary] = []
+func lade_ein() -> void:
+	if not OS.has_feature("web"): OS.shell_open(SEITE); return
+	if an and not netz: geh()
+	if netz: JavaScriptBridge.eval("MIT.trenne()")
+	else: ruft = true; JavaScriptBridge.eval("MIT.lade()")
+func netz_wort() -> String: return "in the browser version" if not OS.has_feature("web") and not netz else "playing, %d ms" % roundi(rtt * 1000.) if netz else "waiting for your friend" if stand == 1 else "invite a friend"
+func horch_netz() -> void: if ruft: nimm(str(JavaScriptBridge.eval("MIT.lies()")))
+func verzug() -> float: return clampf(rtt + .07, .07, .26) if netz else 0.
+# s: Stand|Umlaufzeit|4 Achsen|2 Abzuege|gehaltene Knoepfe|wie oft jeder Knopf gedrueckt wurde
+func nimm(s: String) -> void:
+	var T := s.split("|"); stand = int(T[0])
+	if stand != 2 or T.size() < 10:
+		if netz and stand != 2: netz = false; ruft = stand == 1; _los(); geh(); offen.clear(); sp.anzeige.meldung("Your friend is gone", "The road goes on alone.")
+		return
+	if not netz:
+		if not erlaubt(): return
+		_zahl = PackedInt32Array(); _halt = 0; komm(FERN); netz = true; if sp.anzeige.m.visible and sp.anzeige.m.seite_ == "koop": sp.anzeige.menue(false)
+		sp.anzeige.meldung("Your friend is here", "They play the shadow.")
+	rtt = float(T[1]); for i in 2: _schiebe(i, float(T[2 + i]))
+	stab = Vector2(float(T[4]), float(T[5])); var h := int(T[8]); var z := T[9].split(","); var erst := _zahl.is_empty(); if erst: _zahl.resize(17)
+	for i in mini(17, z.size()):
+		var da := int(z[i]) != _zahl[i] and not erst; _zahl[i] = int(z[i]); var haelt := (h >> i) & 1 == 1; var hielt := (_halt >> i) & 1 == 1
+		if da and hielt: _knopf(i, false)
+		if da: _knopf(i, true); hielt = true
+		if hielt and not haelt: _knopf(i, false)
+	_halt = h
+func _los() -> void:
+	for i in 17: if (_halt >> i) & 1 == 1: _knopf(i, false)
+	_halt = 0
+func _schiebe(a: int, w: float) -> void: var e := InputEventJoypadMotion.new(); e.device = FERN; e.axis = a as JoyAxis; e.axis_value = w if absf(w) > .12 else 0.; Input.parse_input_event(e)
+func _knopf(i: int, ja: bool) -> void:
+	var c: int = KNOEPFE[i]; if c >= 100: var m := InputEventJoypadMotion.new(); m.device = FERN; m.axis = (c - 100) as JoyAxis; m.axis_value = 1. if ja else 0.; Input.parse_input_event(m); return
+	var b := InputEventJoypadButton.new(); b.device = FERN; b.button_index = c as JoyButton; b.pressed = ja; b.pressure = 1. if ja else 0.; Input.parse_input_event(b)
+# Ein Schlag gegen die ferne Person: erst kurz warten. Wer bis dahin deckt oder springt, hat es rechtzeitig getan
+func wartet_noch(g: Samurai, n: Ninja) -> bool:
+	if not netz or faellig or n != b or n.zustand in [Ninja.TOT, Ninja.FINAL] or n.unverwundbar > 0. or g.gefaehrlich() and n.zustand == Ninja.SPRUNG: return false
+	if n.wehrt(g) == 2: return false
+	offen.append({"g": g, "t": verzug(), "w": n.wacheT, "art": g.art, "wie": g.schlagart}); return true
+func _offene(dt: float) -> void:
+	for i in range(offen.size() - 1, -1, -1):
+		var x := offen[i]; x["t"] -= dt; var g: Variant = x["g"]; if not is_instance_valid(g) or not (g as Samurai).lebt() or b.zustand in [Ninja.TOT, Ninja.FINAL]: offen.remove_at(i); continue
+		var s := g as Samurai; var frisch: bool = b.zustand in [Ninja.WACHE, Ninja.PARADE] and b.wacheT < verzug() + .05 and b.fenster > 0. and x["wie"] not in ["stich", "feger"]
+		if b.zustand == Ninja.SPRUNG: offen.remove_at(i); var a := als(b); sp.knapp(); als(a)
+		elif frisch: offen.remove_at(i); var art: Dictionary = s.art; s.art = x["art"]; b.pariert(s); s.art = art
+		elif float(x["t"]) <= 0.: offen.remove_at(i); var art: Dictionary = s.art; s.art = x["art"]; faellig = true; s._trifft(b); faellig = false; s.art = art
+var faellig := false

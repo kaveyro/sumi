@@ -38,6 +38,7 @@ func stab() -> Vector2:
 	if stabTest != Vector2.ZERO: return stabTest
 	if finger != Vector2.ZERO: return finger
 	if Tasten.ohnePad: return Vector2.ZERO
+	if sp.koop.netz and sp.koop.drin: return sp.koop.stab
 	var b := Vector2.ZERO; for p in Input.get_connected_joypads().filter(func(p_: int) -> bool: return not sp.koop.an or (p_ == sp.koop.geraet) == sp.koop.drin): var s := Vector2(Input.get_joy_axis(p, JOY_AXIS_RIGHT_X), Input.get_joy_axis(p, JOY_AXIS_RIGHT_Y)); if s.length() > b.length(): b = s
 	return b
 func _sicht(a: Vector3, b: Vector3) -> bool:

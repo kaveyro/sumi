@@ -2886,3 +2886,13 @@ The ninja is down	Der Ninja liegt am Boden
 Stand close to bring them back.	Stell dich dicht daneben, um aufzuhelfen.
 Two Brushes	Zwei Pinsel
 Strike a broken foe together.	Schlagt gemeinsam auf einen offenen Gegner.
+Online	Online
+in the browser version	in der Browserfassung
+playing, %d ms	spielt mit, %d ms
+waiting for your friend	wartet auf dein Gegenüber
+invite a friend	jemanden einladen
+You play here, your friend in their own browser. They download nothing: you send a link, they send a code back.	Du spielst hier, dein Gegenüber im eigenen Browser, ohne Herunterladen: Du schickst einen Link und bekommst einen Code zurück.
+Your friend is gone	Dein Gegenüber ist weg
+The road goes on alone.	Der Weg geht allein weiter.
+Your friend is here	Dein Gegenüber ist da
+They play the shadow.	Und spielt den Schatten.

@@ -24,7 +24,7 @@ static func _zu_zweit(a: String) -> void:
 	InputMap.action_erase_events(a); for k: int in jetzt[a][0]: InputMap.action_add_event(a, _ereignis(k))
 	if not InputMap.has_action(a + "_2"): InputMap.add_action(a + "_2", .25 if STICK.has(a) else .5)
 	InputMap.action_erase_events(a + "_2")
-	for g in 9:
+	for g: int in range(Koop.FERN) + [zweiter] if zweiter >= Koop.FERN else range(Koop.FERN):
 		var wem := a + "_2" if g == zweiter else a; if ohnePad and g != zweiter and g != Finger.GERAET: continue
 		for k: int in jetzt[a][1]: var e := _ereignis(k + 100000); e.device = g; InputMap.action_add_event(wem, e)
 		if STICK.has(a): var s := _achse(STICK[a][0], STICK[a][1]); s.device = g; InputMap.action_add_event(wem, s)

@@ -328,7 +328,7 @@ func _zweit(schwarz: Color, hell: Color) -> void:
 # Der Schatten der zweiten Person unten links: Leben, innerer Schaden, Tusche, Flaschen. Liegt er, steht dort, wie man ihm hilft
 func _schattentafel(schwarz: Color, hell: Color) -> void:
 	if not sp.koop.an: return
-	var b := sp.koop.b; var f := Bilder.schrift("laut"); var o := Vector2(64., schilder.size.y - 118.); var B := 300.; var z := Koop.schalfarbe(); var c := Color(z.x, z.y, z.z).linear_to_srgb().lightened(.1)
+	var b := sp.koop.b; var f := Bilder.schrift("laut"); var o := Vector2(64., schilder.size.y - (238. if zeilen.size() >= 5 and zeilA > .01 else 118.)); var B := 300.; var z := Koop.schalfarbe(); var c := Color(z.x, z.y, z.z).linear_to_srgb().lightened(.1)
 	Bilder.kasten(schilder, Rect2(o + Vector2(-8, -40), Vector2(f.get_string_size(Deutsch.t("THE SHADOW"), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 46., 31)), schwarz, 3., hell); schilder.draw_rect(Rect2(o + Vector2(4, -31), Vector2(12, 13)), c); schilder.draw_string(f, o + Vector2(24, -17), Deutsch.t("THE SHADOW"), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, hell)
 	Bilder.kasten(schilder, Rect2(o, Vector2(B, 24)), schwarz, 4., hell); var v := clampf(float(b.leben) / maxf(1., b.maxLeben), 0., 1.); if v > 0.: Bilder.kasten(schilder, Rect2(o + Vector2(5, 5), Vector2((B - 10.) * v, 14)), hell)
 	var iw := (B - 10.) * b.innen / maxf(1., b.maxLeben); if iw > 1. and v > 0.: Bilder.kasten(schilder, Rect2(o + Vector2(5. + (B - 10.) * v - iw, 5), Vector2(iw, 14)), Color(.05, .72, .5))
@@ -367,7 +367,7 @@ func _male() -> void:
 	if Input.mouse_mode == VERSTECKT and not sp.stick: var p := blatt.get_local_mouse_position(); _klecks(2, p, Vector2(64, 64), Color(schwarz, 1)); blatt.draw_circle(p, 3., hell)
 
 func _process(dt: float) -> void:
-	var e := dt / maxf(Engine.time_scale, .001); if not get_tree().paused: einbl.lauf(e); kT += e; bT += e; bildT += e
+	sp.koop.horch_netz(); var e := dt / maxf(Engine.time_scale, .001); if not get_tree().paused: einbl.lauf(e); kT += e; bT += e; bildT += e
 	if not post.is_empty() and not get_tree().paused: post[0]["t"] += e; if post[0]["t"] > 3.5: post.pop_front()
 	if eT >= 0: eT += e
 	if wahl.offen: kWeg = maxf(0., kWeg - e * 6.)      # die Karten haben Vorrang
@@ -459,6 +459,7 @@ func _menue_bau() -> void:
 	var kfarbe := func(d := 1) -> void: var F := Werk.SCHALE.keys(); Einst.setze(sp, "koop_schal", F[posmod(F.find(Einst.w["koop_schal"]) + d, F.size())]); if sp.koop.an: sp.koop.b.farbe()
 	var kwaffe := func(d := 1) -> void: var W: Array = [""] + Werk.WAFFEN.keys().filter(func(x: String) -> bool: return Werk.darf(x)); Einst.setze(sp, "koop_waffe", W[posmod(W.find(Einst.w["koop_waffe"]) + d, W.size())]); if sp.koop.an and not sp.koop.b.zustand in [Ninja.FINAL, Ninja.SZENE]: var war := sp.koop.als(sp.koop.b); sp.ninja.ruestung(""); sp.koop.als(war)
 	m.seiten["koop"] = [["Second player", sp.koop.schalte, func() -> String: return "press a button on their controller" if sp.koop.wartet else "playing" if sp.koop.an else "nobody" if sp.koop.erlaubt() else "not here", Callable(), "One plays the ninja, one plays the shadow. Both need their own controller, or one takes the keyboard."],
+		["Online", sp.koop.lade_ein, sp.koop.netz_wort, Callable(), "You play here, your friend in their own browser. They download nothing: you send a link, they send a code back."],
 		["Their scarf", kfarbe, func() -> String: return Werk.SCHALE[Einst.w["koop_schal"]][0], kfarbe, "So nobody asks which one is theirs."],
 		["Their weapon", kwaffe, func() -> String: return "the same as yours" if Einst.w["koop_waffe"] == "" else str(Werk.WAFFEN[Einst.w["koop_waffe"]]["name"]), kwaffe, "Any weapon from your rack."],
 		["Back", func() -> void: sp.koop.wartet = false; _zurueck(3), Callable(), Callable(), "Fall, and the other can pick you up. Strike a broken foe together for a shared finisher."]]

@@ -366,7 +366,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["koop", "koopbot", "meer", "siegel", "konter", "beiname", "hiebe", "menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "zweit", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
+	if teil in ["netz", "koop", "koopbot", "meer", "siegel", "konter", "beiname", "hiebe", "menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "zweit", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -412,6 +412,7 @@ func _eingabe() -> void:
 			"hof": await _hof_pruefen()
 			"meer": await _meer_pruefen()
 			"koop": await _koop_pruefen()
+			"netz": await _netz_pruefen()
 			"koopbot": await _koop_bot()
 			"guete": _guete_pruefen()
 			"sprache": _sprache_pruefen()
@@ -2619,3 +2620,24 @@ func _koop_bot() -> void:
 			if i % 90 == 60 and not sp.gegner.is_empty() and is_instance_valid(sp.gegner[0]) and sp.gegner[0].lebt() and sp.gegner[0].zustand in [Samurai.NAH, Samurai.KREIS]: sp.gegner[0].brich()
 		_ok("Raum %s: beide spielen (%d besiegt, %d/%d Leben)" % [sp.schauplatz, sp.getoetet_n - tot, K.haupt.leben, K.b.leben], sp.ninja == K.haupt and Tasten.suf == "")
 	K.geh()
+# ---- Die zweite Person sitzt woanders: was ihr Browser schickt, kommt als Text an
+var _nz := PackedInt32Array()
+func _fern(h := 0, x := 0., y := 0., rx := 0., ry := 0.) -> void: sp.koop.nimm("2|0.05|%s|%s|%s|%s|0|0|%d|%s" % [x, y, rx, ry, h, ",".join(Array(_nz).map(func(w: int) -> String: return str(w)))])
+func _fernknopf(k: int) -> void: _nz[k] += 1; _fern(1 << k); await _warte(3); _fern(0); await _warte(2)
+func _netz_pruefen() -> void:
+	var K := sp.koop; _nz.resize(17); _nz[2] = 41; sp.neu(); sp.frei_wellen = false; await _warte(70); var A := sp.ninja
+	K.nimm("0"); _ok("Noch niemand da", not K.an); K.nimm("1"); _ok("Menue sagt, dass es wartet", K.stand == 1 and not K.an); K.nimm("2"); _ok("Verbunden, aber noch keine Tasten", not K.an); _fern(); await _warte(40); _ok("Mit der ersten Nachricht ist der Schatten da", K.an and K.netz and K.geraet == Koop.FERN)
+	if not K.an: return
+	var B := K.b; _ok("Alte Druecke zaehlen nicht", B.hiebe == 0); var o := B.position; _fern(0, 1.); await _warte(20); _fern(); await _warte(20); _ok("Ihr Stick", B.position.x > o.x + .6 and absf(A.position.x) < .05)
+	_nz[2] += 1; _fern(0); await _warte(6); _ok("Ein Druck zwischen zwei Nachrichten geht nicht verloren", B.hiebe == 1 and A.hiebe == 0); await _warte(60); await _fernknopf(0); _ok("Dash", B.zustand == Ninja.SPRUNG); await _warte(50)
+	# Verzoegerte Abwehr
+	var ort := func() -> void: A.position = Vector3(-6, 0, 5); B.position = Vector3(3, 0, 0); B.yaw = 0.; B.unverwundbar = 0.; B.leben = B.maxLeben; B.zustand = Ninja.FREI; B.letzter = -9.; B.wacheT = 9.; A.unverwundbar = 9.
+	var g: Samurai = _stelle([Vector3(3, 0, -1.8)])[0]; ort.call(); K.binde(g, B); _schlag(g, [["quer", .5]]); await _warte(5)
+	for i in 200: if K.offen.is_empty(): await _warte(1)
+	_ok("Der Schlag ist angekommen, aber noch nicht entschieden", K.offen.size() == 1 and B.leben == B.maxLeben); var pa := B.paraden; await _warte(3); await _fernknopf(4); _ok("Die spaete Wache zaehlt als Parade", B.paraden == pa + 1 and B.leben == B.maxLeben and K.offen.is_empty()); await _warte(60)
+	g = _stelle([Vector3(3, 0, -1.8)])[0]; ort.call(); K.binde(g, B); _schlag(g, [["quer", .5]]); for i in 200: if K.offen.is_empty(): await _warte(1)
+	await _fernknopf(0); await _warte(12); _ok("Der spaete Dash weicht aus", B.leben == B.maxLeben and K.offen.is_empty()); await _warte(60)
+	g = _stelle([Vector3(3, 0, -1.8)])[0]; ort.call(); K.binde(g, B); _schlag(g, [["quer", .5]]); await _warte(70); _ok("Ohne Antwort trifft er", B.leben < B.maxLeben and K.offen.is_empty())
+	g = _stelle([Vector3(-6, 0, 3.2)])[0]; ort.call(); A.unverwundbar = 0.; A.leben = A.maxLeben; K.binde(g, A); _schlag(g, [["quer", .5]]); await _warte(50); _ok("Wer hier sitzt, hat keine Verzoegerung", A.leben < A.maxLeben)
+	_stelle([Vector3(3, 0, -5)]); ort.call(); K.zweit.fuelle(); var v := K.zweit.vorrat; _fern(0, 0., 0., 0., -1.); await _warte(20); _fern(); _ok("Ihr rechter Stick wirft", K.zweit.vorrat < v)
+	K.nimm("0"); await _warte(5); _ok("Reisst die Verbindung, geht es allein weiter", not K.an and not K.netz and sp.ninja == A and not sp.vorbei); _nz[2] += 5; _fern(); await _warte(5); _ok("Und sie kann wiederkommen", K.netz and K.b.hiebe == 0); K.geh(); await _warte(3); _ok("Schluss", not K.netz and Tasten.zweiter == -1)
