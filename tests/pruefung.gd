@@ -85,6 +85,10 @@ func _process(_d: float) -> void:
 				else: sp.bogen.spannTest = true; sp.ninja.druecke("hieb")
 			if n >= 60 and sp.argumente.has("laeuft"): _lauf_hin(Vector3(1, 0, -.3), 1.)
 			if n == 60 + int(sp.argumente.get("los", "40")): sp.bogen.spannTest = false
+		"misch":      # gast=0..4 in raum=…
+			if n == 3: sp.frei_wellen = true; sp.unsterblich = true; sp.neu(); sp.lauf.weg = int(sp.argumente.get("weg", "2")); sp.lauf.stufe = 11; sp.lauf.betrete(Lauf.SCHULEN[1], sp.argumente.get("raum", "saal"))
+		"jagd":      # Der Jaeger kommt an, wer=3|4|6
+			if n == 3: sp.argumente["jagd"] = sp.argumente.get("wer", "4"); sp.frei_wellen = true; sp.unsterblich = true; sp.neu(); sp.lauf.stufe = 2; sp.lauf.betrete(Lauf.SCHULEN[1], sp.argumente.get("raum", "hain")); sp.lauf.jagd.t = 3.2
 		"duo":      # paar=0..4; was=zug zeigt den gemeinsamen Zug ab Bild 330
 			if n == 3: Werk.fest = true; Paar.wahl = int(sp.argumente.get("paar", "0")); sp.frei_wellen = true; sp.unsterblich = true; sp.beginne(false, 1, "duo")
 			if n == 330 and sp.lauf.paar != null: sp.lauf.paar._gemeinsam()
@@ -300,7 +304,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "bogen", "duo", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
+	if teil in ["menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "bogen", "duo", "jagd", "misch", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -327,6 +331,8 @@ func _eingabe() -> void:
 			"waffen": await _waffen_pruefen()
 			"bogen": await _bogen_pruefen()
 			"duo": await _duo_pruefen()
+			"jagd": await _jagd_pruefen()
+			"misch": await _misch_pruefen()
 			"woche": await _woche_pruefen()
 			"alltag": await _alltag_pruefen()
 			"gedenken": await _gedenken_pruefen()
@@ -989,7 +995,7 @@ func _begleiter_pruefen() -> void:
 	# Helfen macht Freunde, und die Seite im Studio kennt sie alle
 	_stelle([]); Werk.freunde = {"keiner": 1}; Werk.begleiter = ""; for i in 4: Begleiter.hilf(sp, "wolf")
 	_ok("Viermal geholfen: Band III und er geht mit", Begleiter.stufe("wolf") == 3 and Werk.begleiter == "wolf"); L.modus = "tag"; _ok("Nicht in der Tagesrolle", not B.gilt()); L.modus = ""; _ok("The Shade nach zwei Siegen", Begleiter.stufe("schatten") == 0 and (func() -> bool: Stimmen.gewonnen["schatten"] = 2; return Begleiter.stufe("schatten") == 1).call())
-	sp.ins_atelier(); await _warte(110); _ok("Die niedrige Tuer ist da, und der Wolf wartet", L.orte.any(func(x: Dictionary) -> bool: return (x["o"] as Vector3) == Lauf.TUER) and is_instance_valid(L.gast)); _ok("Tuer erreichbar", sp.halte(Lauf.TUER, .4).distance_to(Lauf.TUER) < 1.1)
+	sp.ins_atelier(); await _warte(110); _ok("Die niedrige Tuer ist da, und der Wolf wartet", L.orte.any(func(x: Dictionary) -> bool: return (x["o"] as Vector3) == Lauf.TUER) and is_instance_valid(L.fremdweg)); _ok("Tuer erreichbar", sp.halte(Lauf.TUER, .4).distance_to(Lauf.TUER) < 1.1)
 	sp.anzeige.menue(true, "freunde"); await _warte(12); _ok("Seite: jeder Eintrag im Bild", sp.anzeige.m.visible and sp.anzeige.m.knopf.all(func(k: Button) -> bool: return k.position.y + k.size.y < 1000.)); sp.anzeige.menue(false); sp.anzeige.menue(true, "tasten"); await _warte(12); _ok("Tasten: jeder Eintrag im Bild", sp.anzeige.m.knopf.all(func(k: Button) -> bool: return k.position.y + k.size.y < 1010.)); sp.anzeige.menue(false); Werk.freunde = {}; Werk.begleiter = ""; Stimmen.gewonnen.erase("schatten")
 # The Brush und die zweite Haltung jeder Waffe
 func _formen_pruefen() -> void:
@@ -1994,3 +2000,48 @@ func _duo_pruefen() -> void:
 		for j in 500: if not L.sieg: await _warte(1)
 		_ok("%s: gewonnen, Zeit gemerkt" % nm, L.sieg and Paar.zeit(i) > 0.)
 	_ok("Alle fuenf: Tat", Werk.taten.has("duo5")); Stimmen.gewonnen = gw; Werk.taten = ta; Paar.wahl = 0; sp.unsterblich = false
+
+# Der Jaeger: kommt, laesst einen Ausgang, behaelt Wunden, kommt frueher wieder, und wer ihn stellt, wird belohnt
+func _jagd_pruefen() -> void:
+	var L := sp.lauf; var N_ := sp.ninja; sp.frei_wellen = true; sp.unsterblich = true; var hin := func(st: int) -> void: L.stufe = st; L.betrete(Lauf.SCHULEN[1], "hain"); await _warte(20)
+	var komm := func() -> void:
+		L.jagd.t = .05; for i in 200: if not L.jagd.da: await _warte(1)
+		await _warte(20)
+	sp.neu(); await _warte(20); await hin.call(1); _ok("Ohne Anlass keine Jagd", L.jagd == null)
+	for wer: int in Jagd.WER:
+		var nm: String = Jagd.WER[wer][1]; sp.argumente["jagd"] = str(wer); sp.neu(); await _warte(20); await hin.call(1); _ok("%s: folgt, ohne Raumziel" % nm, L.jagd != null and L.auftrag == null and not L.jagd.da); var t1: float = L.jagd.t; await komm.call()
+		_ok("%s: ist da, ein Balken, ein Ausgang, keine Wellen mehr" % nm, L.jagd.g.boss and L.jagd.g.punkteMax == 1 and L.tore.size() == 1 and L.wellen.is_empty()); var greift := [0]; for i in 420:
+			if L.jagd.g.zustand != greift[-1]: greift.append(L.jagd.g.zustand)
+			greift[0] += int(L.jagd.g.zustand in [Samurai.AUS, Samurai.SCHLAG]); await _warte(1)
+		_ok("%s: kaempft %s" % [nm, [greift, L.jagd.g.warte, L.jagd.g.global_position, sp.ninja.global_position, sp.gegner.size()]], greift[0] > 0)
+		L.jagd.g.leben = L.jagd.g.lebenMax * .5; await _warte(3); N_.position = (L.jagd.aus["o"] as Vector3) * Vector3(1, 0, 1); await _warte(12); _ok("%s: wer nur vorbeikommt, bleibt" % nm, L.stufe == 2)
+		for i in 200: if L.stufe == 2: N_.position = (L.tore[0]["o"] as Vector3) * Vector3(1, 0, 1) if not L.tore.is_empty() else N_.position; await _warte(1)
+		await _warte(60); _ok("%s: geflohen in den naechsten Raum" % nm, L.stufe == 3); if L.jagd == null: await hin.call(2)
+		_ok("%s: kommt frueher wieder" % nm, L.jagd != null and L.jagd.t < t1 and int(Jagd.stand(L)["mal"]) == 2); await komm.call(); _ok("%s: mit seinen Wunden" % nm, absf(L.jagd.g.leben / L.jagd.g.lebenMax - .5) < .1); var g := Fortgang._alle(L, Fortgang.LAUF); _ok("%s: Stand wird gemerkt" % nm, int((g["folgen"] as Dictionary)["jagd"]["wer"]) == wer)
+		var mon := L.mon; for x: Samurai in sp.gegner.duplicate(): if x != L.jagd.g: x.queue_free(); sp.gegner.erase(x)
+		await _warte(5); for r in 5:
+			if L.jagd.fertig: break
+			var x: Samurai = L.jagd.g; for j in 200: if is_instance_valid(x) and x.zustand in [Samurai.EIGEN, Samurai.FINAL]: await _warte(1)
+			if not is_instance_valid(x): break
+			N_.neu_anfang(); N_.ruestung("katana"); x.global_position = Vector3(0, 0, -1.4); N_.position = Vector3.ZERO; N_.yaw = 0.; x.zustand = Samurai.NAH; x.luft = 0.; x.brich(); await _warte(26); N_.druecke("hieb"); await _warte(150)
+		_ok("%s: gestellt, Lohn, doppelte Gabe, Ausgang weg" % nm, L.jagd.fertig and L.mon >= mon + 60 and L.doppelt and not Jagd.laeuft(L)); for i in 300: if L.phase != Lauf.WAHL: await _warte(1)
+		_ok("%s: danach die Gabe" % nm, L.phase == Lauf.WAHL); await hin.call(5); _ok("%s: danach ist Ruhe" % nm, L.jagd == null)
+	sp.argumente["jagd"] = "4"; sp.neu(); await _warte(20); for i in 3: await hin.call(1 + i)
+	await hin.call(5); _ok("Nach drei Raeumen verliert er die Spur", L.jagd == null and not Jagd.laeuft(L)); sp.argumente.erase("jagd"); sp.unsterblich = false
+
+# Wege, die sich mischen: der letzte Lauf bringt Gegner und Regeln in einen fremden Raum
+func _misch_pruefen() -> void:
+	var L := sp.lauf; sp.frei_wellen = true; sp.unsterblich = true; sp.argumente["misch"] = "1"; var alt: Dictionary = Werk.beste["gast"]; var wo := ["hang", "saal", "regale", "maskengang", "gasse"]; var ty := [[Ertrunkener, Moench], [Wolf, Laeufer], [Puppe, Taenzerin], [Aschehund, Leser], [Hoefling, Hoefling]]; var wg := [1, 2, 3, 4, 0]; Werk.beste["misch"] = {}
+	Werk.beste["gast"] = {}; sp.neu(); await _warte(20); L.weg = 1; L.stufe = 9; L.betrete(Lauf.SCHULEN[1], "hang"); _ok("Ohne Vorgeschichte kein Gast", L.fremdweg == -1)
+	for i in 5:
+		Werk.beste["gast"] = {"weg": i, "sieg": true}; sp.neu(); await _warte(20); L.weg = i; L.stufe = 9; L.betrete(Lauf.SCHULEN[1], wo[i]); _ok("Weg %d: nicht auf sich selbst" % i, L.fremdweg == -1); L.weg = wg[i]; L.folgen = {}; L.stufe = 9; L.betrete(Lauf.SCHULEN[1], wo[i]); _ok("Weg %d: zu Gast auf %s, %s" % [i, wo[i], L.folge], L.fremdweg == i)
+		var da := [false]; var brannte := 0; for j in 900:
+			await _warte(1); brannte = maxi(brannte, sp.glut.felder.size()); da[0] = da[0] or sp.gegner.any(func(x: Samurai) -> bool: return is_instance_valid(x) and (is_instance_of(x, ty[i][0]) or is_instance_of(x, ty[i][1]))); if da[0] and (i != 3 or brannte > 0): break
+			if j % 200 == 199: for x: Samurai in sp.gegner.duplicate(): x.queue_free(); sp.gegner.erase(x); sp.pause = .2
+		_ok("Weg %d: seine Gegner sind da" % i, da[0]); if i == 0: _ok("  und der Regen", sp.regen.visible)
+		if i == 1: _ok("  und der Schnee", sp.flocken.visible)
+		if i == 3: _ok("  und das Feuer (%d)" % brannte, brannte > 0 and brannte <= 9)
+		if i == 4: _ok("  und eine Maske", sp.hof.liegen.size() + int(sp.hof.traegt != "") > 0)
+		var mon := L.mon; L.wellen.clear(); for g in sp.gegner: g.queue_free()
+		sp.gegner.clear(); L.raum_fertig(); _ok("Weg %d: Lohn" % i, L.mon == mon + 30); L.stufe = 10; L.betrete(Lauf.SCHULEN[1], wo[i]); _ok("  Raum 11 nicht", L.fremdweg == -1); L.stufe = 11; L.betrete(Lauf.SCHULEN[1], wo[i]); _ok("  Raum 12 noch einmal", L.fremdweg == i); L.stufe = 12; L.betrete(Lauf.SCHULEN[1], wo[i]); _ok("  dann nicht mehr", L.fremdweg == -1)
+	_ok("Alle fuenf: Tat", Werk.taten.has("misch5")); L.sieg = false; L.stufe = 11; L.weg = 3; L.modus = ""; Mischung.merke(L); _ok("Der Lauf hinterlaesst seine Spur", int(Werk.beste["gast"]["weg"]) == 3 and not Werk.beste["gast"]["sieg"]); Werk.beste["gast"] = alt; sp.argumente.erase("misch"); sp.unsterblich = false

@@ -4,7 +4,7 @@ const ZELLE := 1.5; const WARNT := 1.3; const BRENNT := 5.2; const RAEUME := ["r
 static var _q: QuadMesh; static var _b: PlaneMesh
 var sp: Spiel; var felder := {}; var asche := {}; var zier: Array[Dictionary] = []; var naechst := 5.; var wund := 0.; var traf := -9.; var geloescht := 0; var ruhe := 0.
 func _init(s: Spiel) -> void: sp = s
-static func drin(s: Spiel) -> bool: return s.schauplatz in RAEUME
+static func drin(s: Spiel) -> bool: return s.schauplatz in RAEUME or s.lauf != null and s.lauf.fremdweg == 3
 func leere() -> void:
 	for k: Vector2i in felder: _weg(felder[k])
 	for x in zier: (x["m"] as Node).queue_free()
@@ -23,7 +23,7 @@ func aus(i: int) -> void:      # eine Lampe ist zerschlagen
 	for x in zier.duplicate(): if int(x["licht"]) == i: (x["m"] as Node).queue_free(); zier.erase(x)
 func _feld(o: Vector3) -> Vector2i: return Vector2i(roundi(o.x / ZELLE), roundi(o.z / ZELLE))
 func _ort(k: Vector2i) -> Vector3: return Vector3(k.x * ZELLE, 0, k.y * ZELLE)
-func hoechstens() -> int: return 7 + mini(4, sp.welle) + (4 if sp.schauplatz == "archiv" else 0)
+func hoechstens() -> int: return 4 if sp.lauf.fremdweg == 3 else 7 + mini(4, sp.welle) + (4 if sp.schauplatz == "archiv" else 0)
 func frei(k: Vector2i) -> bool: var o := _ort(k); return not felder.has(k) and not asche.has(k) and o.length() < Spiel.RAND - .5 and sp.halte(o, .2).distance_to(o) < .05
 # Legt an o Feuer. vor = wie weit es schon geglommen hat
 func lege(o: Vector3, vor := 0.) -> void:

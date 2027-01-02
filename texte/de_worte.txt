@@ -2337,3 +2337,34 @@ TWO AGAINST ONE	ZWEI GEGEN EINEN
 They take turns. Watch for the sign above both.	Sie wechseln sich ab. Achte auf das Zeichen über beiden.
 Back to the trials.	Zurück zu den Prüfungen.
 Two at Once: five pairs of masters in one room, under Trials.	Zwei auf einmal: fünf Meisterpaare in einem Raum, zu finden unter Prüfungen.
+The Hunter, Hunted	Der gejagte Jäger
+Fell the master who follows you.	Besiege den Meister, der dir folgt.
+Turned Around	Umgedreht
+Fell the hunter in the first room it finds you.	Besiege den Jäger im ersten Raum, in dem er dich findet.
+It was thrown away once. It remembers who was not.	Er wurde einmal weggeworfen. Er weiß noch, wer nicht.
+She has left her garden. She has never done that before.	Sie hat ihren Garten verlassen. Das hat sie noch nie getan.
+It walks exactly where you walked, one room late.	Er geht genau, wo du gegangen bist, einen Raum später.
+Steps behind you	Schritte hinter dir
+%s is hunting you. Be gone before it arrives, or stand.	%s jagt dich. Sei weg, bevor die Schritte hier sind, oder stell dich.
+It is still coming	Es kommt immer noch
+And it is closer now.	Und es ist jetzt näher.
+The steps are gone	Die Schritte sind weg
+It has lost your trail. Nothing won, nothing lost.	Deine Spur ist verloren. Nichts gewonnen, nichts verloren.
+You got away	Entkommen
+It keeps its wounds. You left a gift behind.	Die Wunden bleiben. Eine Gabe hast du liegen gelassen.
+The hunt is over	Die Jagd ist vorbei
+%d mon, two wounds closed. Two gifts here, and each counts twice.	%d Mon, zwei Wunden geschlossen. Hier gibt es zwei Gaben, und jede zählt doppelt.
+%d mon, two wounds closed. Your next gift counts twice.	%d Mon, zwei Wunden geschlossen. Deine nächste Gabe zählt doppelt.
+%d mon, two wounds closed.	%d Mon, zwei Wunden geschlossen.
+Rarely, a master follows you through three rooms. Flee, or stand early for more.	Selten folgt dir ein Meister durch drei Räume. Flieh, oder stell dich früh für mehr Lohn.
+The river came with you. It never asks.	Der Fluss ist mitgekommen. Er fragt nie.
+You tracked the snow in.	Den Schnee hast du hereingetragen.
+Somebody left strings hanging from the last show.	Von der letzten Vorstellung hängen noch Fäden.
+You smell of smoke. So does the floor.	Du riechst nach Rauch. Der Boden auch.
+Some guests left the court early. They kept their faces.	Einige Gäste haben den Hof früher verlassen. Ihre Gesichter haben sie behalten.
+Two roads run together	Zwei Wege laufen ineinander
+What you left behind in %s is here.	Was du zurückgelassen hast, ist hier: %s.
+Wet Paint	Frisch gestrichen
+Clear a room where two roads have run together.	Räume einen Raum, in dem zwei Wege ineinanderlaufen.
+One Big Puddle	Eine große Pfütze
+See every road turn up on another.	Sieh jeden Weg auf einem anderen auftauchen.

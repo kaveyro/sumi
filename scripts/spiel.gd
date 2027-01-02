@@ -174,6 +174,10 @@ var regen: MultiMeshInstance3D; var flocken: MultiMeshInstance3D; var glimm: Mul
 func _schwarm(n: String, zahl: int, g: Vector2) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new(); var q := QuadMesh.new(); q.size = g; q.material = Bilder.stoff(n, 7); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = q; mm.instance_count = zahl; for i in zahl: mm.set_instance_transform(i, Transform3D())
 	var k := MultiMeshInstance3D.new(); k.multimesh = mm; k.custom_aabb = AABB(Vector3(-40, -5, -40), Vector3(80, 20, 80)); k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(k); return k
+# Regen (ueber 0), Schnee (unter 0) oder keins von beiden
+func wetter(rg: float) -> void:
+	for v: ShaderMaterial in verdeck: v.set_shader_parameter("regen", maxf(rg, 0.))
+	regen.visible = rg > 0.; flocken.visible = rg < 0.; flocken.multimesh.visible_instance_count = int(maxf(-rg, 0.) * 600.)
 func _farben(name: String) -> void:
 	var O: Array = ORTE[name]; var LI: Array = Modell.lade(Lauf.bau(name))["kopf"].get("lichter", []); var P := PackedVector4Array(); for l: Array in LI.slice(0, 16): P.append(Vector4(l[0], l[1], l[2], l[3]))
 	var n_ := P.size(); P.resize(16); var rg: float = O[2] if not titelbild else 0.; for v: ShaderMaterial in verdeck: lichtP = P; v.set_shader_parameter("lichter", P); v.set_shader_parameter("licht_n", n_); v.set_shader_parameter("feuer", O[1]); v.set_shader_parameter("ort", O[0]); v.set_shader_parameter("regen", maxf(rg, 0.))
@@ -619,6 +623,7 @@ func ninja_tot(_r: Vector3) -> void: vorbei = true; vorbeiT = 0; lahm = 2.2; lah
 func will_angreifen(g: Samurai) -> bool:
 	if angriffT > 0 or vorbei or ninja.zustand == Ninja.FINAL: return false
 	if lauf.paar != null: return lauf.paar.darf(g)
+	if lauf.jagd != null and lauf.jagd.da and g == lauf.jagd.g: angriffT = .5; return true      # der Jaeger fragt niemanden, die anderen warten auf ihn
 	var n := 0; for x in gegner: if is_instance_valid(x) and x != g and x.marke: n += 1
 	if n >= (1 if haerte() < 3.95 else 2) + int(Woche.schwur(lauf, "meute")): return false
 	angriffT = maxf(.3, .77 - haerte() * .0575) * (.7 if Woche.schwur(lauf, "meute") else 1.); return true
@@ -710,6 +715,7 @@ func _process(dt: float) -> void:
 	if lauf.geheim >= 0 and not vorbei: lauf.glitzert(dt)
 	if lauf.ring != null and not vorbei: lauf.ring.takt(dt)
 	if lauf.paar != null and not vorbei: lauf.paar.takt(dt)
+	if lauf.jagd != null and not vorbei: lauf.jagd.takt(dt)
 	if kombo > 0 and not vorbei: komboT -= dt; if komboT <= 0: kombo = 0
 	if vorbei: vorbeiT += echt
 	elif frei_wellen and lauf.phase == Lauf.KAMPF and lauf.modus not in ["lehre", "ring", "erinnerung", "duo"]:
