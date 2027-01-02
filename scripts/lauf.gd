@@ -301,7 +301,7 @@ func betrete(a: int, name := "") -> void:
 				if beutel.is_empty(): beutel = (GEBIETE[gebiet()][3] as Array).duplicate() if modus != "rolle" else GEBIETE[0][3] + GEBIETE[1][3] + GEBIETE[2][3] + GEBIETE[3][3] + GEBIETE[5][3] + GEBIETE[6][3]; mische(beutel); _ohne_harke(); if beutel[0] == raum: beutel.push_back(beutel.pop_front())
 				name = beutel.pop_front()
 	fremdweg = Mischung.wer(self, a); raum = name; sp.raum(name); _spatzen(a); wellen.clear(); var n := sp.ninja; n.tinte = n.maxTinte if hat("tau") > 0 else 0. if Woche.schwur(self, "leer") and modus not in ["werk", "ring"] else minf(n.tinte + Netsuke.wert(self, "inkstone") + Koennen.w(self, "nass") / 3., n.maxTinte); Koennen.raum()
-	n.wachs = hat("zaeh") > 0
+	n.wachs = hat("zaeh") > 0; sp.beiname.raum(a)
 	if a == RAST: phase = FERTIG; warteT = 1.3; n.leben = mini(n.leben + 3, n.maxLeben); n.flaschen = n.maxFlaschen; sp.klang.ziel = 0.
 	elif a in [HAENDLER, FLUCH, WERKSTATT, FREMDER, RUECKSEITE]: phase = ORT; sp.klang.ziel = 0.; sp.nach(.2, {HAENDLER: _laden, FLUCH: _schrein, WERKSTATT: _werkstatt, FREMDER: _fremder, RUECKSEITE: _rueckseite}[a])
 	else:

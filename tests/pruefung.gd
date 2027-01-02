@@ -153,6 +153,7 @@ func _process(_d: float) -> void:
 		"angriff": _angriff()
 		"form": _form()
 		"konter": _konterbild()
+		"namen": _namenbild()
 		"neu": _neu()
 		"aufnahme": _aufnahme()
 		"kunst":      # kunst=bersten|bannen|faden: drei Gegner, der Ninja siegelt den ersten bei Bild 70
@@ -341,7 +342,7 @@ func _los(e: InputEvent) -> void: var f: InputEvent = e.duplicate(); f.set("pres
 func _eingabe() -> void:
 	if n != 40: return
 	var teil: String = sp.argumente.get("teil", "")      # teil=menue|parade|lauf|grund laesst nur diesen Abschnitt laufen, tests/alle.sh startet alle gleichzeitig
-	if teil in ["konter", "hiebe", "menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "zweit", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
+	if teil in ["konter", "beiname", "hiebe", "menue", "parade", "lauf", "werk", "modi", "stimmen", "platz", "umbau", "welt", "neues", "wege", "theater", "ende", "maler", "fassung", "formen", "begleiter", "raetsel", "foto", "profil", "phasen", "studio", "fort", "funde", "koennen", "oeffnung", "waffen", "zweit", "duo", "jagd", "misch", "schatten", "kehle", "finger", "kleider", "tinte", "woche", "alltag", "gedenken", "brand", "hof", "guete", "sprache"]:
 		sp.frei_wellen = false
 		match teil:
 			"menue": await _titel_pruefen(); await _menue_pruefen(); await _pad_pruefen()
@@ -368,6 +369,7 @@ func _eingabe() -> void:
 			"waffen": await _waffen_pruefen()
 			"hiebe": await _hiebe_pruefen()
 			"konter": await _konter_pruefen()
+			"beiname": await _beiname_pruefen()
 			"ausbau": await _ausbau_pruefen()
 			"zweit": await _zweit_pruefen()
 			"duo": await _duo_pruefen()
@@ -748,6 +750,12 @@ func _leeren() -> void: for g in sp.gegner.duplicate(): g.leben = 0.; g.punkte =
 func _einer(typ: String, o: Vector3) -> Samurai:
 	_stelle([]); sp.argumente["typ"] = typ; sp._spawne(); sp.argumente.erase("typ"); var g: Samurai = sp.gegner.back(); g.global_position = o; g.zustand = Samurai.NAH; g.t = 0.; g.warte = 99.; g.setze("da", 1.); g.yaw = Ninja.winkel(-o); return g
 # Waffe und Haltung im Bild: drei Stehende, der Ninja schlaegt seine ganze Kette (waffe= form= gabe= alle=)
+func _namenbild() -> void:      # arten=flink|rache|ende
+	if n == 2: sp.raum("hain"); sp.lauf.modus = ""; sp.unsterblich = true
+	if n == 5 and sp.argumente.get("arten", "") != "flink": Beiname.rache = {"name": "Goro", "arten": ["geduld", "durst"], "stufe": 2, "typ": "S", "wer": 0, "gaben": {"schaerfe": 1, "eile": 1}}
+	if n == 20: sp.argumente["beiname"] = "rache" if sp.argumente["arten"] != "flink" else "flink"; for g in sp.gegner: g.queue_free()
+	if n == 20: sp.gegner.clear(); sp.lauf.stufe = 5; sp.lauf.route.resize(5); sp.lauf.betrete(Lauf.KLINGE)
+	if n == 150 and sp.argumente["arten"] == "ende": sp.unsterblich = false; sp.ninja.leben = 1; sp.ninja.unverwundbar = 0.; sp.ninja.treffer(sp.gegner[0].global_position, 3)
 func _konterbild() -> void:      # antwort=hieb|sprung|iai: pariert bei Bild 120, antwortet gleich darauf
 	if n == 2: sp.frei_wellen = false; sp.anzeige.hinweis = 0.; sp.unsterblich = true; sp.raum(sp.argumente.get("raum", "hain"))
 	if n == 30: _stelle([Vector3(0, 0, -2.), Vector3(3.2, 0, -2.6), Vector3(-3.4, 0, -1.5)], 30.); sp.lauf.gaben = {"bersten": 1}; sp.ninja.tinte = 2.
@@ -2396,3 +2404,33 @@ func _konter_pruefen() -> void:
 		var x := _einer(typ, v); await _warte(3); K.g = x; x.lebenMax = 60.; x.leben = 60.; x.innen = 0.; K.wirf_um(x, Vector3(0, 0, -1)); await _warte(20); var um := x.liegt > 0. or K.fest(x); K.entwaffne(x, Vector3(0, 0, -1)); await _warte(90); _ok("%s: umgeworfen und entwaffnet ohne Fehler" % typ, um and is_instance_valid(x))
 	for r in [2, 3, 5, 6]: _stelle([]); sp.naechsterRang = r; sp._spawne(); var b: Samurai = sp.gegner.back(); await _warte(200); b.zustand = Samurai.NAH; b.innen = 0.; var w0 := b.haltung; K.wirf_um(b, Vector3(0, 0, -1)); K.entwaffne(b, Vector3(0, 0, -1)); _ok("%s faellt nicht, verliert Haltung" % b.titel, b.liegt <= 0. and b.haltung < w0)
 	K.raum(); _ok("Im naechsten Raum liegt nichts mehr herum", K.klingen.is_empty())
+# Gegner mit Namen, und der, der zurueckkommt
+func _beiname_pruefen() -> void:
+	sp.neu(); await _warte(70); var N_ := sp.ninja; var L := sp.lauf; var B := sp.beiname; var v := Vector3(0, 0, -1.9); sp.frei_wellen = true; Beiname.rache = {}
+	sp.argumente["beiname"] = "flink"; await _hin_zu(Lauf.KLINGE, 4); for i in 200: await _warte(1); if not sp.gegner.is_empty(): break
+	var g := sp.gegner[0]; _ok("Einer der Welle hat einen Namen: %s" % Beiname.heisst(g.bei) if not g.bei.is_empty() else "Einer der Welle hat einen Namen", Beiname.hat(g, "flink")); await _warte(60); _ok("nur einer", sp.gegner.filter(func(x: Samurai) -> bool: return not x.bei.is_empty()).size() == 1); sp.argumente.erase("beiname")
+	_ok("Er zieht schneller", g.hetze > 0. and g.tempo_ > 5.); _ok("faellt nur durch einen Finisher", g.helm); sp.frei_wellen = false; L.wellen.clear(); sp.zuSpawnen = 0
+	var neu_ := func(a: String) -> Samurai: var x := _einer("", v); B.benenne(x, {"name": "Goro", "arten": [a], "stufe": 1}); x.warte = 99.; return x
+	g = neu_.call("geduld"); var ja := false; for i in 30: ja = ja or sp.will_angreifen(g)
+	_ok("Der Geduldige faengt nicht an", not ja); g.yaw = PI; g.zustand = Samurai.NAH; g.blockMax = 1; g.haltung = 50.; g.lebenMax = 90.; g.leben = 90.; g.innen = 0.; _ok("und antwortet auf den ersten Block", g.blockt(1., Vector3(0, 0, -1)))
+	for i in 30: ja = ja or B.darf(g)
+	_ok("nach langem Warten kommt er doch", ja)
+	g = neu_.call("fels"); g.zustand = Samurai.NAH; g.innen = 0.; sp.trifft(g, 1., Vector3(0, 0, -1)); _ok("Der Unerschuetterliche taumelt nicht", g.zustand != Samurai.WEH)
+	g = neu_.call("durst"); g.leben = g.lebenMax * .5; N_.unverwundbar = 0.; N_.leben = 5; N_.treffer(g.global_position); _ok("Der Durstige heilt sich an mir", g.leben > g.lebenMax * .6)
+	g = neu_.call("dieb"); L.mon = 100; N_.unverwundbar = 0.; N_.treffer(g.global_position); _ok("Der Dieb nimmt Mon", L.mon == 80 and int(g.bei["mon"]) == 20); B.getoetet(g); _ok("und gibt es wieder her, mit Zugabe", L.mon == 120)
+	g = neu_.call("laut"); var h := _stelle([Vector3(4, 0, 4)])[0]; sp.gegner.append(g) if g in sp.gegner else null; _ok("Der Laute steht fuer sich", h != g)
+	g = neu_.call("zweimal"); _ok("Der Zweimalgeborene braucht zwei Finisher", g.punkte == 2); g.brich(); await _warte(40); N_.position = Vector3.ZERO; N_.zustand = Ninja.FREI; N_.druecke("hieb"); for i in 260: await _warte(1); if g.punkte == 1 and g.zustand != Samurai.FINAL: break
+	_ok("nach dem ersten steht er auf", is_instance_valid(g) and g.punkte == 1 and g.lebt())
+	g = neu_.call("voll"); var r0 := sp.ringe.size(); B.getoetet(g); await _warte(50); _ok("Der Tintenvolle platzt", sp.ringe.size() > r0); await _warte(90)
+	# Wer den Ninja besiegt, kommt wieder
+	sp.neu(); await _warte(60); L.modus = ""; L.stufe = 5; L.gaben = {"bersten": 1, "schaerfe": 2, "eile": 1, "donner": 1, "u_zug": 1}; g = _einer("S", v); N_.leben = 1; N_.unverwundbar = 0.; N_.treffer(g.global_position, 3); _ok("Der Ninja faellt", sp.vorbei)
+	var R := Beiname.rache; _ok("und jemand macht sich einen Namen: %s" % str(R), not R.is_empty() and R["typ"] == "S" and R["stufe"] == 1); _ok("Er traegt zwei Gaben, kein Siegel, keinen Umbau", (R["gaben"] as Dictionary).size() == 2 and R["gaben"].has("schaerfe") and not R["gaben"].has("bersten") and not R["gaben"].has("u_zug"))
+	var c := ConfigFile.new(); Beiname.schreib(c); var vor := R.duplicate(true); Beiname.lies(null); Beiname.lies(c); _ok("Er uebersteht das Speichern", Beiname.rache == vor); c.set_value("werk", "rache", {"name": "x"}); Beiname.lies(c); _ok("Kaputtes wird verworfen", Beiname.rache.is_empty()); Beiname.rache = vor
+	await _warte(150); sp.neu(); await _warte(70); sp.frei_wellen = true; await _hin_zu(Lauf.KLINGE, 7); for i in 200: await _warte(1); if not sp.gegner.is_empty(): break
+	g = sp.gegner[0]; _ok("Im naechsten Lauf ist er da, in seiner Gestalt", Beiname.ist_rache(g) and g is Krieger and (g as Krieger).typ == 0 and L.folgen.has("rache")); await _warte(40); L.gaben.erase("eile"); L.gaben.erase("schaerfe"); L.gaben["schaerfe"] = 1
+	N_.leben = 1; N_.unverwundbar = 0.; N_.treffer(g.global_position, 3); _ok("Gewinnt er wieder, wird er staerker", Beiname.rache["stufe"] == 2 and (Beiname.rache["arten"] as Array).size() == 2)
+	await _warte(150); sp.neu(); await _warte(70); await _hin_zu(Lauf.KLINGE, 7); for i in 200: await _warte(1); if not sp.gegner.is_empty(): break
+	g = sp.gegner[0]; await _warte(30); L.gaben = {"bersten": 1}; g.punkte = 1; B.getoetet(g); _ok("Faellt er, sind die Gaben wieder da", L.hat("schaerfe") == 1 and L.hat("eile") + L.hat("donner") == 1 and Beiname.rache.is_empty()); sp.frei_wellen = false
+	for m: String in ["tag", "woche", "bosse"]: L.modus = m; sp.argumente["beiname"] = "flink"; B.raum(Lauf.KLINGE); _ok("Nicht in %s" % m, B.will == ""); L.modus = ""
+	sp.argumente.erase("beiname")
+	for t_: String in ["E", "M", "L", "W", "A", "T", "Q", "G", "I", "S", "B", "D", ""]: var x := _einer(t_, v) if t_ != "" else _stelle([v])[0]; _ok("Gestalt %s wird wiedererkannt" % t_, Beiname.buchstabe(x) == t_); await _warte(2)

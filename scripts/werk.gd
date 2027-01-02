@@ -59,6 +59,7 @@ const TATEN := {
 	"fund": ["Lost and Found", "Bring somebody in the Studio what they are missing."], "allefunde": ["Everything in Its Place", "Return all ten lost things."], "erinnert": ["What He Kept", "Play a memory behind the folding screen."], "alleerinnert": ["Where He Kept It", "Play all six memories."],
 	"freund": ["Good Company", "Help somebody on the road."], "freunde": ["Nobody Walks Alone", "Win the friendship of all six companions."],
 	"raetsel": ["Read the Back", "Understand one of his sentences, and do as it says."], "alleraetsel": ["Every Word of It", "Solve every picture riddle."],
+	"abgerechnet": ["Settled", "Take back what somebody carried off."],
 	"trocken": ["Dry Lips", "Defeat the Gatekeeper without a drink."]}
 
 static var pigment := 0; static var hat := {}; static var taten := {}; static var schwur := {}; static var waffe := "katana"; static var formen := {}; static var freunde := {}; static var begleiter := ""; static var geloest := {}; static var schal := "jade"; static var summe := {"tote": 0, "paraden": 0, "finisher": 0}; static var beste := {"tag": "", "tagRaum": 0, "rolle": 0, "duo": {}, "gast": {}, "misch": {}, "bosse": 0., "schwur": 0, "woche": "", "wocheRaum": 0, "wochen": 0, "wocheSieg": ""}; static var fest := false; static var frisch: Array[String] = []; static var chronik: Array[Dictionary] = []; static var bilder := {}; static var letzte := {}      # Schulen und Raenge des letzten Laufs, damit kommt The Pale Twin zurueck
@@ -75,7 +76,7 @@ static func erinnere(gaben: Dictionary) -> void:
 	letzte = {}; for k: String in gaben: var s: int = Lauf.GABEN[k][0]; s = Lauf.LICHT if s == Lauf.SIEGELART else s; if s in Lauf.SCHULEN: letzte[s] = int(letzte.get(s, 0)) + int(gaben[k])
 
 static func lade(pruefung: bool) -> void:
-	fest = pruefung; pigment = 0; hat = {}; taten = {}; schwur = {}; waffe = "katana"; zweit = "nadel"; formen = {}; freunde = {}; begleiter = ""; geloest = {}; schal = "jade"; angefangen = {}; tee = ""; siegel = 29; laune = 0; Aushang.lies(null); Tracht.lies(null); Fund.lies(null); Erinnerung.lies(null); Koennen.lies(null); Waffenprobe.lies(null); Oeffnung.lies(null); Ausbau.lies(null); frisch = []; letzte = {}; chronik = []; bilder = {}; Netsuke.raeume = {}; Netsuke.haengt = ""; if fest: return
+	fest = pruefung; pigment = 0; hat = {}; taten = {}; schwur = {}; waffe = "katana"; zweit = "nadel"; formen = {}; freunde = {}; begleiter = ""; geloest = {}; schal = "jade"; angefangen = {}; tee = ""; siegel = 29; laune = 0; Aushang.lies(null); Tracht.lies(null); Fund.lies(null); Erinnerung.lies(null); Koennen.lies(null); Waffenprobe.lies(null); Beiname.lies(null); Oeffnung.lies(null); Ausbau.lies(null); frisch = []; letzte = {}; chronik = []; bilder = {}; Netsuke.raeume = {}; Netsuke.haengt = ""; if fest: return
 	var c := ConfigFile.new(); if c.load(DATEI) != OK: return
 	pigment = int(c.get_value("werk", "pigment", 0)); waffe = str(c.get_value("werk", "waffe", "katana")); schal = str(c.get_value("werk", "schal", "jade"))
 	for x: String in c.get_value("werk", "hat", []): if WERKE.has(x): hat[x] = true
@@ -98,11 +99,11 @@ static func lade(pruefung: bool) -> void:
 	studio = {}; for x: String in c.get_value("werk", "studio", []): if Atelier.AUSBAU.has(x): studio[x] = true
 	for x: String in c.get_value("werk", "formen", []): if WAFFEN.has(x): formen[x] = true
 	if not SCHALE.has(schal) or not traegt(schal): schal = "jade"
-	Tracht.lies(c); Fund.lies(c); Erinnerung.lies(c); Koennen.lies(c); Waffenprobe.lies(c); Oeffnung.lies(c); Ausbau.lies(c)
+	Tracht.lies(c); Fund.lies(c); Erinnerung.lies(c); Koennen.lies(c); Waffenprobe.lies(c); Beiname.lies(c); Oeffnung.lies(c); Ausbau.lies(c)
 static func sichere() -> void:
 	if fest: return
 	var c := ConfigFile.new(); c.load(DATEI); c.set_value("werk", "pigment", pigment); c.set_value("werk", "waffe", waffe); c.set_value("werk", "zweit", zweit); c.set_value("werk", "formen", formen.keys()); c.set_value("werk", "freunde", freunde); c.set_value("werk", "studio", studio.keys()); c.set_value("werk", "angefangen", angefangen); c.set_value("werk", "tee", tee); c.set_value("werk", "siegel", siegel); c.set_value("werk", "laune", laune); c.set_value("werk", "aushang", Aushang.haengt); c.set_value("werk", "begleiter", begleiter); c.set_value("werk", "geloest", geloest.keys()); c.set_value("werk", "schal", schal); c.set_value("werk", "hat", hat.keys()); c.set_value("werk", "taten", taten.keys()); c.set_value("werk", "schwur", schwur.keys())
-	Tracht.schreib(c); c.set_value("werk", "funde", Fund.stand); c.set_value("werk", "erinnerungen", Erinnerung.gespielt.keys()); Koennen.schreib(c); Waffenprobe.schreib(c); Oeffnung.schreib(c); Ausbau.schreib(c); c.set_value("werk", "letzte", letzte); c.set_value("netsuke", "raeume", Netsuke.raeume); c.set_value("netsuke", "haengt", Netsuke.haengt)
+	Tracht.schreib(c); c.set_value("werk", "funde", Fund.stand); c.set_value("werk", "erinnerungen", Erinnerung.gespielt.keys()); Koennen.schreib(c); Waffenprobe.schreib(c); Beiname.schreib(c); Oeffnung.schreib(c); Ausbau.schreib(c); c.set_value("werk", "letzte", letzte); c.set_value("netsuke", "raeume", Netsuke.raeume); c.set_value("netsuke", "haengt", Netsuke.haengt)
 	c.set_value("chronik", "laeufe", chronik); c.set_value("chronik", "bilder", bilder.keys())
 	for k: String in summe: c.set_value("summe", k, summe[k])
 	for k: String in beste: c.set_value("beste", k, beste[k])

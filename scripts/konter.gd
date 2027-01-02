@@ -34,7 +34,7 @@ func wirf_um(x: Samurai, d: Vector3) -> void:
 	if fest(x): x.ruckeln(d, 1.); return
 	_bricht_ab(x); x.weh = 2; x.t = .4 - LIEGT; x.v = d * 7.5; x.liegt = LIEGT; x.liegt_ = false; x.liegS = 0. if absf(d.x) > absf(d.z) else (1. if randf() < .5 else -1.); x.yaw = Ninja.winkel(-d)
 # Wer fliegt, gross ist oder gerade mitten in etwas Eigenem steckt, faellt nicht
-func fest(x: Samurai) -> bool: return x.boss or x.luft > 0. or x.direkt or x.dick > .6
+func fest(x: Samurai) -> bool: return x.boss or sp.beiname.fest(x) or x.luft > 0. or x.direkt or x.dick > .6
 func _bricht_ab(x: Samurai) -> void: x.marke = false; x.kette = []; x.kettenI = 0; x.eigen = false; x.direkt = false; x.start = x.p.duplicate(); x.start[Posen.DR] = 0.; x.zustand = Samurai.WEH; x.mische = 0.; x.serie = 0
 
 # ---- Dash: durch ihn hindurch in seinen Ruecken. Liefert den Weg oder nichts

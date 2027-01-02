@@ -105,11 +105,17 @@ func _leiden() -> void:
 	if wahl.offen or sp.kamF > .5: return
 	for g in sp.gegner:
 		if not is_instance_valid(g) or not g.lebt(): continue
+		if not g.bei.is_empty() and g.zustand not in [Samurai.KOMMT, Samurai.FINAL]: _beiname(g)
 		var L := sp.platz.leiden(g); if L.is_empty(): continue
 		var p := sp.kam.unproject_position(g.global_position + Vector3(0, 2.15 * g.scale.y, 0)) + Vector2(-(L.size() - 1) * 17., 0.)
 		for i in L.size():
 			var x: Array = Platz.LEID[L[i]]; var o := p + Vector2(i * 34., 0.); schilder.draw_circle(o, 17., Color(.96, .955, .945)); schilder.draw_circle(o, 14.5, Color(.03, .03, .03)); _schild(int(x[0]), o, 21., (Stimmen.LEUTE[x[1]][2] as Color).lightened(.3))
 			if L[i] == "wund": for k in g.wund: schilder.draw_circle(o + Vector2((k - (g.wund - 1) * .5) * 9., -21.), 3.6, Color(.85, .03, .06))
+# Name ueber dem Kopf: weiss auf schwarz, beim Wiedergaenger auf rot
+func _beiname(g: Samurai) -> void:
+	var f := Bilder.schrift("laut"); var s := Deutsch.t(Beiname.heisst(g.bei).to_upper()); var gr := Bilder.g(20.); var b := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x; var p := sp.kam.unproject_position(g.global_position + Vector3(0, 2.02 * g.scale.y, 0)) + Vector2(0., -66.); var r := Rect2(p.x - b * .5 - 14., p.y - gr * .5 - 7., b + 28., gr + 14.)
+	if r.position.x < 560. and r.position.y < 200. or r.position.y < 8.: return
+	Bilder.kasten(schilder, r, Color(.76, .03, .05) if Beiname.ist_rache(g) else Color(.03, .03, .03), 3., Color(.96, .955, .945)); schilder.draw_string(f, Vector2(p.x - b * .5, p.y + gr * .36), s, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(.96, .955, .945))
 func _schild(nr: int, o: Vector2, g: float, f: Color) -> void: schilder.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(o - Vector2(g, g) * .5, Vector2(g, g)), Rect2((nr % 4) * 256, (nr / 4) * 256, 256, 256), f)
 # Die vier Plaetze unten links. Davor der Papierschild, wenn einer gefaltet ist
 func _plaetze() -> void:
@@ -149,7 +155,7 @@ func _siegel() -> void:
 		if gold: schilder.draw_circle(p + Vector2(19., -19.), 7.5, Color(.05, .04, .04, a)); schilder.draw_circle(p + Vector2(19., -19.), 5.5, Color(1., .76, .22, a))
 	for t in L.tore:
 		var d := n.distance_to(t["o"]); var a := (1. - smoothstep(12., 17., d)) * (0. if ruhe else 1.); if a > .02: _stempel(Lauf.AUFBRUCH, sp.kam.unproject_position((t["o"] as Vector3) + Vector3(0, .9, .4)), 38., SIEGELROT, -.05, a)
-		if d < 4.6 and L.nah.is_empty(): jetzt = {"titel": "The Road", "zeile": "walk between the brushes to begin a run", "taste": "", "preis": 0, "pigment": false}
+		if d < 4.6 and L.nah.is_empty(): jetzt = {"titel": "The Road", "zeile": "walk between the brushes to begin a run" if Beiname.rache.is_empty() else "%s is out there, with your gifts" % Beiname.heisst(Beiname.rache), "taste": "", "preis": 0, "pigment": false}
 	if not L.nah.is_empty(): jetzt = L.nah
 	if ruhe: jetzt = {}
 	var e := get_process_delta_time() / maxf(Engine.time_scale, .001); if jetzt.is_empty() or (not zeigt.is_empty() and jetzt["titel"] != zeigt["titel"]): zeigtA = move_toward(zeigtA, 0., e * 7.)      # erst verblassen, dann das Naechste

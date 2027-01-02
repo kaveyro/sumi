@@ -21,7 +21,7 @@ var kette: Array = []; var kettenI := 0; var lebenMax := 5.; var punkte := 1; va
 var satz := {}; var halt := 1.1; var wende := 1.; var sicht := 6.; var zaeh := .55; var boss := false; var bann := 0.; var hetze := 0.; var geerbt := false; var riss := 0.; var wisch := 0.; var falt := 0.; var tusch := 0; var tuschT := 0.; var wund := 0; var wundT := 0.; var festT := 0.; var nagelT := 0.; var zaehl := 0; var holte := false; var siegelF := 1.; var feuerfest := false; var brand := 0.; var brandT := 0.; var wuchtT := 0.
 func gerade() -> bool: return schlagart in ["stich", "stoss"]
 func _fein(q: PackedFloat32Array) -> PackedFloat32Array: return q
-var liegt := 0.; var waffenlos := 0.      # umgeworfen oder entwaffnet, siehe konter.gd
+var bei := {}; var festWer := -1; var liegt := 0.; var waffenlos := 0.      # umgeworfen oder entwaffnet, siehe konter.gd
 var fass: Fassung; var sattel := 0.      # neue Fassung eines Meisters, siehe fassung.gd
 var S_ := {}; var eigen := false; var auf := true; var direkt := false; var luft := 0.; var dick := .38; var dreh_ := 0.; var tempo_ := 4.6; var spitze := .72; var titel := "ONI CAPTAIN"; var punkteMax := 1; var zeigt := false
 func _aus_eigen(_dt: float, _ab: float, _r: Vector3) -> Vector3: return Vector3.ZERO
@@ -40,7 +40,7 @@ func _ready() -> void:
 	Posen.bereite(); if S_.is_empty(): S_ = Posen.sam
 	_gestalt(); stelle(S_[ruhe]); _licht_bau(); weg.connect(func() -> void: queue_free())
 func _gestalt() -> void:
-	helm = rang > 0 or randf() < clampf(.02 + sp.haerte() * .05, 0., .35); wer = 0 if helm else randi_range(1, 2); var st := sp.lauf.st(); lebenMax = [13., 9.5, 8.][wer] + st * 1.05 + [0., 3., 34.][rang]; if rang == 1 and sp.lauf.art == Lauf.DUELL: lebenMax += 12.
+	helm = rang > 0 or randf() < clampf(.02 + sp.haerte() * .05, 0., .35); wer = 0 if helm else randi_range(1, 2); wer = festWer if festWer >= 0 else wer; var st := sp.lauf.st(); lebenMax = [13., 9.5, 8.][wer] + st * 1.05 + [0., 3., 34.][rang]; if rang == 1 and sp.lauf.art == Lauf.DUELL: lebenMax += 12.
 	lebenMax *= zf(); leben = lebenMax; innen = 0.; punkte = 2 if rang > 0 else 1; punkteMax = punkte; blockMax = randi_range(1, 3); fern = randf_range(2.7, 3.5); bau(LEIBER[wer], KOEPFE[wer]); setze("saat", saat); setze("da", 0.); setze("akzent", AKZENT[wer]); setze("glut", GLUT[wer] if rang == 0 else Vector3(1., .5, .06)); ruhe = ["ruhe", "ruhe", "ruhe1", "ruhe2"].pick_random(); scale = Vector3.ONE * (randf_range(.98, 1.05) + [0., .1, .2][rang]);
 # Schwur "Thick Ink" und die Tiefe der endlosen Rolle machen alle zaeher
 func zf() -> float: return (.5 if Woche.hat(sp.lauf, "papier") else 1.) * (1.33 if Woche.schwur(sp.lauf, "zaeh") else 1.) * (1. + maxf(0., sp.lauf.stufe - 6.) * .03 if sp.lauf.modus == "rolle" else .6 if sp.lauf.paar != null and boss else 1.)
@@ -194,6 +194,7 @@ func treffer(schaden: float, richtung: Vector3, hiebdir: Vector3, ebene: Basis, 
 	if haltung <= 0.: brich(); v = richtung * 6.; ruckeln(d, .8); return
 	if zustand == AUS or (zustand == SCHLAG and not getan) or (rang > 0 and zustand == SCHLAG): ruckeln(d, .35); return      # ein begonnener Angriff laesst sich nicht unterbrechen
 	if (bann > 0. or liegt > .1) and zustand == WEH: ruckeln(d, .8 * wucht); return      # gebannt bleibt gebannt
+	if not bei.is_empty() and sp.beiname.fest(self): ruckeln(d, .5); return
 	marke = false; start = p.duplicate(); zustand = WEH; t = 0; weh = randi() % 3; v = richtung * 6. * wucht; ruckeln(d, .8 * wucht); yaw = lerp_angle(yaw, Ninja.winkel(-richtung), .7); mische = 0
 
 # Das Bannsiegel haelt ihn fest: er erstarrt mitten in der Bewegung

@@ -15,9 +15,12 @@ static func merke(L: Lauf) -> void:
 # Wer hat getroffen?  Der Gegner, der dem Ausgangspunkt des Schlags am naechsten steht
 static func taeter(sp_: Spiel, von: Vector3) -> String:
 	if sp_.glut != null and sp_.uhr - sp_.glut.traf < .05: return "the fire"
+	var best := wer(sp_, von); return nenne(best) if best != null else "something thrown"
+static func wer(sp_: Spiel, von: Vector3) -> Samurai:
 	var best: Samurai = null; var l := 2.4; for g in sp_.gegner: if is_instance_valid(g): var d := Vector2(g.global_position.x - von.x, g.global_position.z - von.z).length(); if d < l: l = d; best = g
-	return nenne(best) if best != null else "something thrown"
+	return best
 static func nenne(g: Samurai) -> String:
+	if not g.bei.is_empty(): return Beiname.heisst(g.bei)
 	if g.boss or g.rang > 0: var w := g.titel.to_lower().split(" "); var r := PackedStringArray(); for x in w: r.append(x.capitalize() if x != "of" else x); return " ".join(r) if r[0] == "The" else "an " + " ".join(r)
 	if g is Laeufer: return "a Snow Runner"
 	if g is Aschehund: return "an Ash Hound"
