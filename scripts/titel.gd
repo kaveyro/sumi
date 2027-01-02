@@ -60,7 +60,7 @@ func _tinte() -> void:
 	if a > 0.: var o := Vector2(LINKS + 1082., size.y * .165 + 262.); tinte.draw_set_transform(o, .07, Vector2(s, s)); tinte.draw_rect(Rect2(-55, -61, 110, 122), Color(HELL, a)); tinte.draw_rect(Rect2(-50, -56, 100, 112), Color(ROT, a)); tinte.draw_texture_rect_region(Bilder.hol("zeichen"), Rect2(-43, -46, 86, 92), Rect2(256, 7 * 256, 256, 256), Color(HELL, a)); tinte.draw_set_transform(Vector2.ZERO)
 	for i in an.size(): if an[i] > 0. and t > 1.2 and weg < 0.: tinte.draw_texture_rect_region(Bilder.hol("spritzer"), Rect2(Vector2(LINKS - 34., _oben() + (i + .5) * _hoch()) - Vector2(120, 95), Vector2(240, 190)), Rect2(512, 0, 512, 512), Color(ROT, an[i]))
 func _male() -> void:
-	var ux := LINKS + 6. - 900. * _ein(1.7); Bilder.kasten(text, Rect2(ux - 18., size.y * .165 + 378., 560., 44.), SCHWARZ, 4., HELL); text.draw_string(wort, Vector2(ux + 6., size.y * .165 + 409.), Deutsch.t("A ninja, a brush of blood, fourteen gates"), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, HELL)
+	var uz := Deutsch.t("A ninja, a brush of blood, fourteen gates"); var ux := LINKS + 6. - 900. * _ein(1.7); Bilder.kasten(text, Rect2(ux - 18., size.y * .165 + 378., maxf(560., wort.get_string_size(uz, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x + 56.), 44.), SCHWARZ, 4., HELL); text.draw_string(wort, Vector2(ux + 6., size.y * .165 + 409.), uz, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, HELL)
 	for i in eintraege.size():
 		var a := an[i]; var o := Vector2(LINKS - 1100. * _ein(1.2 + i * .06), _oben() + i * _hoch()); var s: String = (eintraege[i][0] as String).to_upper(); var b := laut.get_string_size(Deutsch.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x
 		if a > 0.:
