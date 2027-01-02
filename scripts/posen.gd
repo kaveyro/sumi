@@ -15,7 +15,7 @@ static func misch(a: PackedFloat32Array, b: PackedFloat32Array, t: float) -> Pac
 	for i in N: p[i] = a[i] + (b[i] - a[i]) * t
 	return p
 
-static var ninja := {}; static var gesten := {}
+const STREU := [.8, 1.5, 2.2]; static var ninja := {}; static var gesten := {}
 # Nur Becken drehen, Rumpf, Kopf und Arme, damit die Beine weiterlaufen
 static func oben(q: PackedFloat32Array, z: PackedFloat32Array, u: float) -> PackedFloat32Array:
 	var r := q.duplicate()
@@ -95,6 +95,11 @@ static func bereite() -> void:
 	var sitz := h(g, {"HY": -.56, "HN": 4, "HW": 0, "BW": 0, "BN": 4, "KN": 12, "GW": -62, "GR": .42, "GH": -.46, "KL": -8, "KS": -4, "LX": -.2, "LY": -.42, "LZ": .3, "FLX": -.14, "FLZ": -.34, "FLY": .06, "FLN": 72, "FLW": 0, "FRX": .14, "FRZ": -.34, "FRY": .06, "FRN": 72, "FRW": 0})
 	gesten = {"ab": [1.5, [[.2, ab, .7], [.3, ab2, 1.6], [.85, ab2, 1.], [1.5, g, 1.]]], "hut": [2.1, [[.35, hut, .7], [.9, h(hut, {"KN": 24, "LY": .46}), 1.], [1.4, h(hut, {"KW": 16}), 1.], [2.1, g, 1.]]], "nacken": [2.4, [[.5, h(g, {"HY": -.08, "HN": 4, "KW": 30, "KN": -6, "BR": -5}), .8], [1.2, h(g, {"HY": -.08, "HN": 4, "KW": -32, "KN": 8, "BR": 6}), .9], [1.7, h(g, {"HY": -.06, "HN": 0, "BN": -8, "KN": -18, "LX": -.44, "LY": -.2, "LZ": -.1}), .9], [2.4, g, 1.]]],
 		"schulter": [5., [[.5, auf1, .7], [2.2, h(auf1, {"KW": 24, "HX": .04, "HR": 3}), 1.], [4.2, h(auf1, {"KW": -22, "HX": -.04, "HR": -3}), 1.], [5., g, 1.]]], "sitz": [9999., [[.9, sitz, .8], [9999., h(sitz, {"KN": 16}), 1.]]]}
+	# Fische fuettern: in die Hocke, in den Beutel greifen, dreimal streuen, zusehen. Gestreut wird bei STREU
+	var hock := h(g, {"HY": -.44, "HN": 10, "HW": 0, "BW": 0, "BN": 10, "KN": 20, "GW": -74, "GR": .42, "GH": -.44, "KL": -104, "KS": -6, "LX": -.2, "LY": -.4, "LZ": .26, "FLX": -.14, "FLZ": -.3, "FLY": .06, "FLN": 72, "FLW": 0, "FRX": .17, "FRZ": .26, "FRY": 0, "FRN": 0, "FRW": -10})
+	var beutel := h(hock, {"LX": -.06, "LY": -.5, "LZ": .2, "KN": 30, "HW": -8, "BW": -8}); var hol := h(hock, {"LX": .02, "LY": -.22, "LZ": .34, "BW": -24, "KN": 14, "KW": -6}); var streu := h(hock, {"LX": -.46, "LY": -.04, "LZ": .56, "BW": 20, "BN": 18, "KN": 12, "KW": 8}); var F := [[.45, beutel, .8]]
+	for k in 3: var t0: float = STREU[k]; F.append_array([[t0 - .14, hol, 1.], [t0 + .08, streu, .6], [t0 + .22, h(streu, {"LY": -.12, "LZ": .5}), 1.], [t0 + .46, beutel if k < 2 else hock, 1.2]])
+	F.append_array([[3.4, h(hock, {"KN": 26, "KW": 10}), 1.], [4.3, h(hock, {"KN": 24, "KW": -10}), 1.], [5., g, 1.]]); gesten["futter"] = [5., F]
 	# Was Gegner tun, die gerade nicht dran sind. Nur der Oberkoerper, die Beine laufen weiter
 	sam["g_zeig"] = h(w, {"ZH": 0, "HW": -24, "BW": -20, "BN": -2, "KN": -4, "GW": 8, "GR": .6, "GH": .16, "KL": 4, "KS": 4, "LX": -.34, "LY": -.3, "LZ": .0}); sam["g_schulter"] = h(w, {"ZH": 0, "HW": -10, "BN": -6, "KN": -8, "GW": -46, "GR": .34, "GH": .08, "KL": -174, "KS": 44, "LX": -.4, "LY": -.14, "LZ": .2})
 	sam["g_wink"] = h(w, {"ZH": 0, "HW": 14, "BW": 14, "BN": 2, "GW": -84, "GR": .44, "GH": -.3, "KL": -120, "KS": -20, "LX": -.1, "LY": .1, "LZ": .56}); sam["g_angst"] = h(w, {"HN": -12, "BN": -14, "KN": 6, "GW": -4, "GR": .3, "GH": .02, "KL": 6, "KS": 52, "HW": -6})

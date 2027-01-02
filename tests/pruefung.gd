@@ -5,6 +5,7 @@ func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS; szene = sp.argumente.get("szene", "kampf"); nam = sp.argumente.get("name", szene); for x: String in str(sp.argumente.get("bilder", "60")).split(","): bilder.append(int(x))
 	seed(int(sp.argumente.get("saat", "3"))); if szene in ["posen", "leer", "figuren", "gesichter"]: sp.frei_wellen = false
 	if szene == "iai": sp.unsterblich = true
+	Tasten.ohnePad = szene != "eingabe"
 	if szene != "eingabe":      # ein angeschlossener Controller darf nicht in den Testlauf hineinsteuern
 		for x in InputMap.get_actions():
 			for e in InputMap.action_get_events(x): if e is InputEventJoypadButton or e is InputEventJoypadMotion: InputMap.action_erase_event(x, e)
@@ -20,6 +21,7 @@ func _process(_d: float) -> void:
 		var F := sp.frisch; sp.zum_titel(); F.neu = "3.4.0"; F.groesse = 178471558; F.grund = "the download stopped"; F.adresse = "x"; F.neues = Auffrischung.schlagzeilen("**A chest full of clothes**\n**The Studio**\n**Fights**\n**Fixed**"); F.zustand = {"neu": Auffrischung.NEU, "laedt": Auffrischung.LAEDT, "fehler": Auffrischung.NEU}[sp.argumente["angebot"]]
 	if n == 200 and sp.argumente.has("angebot"): if sp.argumente["angebot"] == "fehler": sp.frisch.zustand = Auffrischung.FEHLER
 	if n == 200 and sp.argumente.get("angebot", "") == "laedt": sp.anzeige.titelseite.angebot.auf()
+	if sp.argumente.has("fuettern") and n in [150, 440]: sp.lauf.atelier.fuettere()
 	if sp.argumente.has("pad"): sp.stick = true; sp.ps = sp.argumente["pad"] == "ps"
 	# fort=1: ein angefangener Lauf liegt bereit;  herzen=11: so viel Leben;  kopien=1: Profilseite mit langen Werten
 	if sp.argumente.has("fort") and n == 2: _fort_legen()
@@ -695,7 +697,8 @@ func _studio_pruefen() -> void:
 		if not da.keys().any(func(z: Vector2i) -> bool: return Vector3(z.x * .5, 0, z.y * .5).distance_to(x["o"]) < 1.3): weit_ += 1; print("unerreichbar: ", x["titel"], " ", x["o"])
 	_ok("Alle %d Orte erreichbar" % L.orte.size(), weit_ == 0 and L.orte.size() > 25); var eng := ""
 	for a in L.orte: for b in L.orte: if not is_same(a, b) and (a["o"] as Vector3).distance_to(b["o"]) < 1.7: eng += " %s/%s %s %s" % [a["titel"], b["titel"], a["o"], b["o"]]
-	_ok("Keiner verdeckt den anderen" + eng, eng == ""); _ok("Waende halten", sp.halte(Vector3(40, 0, 0), .5).x < 27.5 and sp.halte(Vector3(-11., 0, -5.), .5).distance_to(Vector3(-11, 0, -5)) > .5 and sp.halte(Vector3(0, 0, 60), .5).z < 42.5 and sp.halte(Vector3(-9, 0, 27.5), .5).distance_to(Vector3(-9, 0, 27.5)) > .5)
+	_ok("Keiner verdeckt den anderen" + eng, eng == ""); var zu_ := 0; for x in range(-36, 37): if not range(-2, 3).any(func(k: int) -> bool: return da.has(Vector2i(x + k, 21)) and da.has(Vector2i(x + k, 22)) and da.has(Vector2i(x + k, 23)) and da.has(Vector2i(x + k, 24))): zu_ += 1
+	_ok("Veranda ist zum Garten offen: %d von 73 zu" % zu_, zu_ < 10); _ok("Waende halten", sp.halte(Vector3(40, 0, 0), .5).x < 27.5 and sp.halte(Vector3(-11., 0, -5.), .5).distance_to(Vector3(-11, 0, -5)) > .5 and sp.halte(Vector3(0, 0, 60), .5).z < 42.5 and sp.halte(Vector3(-9, 0, 27.5), .5).distance_to(Vector3(-9, 0, 27.5)) > .5)
 	await _rand_pruefen()
 	_ok("Jeder ist von seinem Platz aus der Naechste", L.orte.all(func(x: Dictionary) -> bool: N_.global_position = x["o"]; L._orte_lauf(0.); return is_same(L.nah, x)))
 	# Ruhegesten: im Stehen ja, beim ersten Schritt vorbei
@@ -730,7 +733,12 @@ func _studio_pruefen() -> void:
 	N_.global_position = Vector3(0, 0, 3); await _warte(5); _ok("Aus der Ferne ist Frieden", sp.gegner.is_empty())
 	# Ausbau
 	Werk.pigment = 90; var preis: int = Atelier.AUSBAU["teich"][1]; _hin("The Koi Pond"); await _warte(2); L.benutze(); await _warte(5); _ok("Teich: bezahlt und da", Werk.studio.has("teich") and Werk.pigment == 90 - preis and S.koi.size() == 5); _hin("The Cherry Tree"); L.benutze(); await _warte(5); _ok("Baum: zu teuer", not Werk.studio.has("baum") and Werk.pigment == 90 - preis)
-	_hin("The Koi Pond"); L.benutze(); _ok("Fische kommen zum Futter", S.futter > 0.); Werk.pigment = 500; for k: String in Atelier.AUSBAU: if not Werk.studio.has(k): _hin(Atelier.AUSBAU[k][0]); L.benutze(); await _warte(4)
+	_hin("The Koi Pond"); L.benutze(); _ok("Der Ninja geht in die Hocke", N_.geste == "futter"); var sprung := 0.; var alt_: Array = S.koi.map(func(f: Node3D) -> Vector3: return f.position); var meist := 0
+	for i in 560:
+		await _warte(1); meist = maxi(meist, S.brocken.size()); if i == 330: L.benutze()      # zweimal hintereinander
+		for k in 5: sprung = maxf(sprung, S.koi[k].position.distance_to(alt_[k])); alt_[k] = S.koi[k].position
+	_ok("Futter fliegt: %d Brocken" % meist, meist >= 12); _ok("Fische fressen: %d" % S.gefressen, S.gefressen > 8); _ok("Kein Fisch springt: %.3f" % sprung, sprung < .12); _ok("Alle bleiben im Teich", S.koi.all(func(f: Node3D) -> bool: return Vector2((f.position.x + 7.) / 3.9, (f.position.z - 19.) / 2.9).length() < 1.))
+	_hin("The Koi Pond"); Werk.pigment = 500; for k: String in Atelier.AUSBAU: if not Werk.studio.has(k): _hin(Atelier.AUSBAU[k][0]); L.benutze(); await _warte(4)
 	_ok("Alles aufgebaut", Werk.studio.size() == Atelier.AUSBAU.size()); _hin("The Koto"); L.benutze(); await _warte(3); _ok("Koto spielt", sp.klang.platte == "boss" or sp.klang.platte == "reiher"); L.benutze.call_deferred(); await _warte(3)
 	# Begleiter wohnen im Garten
 	_hin("The Wolf"); L.benutze(); await _warte(4); _ok("Der Wolf geht mit", Werk.begleiter == "wolf"); _hin("The Wolf"); L.benutze(); await _warte(4); _ok("und bleibt wieder da", Werk.begleiter == "")

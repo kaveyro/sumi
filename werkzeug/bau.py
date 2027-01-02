@@ -13,7 +13,9 @@ def rohr(pts, rad, n=16, seite=(1, 0, 0), mod=None, eck=1.0):
     """Schlauch entlang pts, rad = Zahl oder (rx, ry) je Ring. Geschlossen mit Deckeln."""
     P = np.array(pts, float); N = len(P); T = np.gradient(P, axis=0); vs = []; s0 = np.array(seite, float)
     for i in range(N):
-        t = T[i] / (np.linalg.norm(T[i]) + 1e-9); s = s0 - t * (s0 @ t); s /= np.linalg.norm(s) + 1e-9; o = np.cross(t, s)
+        t = T[i] / (np.linalg.norm(T[i]) + 1e-9); s = s0 - t * (s0 @ t)
+        if np.linalg.norm(s) < 1e-6: s = np.array((0., 1., 0.)) - t * t[1]      # laeuft genau in Richtung seite: sonst faellt das Rohr zu einem Strich zusammen
+        s /= np.linalg.norm(s) + 1e-9; o = np.cross(t, s)
         r = rad[i]; rx, ry = r if isinstance(r, (tuple, list)) else (r, r)
         for k in range(n):
             w = TAU * k / n; c, si = math.cos(w), math.sin(w)

@@ -6,14 +6,15 @@ const VOR := {"hieb": [[-1, KEY_J], [JOY_BUTTON_X, JOY_BUTTON_RIGHT_SHOULDER]], 
 	"links": [[KEY_A, KEY_LEFT], []], "rechts": [[KEY_D, KEY_RIGHT], []], "vor": [[KEY_W, KEY_UP], []], "zurueck": [[KEY_S, KEY_DOWN], []]}
 const STICK := {"links": [JOY_AXIS_LEFT_X, -1.], "rechts": [JOY_AXIS_LEFT_X, 1.], "vor": [JOY_AXIS_LEFT_Y, -1.], "zurueck": [JOY_AXIS_LEFT_Y, 1.]}
 const KNOPF := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y", JOY_BUTTON_BACK: "View", JOY_BUTTON_START: "Start", JOY_BUTTON_LEFT_STICK: "LS", JOY_BUTTON_RIGHT_STICK: "RS", JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB", JOY_BUTTON_DPAD_UP: "D-pad up", JOY_BUTTON_DPAD_DOWN: "D-pad down", JOY_BUTTON_DPAD_LEFT: "D-pad left", JOY_BUTTON_DPAD_RIGHT: "D-pad right", 104: "LT", 105: "RT"}
+static var ohnePad := false      # Testlaeufe: ein angeschlossener Controller spielt nicht mit
 static var jetzt := {}
 static func bau() -> void:
 	jetzt = VOR.duplicate(true); var W: Dictionary = Einst.w["tasten"]
 	for a: String in W: if VOR.has(a) and W[a] is Array and (W[a] as Array).size() == 2: jetzt[a] = (W[a] as Array).duplicate(true)
 	for a: String in jetzt:
 		if not InputMap.has_action(a): InputMap.add_action(a, .25 if STICK.has(a) else .5)
-		InputMap.action_erase_events(a); for k: int in jetzt[a][0] + jetzt[a][1].map(func(c: int) -> int: return c + 100000): InputMap.action_add_event(a, _ereignis(k))
-		if STICK.has(a): InputMap.action_add_event(a, _achse(STICK[a][0], STICK[a][1]))
+		InputMap.action_erase_events(a); for k: int in jetzt[a][0] + ([] if ohnePad else jetzt[a][1].map(func(c: int) -> int: return c + 100000)): InputMap.action_add_event(a, _ereignis(k))
+		if STICK.has(a) and not ohnePad: InputMap.action_add_event(a, _achse(STICK[a][0], STICK[a][1]))
 static func _achse(achse: int, wert: float) -> InputEvent: var j := InputEventJoypadMotion.new(); j.device = -1; j.axis = achse as JoyAxis; j.axis_value = wert; return j
 static func _ereignis(k: int) -> InputEvent:
 	if k >= 100000 and k < 100200:

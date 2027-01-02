@@ -157,6 +157,9 @@ func tuch(dt: float) -> void:
 
 # Steht niemand mehr im Weg, hat der Ninja Zeit fuer sich. Jede Bewegung bricht die Geste sofort ab
 var geste := ""; var gesteT := 0.; var stehtT := 0.; var naechste := 3.5
+var blick_ := Vector3.ZERO
+# Eine Geste auf Wunsch, mit Blick auf einen Ort. Wer losgeht, bricht sie ab
+func gebaerde(g: String, hin: Vector3) -> void: geste = g; gesteT = 0.; stehtT = 0.; naechste = 6.; blick_ = hin - global_position; blick_.y = 0.; v = Vector3.ZERO; lauf = 0.
 func schlag_ab() -> void: geste = ""; stehtT = -1.; naechste = -.55
 func _geste(dt: float, q: PackedFloat32Array) -> PackedFloat32Array:
 	if zustand != FREI or lauf > .01 or sp.titelbild or sp.vorbei: geste = ""; stehtT = minf(stehtT, 0.); naechste = naechste if naechste < 0. else 3.5; return q
@@ -167,6 +170,9 @@ func _geste(dt: float, q: PackedFloat32Array) -> PackedFloat32Array:
 		geste = "ab" if naechste < 0. else "sitz" if stehtT > 15. else ["hut", "nacken", "schulter"].pick_random(); gesteT = 0.; geste = sp.argumente.get("geste", geste); naechste = stehtT + 6. if naechste > 0. else 4.
 	var vor := gesteT; gesteT += dt; var G: Array = Posen.gesten[geste]
 	if geste == "ab" and vor < .24 and gesteT >= .24: sp.klang.spiel("blink", global_position, -14., .7); if sp.lauf.modus != "werk": sp.blut.spritz(global_transform * (griff + klinge * .9), richt(yaw).rotated(Vector3.UP, -1.2), .35)
+	if geste == "futter":
+		yaw = lerp_angle(yaw, winkel(blick_), 1. - exp(-dt * 7.))
+		for s: float in Posen.STREU: if vor < s and gesteT >= s and is_instance_valid(sp.lauf.atelier): sp.lauf.atelier.streue(global_transform * D[HANDL].origin)
 	if gesteT > float(G[0]): geste = ""; return q
 	return Posen.misch(q, Posen.ablauf(q, G[1], gesteT), 1. - smoothstep(float(G[0]) - .4, float(G[0]), gesteT))
 

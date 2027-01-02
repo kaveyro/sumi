@@ -1,6 +1,6 @@
 class_name Atelier extends Node3D
 # The Studio: die Halle, im Westen die Waffenkammer, im Osten die Halle der Meister, davor Veranda und Garten, ganz im Sueden der Rand des Blattes mit Sonne, Riesenpinsel, Teeplatz und Siegelschneider. Grundriss siehe werkzeug/arena.py werkstatt()
-const FLAECHE: Array[Rect2] = [Rect2(-9.7, -9.2, 19.4, 19.8), Rect2(-27.2, -8.6, 15.4, 19.2), Rect2(11.8, -8.6, 15.4, 19.2), Rect2(-13., -1.7, 26., 3.4), Rect2(-27.2, 8., 54.4, 2.5), Rect2(-4.4, 9., 8.8, 5.), Rect2(-18.6, 12.3, 37.2, 14.), Rect2(-3.9, 25., 7.8, 5.), Rect2(-15.5, 29., 31., 13.4)]
+const FLAECHE: Array[Rect2] = [Rect2(-9.7, -9.2, 19.4, 19.8), Rect2(-27.2, -8.6, 15.4, 19.2), Rect2(11.8, -8.6, 15.4, 19.2), Rect2(-13., -1.7, 26., 3.4), Rect2(-27.9, 8., 55.8, 2.5), Rect2(-18.7, 10., 37.4, 16.3), Rect2(-3.9, 25., 7.8, 5.), Rect2(-15.5, 28.1, 31., 14.3)]      # jede Kante braucht etwas, das man sieht: Wand, Mauer, Zaun, Gelaender oder den Papierwulst
 const WAFFEN_Z := -7.9; const PUPPEN := [Vector3(-16., 0, .6), Vector3(-19.8, 0, -1.2), Vector3(-23.6, 0, .6)]
 # [Schluessel der Siege, Name, Leib, Kopf, Waffe, Groesse, Ort, Akzent, Glut, Haltung aus Posen]
 const MEISTER := [
@@ -35,7 +35,7 @@ static func halte(o: Vector3) -> Vector3:
 static func gebiet(o: Vector3) -> String: return "rand" if o.z > 28. else "garten" if o.z > 11.6 else "west" if o.x < -11.6 else "ost" if o.x > 11.6 else ""
 static func besiegt(k: String) -> bool: return int(Stimmen.gewonnen.get(k, 0)) > 0 or Werk.taten.has(k)
 
-var sp: Spiel; var puppen: Array[Strohmann] = []; var koi: Array[MeshInstance3D] = []; var futter := 0.; var war := ""; var gesehen := {}; var blueten: MultiMeshInstance3D; var gebaut := {}; var bewohner := {}; var statuen := 0; var rosa: ShaderMaterial; var nass: ShaderMaterial; var zeit := 0.
+var sp: Spiel; var puppen: Array[Strohmann] = []; var koi: Array[MeshInstance3D] = []; var war := ""; var gesehen := {}; var blueten: MultiMeshInstance3D; var gebaut := {}; var bewohner := {}; var statuen := 0; var rosa: ShaderMaterial; var nass: ShaderMaterial; var zeit := 0.
 func _init(s: Spiel) -> void: sp = s
 # ---- Das Gemalte am Boden
 var bild: ShaderMaterial; var blatt: ShaderMaterial; var malt := 0.; var schirm: ShaderMaterial
@@ -108,7 +108,7 @@ func _statue(M: Array) -> void:
 func _errichte(k: String) -> void:
 	var A: Array = AUSBAU[k]; gebaut[k] = _netz(A[5], A[6]); (gebaut[k] as MeshInstance3D).material_override = sp.arenaM.material_override
 	if k == "teich": nass = (sp.arenaM.material_override as ShaderMaterial).duplicate(); nass.set_shader_parameter("licht_ton", Vector3(.62, .96, 1.02)); nass.set_shader_parameter("schatten_ton", Vector3(.16, .42, .56)); (gebaut[k] as MeshInstance3D).material_override = nass
-	if k == "teich": for i in 5: var f := _netz("st_koi", Vector3.ZERO); f.scale = Vector3.ONE * (.95 + .14 * i); koi.append(f)
+	if k == "teich": for i in 5: var f := _netz("st_koi", Vector3.ZERO); f.scale = Vector3.ONE * (.95 + .14 * i); koi.append(f); var w0 := i * 1.26; var r0 := .5 + .09 * i; f.position = TEICH + Vector3(cos(w0) * 3.4 * r0, 0, sin(w0) * 2.5 * r0); var sw := _netz("st_koi_schwanz", Vector3.ZERO); sw.reparent(f, false); f.set_instance_shader_parameter("akzent", [Vector3(3.2, .95, .2), Vector3(3., .4, .25), Vector3(.12, .12, .16), Vector3(3.1, 1.8, .35), Vector3(3.3, .7, .15)][i]); sw.position = Vector3(0, 0, -.16); for x: Array in [["kurs", -w0 if i % 2 == 0 else PI - w0], ["tempo", .4], ["maul", 0.], ["schlag", i * 1.7]]: f.set_meta(x[0], x[1])
 	if k == "baum":      # eigenes Laub in Rosa, das trotzdem durchscheint, wenn man darunter steht
 		rosa = (sp.laubM.material_override as ShaderMaterial).duplicate(); rosa.set_shader_parameter("laub_ton", Vector3(1.12, .7, .8)); (gebaut[k] as MeshInstance3D).material_override = rosa; sp.verdeck.append(rosa)
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; var q := QuadMesh.new(); q.size = Vector2(.1, .07); var s := StandardMaterial3D.new(); s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; s.albedo_color = Color(1., .86, .88); s.cull_mode = BaseMaterial3D.CULL_DISABLED; q.material = s; mm.mesh = q; mm.instance_count = 34
@@ -124,7 +124,40 @@ func lied() -> bool:
 	if L.size() == 1: sp.anzeige.meldung("The Koto", "It knows no songs yet. Beat a master, and it learns theirs.")
 	else: sp.anzeige.meldung("The Koto", "Only the wind." if L[i] == "" else "The theme of %s." % LIEDER[L[i]][1])
 	sp.lauf.neue_orte(); return false
-func fuettere() -> bool: futter = 5.; sp.klang.spiel("platsch", Vector3(-3.4, 0, 19.), -6., 1.4); sp.druckwelle(Vector3(-4.4, -.1, 19.), .9, Vector3(.8, .9, 1.), .6, true); return false
+# ---- Der Teich. Jeder Koi hat seinen eigenen Ort und Kurs und lenkt von da, wo er gerade ist. So springt keiner, auch wenn zweimal gefuettert wird
+const WELLE := Vector3(.3, .62, .74); const TEICH := Vector3(-7., -.33, 19.); const FUTTER := Vector3(-4.9, -.27, 19.1); var brocken: Array[Dictionary] = []; static var _kugel: SphereMesh
+func fuettere() -> bool:
+	if sp.ninja.geste != "futter": sp.ninja.gebaerde("futter", TEICH)
+	return false
+# Eine Handvoll: fliegt aus der Hand in flachem Bogen aufs Wasser
+func streue(hand: Vector3) -> void:
+	if _kugel == null: _kugel = SphereMesh.new(); _kugel.radius = .05; _kugel.height = .08; _kugel.radial_segments = 8; _kugel.rings = 4; var st := StandardMaterial3D.new(); st.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; st.albedo_color = Color(.93, .62, .2); _kugel.material = st
+	sp.klang.spiel("blink", hand, -16., 1.5)
+	for i in 6:
+		var w := randf() * TAU; var r := sqrt(randf()); var ziel := FUTTER + Vector3(cos(w) * 1.1 * r, 0, sin(w) * 1.3 * r); var T := randf_range(.5, .8); var v := (ziel - hand) / T; v.y = (ziel.y - hand.y) / T + 4.5 * T
+		var m := MeshInstance3D.new(); m.mesh = _kugel; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); m.global_position = hand; brocken.append({"m": m, "v": v, "ziel": ziel, "T": T, "t": 0., "s": randf() * TAU})
+func _teich(dt: float) -> void:
+	for i in range(brocken.size() - 1, -1, -1):
+		var b := brocken[i]; var m: MeshInstance3D = b["m"]; var vor: float = b["t"]; b["t"] = vor + dt; var t: float = b["t"]; var T: float = b["T"]
+		if t < T: var v: Vector3 = b["v"]; v.y -= 9. * dt; b["v"] = v; m.global_position += v * dt; continue
+		if vor < T: sp.druckwelle(b["ziel"], .2, WELLE, .45, true); if i % 3 == 0: sp.klang.spiel("platsch", b["ziel"], -20., 2.2)
+		m.global_position = (b["ziel"] as Vector3) + Vector3(0, .015 * sin(zeit * 3. + float(b["s"])) - .3 * smoothstep(12., 15., t), 0)
+		if t > 15.: m.queue_free(); brocken.remove_at(i)      # was keiner frisst, sinkt
+	for i in koi.size():
+		var f := koi[i]; var o := f.position; var kurs: float = f.get_meta("kurs"); var ab := Vector2((o.x - TEICH.x) / 3.4, (o.z - TEICH.z) / 2.5); var dreh := 1. if i % 2 == 0 else -1.; var wahl := -1; var nah := INF
+		for k in brocken.size():
+			var d := Vector2(o.x, o.z).distance_to(Vector2(brocken[k]["ziel"].x, brocken[k]["ziel"].z)); if d < nah and float(brocken[k]["t"]) > .25 and float(brocken[k]["t"]) < 12.: nah = d; wahl = k
+		var w := ab.angle() + dreh * .6; var r := .5 + .09 * i; var ziel := Vector3(TEICH.x + cos(w) * 3.4 * r, 0, TEICH.z + sin(w) * 2.5 * r); if wahl >= 0: ziel = brocken[wahl]["ziel"]
+		var weg := Vector2(ziel.x - o.x, ziel.z - o.z)
+		for g in koi: if g != f: var q := Vector2(o.x - g.position.x, o.z - g.position.z); if q.length() < .5: weg += q.normalized() * (.5 - q.length()) * (1.2 if wahl < 0 else .5)
+		var fehlt := angle_difference(kurs, atan2(weg.x, weg.y)); kurs += clampf(fehlt * 3., -1., 1.) * dt * (1.5 if wahl < 0 else 4.2); var soll := (.42 + .05 * i) if wahl < 0 else clampf(nah * 1.6, .35, 1.9) * (.25 + .75 * maxf(0., cos(fehlt)))
+		var tempo: float = lerpf(f.get_meta("tempo"), soll, 1. - exp(-dt * 3.)); var maul := maxf(0., float(f.get_meta("maul")) - dt); var vorn := Vector3(sin(kurs), 0, cos(kurs)); o += vorn * tempo * dt
+		if wahl >= 0 and float(brocken[wahl]["t"]) > float(brocken[wahl]["T"]) and Vector2(o.x + vorn.x * .3 - ziel.x, o.z + vorn.z * .3 - ziel.z).length() < .2:      # geschnappt
+			(brocken[wahl]["m"] as Node).queue_free(); brocken.remove_at(wahl); maul = .35; gefressen += 1; sp.druckwelle(ziel, .3, WELLE, .5, true); sp.klang.spiel("platsch", ziel, -15., randf_range(1.5, 1.9))
+		var schlag: float = float(f.get_meta("schlag")) + dt * (3. + tempo * 9.); var a := .22 + .22 * minf(tempo, 1.6)
+		f.position = Vector3(o.x, TEICH.y + .05 * sin(maul / .35 * PI), o.z); f.rotation = Vector3(-.5 * sin(maul / .35 * PI), kurs + .09 * sin(schlag), 0); (f.get_child(0) as Node3D).rotation.y = a * 1.6 * sin(schlag - 1.1)
+		for x: Array in [["kurs", kurs], ["tempo", tempo], ["maul", maul], ["schlag", schlag]]: f.set_meta(x[0], x[1])
+var gefressen := 0
 func orte(L: Lauf) -> void:
 	frisch(); L.ort(GALERIE, 20, "The Picture Table", "%d of %d pictures found" % [Werk.bilder.size(), Bildrolle.ALLE.size()], "look", func() -> bool: sp.anzeige.chronik.auf(1); return false, 0, {"still": true}); L.ort(QUELLE, 35, "The Hot Spring", "the water knows what is still missing", "listen", lausche, 0, {"still": true})
 	var of := Aushang.offen(); L.ort(TAFELN, 41, "The Wish Rack", "%d wish%s came true, take your reward" % [of, "" if of == 1 else "es"] if of > 0 else "three wishes hang here, each pays in pigment", "read", L._oeffne.bind("aushang", TAFELN), 0, {"still": true, "ton": Spiel.GOLD * 1.1 if of > 0 else Vector3.ONE})
@@ -150,15 +183,13 @@ func _nochmal(name_: String) -> bool:
 func _process(dt: float) -> void:
 	if malt < 1.:      # der Kreis malt sich, sobald das Bild frei ist
 		malt = minf(1., malt + dt / 2.4 * (0. if zeit < .35 else 1.)); bild.set_shader_parameter("malt", 1. - pow(1. - malt, 1.6) if malt < 1. else 1.)
-	zeit += dt; futter -= dt; var n := sp.ninja.global_position; var da := sp.lauf.phase == Lauf.ORT and sp.lauf.modus == "werk" and not sp.titelbild
+	zeit += dt; var n := sp.ninja.global_position; var da := sp.lauf.phase == Lauf.ORT and sp.lauf.modus == "werk" and not sp.titelbild
 	for p in puppen:      # nur wer in Reichweite steht, gilt als Gegner, damit das Studio sonst friedlich bleibt
 		var nah := da and p.global_position.distance_to(n) < 6.5; if nah and not p in sp.gegner: sp.gegner.append(p)
 		elif not nah and p in sp.gegner: sp.gegner.erase(p)
 	var g := gebiet(n); if g != war:
 		war = g; if da and g != "" and not gesehen.has(g): gesehen[g] = true; sp.anzeige.raum(0, GEBIETE[g][0], GEBIETE[g][1], Color(.5, .85, .7))
-	for i in koi.size():
-		var w := zeit * (.22 + .04 * i) * (1. if i % 2 == 0 else -1.) + i * 1.9; var r := .42 + .1 * i; var o := Vector3(-7. + cos(w) * 3.4 * r, -.33, 19. + sin(w) * 2.5 * r); var ziel := Vector3(-4.3, -.33, 19.1) + Vector3(cos(i * 2.2 + zeit) * .5, 0, sin(i * 2.2 + zeit) * .5); o = o.lerp(ziel, smoothstep(0., 1.2, futter) * smoothstep(0., 1.2, 5. - futter) if futter > 0. else 0.); var f := koi[i]; var v := o - f.position; f.position = o
-		if v.length() > .0005: f.rotation.y = lerp_angle(f.rotation.y, atan2(-v.x, -v.z) + .12 * sin(zeit * 7. + i), 1. - exp(-dt * 6.))
+	_teich(dt)
 	if dampf != null:
 		for i in dampf.multimesh.instance_count:
 			var k := fposmod(zeit * .16 + i * .083, 1.); var w := i * 2.4; var gr := .7 + 1.5 * k; dampf.multimesh.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * gr), Vector3(-9.5 + cos(w) * 1.1 + .5 * k + .15 * sin(zeit + i), .2 + 1.9 * k, 40.4 + sin(w) * .7))); dampf.multimesh.set_instance_color(i, Color(1, 1, 1, .3 * sin(k * PI)))

@@ -888,6 +888,13 @@ def _rand(B, R, L):
     for i in range(92): R.viel([V(X[i], -66, -.06), V(X[i + 1], -66, -.06), V(X[i + 1], Y[i + 1], -.06), V(X[i], Y[i], -.06)], .98, 0., .3, None, UP); R.viel([V(X[i], Y[i], -.06), V(X[i + 1], Y[i + 1], -.06), V(X[i + 1], Y[i + 1] + .3, -.1), V(X[i], Y[i] + .3, -.1)], .8, .2, .7, None, UP)      # abgerissene Kante
     for _ in range(26):      # Fetzen im Gras davor
         x, y = Z.uniform(-17, 17), Z.uniform(-28.2, -25.8); w, g = Z.uniform(0, TAU), Z.uniform(.1, .32); R.viel([V(x + cos(w + a) * g * Z.uniform(.6, 1.2), y + sin(w + a) * g * Z.uniform(.5, 1.), -.09) for a in (0, 1.3, 2.6, 3.9, 5.2)], .97, .2, .5, None, UP)
+    # Der Rand des Bogens: an drei Seiten rollt sich das Papier auf. Da hoert Atelier.FLAECHE auf
+    def wulst(a, b, r):
+        a, b = V(*a), V(*b); d = (b - a) / np.linalg.norm(b - a); P = np.linspace(0, 1, 15); B.teil(rohr([a + (b - a) * t + UP * (r + .02 * sin(t * 17)) for t in P], [r * (1 + .05 * sin(t * 11 + a[0])) for t in P], 22, seite=(0, 1, 0) if abs(d[0]) > .5 else (1, 0, 0)), .97, .25, winkel=50)
+        for q, s in ((a, -1), (b, 1)):      # an den Enden sieht man die Windungen
+            for k, c in ((.8, .2), (.72, .95), (.5, .2), (.42, .95), (.2, .15)): B.teil(rohr([q + UP * r + d * s * .01, q + UP * r + d * s * (.03 + .02 * (1 - k))], [r * k] * 2, 18), c, .2)
+    for s in (1, -1): wulst((s * 16.3, -29.2, -.06), (s * 16.3, -43.2, -.06), .42)
+    wulst((-15.7, -43.5, -.06), (15.7, -43.5, -.06), .46)
     # Der Pinsel: Spitze auf dem Papier, der Stiel lehnt an seinem Halter
     a, b = V(6.1, -33.4, .1), V(15.6, -29.9, 4.4); d = (b - a) / np.linalg.norm(b - a); q = lambda t: a + d * t; l = np.linalg.norm(b - a)
     haar = lambda w, v: 1 + .05 * abs(sin(9 * w + 2 * v)) + .03 * sin(23 * w)
@@ -1102,8 +1109,16 @@ def werkstatt():
     while y > -10.9: b = .36; [brett(R, V((a + c) / 2, y - b / 2, -.03), (c - a - .012, b - .012, .07), Z.uniform(.5, .66), None, .3, .01) for q0 in (-FW, WO) for a, c in zip([q0 + 2.2 * k for k in range(8)], [q0 + 2.2 * (k + 1) for k in range(8)])]; y -= b
     for i, z in enumerate((-.05, -.1)): B.teil(quader(V(0, -11.4 - .5 * i, z - .05), (9.6, .55, .12)), .6, .2, fase=.03)
     for x in np.arange(-FW + .2, FW, 4.4):
-        if abs(x) > 6.5: pfosten(Lage(B, R, L, (0, 0, 0)), (x, -10.8, -.4), (x, -10.8, .62), .09, .26); zyl((x, -10.8), .2)
-    for s in (1, -1): G = Lage(B, R, L, (0, 0, 0)); [G.teil(rohr([V(s * 6.8, -10.8, z), V(s * (FW - .2), -10.8, z)], [.05, .05], 8), .28, .35) for z in (.3, .58)]
+        if abs(x) > 19.: pfosten(Lage(B, R, L, (0, 0, 0)), (x, -10.8, -.4), (x, -10.8, .62), .09, .26); zyl((x, -10.8), .2)
+    # Gelaender nur dort, wo es wirklich nicht weitergeht: aussen neben den Gartenmauern. Auf Gartenbreite (Atelier.FLAECHE) ist die Veranda offen
+    G = Lage(B, R, L, (0, 0, 0))
+    for s in (1, -1):
+        E = [V(s * 19.5, -12.1, 0), V(s * 19.1, -10.8, 0), V(s * (FW - .2), -10.8, 0), V(s * (FW - .2), -8., 0)]
+        for a, b in zip(E[:-1], E[1:]):
+            for z, r in ((.34, .045), (.72, .06)): G.teil(rohr([a + UP * z, b + UP * z], [r, r], 8), .28, .35)
+            n = max(1, round(np.linalg.norm(b - a) / .55))
+            for i in range(n): p = a + (b - a) * (i + .5) / n; G.teil(rohr([p, p + UP * .7], [.028, .028], 6), .3, .35)
+        for p in E[:3]: pfosten(G, p - UP * .4, p + UP * .9, .09, .26)
     for y in (4.2, -1.2): balken_(B, (-WO, y, 4.3), (-WO + 1.6, y, 4.3), .26); balken_(B, (WO - 1.6, y, 4.3), (WO, y, 4.3), .26)
     # Das grosse Rollbild
     BW, z0, z1 = 5.2, .42, 4.1; f = lambda x, z, d=.0: V(x, NO - .2 - .02 - d - .02 * sin(z * 2.), z); B.teil(platte([[f(x, z) for x in np.linspace(-BW / 2, BW / 2, 5)] for z in np.linspace(z1, z0, 12)], .02), .3, .3, winkel=60); B.teil(platte([[f(x, z, .02) for x in np.linspace(-BW / 2 + .32, BW / 2 - .32, 5)] for z in np.linspace(z1 - .3, z0 + .3, 12)], .015), .97, .3, winkel=60)
@@ -1158,9 +1173,24 @@ def st_teich():
     for w in (.5, .8, 2.6, 2.9, 3.3): schilf(R, V(cos(w) * 3.5, sin(w) * 2.55, -.35), 12, 1.5, .25)
     R.in_bau(B); B.schreib("st_teich")
 def st_koi():
-    anfang(213); B, R = Bau(), Roh(); B.teil(rohr([V(0, y, 0) for y in (-.34, -.28, -.12, .08, .24, .3)], [.01, .06, .1, .085, .035, .02], 10), .95, .3, winkel=70); R.viel([V(0, .28, 0), V(-.13, .5, 0), V(0, .43, 0), V(.13, .5, 0)], .95, 0, .5, None, UP); [R.viel([V(s * .07, -.1, 0), V(s * .22, .03, 0), V(s * .07, .03, 0)], .9, 0, .5, None, UP) for s in (1, -1)]
-    for y, r in ((-.16, .06), (.06, .07)): R.viel([V(cos(w) * r, y + sin(w) * r * 1.2, .1 - .02 * (y > 0)) for w in np.linspace(0, TAU, 13)[:-1]], .3, 0, .5, None, UP)
+    """Ein Koi in zwei Teilen: Leib und Schwanz, damit er beim Schwimmen schlaegt. Gelenk bei y = .16. Flecken nehmen die Farbe aus akzent"""
+    FL = .9      # art der Flecken: Akzentfarbe
+    def flosse(R, P, ton=.92):      # von beiden Seiten sichtbar
+        R.viel(P, ton, 0, .6, None, UP); R.viel(P[::-1], ton, 0, .6, None, UP)
+    anfang(213); B, R = Bau(), Roh(); leib = ((-.42, .012), (-.39, .055), (-.32, .09), (-.2, .118), (-.05, .115), (.08, .08), (.19, .045)); B.teil(rohr([V(0, y, 0) for y, r in leib], [(r, r * .85) for y, r in leib], 14), .97, .25, winkel=80)
+    for s in (1, -1):
+        flosse(R, [V(s * .09, -.22, .0), V(s * .27, -.1, -.01), V(s * .25, -.02, -.01), V(s * .17, -.06, 0), V(s * .09, -.12, 0)]); flosse(R, [V(s * .07, .03, 0), V(s * .15, .13, 0), V(s * .05, .1, 0)])
+        B.teil(kugel((s * .066, -.335, .05), (.016, .016, .016), 8, 6), .03, .2)
+        R.viel([V(s * .03, -.41, .02), V(s * .09, -.46, .02), V(s * .035, -.395, .03)][::s], .5, 0, .5, None, UP)
+    hoehe = lambda x, y: .85 * math.sqrt(max(0., np.interp(y, [a for a, r in leib], [r for a, r in leib]) ** 2 - x * x)) + .006
+    for x0, y0, a, b, k in ((.0, -.33, .05, .05, 0), (.03, -.16, .08, .075, 1), (-.03, .0, .07, .08, 2)):
+        for r0, r1 in ((0, .5), (.5, 1.)):
+            for i in range(16):
+                w0, w1 = TAU * i / 16, TAU * (i + 1) / 16; f = lambda w, r: (x0 + cos(w) * a * r * (1 + .18 * sin(3 * w + k)), y0 + sin(w) * b * r * (1 + .15 * sin(2 * w + k))); P = [f(w0, r0), f(w0, r1), f(w1, r1)] + ([f(w1, r0)] if r0 else []); R.viel([V(x, y, hoehe(x, y)) for x, y in P], .42, FL, .5, None, UP)
     R.in_bau(B); B.schreib("st_koi")
+    anfang(213); B, R = Bau(), Roh(); B.teil(rohr([V(0, y, 0) for y in (-.05, .04, .12)], [.06, .034, .018], 10), .97, .25, winkel=80)
+    for s in (1, -1): flosse(R, [V(0, .08, 0), V(s * .1, .2, 0), V(s * .17, .37, 0), V(s * .08, .33, 0), V(0, .24, 0)])
+    R.in_bau(B); B.schreib("st_koi_schwanz")
 def st_baum():
     """Der Kirschbaum: gewundener Stamm, flache Bluetenwolken"""
     anfang(217); B, R = Bau(), Roh(); rinde = lambda w, v: 1 + .1 * abs(sin(4 * w + 9 * v)) + .06 * sin(23 * v + 3 * w); A = [V(*q) for q in ((0, 0, -.3), (.05, .02, .5), (.3, .05, 1.2), (.15, .1, 1.9), (-.2, .05, 2.5), (-.1, 0, 3.2))]; B.teil(rohr(A, [.66, .44, .34, .29, .22, .1], 22, mod=rinde), .26, .35, winkel=24); KR = [(A[-1] + UP * .3, 1.15)]
